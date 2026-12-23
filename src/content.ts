@@ -184,7 +184,7 @@ export const faqs: FaqItem[] = [
   {
     question: 'Does Pencraft update itself?',
     answer:
-      'Yes. Open Settings → Software updates and choose Check for updates. Pencraft checks GitHub Releases, downloads the official installer, checks it against the SHA-256 published with the release, then starts the installer and restarts on the new version. A quiet check also runs after the app starts. You can also download a new installer from the release page at any time.',
+      'Yes. Open Settings → Software updates and choose Check for updates. Pencraft checks GitHub Releases, downloads the official installer, checks it against the SHA-256 published with the release, then starts the installer and closes Pencraft so the update can finish. A quiet check also runs after the app starts, and the tray shows a note when an update is ready. You can also download a new installer from the release page at any time.',
   },
   {
     question: 'Where do I get the browser extension?',

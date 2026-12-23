@@ -15,6 +15,32 @@ const INSTALLER_NAME = 'Pencraft-Setup.exe'
 const CHECKSUM_SUFFIX = '.sha256'
 const MAX_INSTALLER_BYTES = 450 * 1024 * 1024
 const CHECK_TIMEOUT_MS = 15_000
+const DOWNLOAD_STALL_MS = 45_000
+
+function abortError(): Error {
+  const error = new Error('Aborted')
+  error.name = 'AbortError'
+  return error
+}
+
+/** Sleep that wakes up at once when the signal aborts. */
+function wait(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal.aborted) {
+      reject(abortError())
+      return
+    }
+    const onAbort = () => {
+      clearTimeout(timer)
+      reject(abortError())
+    }
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', onAbort)
+      resolve()
+    }, ms)
+    signal.addEventListener('abort', onAbort, { once: true })
+  })
+}
 
 export interface UpdateManagerDeps {
   currentVersion: string
@@ -88,6 +114,7 @@ function cleanNotes(raw: string): string {
 export class UpdateManager {
   private state: UpdateState
   private controller: AbortController | null = null
+  private userCancelled = false
   private installerPath = ''
   private assetUrl = ''
   private checksumUrl = ''
@@ -246,19 +273,18 @@ export class UpdateManager {
     }
   }
 
-  /** GitHub can serve a new asset a moment after the API lists it; retry once on a transient error. */
+  /** GitHub can list a release asset a moment before it is downloadable; retry transient errors twice. */
   private async fetchFile(url: string, signal: AbortSignal): Promise<Response> {
     const headers = { 'User-Agent': `Pencraft/${this.deps.currentVersion}` }
     for (let attempt = 0; ; attempt += 1) {
-      let response: Response | null = null
       try {
-        response = await fetch(url, { headers, signal, redirect: 'follow' })
+        const response = await fetch(url, { headers, signal, redirect: 'follow' })
+        const retryable = response.status === 404 || response.status === 429 || response.status >= 500
+        if (!retryable || attempt >= 2) return response
       } catch (error) {
         if (signal.aborted || attempt >= 2) throw error
       }
-      const retryable = response ? response.status === 429 || response.status === 404 || response.status >= 500 : true
-      if (response && (response.ok || attempt >= 2 || !retryable)) return response
-      await new Promise((resolve) => setTimeout(resolve, 700 * (attempt + 1)))
+      await wait(700 * (attempt + 1), signal)
     }
   }
 
@@ -291,9 +317,16 @@ export class UpdateManager {
 
     const controller = new AbortController()
     this.controller = controller
+    this.userCancelled = false
     this.set({ status: 'downloading', error: '', message: `Downloading version ${version}...`, progress: 0, downloadedMB: 0, totalMB: this.state.assetSize ? mb(this.state.assetSize) : null, canInstall: false })
     let fd: number | null = null
+    let stall: NodeJS.Timeout | null = null
+    const armStall = () => {
+      if (stall) clearTimeout(stall)
+      stall = setTimeout(() => controller.abort(), DOWNLOAD_STALL_MS)
+    }
     try {
+      armStall()
       const checksumResponse = await this.fetchFile(this.checksumUrl, controller.signal)
       if (!checksumResponse.ok) throw new Error('Could not read the update checksum. Try again later.')
       const checksumText = await checksumResponse.text()
@@ -302,6 +335,7 @@ export class UpdateManager {
 
       const response = await this.fetchFile(this.assetUrl, controller.signal)
       if (!response.ok || !response.body) throw new Error(`The download failed (GitHub replied ${response.status}). Try again later.`)
+      armStall()
       const declared = Number(response.headers.get('content-length') ?? '0')
       const total = Number.isFinite(declared) && declared > 0 ? declared : this.state.assetSize
       if (total > MAX_INSTALLER_BYTES) throw new Error('The update file is larger than expected, so it was stopped.')
@@ -312,6 +346,7 @@ export class UpdateManager {
       let received = 0
       let lastEmit = 0
       for (;;) {
+        armStall()
         const { done, value } = await reader.read()
         if (done) break
         if (!value || value.byteLength === 0) continue
@@ -350,25 +385,47 @@ export class UpdateManager {
         downloadedMB: mb(received),
         canInstall: this.canInstallHere,
         message: this.canInstallHere
-          ? `Version ${version} is downloaded and verified. Install it to restart on the new version.`
+          ? `Version ${version} is downloaded and verified. Install it to close Pencraft and start the installer.`
           : `Version ${version} is downloaded and verified. Automatic install works only in the installed Windows app; open the release page to install it.`,
       })
     } catch (error) {
+      if (stall) clearTimeout(stall)
       if (fd !== null) {
         try { closeSync(fd) } catch { /* ignore */ }
       }
       if (existsSync(file)) {
         try { rmSync(file, { force: true }) } catch { /* ignore */ }
       }
-      const message = error instanceof Error && error.name === 'AbortError'
-        ? 'The download was cancelled.'
+      const aborted = error instanceof Error && error.name === 'AbortError'
+      if (aborted && this.userCancelled) {
+        return this.set({
+          status: 'available',
+          error: '',
+          progress: null,
+          downloadedMB: null,
+          totalMB: null,
+          canInstall: false,
+          message: `Download cancelled. Version ${version} is still ready to download.`,
+        })
+      }
+      const message = aborted
+        ? 'The download stopped responding. Check your internet connection and try again.'
         : error instanceof Error
           ? error.message
           : 'The download did not finish.'
-      return this.set({ status: 'error', error: message, message: '', canInstall: false })
+      return this.set({ status: 'error', error: message, message: '', progress: null, downloadedMB: null, canInstall: false })
     } finally {
+      if (stall) clearTimeout(stall)
       if (this.controller === controller) this.controller = null
     }
+  }
+
+  /** Stop a download that is in progress. The verified state resets to available. */
+  cancel(): UpdateState {
+    if (this.state.status !== 'downloading') return this.getState()
+    this.userCancelled = true
+    this.controller?.abort()
+    return this.getState()
   }
 
   /** Start the verified installer and quit so it can replace the app files. */
@@ -383,14 +440,27 @@ export class UpdateManager {
       this.installerPath = ''
       return this.set({ status: 'error', error: 'The downloaded update file is missing. Download it again.', message: '', canInstall: false })
     }
+    let failed = false
     try {
       const child = spawn(this.installerPath, [], { detached: true, stdio: 'ignore', windowsHide: false })
+      child.once('error', () => {
+        failed = true
+        this.installerPath = ''
+        this.set({
+          status: 'error',
+          error: 'Could not start the installer. Open the release page to install it by hand.',
+          message: '',
+          canInstall: false,
+        })
+      })
       child.unref()
     } catch {
-      return this.set({ status: 'error', error: 'Could not start the installer. Open the release page to install it by hand.', message: '' })
+      return this.set({ status: 'error', error: 'Could not start the installer. Open the release page to install it by hand.', message: '', canInstall: false })
     }
     this.set({ status: 'installing', error: '', message: `Starting the installer for version ${this.state.latestVersion}...` })
-    setTimeout(() => this.deps.quit(), 700)
+    setTimeout(() => {
+      if (!failed) this.deps.quit()
+    }, 900)
     return this.getState()
   }
 

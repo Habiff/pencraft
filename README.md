@@ -17,7 +17,7 @@
 - **Source:** https://github.com/vyva360-byte/pencraft
 - **License:** PolyForm Noncommercial 1.0.0 — public source, free for non-commercial use, with a commercial license for business use. See [`LICENSE`](LICENSE) and [`COMMERCIAL-LICENSE.md`](COMMERCIAL-LICENSE.md).
 
-> The Windows installer is not code-signed yet. Windows SmartScreen may warn you the first time. Choose **More info → Run anyway**, or build from source. SHA-256 checksums are listed in the release notes.
+> The Windows installer is not code-signed yet. Windows SmartScreen may warn you the first time. Choose **More info → Run anyway**, or build from source. Each release attaches the installer SHA-256 as `Pencraft-Setup.exe.sha256`, and the built-in updater checks it before install.
 
 ## What Pencraft does
 
@@ -27,7 +27,7 @@
 4. **Adds AI only if you want it.** Built-in checks need no internet or account. You can download the small optional **Light AI** (CPU only), or let Pencraft find AI you already have on your PC or in your environment variables.
 5. **Covers the browser too.** A Manifest V3 extension in `extension/` brings underlines, the pill, the fix card and one-click fixes to Gmail, Google Docs, Notion and any web text box in Chromium browsers.
 6. **Stays out of the way.** Pencraft lives in the tray. Pause all live checking or pause only the current app from the tray. A shortcut fallback (`Ctrl + Shift + Space` on selected text) remains available for apps where live checking is off or unsupported.
-7. **Keeps itself up to date.** The built-in updater in **Settings → Software updates** checks GitHub Releases, downloads the official installer, verifies it against the published SHA-256, then starts the installer and restarts the app. A quiet check also runs after launch.
+7. **Keeps itself up to date.** The built-in updater in **Settings → Software updates** checks GitHub Releases, downloads the official installer, verifies it against the published SHA-256, then starts the installer and closes Pencraft so the update can finish. A quiet check also runs after launch, and the tray shows a note when an update is waiting.
 
 Your text and settings stay on your PC. There is no Pencraft account, no telemetry and no Pencraft server.
 

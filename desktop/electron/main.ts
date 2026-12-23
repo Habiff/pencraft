@@ -223,9 +223,15 @@ function broadcastState() {
   }
 }
 
+let lastUpdateStatus = ''
+
 function broadcastUpdateState(state: UpdateState) {
   for (const win of [dashboardWin, overlayWin]) {
     if (win && !win.isDestroyed()) win.webContents.send('update:state', state)
+  }
+  if (state.status !== lastUpdateStatus) {
+    lastUpdateStatus = state.status
+    scheduleTrayRefresh()
   }
 }
 
@@ -255,8 +261,15 @@ function refreshTrayMenu() {
   const liveState = live?.getState()
   const currentApp = liveState?.active ? liveState.processName.replace(/\.exe$/i, '') : ''
   const currentPaused = currentApp ? settings.pausedApps.includes(currentApp.toLowerCase()) : false
+  const updateState = updates?.getState()
+  const updateNotice = updateState?.status === 'available' && updateState.latestVersion
+    ? `Update ${updateState.latestVersion} is available — open Settings to download it.`
+    : updateState?.status === 'ready' && updateState.latestVersion
+      ? `Update ${updateState.latestVersion} is ready — open Settings to install it.`
+      : ''
   const menu = Menu.buildFromTemplate([
     { label: 'Open Pencraft', click: () => showDashboard() },
+    ...(updateNotice ? [{ label: updateNotice, click: () => navigateDashboard('settings') }] : []),
     {
       label: 'Pause live checking',
       type: 'checkbox',
@@ -296,7 +309,7 @@ function refreshTrayMenu() {
     },
   ])
   tray.setContextMenu(menu)
-  tray.setToolTip(`${APP_NAME} — ${settings.liveCheckingEnabled ? 'live checking on' : 'live checking paused'}`)
+  tray.setToolTip(`${APP_NAME} — ${settings.liveCheckingEnabled ? 'live checking on' : 'live checking paused'}${updateNotice ? ` — ${updateNotice}` : ''}`)
 }
 
 function setLiveChecking(enabled: boolean) {
@@ -1471,6 +1484,7 @@ function setupIpc() {
   ipcMain.handle('update:get-state', () => updates.getState())
   ipcMain.handle('update:check', () => updates.check())
   ipcMain.handle('update:download', () => updates.download())
+  ipcMain.handle('update:cancel', () => updates.cancel())
   ipcMain.handle('update:install', () => updates.install())
   ipcMain.handle('settings:update', (_event, patch: SettingsPatch) => handleUpdateSettings(patch))
 

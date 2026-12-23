@@ -193,6 +193,15 @@ export function SettingsTab({ state, notify, onState, onOpenTour }: Props) {
     }
   }
 
+  async function cancelUpdate() {
+    try {
+      const next = await window.pencraft.updates.cancel()
+      setUpdateState(next)
+    } catch (error) {
+      notify(error instanceof Error ? error.message : 'Could not cancel the download.', 'error')
+    }
+  }
+
   async function openExtensionFolder() {
     try {
       const res = await window.pencraft.openExtensionFolder()
@@ -722,12 +731,17 @@ export function SettingsTab({ state, notify, onState, onOpenTour }: Props) {
           <div className="ai-actions">
             {updateStatus === 'ready' && updateState?.canInstall ? (
               <button type="button" className="btn btn-primary btn-sm" disabled={updateBusy} onClick={() => void runUpdate('install')}>
-                <RefreshCw /> Install and restart
+                <RefreshCw /> Install update
               </button>
             ) : null}
             {updateStatus === 'available' ? (
               <button type="button" className="btn btn-primary btn-sm" disabled={updateBusy} onClick={() => void runUpdate('download')}>
                 <Download /> Download update
+              </button>
+            ) : null}
+            {updateStatus === 'downloading' ? (
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => void cancelUpdate()}>
+                Cancel download
               </button>
             ) : null}
             {updateStatus !== 'downloading' && updateStatus !== 'installing' && !(updateStatus === 'ready' && updateState?.canInstall) ? (

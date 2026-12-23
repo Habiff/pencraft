@@ -65,6 +65,7 @@ export interface PencraftApi {
     onState(callback: (state: UpdateState) => void): () => void
     check(): Promise<UpdateState>
     download(): Promise<UpdateState>
+    cancel(): Promise<UpdateState>
     install(): Promise<UpdateState>
   }
   checkText(input: { text: string; language?: string; allowAi: boolean }): Promise<CheckRunResult>

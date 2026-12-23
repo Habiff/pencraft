@@ -48,6 +48,7 @@ const api: PencraftApi = {
     onState: (callback: (state: UpdateState) => void) => subscribe('update:state', callback),
     check: () => ipcRenderer.invoke('update:check') as Promise<UpdateState>,
     download: () => ipcRenderer.invoke('update:download') as Promise<UpdateState>,
+    cancel: () => ipcRenderer.invoke('update:cancel') as Promise<UpdateState>,
     install: () => ipcRenderer.invoke('update:install') as Promise<UpdateState>,
   },
   checkText: (input) => ipcRenderer.invoke('check:run', input),
