@@ -148,7 +148,7 @@ npm run dev                  # Vite dev server with the Cloudflare plugin
 npm run build                # static site build (dist/client) and worker bundle
 ```
 
-The site's download button points at the latest GitHub release of `Pencraft-Setup.exe`. Demo videos, posters and their metadata live in `public/videos/`; the narration script, voice generator and renderer live in `scripts/videos/` (`scenes.json`, `narrate.py` and the renderer script). Narration is an optional step that needs `edge-tts` and network access; the rendered MP4s are committed.
+The site's download button points at the latest GitHub release of `Pencraft-Setup.exe`. Demo videos, posters and their metadata live in `public/videos/`; the narration script, voice generator and renderer live in `scripts/videos/` (`scenes.json`, `narrate.py` and `render.cjs`). Narration is an optional step that needs `edge-tts` and network access; the rendered MP4s are committed.
 
 ## Repository layout
 
