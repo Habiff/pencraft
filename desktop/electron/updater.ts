@@ -246,6 +246,22 @@ export class UpdateManager {
     }
   }
 
+  /** GitHub can serve a new asset a moment after the API lists it; retry once on a transient error. */
+  private async fetchFile(url: string, signal: AbortSignal): Promise<Response> {
+    const headers = { 'User-Agent': `Pencraft/${this.deps.currentVersion}` }
+    for (let attempt = 0; ; attempt += 1) {
+      let response: Response | null = null
+      try {
+        response = await fetch(url, { headers, signal, redirect: 'follow' })
+      } catch (error) {
+        if (signal.aborted || attempt >= 2) throw error
+      }
+      const retryable = response ? response.status === 429 || response.status === 404 || response.status >= 500 : true
+      if (response && (response.ok || attempt >= 2 || !retryable)) return response
+      await new Promise((resolve) => setTimeout(resolve, 700 * (attempt + 1)))
+    }
+  }
+
   /** Download the installer and verify its published SHA-256. */
   async download(): Promise<UpdateState> {
     if (this.state.status === 'downloading' || this.state.status === 'installing' || this.state.status === 'checking') return this.getState()
@@ -278,20 +294,13 @@ export class UpdateManager {
     this.set({ status: 'downloading', error: '', message: `Downloading version ${version}...`, progress: 0, downloadedMB: 0, totalMB: this.state.assetSize ? mb(this.state.assetSize) : null, canInstall: false })
     let fd: number | null = null
     try {
-      const checksumResponse = await fetch(this.checksumUrl, {
-        headers: { 'User-Agent': `Pencraft/${this.deps.currentVersion}` },
-        signal: controller.signal,
-      })
+      const checksumResponse = await this.fetchFile(this.checksumUrl, controller.signal)
       if (!checksumResponse.ok) throw new Error('Could not read the update checksum. Try again later.')
       const checksumText = await checksumResponse.text()
       const expected = /^([a-f0-9]{64})\b/i.exec(checksumText.trim())?.[1]?.toLowerCase() ?? ''
       if (!expected) throw new Error('The update checksum file is not valid, so the update was stopped.')
 
-      const response = await fetch(this.assetUrl, {
-        headers: { 'User-Agent': `Pencraft/${this.deps.currentVersion}` },
-        signal: controller.signal,
-        redirect: 'follow',
-      })
+      const response = await this.fetchFile(this.assetUrl, controller.signal)
       if (!response.ok || !response.body) throw new Error(`The download failed (GitHub replied ${response.status}). Try again later.`)
       const declared = Number(response.headers.get('content-length') ?? '0')
       const total = Number.isFinite(declared) && declared > 0 ? declared : this.state.assetSize
