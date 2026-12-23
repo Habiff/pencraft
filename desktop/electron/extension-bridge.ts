@@ -113,6 +113,15 @@ export class ExtensionBridge {
     return this.isChromiumProcess(processName) && this.isRecentlyActive(10_000)
   }
 
+  /** Close the active extension connection, for example after the token changes. */
+  disconnectClients(): void {
+    const client = this.client
+    if (!client) return
+    try { client.socket.write(encodeFrame(0x8, Buffer.alloc(0))) } catch { /* ignore */ }
+    try { client.socket.destroy() } catch { /* ignore */ }
+    this.dropClient(client)
+  }
+
   async start(): Promise<void> {
     if (this.server) return
     for (let port = BASE_PORT; port < BASE_PORT + 12; port++) {

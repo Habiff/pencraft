@@ -15,6 +15,18 @@ export interface LlmEndpoint {
   model: string
   apiKey?: string
   label: string
+  provider?: string
+}
+
+/** Anthropic's API is not OpenAI-compatible: it uses x-api-key and /messages. */
+export function isAnthropicEndpoint(baseUrl: string, provider?: string): boolean {
+  if (provider === 'anthropic') return true
+  try {
+    const host = new URL(baseUrl).hostname.toLowerCase()
+    return host === 'anthropic.com' || host.endsWith('.anthropic.com')
+  } catch {
+    return false
+  }
 }
 
 export function normalizeBaseUrl(raw: string): string {
@@ -35,6 +47,13 @@ function headers(apiKey?: string): Record<string, string> {
   const out: Record<string, string> = { 'Content-Type': 'application/json' }
   const key = (apiKey ?? '').trim()
   if (key) out.Authorization = `Bearer ${key}`
+  return out
+}
+
+function anthropicHeaders(apiKey?: string): Record<string, string> {
+  const out: Record<string, string> = { 'Content-Type': 'application/json', 'anthropic-version': '2023-06-01' }
+  const key = (apiKey ?? '').trim()
+  if (key) out['x-api-key'] = key
   return out
 }
 
@@ -62,6 +81,7 @@ function connectionError(error: unknown, baseUrl: string): Error {
 export async function testConnection(
   rawBaseUrl: string,
   apiKey?: string,
+  provider?: string,
 ): Promise<{ models: string[] }> {
   const base = normalizeBaseUrl(rawBaseUrl)
   if (!base) throw new Error('Add a base URL first.')
@@ -69,8 +89,9 @@ export async function testConnection(
   const timeout = setTimeout(() => controller.abort(), 7000)
   try {
     let response: Response
+    const authHeaders = isAnthropicEndpoint(base, provider) ? anthropicHeaders(apiKey) : headers(apiKey)
     try {
-      response = await fetch(`${base}/models`, { method: 'GET', headers: headers(apiKey), signal: controller.signal })
+      response = await fetch(`${base}/models`, { method: 'GET', headers: authHeaders, signal: controller.signal })
     } catch (error) {
       throw connectionError(error, base)
     }
@@ -103,6 +124,19 @@ function cleanModelText(raw: string): string {
   text = text.replace(/^```[a-zA-Z0-9_-]*\s*\n?/, '').replace(/\n?```\s*$/, '')
   text = text.replace(/^(?:corrected text|corrected version|proofread text|output|result)\s*:\s*/i, '')
   return text.trim()
+}
+
+function extractAnthropicContent(json: unknown): string {
+  const record = json && typeof json === 'object' ? (json as Record<string, unknown>) : null
+  const blocks = record?.content
+  if (!Array.isArray(blocks)) return ''
+  return blocks
+    .map((block) => {
+      if (!block || typeof block !== 'object') return ''
+      const item = block as { type?: unknown; text?: unknown }
+      return item.type === 'text' && typeof item.text === 'string' ? item.text : ''
+    })
+    .join('')
 }
 
 function extractContent(json: unknown): string {
@@ -162,23 +196,34 @@ async function requestCorrection(text: string, endpoint: LlmEndpoint, externalSi
   }
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
   const maxTokens = Math.min(1100, Math.max(256, Math.ceil(text.length / 2.2) + 96))
+  const anthropic = isAnthropicEndpoint(base, endpoint.provider)
   try {
     let response: Response
     try {
-      response = await fetch(`${base}/chat/completions`, {
+      response = await fetch(anthropic ? `${base}/messages` : `${base}/chat/completions`, {
         method: 'POST',
-        headers: headers(endpoint.apiKey),
+        headers: anthropic ? anthropicHeaders(endpoint.apiKey) : headers(endpoint.apiKey),
         signal: controller.signal,
-        body: JSON.stringify({
-          model: endpoint.model.trim(),
-          messages: [
-            { role: 'system', content: SYSTEM_PROMPT },
-            { role: 'user', content: text },
-          ],
-          temperature: 0,
-          max_tokens: maxTokens,
-          stream: false,
-        }),
+        body: JSON.stringify(
+          anthropic
+            ? {
+                model: endpoint.model.trim(),
+                max_tokens: maxTokens,
+                temperature: 0,
+                system: SYSTEM_PROMPT,
+                messages: [{ role: 'user', content: text }],
+              }
+            : {
+                model: endpoint.model.trim(),
+                messages: [
+                  { role: 'system', content: SYSTEM_PROMPT },
+                  { role: 'user', content: text },
+                ],
+                temperature: 0,
+                max_tokens: maxTokens,
+                stream: false,
+              },
+        ),
       })
     } catch (error) {
       throw connectionError(error, base)
@@ -190,7 +235,7 @@ async function requestCorrection(text: string, endpoint: LlmEndpoint, externalSi
     const json = (await response.json().catch(() => null)) as unknown
     const errorMessage = (json as { error?: { message?: string } } | null)?.error?.message
     if (typeof errorMessage === 'string' && errorMessage.trim()) throw new Error(errorMessage.trim().slice(0, 200))
-    const content = extractContent(json)
+    const content = anthropic ? extractAnthropicContent(json) : extractContent(json)
     if (!content.trim()) throw new Error('The model returned an empty answer. Check the model name and try again.')
     return cleanModelText(content)
   } catch (error) {

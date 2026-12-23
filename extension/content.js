@@ -52,13 +52,13 @@
     .ul { position: fixed; height: 3px; border-radius: 3px; opacity: .92; pointer-events: none; box-shadow: 0 1px 0 rgba(255,255,255,.55); transition: height .1s ease, opacity .1s ease; }
     .ul.active { height: 4px; opacity: 1; }
     .ul.Spelling { background: #e04646; }
-    .ul.Grammar { background: #d97706; }
+    .ul.Grammar { background: #e05a2b; }
     .ul.Clarity { background: #2563eb; }
     .ul.Style, .ul.Tone { background: #7c3aed; }
     .pill { position: fixed; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid rgba(17,20,19,.2); background: #fff; color: #111413; display: grid; place-items: center; pointer-events: auto; cursor: pointer; padding: 0; margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; font-size: 13px; font-weight: 800; line-height: 1; box-shadow: 0 2px 8px rgba(17,20,19,.2); transition: transform .12s ease; }
     .pill:hover { transform: scale(1.06); }
     .pill.has { border-color: #e04646; color: #9f1c1c; }
-    .pill.grammar { border-color: #d97706; color: #92400e; }
+    .pill.grammar { border-color: #e05a2b; color: #9a3a1d; }
     .pill.other { border-color: #2563eb; color: #1e40af; }
     .pill.clean { border-color: #17694f; color: #17694f; }
     .pill.checking { color: #17694f; }

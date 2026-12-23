@@ -73,7 +73,6 @@ import { LiveSession } from './live-session'
 import { ExtensionBridge } from './extension-bridge'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
-const isDev = !app.isPackaged
 const APP_ID = 'com.pencraft.desktop'
 const APP_NAME = 'Pencraft'
 const FALLBACK_ACCELERATOR = 'CommandOrControl+Shift+Space'
@@ -1562,6 +1561,8 @@ function setupIpc() {
   })
   ipcMain.handle('extension:regenerate-token', () => {
     store.regenerateExtensionToken()
+    // The old token must stop working right away, so drop the live socket too.
+    bridge?.disconnectClients()
     broadcastState()
     return { state: getAppState() }
   })

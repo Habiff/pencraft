@@ -248,12 +248,19 @@ function pickModel(provider: string, models: string[], prefer?: string[]): strin
   return usable[0]
 }
 
-async function probeModels(endpoint: string, apiKey: string | undefined, timeoutMs: number): Promise<string[]> {
+async function probeModels(endpoint: string, apiKey: string | undefined, timeoutMs: number, provider?: string): Promise<string[]> {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
   try {
     const headers: Record<string, string> = {}
-    if (apiKey) headers.Authorization = `Bearer ${apiKey}`
+    if (apiKey) {
+      if (provider === 'anthropic') {
+        headers['x-api-key'] = apiKey
+        headers['anthropic-version'] = '2023-06-01'
+      } else {
+        headers.Authorization = `Bearer ${apiKey}`
+      }
+    }
     const response = await fetch(`${endpoint.replace(/\/+$/, '')}/models`, { headers, signal: controller.signal })
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
     const json = (await response.json()) as { data?: Array<{ id?: unknown }> }
@@ -387,7 +394,7 @@ export async function detectAiConnectors(): Promise<AiDetectionResult> {
       envKeys.add(envName)
       const apiKey = (process.env[envName] ?? '').trim()
       try {
-        const rawModels = await probeModels(provider.base, apiKey, 4000)
+        const rawModels = await probeModels(provider.base, apiKey, 4000, provider.provider)
         const models = [...new Set(rawModels.map((id) => normalizeModelId(provider.provider, id, provider.stripPrefix)))]
         const model = pickModel(provider.provider, models, provider.prefer)
         return { provider, envName, apiKey, models, model, verified: true }
@@ -427,9 +434,3 @@ export function getCachedConnector(id: string): CachedConnector | undefined {
   return lastConnectors.get(id)
 }
 
-export function connectorCounts(result: AiDetectionResult): { local: number; keys: number } {
-  return {
-    local: result.connectors.filter((item) => item.kind === 'local').length,
-    keys: result.connectors.filter((item) => item.kind === 'key').length,
-  }
-}

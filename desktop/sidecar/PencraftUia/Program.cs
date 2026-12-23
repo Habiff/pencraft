@@ -1113,7 +1113,15 @@ internal static class Program
                             EmitTextChanged(act);
                             return OkResult("textpattern", after);
                         }
-                        // Fall through to the ValuePattern fallback below.
+                        // If the keys changed the text in an unexpected way, stop here.
+                        // Never run the ValuePattern fallback on top of a changed document.
+                        if (after != current)
+                        {
+                            act.Text = after;
+                            EmitTextChanged(act);
+                            return ErrorResult("verify_failed", "The text changed in an unexpected way. Pencraft will check it again.");
+                        }
+                        // The control ignored the keys and the text is unchanged; try the ValuePattern fallback below.
                     }
                     catch (Exception tpEx)
                     {

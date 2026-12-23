@@ -28,13 +28,6 @@ function mb(bytes: number): number {
   return Math.round((bytes / 1024 / 1024) * 10) / 10
 }
 
-async function sha256File(path: string): Promise<string> {
-  const hash = createHash('sha256')
-  const data = readFileSync(path)
-  hash.update(data)
-  return hash.digest('hex')
-}
-
 async function fetchText(url: string): Promise<string> {
   const response = await fetch(url, { signal: AbortSignal.timeout(20_000), redirect: 'follow' })
   if (!response.ok) throw new Error(`HTTP ${response.status}`)
