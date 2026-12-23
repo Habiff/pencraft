@@ -17,7 +17,7 @@ import {
 import { useEffect, useState } from 'react'
 
 import { formatAccelerator, isOverlayReservedAccelerator, keyFromCode } from '../../shared/accelerator'
-import type { AppState, SettingsPatch } from '../../shared/types'
+import type { AppState, SettingsPatch, UpdateState } from '../../shared/types'
 import { Keys } from './ui'
 
 interface Props {
@@ -41,7 +41,24 @@ export function SettingsTab({ state, notify, onState, onOpenTour }: Props) {
   const [newPaused, setNewPaused] = useState('')
   const [newWord, setNewWord] = useState('')
   const [tokenVisible, setTokenVisible] = useState(false)
+  const [updateState, setUpdateState] = useState<UpdateState | null>(null)
+  const [updateBusy, setUpdateBusy] = useState(false)
   const settings = state.settings
+
+  useEffect(() => {
+    let alive = true
+    void window.pencraft.updates
+      .getState()
+      .then((next) => {
+        if (alive) setUpdateState(next)
+      })
+      .catch(() => undefined)
+    const off = window.pencraft.updates.onState((next) => setUpdateState(next))
+    return () => {
+      alive = false
+      off()
+    }
+  }, [])
 
   async function update(patch: SettingsPatch, okMessage?: string): Promise<boolean> {
     try {
@@ -155,6 +172,52 @@ export function SettingsTab({ state, notify, onState, onOpenTour }: Props) {
       notify(error instanceof Error ? error.message : 'Could not change the token.', 'error')
     }
   }
+
+  async function runUpdate(action: 'check' | 'download' | 'install') {
+    try {
+      setUpdateBusy(true)
+      const next =
+        action === 'check'
+          ? await window.pencraft.updates.check()
+          : action === 'download'
+            ? await window.pencraft.updates.download()
+            : await window.pencraft.updates.install()
+      setUpdateState(next)
+      if (next.error) notify(next.error, 'error')
+      else if (action === 'check' && next.status === 'up-to-date') notify(next.message || 'You have the newest version.')
+      else if (action === 'download' && next.status === 'ready') notify('Update downloaded and verified.')
+    } catch (error) {
+      notify(error instanceof Error ? error.message : 'The update step did not finish.', 'error')
+    } finally {
+      setUpdateBusy(false)
+    }
+  }
+
+  async function openExtensionFolder() {
+    try {
+      const res = await window.pencraft.openExtensionFolder()
+      if (!res.ok) notify(res.error || 'Could not open the extension folder.', 'error')
+    } catch (error) {
+      notify(error instanceof Error ? error.message : 'Could not open the extension folder.', 'error')
+    }
+  }
+
+  const updateStatus = updateState?.status ?? 'idle'
+  const updatePill =
+    updateStatus === 'available' || updateStatus === 'ready'
+      ? { label: updateStatus === 'ready' ? 'Ready to install' : 'Update available', cls: 'accent', dot: 'green' }
+      : updateStatus === 'checking' || updateStatus === 'downloading' || updateStatus === 'installing'
+        ? {
+            label: updateStatus === 'checking' ? 'Checking' : updateStatus === 'downloading' ? 'Downloading' : 'Installing',
+            cls: 'accent',
+            dot: 'pulse',
+          }
+        : updateStatus === 'up-to-date'
+          ? { label: 'Up to date', cls: 'accent', dot: 'green' }
+          : updateStatus === 'error'
+            ? { label: 'Check failed', cls: 'warn', dot: 'red' }
+            : { label: 'Not checked', cls: '', dot: 'grey' }
+  const updateProgress = updateState?.progress != null ? Math.round(updateState.progress * 100) : null
 
   const shownToken = tokenVisible ? state.extension.token : `${state.extension.token.slice(0, 6)}${'•'.repeat(22)}`
 
@@ -356,8 +419,8 @@ export function SettingsTab({ state, notify, onState, onOpenTour }: Props) {
             Keep Pencraft running. The local bridge listens only on this PC ({state.extension.running ? `port ${state.extension.port}` : 'not started yet'}).
           </li>
           <li>
-            Install the extension from the release page (or load the <code>extension</code> folder in Chrome/Edge with Developer mode →
-            Load unpacked).
+            Download the extension zip from the release page and unzip it, or open the bundled <code>extension</code> folder with
+            the button below. Then in Chrome or Edge open the extensions page, turn on Developer mode and choose Load unpacked.
           </li>
           <li>Open the extension popup and paste the token below. It stays on this PC.</li>
           <li>Type in Gmail, Docs, Notion or any web text box. Underlines, the badge and one-click fixes appear there.</li>
@@ -385,9 +448,18 @@ export function SettingsTab({ state, notify, onState, onOpenTour }: Props) {
             <button
               type="button"
               className="btn btn-secondary btn-sm"
-              onClick={() => void window.pencraft.openExternal('https://github.com/vyva360-byte/pencraft/releases/latest')}
+              onClick={() => void openExtensionFolder()}
             >
-              <Download /> Get the extension
+              <FolderOpen /> Open extension folder
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() =>
+                void window.pencraft.openExternal('https://github.com/vyva360-byte/pencraft/releases/latest/download/Pencraft-Extension.zip')
+              }
+            >
+              <Download /> Download extension (.zip)
             </button>
             <span className="test-meta">A new token disconnects the extension until you paste it again.</span>
           </div>
@@ -587,6 +659,95 @@ export function SettingsTab({ state, notify, onState, onOpenTour }: Props) {
               <FolderOpen /> Open data folder
             </button>
             <span className="test-meta">Settings, downloaded language packs and recent fix history live here.</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="card card-pad">
+        <div className="card-head" style={{ marginBottom: 8 }}>
+          <div className="card-head-title">
+            <span className="ic">
+              <RefreshCw aria-hidden />
+            </span>
+            <div>
+              <h3>Software updates</h3>
+              <p>Built-in updater: checks GitHub Releases, downloads the official installer and verifies its SHA-256 before install.</p>
+            </div>
+          </div>
+          <span className={`pill ${updatePill.cls}`}>
+            <span className={`dot ${updatePill.dot}`} />
+            {updatePill.label}
+          </span>
+        </div>
+
+        <div className="stack-sm">
+          {updateStatus === 'downloading' || updateStatus === 'ready' ? (
+            <div>
+              <div className="progress-bar" role="progressbar" aria-label="Update download" aria-valuemin={0} aria-valuemax={100} aria-valuenow={updateProgress ?? undefined}>
+                <i style={{ width: `${updateProgress ?? 0}%` }} />
+              </div>
+              <div className="test-meta" style={{ marginTop: 6 }}>
+                {updateState?.downloadedMB != null
+                  ? `${updateState.downloadedMB} MB${updateState.totalMB ? ` of ${updateState.totalMB} MB` : ''}${updateProgress != null ? ` · ${updateProgress}%` : ''}`
+                  : 'Preparing download...'}
+              </div>
+            </div>
+          ) : null}
+
+          {updateState?.error ? (
+            <div className="status-line err" role="alert">
+              <AlertTriangle aria-hidden />
+              <span>{updateState.error}</span>
+            </div>
+          ) : updateState?.message ? (
+            <div className="status-line ok" aria-live="polite">
+              <CheckCircle2 aria-hidden />
+              <span>{updateState.message}</span>
+            </div>
+          ) : (
+            <p className="test-meta" style={{ margin: 0 }}>
+              Check GitHub Releases for a newer version. Pencraft {state.version} is installed. Updates come only from github.com/vyva360-byte/pencraft and are checked against their published SHA-256.
+            </p>
+          )}
+
+          {updateState?.notes && (updateStatus === 'available' || updateStatus === 'ready') ? (
+            <details>
+              <summary style={{ cursor: 'pointer', fontSize: 12.5, color: 'var(--muted)' }}>What is new in {updateState.latestVersion}</summary>
+              <div className="test-meta" style={{ whiteSpace: 'pre-wrap', marginTop: 8 }}>
+                {updateState.notes}
+              </div>
+            </details>
+          ) : null}
+
+          <div className="ai-actions">
+            {updateStatus === 'ready' && updateState?.canInstall ? (
+              <button type="button" className="btn btn-primary btn-sm" disabled={updateBusy} onClick={() => void runUpdate('install')}>
+                <RefreshCw /> Install and restart
+              </button>
+            ) : null}
+            {updateStatus === 'available' ? (
+              <button type="button" className="btn btn-primary btn-sm" disabled={updateBusy} onClick={() => void runUpdate('download')}>
+                <Download /> Download update
+              </button>
+            ) : null}
+            {updateStatus !== 'downloading' && updateStatus !== 'installing' && !(updateStatus === 'ready' && updateState?.canInstall) ? (
+              updateStatus !== 'available' ? (
+                <button type="button" className="btn btn-secondary btn-sm" disabled={updateBusy || updateStatus === 'checking'} onClick={() => void runUpdate('check')}>
+                  <RefreshCw /> {updateStatus === 'checking' ? 'Checking...' : 'Check for updates'}
+                </button>
+              ) : null
+            ) : null}
+            {updateState?.releaseUrl && (updateStatus === 'available' || updateStatus === 'ready' || updateStatus === 'error') ? (
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => void window.pencraft.openExternal(updateState.releaseUrl)}>
+                <ExternalLink /> Release page
+              </button>
+            ) : null}
+            {updateState?.checkedAt && updateStatus !== 'checking' ? (
+              <span className="test-meta">
+                Last checked {new Date(updateState.checkedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                {updateState.latestVersion ? ` · newest release ${updateState.latestVersion}` : ''}
+              </span>
+            ) : null}
           </div>
         </div>
       </section>

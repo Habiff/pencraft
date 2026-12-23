@@ -48,6 +48,7 @@ import type {
   OverlayState,
   Settings,
   SettingsPatch,
+  UpdateState,
 } from '../shared/types'
 import { BuiltinChecker, type CheckOptions } from './engine/checker'
 import { CATALOG_BY_ID, DEFAULT_ENABLED_LANGUAGES, languageName } from './engine/catalog'
@@ -71,6 +72,7 @@ import { WindowsHelper, type HelperResult } from './helper'
 import { UiaClient } from './uia'
 import { LiveSession } from './live-session'
 import { ExtensionBridge } from './extension-bridge'
+import { UpdateManager } from './updater'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const APP_ID = 'com.pencraft.desktop'
@@ -122,6 +124,7 @@ let installer: LightAiInstaller
 let uia: UiaClient
 let live: LiveSession
 let bridge: ExtensionBridge
+let updates: UpdateManager
 let dashboardWin: BrowserWindow | null = null
 let overlayWin: BrowserWindow | null = null
 let overlayLoad: Promise<void> | null = null
@@ -217,6 +220,12 @@ function broadcastState() {
   const state = getAppState()
   for (const win of [dashboardWin, overlayWin]) {
     if (win && !win.isDestroyed()) win.webContents.send('app:state', state)
+  }
+}
+
+function broadcastUpdateState(state: UpdateState) {
+  for (const win of [dashboardWin, overlayWin]) {
+    if (win && !win.isDestroyed()) win.webContents.send('update:state', state)
   }
 }
 
@@ -490,6 +499,20 @@ async function initServices(): Promise<void> {
     }
   }
   void bridge.start().catch(() => undefined)
+  updates = new UpdateManager({
+    currentVersion: app.getVersion(),
+    appIsPackaged: app.isPackaged,
+    platform: process.platform,
+    downloadDir: app.getPath('temp'),
+    onState: (state) => broadcastUpdateState(state),
+    quit: () => app.quit(),
+  })
+  if (app.isPackaged) {
+    // Quiet check soon after launch; a failure stays hidden until the user asks.
+    setTimeout(() => {
+      if (!isQuitting) void updates.check({ silent: true }).catch(() => undefined)
+    }, 6000)
+  }
   uia.configure({ ownPids: [process.pid], ignoredProcesses: [app.isPackaged ? 'pencraft.exe' : 'electron.exe'] })
   void uia
     .start()
@@ -1439,6 +1462,16 @@ function setupIpc() {
     if (typeof url === 'string') openExternalSafe(url)
   })
   ipcMain.handle('app:open-data-folder', () => shell.openPath(app.getPath('userData')))
+  ipcMain.handle('extension:open-folder', async () => {
+    const dir = app.isPackaged ? join(process.resourcesPath, 'extension') : join(__dirname, '../../extension')
+    if (!existsSync(dir)) return { ok: false, error: 'The extension folder was not found.' }
+    const error = await shell.openPath(dir)
+    return error ? { ok: false, error } : { ok: true }
+  })
+  ipcMain.handle('update:get-state', () => updates.getState())
+  ipcMain.handle('update:check', () => updates.check())
+  ipcMain.handle('update:download', () => updates.download())
+  ipcMain.handle('update:install', () => updates.install())
   ipcMain.handle('settings:update', (_event, patch: SettingsPatch) => handleUpdateSettings(patch))
 
   ipcMain.handle('languages:list', () => listLanguages())
@@ -1732,6 +1765,7 @@ if (!gotLock) {
     clearSessionTimer(overlaySession)
     live?.dispose()
     bridge?.stop()
+    updates?.dispose()
     installer?.cancel()
     uia?.dispose()
     light?.shutdown()

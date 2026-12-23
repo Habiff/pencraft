@@ -160,6 +160,28 @@ export interface ExtensionInfo {
   browserUrl: string | null
 }
 
+export type UpdateStatus = 'idle' | 'checking' | 'up-to-date' | 'available' | 'downloading' | 'ready' | 'installing' | 'error'
+
+/** State of the built-in updater that reads GitHub Releases. */
+export interface UpdateState {
+  currentVersion: string
+  canInstall: boolean
+  status: UpdateStatus
+  latestVersion: string
+  releaseName: string
+  notes: string
+  releaseUrl: string
+  assetName: string
+  assetSize: number
+  publishedAt: string
+  progress: number | null
+  downloadedMB: number | null
+  totalMB: number | null
+  message: string
+  error: string
+  checkedAt: number | null
+}
+
 export interface AppState {
   version: string
   platform: string

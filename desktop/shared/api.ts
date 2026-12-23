@@ -14,6 +14,7 @@ import type {
   OverlayApplyResult,
   OverlayState,
   SettingsPatch,
+  UpdateState,
 } from './types'
 
 export interface CheckRunResult {
@@ -58,6 +59,14 @@ export interface PencraftApi {
   saveCustom(config: CustomConfigRequest): Promise<{ ok: boolean; error?: string; state?: AppState }>
   clearCustomKey(): Promise<{ state: AppState }>
   regenerateExtensionToken(): Promise<{ state: AppState }>
+  openExtensionFolder(): Promise<{ ok: boolean; error?: string }>
+  updates: {
+    getState(): Promise<UpdateState>
+    onState(callback: (state: UpdateState) => void): () => void
+    check(): Promise<UpdateState>
+    download(): Promise<UpdateState>
+    install(): Promise<UpdateState>
+  }
   checkText(input: { text: string; language?: string; allowAi: boolean }): Promise<CheckRunResult>
   openExternal(url: string): Promise<void>
   openDataFolder(): Promise<void>

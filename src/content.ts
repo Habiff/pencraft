@@ -9,6 +9,7 @@ export const site = {
   commercialLicenseUrl: 'https://github.com/vyva360-byte/pencraft/blob/main/COMMERCIAL-LICENSE.md',
   noticesUrl: 'https://github.com/vyva360-byte/pencraft/blob/main/THIRD_PARTY_NOTICES.md',
   extensionUrl: 'https://github.com/vyva360-byte/pencraft/tree/main/extension',
+  extensionDownloadUrl: 'https://github.com/vyva360-byte/pencraft/releases/latest/download/Pencraft-Extension.zip',
   installerName: 'Pencraft-Setup.exe',
 } as const
 
@@ -71,7 +72,7 @@ export const installSteps: Step[] = [
   },
   {
     title: 'Find Pencraft in the tray',
-    body: 'Closing the dashboard keeps Pencraft running in the system tray, so live checking stays on. Right-click the tray icon to pause all checking or pause for the app in front of you.',
+    body: 'Closing the dashboard keeps Pencraft running in the system tray, so live checking stays on. Right-click the tray icon to pause all checking or pause for the app in front of you. New versions arrive through the built-in updater in Settings → Software updates.',
     hint: 'The tray menu also opens the dashboard and quits the app.',
   },
 ]
@@ -179,5 +180,15 @@ export const faqs: FaqItem[] = [
     question: 'How do I uninstall Pencraft?',
     answer:
       'Open Windows Settings → Apps → Installed apps, find Pencraft and choose Uninstall. To remove settings, your dictionary and any downloaded Light AI files too, delete the %APPDATA%\\Pencraft folder.',
+  },
+  {
+    question: 'Does Pencraft update itself?',
+    answer:
+      'Yes. Open Settings → Software updates and choose Check for updates. Pencraft checks GitHub Releases, downloads the official installer, checks it against the SHA-256 published with the release, then starts the installer and restarts on the new version. A quiet check also runs after the app starts. You can also download a new installer from the release page at any time.',
+  },
+  {
+    question: 'Where do I get the browser extension?',
+    answer:
+      'The extension is included in the installed app under resources\\extension. You can also download Pencraft-Extension.zip from the latest GitHub release and unzip it. Then open chrome://extensions or edge://extensions, turn on Developer mode, choose Load unpacked, pick the pencraft-extension folder, and paste your local bridge token from Pencraft Settings.',
   },
 ]

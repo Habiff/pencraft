@@ -1,11 +1,20 @@
 # Pencraft
 
+<p>
+  <a href="https://github.com/vyva360-byte/pencraft/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/vyva360-byte/pencraft?style=flat-square&label=release"></a>
+  <a href="#install"><img alt="Platform: Windows 10 and 11" src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-17694f?style=flat-square"></a>
+  <a href="LICENSE"><img alt="License: PolyForm Noncommercial 1.0.0" src="https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-111413?style=flat-square"></a>
+  <a href="https://github.com/vyva360-byte/pencraft/releases"><img alt="GitHub downloads" src="https://img.shields.io/github/downloads/vyva360-byte/pencraft/total?style=flat-square"></a>
+</p>
+
+<img src="docs/assets/banner.png" alt="Pencraft: write your best, everywhere you type. Fixes under your words as you type; hover to review, click to accept." width="100%">
+
 **Pencraft** is a real-time writing assistant for Windows 10 and 11. Type normally in Notepad, Word, Outlook, Teams or any other Windows app: Pencraft underlines mistakes as you write, shows how many fixes are waiting in a small pill, and lets you accept a fix in place with one click. No selection, no keyboard shortcut and no clipboard needed.
 
 - **Download:** [Pencraft-Setup.exe](https://github.com/vyva360-byte/pencraft/releases/latest/download/Pencraft-Setup.exe)
+- **Browser extension:** [Pencraft-Extension.zip](https://github.com/vyva360-byte/pencraft/releases/latest/download/Pencraft-Extension.zip) (also included in the app under `resources\extension`)
 - **Releases:** https://github.com/vyva360-byte/pencraft/releases
 - **Source:** https://github.com/vyva360-byte/pencraft
-- **Website:** the static site and demo video library in this repository (`src/`, `public/`)
 - **License:** PolyForm Noncommercial 1.0.0 — public source, free for non-commercial use, with a commercial license for business use. See [`LICENSE`](LICENSE) and [`COMMERCIAL-LICENSE.md`](COMMERCIAL-LICENSE.md).
 
 > The Windows installer is not code-signed yet. Windows SmartScreen may warn you the first time. Choose **More info → Run anyway**, or build from source. SHA-256 checksums are listed in the release notes.
@@ -18,8 +27,18 @@
 4. **Adds AI only if you want it.** Built-in checks need no internet or account. You can download the small optional **Light AI** (CPU only), or let Pencraft find AI you already have on your PC or in your environment variables.
 5. **Covers the browser too.** A Manifest V3 extension in `extension/` brings underlines, the pill, the fix card and one-click fixes to Gmail, Google Docs, Notion and any web text box in Chromium browsers.
 6. **Stays out of the way.** Pencraft lives in the tray. Pause all live checking or pause only the current app from the tray. A shortcut fallback (`Ctrl + Shift + Space` on selected text) remains available for apps where live checking is off or unsupported.
+7. **Keeps itself up to date.** The built-in updater in **Settings → Software updates** checks GitHub Releases, downloads the official installer, verifies it against the published SHA-256, then starts the installer and restarts the app. A quiet check also runs after launch.
 
 Your text and settings stay on your PC. There is no Pencraft account, no telemetry and no Pencraft server.
+
+## Screenshots
+
+Scenes from the demo videos and light UI mockups below show the live flow. The videos in [`public/videos/`](public/videos/) show it in motion.
+
+| | |
+| --- | --- |
+| ![Live underlines and count pill in Notepad](docs/assets/screenshot-live.jpg) **Live underlines and count pill.** Type in any Windows app. | ![Hover fix card with Accept, Dismiss and Add to dictionary](docs/assets/screenshot-fix-card.jpg) **Hover fix card.** Review a fix without leaving the field. |
+| ![AI model tab with Light AI download and detected connectors](docs/assets/screenshot-ai.jpg) **AI model tab.** Download Light AI, or use AI found on this PC. | ![Browser extension in Gmail with fix card](docs/assets/screenshot-extension.jpg) **Companion browser extension.** The same flow on web pages. |
 
 ## Install
 
@@ -53,8 +72,8 @@ Requirements: Windows 10 or 11, 64-bit.
 
 The desktop app serves a local bridge on `127.0.0.1` (starting at port `47631`) that needs a per-install token.
 
-1. Keep Pencraft running. The installed app includes the extension in `resources\extension` next to `Pencraft.exe`; the same folder is `extension/` in this repository.
-2. In Chrome or Edge, open `chrome://extensions` (or `edge://extensions`), turn on **Developer mode**, click **Load unpacked** and choose the `extension` folder.
+1. Keep Pencraft running. Get the extension in one of two ways: download [Pencraft-Extension.zip](https://github.com/vyva360-byte/pencraft/releases/latest/download/Pencraft-Extension.zip) and unzip it, or use the `extension` folder that ships inside the app under `resources\extension` next to `Pencraft.exe` (**Settings → Browser extension → Open extension folder** opens it for you).
+2. In Chrome or Edge, open `chrome://extensions` (or `edge://extensions`), turn on **Developer mode**, click **Load unpacked** and choose the unzipped `pencraft-extension` folder (or `resources\extension`).
 3. In Pencraft, open **Settings → Browser extension** and click **Copy** for the local bridge token. **New token** revokes the old one.
 4. Click the Pencraft icon in the browser toolbar, paste the token and press **Save & connect**.
 5. Type in Gmail, Google Docs, Notion or any web text box. Hover an underline for the fix card, or click the corner pill to open the list.
@@ -102,6 +121,7 @@ desktop/ (Electron main + React renderer)
 - **Offline engine:** Harper (`harper.js`, WebAssembly) for English grammar and spelling, Hunspell (`hunspell-asm`, WebAssembly) for other languages, plus deterministic clarity, grammar and universal rules. Language detection uses Unicode scripts and stop-word scoring. Built-in checks never leave your PC.
 - **Light AI:** `light-ai-installer.ts` downloads the pinned llama.cpp runtime and Qwen2.5 model with SHA-256 checks and progress; `light-ai.ts` starts and stops `llama-server.exe` on `127.0.0.1` when needed. The model and runtime are not part of the installer.
 - **AI connectors:** `ai-detect.ts` probes the standard local-server ports, reads provider API-key environment variables, and scans installed AI apps. A connector becomes the active AI engine only when you press **Use**. Your own keys are stored with Electron `safeStorage`.
+- **Built-in updater:** `updater.ts` reads the latest public GitHub release, compares versions, downloads `Pencraft-Setup.exe` to a temp folder with progress, checks it against the release's `.sha256` asset, then starts the installer and quits. Downloads are only accepted from GitHub hosts, and a checksum mismatch deletes the file.
 - **Browser extension:** `extension/` uses Manifest V3. `content.js` finds the focused editable field, mirrors its layout for textarea/input or measures ranges for contenteditable, renders underlines, the pill, the fix card and the review panel in a Shadow DOM, and applies fixes with `insertText`. `background.js` keeps one WebSocket to `ws://127.0.0.1:<port>/ws?token=<token>` with a heartbeat and forwards `check`, `check_ai` and `add_dictionary` requests. The desktop app hides its own UIA overlay in Chromium windows while the extension is connected.
 
 ## Uninstall
@@ -125,7 +145,8 @@ npm run fetch:assets         # downloads the 6 core Hunspell packs into resource
 npm run typecheck
 npm run build                # esbuild main/preload + Vite renderer
 npm start                    # runs the built app (Windows)
-npm run dist:win             # builds release/Pencraft-Setup.exe (NSIS, x64, unsigned)
+npm run dist:win             # builds release/Pencraft-Setup.exe (NSIS, x64, unsigned) and release/Pencraft-Extension.zip
+npm run pack:extension       # packs extension/ into release/Pencraft-Extension.zip
 ```
 
 - If your npm blocks lifecycle scripts, run `node node_modules/esbuild/install.js` and `node node_modules/electron/install.js` once.
@@ -160,18 +181,23 @@ The site's download button points at the latest GitHub release of `Pencraft-Setu
 │  │  ├─ live-session.ts     live debounce, AI pass, filters, accept/dismiss/dictionary
 │  │  ├─ uia.ts              sidecar client (NDJSON over stdin/stdout)
 │  │  ├─ extension-bridge.ts local HTTP + WebSocket bridge for the extension
+│  │  ├─ updater.ts          built-in updater: GitHub Releases, SHA-256 check, installer handoff
 │  │  ├─ preload.ts          typed window.pencraft bridge
 │  │  ├─ engine/             checker, Harper, Hunspell, rules, Light AI, AI detection, LLM client, store
 │  │  └─ win-helper.ps1      fallback capture/replace helper for the shortcut overlay
 │  ├─ sidecar/PencraftUia/   C#/.NET 8 UI Automation sidecar (pencraft-uia.exe)
 │  ├─ src/renderer/          dashboard, tour, overlay, underline/pill/card windows, light theme
-│  ├─ scripts/               build-main, build-sidecar, fetch-assets, verify-languages, smoke.ts
+│  ├─ scripts/               build-main, build-sidecar, fetch-assets, pack-extension, verify-languages, smoke.ts
 │  ├─ resources/             generated at build time (not in git): core dictionaries, sidecar, icons
 │  └─ electron-builder.yml   NSIS x64 installer -> Pencraft-Setup.exe
 ├─ extension/                Manifest V3 browser extension (Chrome, Edge, Brave, Arc, Opera)
 ├─ src/                      website (React + Vite + Cloudflare Worker)
 ├─ public/videos/            demo MP4s, posters and videos.json
-├─ scripts/videos/           video narration scenes, voice generator, renderer
+├─ scripts/videos/           video narration scenes, voice generator, renderer, bundled OFL fonts
+├─ docs/assets/              README banner, social preview and screenshots
+├─ .github/                  CI workflow, issue forms and pull request template
+├─ SECURITY.md               how to report a vulnerability privately
+├─ CONTRIBUTING.md           build, test and pull request notes
 ├─ LICENSE                   PolyForm Noncommercial 1.0.0
 ├─ COMMERCIAL-LICENSE.md     commercial licensing for business use
 └─ THIRD_PARTY_NOTICES.md    third-party components, licenses and sources
@@ -186,13 +212,15 @@ Checks run in the Linux build environment used to prepare this release:
 - Desktop TypeScript typecheck and production build (main, preload and the renderer pages, including the underline, pill and card windows).
 - Engine smoke test (`desktop/scripts/smoke.ts`) against a local OpenAI-compatible mock: offline checks in several languages, language detection, spelling, LLM correction and merge/apply.
 - A temporary Node harness exercised the live session with a mocked UI Automation sidecar (debounce, hover, accept, dismiss, personal dictionary, paused apps, AI idle pass, abort on typing, stale AI cleanup, merge), the extension bridge (token rejection, dictionary filtering, coverage heartbeat) and AI connector detection.
+- An updater harness with a mocked GitHub release feed checked version comparison, download progress, SHA-256 verification, bad-checksum rejection, untrusted download host rejection, non-installed app handling, up-to-date detection and offline errors.
+- A Claude-format mock probe checked Anthropic `x-api-key` and `anthropic-version` headers, the `/messages` path and fix extraction.
 - Sidecar build with the .NET 8 SDK produced `desktop/resources/pencraft-uia.exe` (single-file, win-x64).
 
-What was **not** checked: Pencraft was not run on Windows in this environment. Live UI Automation events from real apps (Notepad, Word, Outlook, Teams), overlay focus behaviour, in-place replacement, Ctrl+Z in the target app, clipboard behaviour, tray pause menu, the browser extension in a real browser, the Light AI download/start flow, and installer install/uninstall remain to be tried on a real Windows 10/11 machine. The installer is unsigned.
+What was **not** checked: Pencraft was not run on Windows in this environment. Live UI Automation events from real apps (Notepad, Word, Outlook, Teams), overlay focus behaviour, in-place replacement, Ctrl+Z in the target app, clipboard behaviour, tray pause menu, the browser extension in a real browser, the Light AI download/start flow, the installer handoff from the built-in updater, and installer install/uninstall remain to be tried on a real Windows 10/11 machine. The installer is unsigned.
 
 ## Contributing
 
-Issues and pull requests are welcome at https://github.com/vyva360-byte/pencraft. Keep changes small, run the typechecks and builds, and do not commit secrets, generated assets or the `.wineprefix` folder.
+Issues and pull requests are welcome. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for build and test steps, and [`SECURITY.md`](SECURITY.md) to report a vulnerability privately. Keep changes small, run the typechecks and builds, and do not commit secrets, generated assets or the `.wineprefix` folder.
 
 ## License
 

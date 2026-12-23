@@ -10,6 +10,7 @@ import type {
   LightAiStatus,
   LiveState,
   OverlayState,
+  UpdateState,
 } from '../shared/types'
 
 function subscribe<T>(channel: string, callback: (value: T) => void): () => void {
@@ -41,6 +42,14 @@ const api: PencraftApi = {
   saveCustom: (config) => ipcRenderer.invoke('ai:save-custom', config),
   clearCustomKey: () => ipcRenderer.invoke('ai:clear-custom-key'),
   regenerateExtensionToken: () => ipcRenderer.invoke('extension:regenerate-token'),
+  openExtensionFolder: () => ipcRenderer.invoke('extension:open-folder'),
+  updates: {
+    getState: () => ipcRenderer.invoke('update:get-state') as Promise<UpdateState>,
+    onState: (callback: (state: UpdateState) => void) => subscribe('update:state', callback),
+    check: () => ipcRenderer.invoke('update:check') as Promise<UpdateState>,
+    download: () => ipcRenderer.invoke('update:download') as Promise<UpdateState>,
+    install: () => ipcRenderer.invoke('update:install') as Promise<UpdateState>,
+  },
   checkText: (input) => ipcRenderer.invoke('check:run', input),
   openExternal: (url) => ipcRenderer.invoke('app:open-external', url),
   openDataFolder: () => ipcRenderer.invoke('app:open-data-folder'),

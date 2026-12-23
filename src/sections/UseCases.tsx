@@ -34,24 +34,37 @@ export function UseCases() {
               The same underlines on <span className="serif-accent text-accent">web pages.</span>
             </h3>
             <p className="prose-p mt-2.5 text-[14.5px]">
-              The extension ships with the app. It adds underlines, the count pill and the fix card to text fields on
-              sites like Gmail, Google Docs and online forms in Chrome, Edge, Brave, Arc and Opera.
+              The companion extension ships with the app and as a ready zip on the release page. It adds underlines, the count
+              pill and the fix card to text fields on sites like Gmail, Google Docs and online forms in Chrome, Edge, Brave,
+              Arc and Opera.
             </p>
-            <a
-              href={site.extensionUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-semibold text-accent hover:underline"
-            >
-              Open the extension folder
-              <ExternalIcon className="size-3.5" />
-            </a>
+            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+              <a
+                href={site.extensionDownloadUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-accent hover:underline"
+              >
+                Download extension (.zip)
+                <ExternalIcon className="size-3.5" />
+              </a>
+              <a
+                href={site.extensionUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-muted hover:underline"
+              >
+                View source folder
+                <ExternalIcon className="size-3.5" />
+              </a>
+            </div>
           </div>
           <ol className="space-y-3 rounded-2xl border border-line bg-paper p-4">
             {[
-              'Open chrome://extensions in your browser and turn on Developer mode.',
-              'Choose “Load unpacked” and pick the extension folder included with Pencraft.',
-              'Keep Pencraft running in the tray, then reload your web page and type.',
+              'Open chrome://extensions (or edge://extensions) and turn on Developer mode.',
+              'Download Pencraft-Extension.zip, unzip it, then choose “Load unpacked” and pick the pencraft-extension folder. The same folder ships inside Pencraft under resources\\extension.',
+              'Keep Pencraft running in the tray. Open the extension popup and paste your local bridge token from Pencraft Settings.',
+              'Reload your web page and type. Hover an underline for the fix card, or click the corner badge to review all fixes.',
             ].map((line, index) => (
               <li key={line} className="flex items-start gap-3 text-[13.5px] text-ink">
                 <span className="step-num !size-7 !text-[12px]" aria-hidden>

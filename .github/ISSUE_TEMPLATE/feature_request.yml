@@ -1,0 +1,47 @@
+name: Feature request
+description: Suggest a change or a new capability for Pencraft.
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe the writing task or friction you have today.
+      placeholder: "When I write in ..., I cannot ..."
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like Pencraft to do?
+      description: A simple description of the behavior you expect.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Live checking in Windows apps
+        - Fix card or review panel
+        - Browser extension
+        - Languages and offline checks
+        - AI: Light AI, connectors or custom endpoints
+        - Built-in updater or installer
+        - Website, docs or videos
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you tried
+      description: Other tools or workarounds, if any.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before sending
+      options:
+        - label: I searched existing issues and did not find the same request.
+          required: true

@@ -1,0 +1,65 @@
+name: Bug report
+description: Something in Pencraft does not work as expected.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve Pencraft. Please remove private text, names and API keys from logs and screenshots.
+  - type: input
+    id: version
+    attributes:
+      label: Pencraft version
+      description: Shown in Settings, or in the release name you installed.
+      placeholder: "1.2.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where does the problem happen?
+      options:
+        - Live underlines, pill or fix card in a Windows app
+        - Shortcut fallback overlay
+        - Browser extension (Chrome, Edge, Brave, Arc, Opera)
+        - Languages or offline checks
+        - Light AI download or local model
+        - AI connector detection or custom endpoint
+        - Built-in updater
+        - Installer or uninstaller
+        - Website or demo videos
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: App or browser
+      description: The app, website or browser where you saw the problem, with its version if you know it.
+      placeholder: "Word 365, Notepad, Gmail in Chrome 140"
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What did you do, what did you expect, and what happened instead?
+      placeholder: |
+        1. Open Notepad and type "Teh quick brown fox jump over the lazy dog."
+        2. Hover the underline on "Teh"
+        3. Expected a fix card; nothing opened
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Extra context
+      description: Screenshots, error messages or anything else that helps. Do not paste API keys.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before sending
+      options:
+        - label: I searched existing issues and did not find the same problem.
+          required: true
+        - label: I removed private text, names and keys from this report.
+          required: true

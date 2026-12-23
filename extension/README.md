@@ -6,12 +6,17 @@ The extension does **not** call any cloud service. It sends text over a localhos
 
 ## Install (load unpacked)
 
-1. Open `chrome://extensions` (Chrome) or `edge://extensions` (Edge).
-2. Turn on **Developer mode**.
-3. Click **Load unpacked** and choose this `extension` folder. In the installed Pencraft app it is in the `resources\extension` folder next to `Pencraft.exe`.
-4. Open the Pencraft desktop app: **Settings → Browser extension**. Click **Copy** for the local bridge token (and check the port, default `47631`).
-5. Click the Pencraft icon in the browser toolbar, paste the token, and press **Save & connect**.
-6. Type in Gmail, Google Docs, Notion or any web text box. Hover an underline to see the fix card, or click the corner badge to open the list.
+1. Get the extension files in one of two ways:
+   - Download `Pencraft-Extension.zip` from the latest Pencraft GitHub release and unzip it. It contains one folder: `pencraft-extension/`.
+   - Or use the folder bundled with the installed app: `resources\extension` next to `Pencraft.exe`. In Pencraft, **Settings → Browser extension → Open extension folder** opens it for you.
+2. Open `chrome://extensions` (Chrome) or `edge://extensions` (Edge, Brave, Arc, Opera).
+3. Turn on **Developer mode**.
+4. Click **Load unpacked** and choose the `pencraft-extension` folder (or `resources\extension`).
+5. Open the Pencraft desktop app: **Settings → Browser extension**. Click **Copy** for the local bridge token (and check the port, default `47631`).
+6. Click the Pencraft icon in the browser toolbar, paste the token, and press **Save & connect**.
+7. Type in Gmail, Google Docs, Notion or any web text box. Hover an underline to see the fix card, or click the corner badge to open the list.
+
+Pencraft updates itself from GitHub Releases through **Settings → Software updates** in the desktop app. After an update, reload the extension on the browser extensions page if the browser shows it as outdated.
 
 ## How it works
 
