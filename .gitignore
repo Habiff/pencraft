@@ -1,0 +1,19 @@
+node_modules
+dist
+.wineprefix
+.wineprefix/
+.wrangler
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.DS_Store
+*.log
+
+# Local build and test artifacts
+desktop/release/
+desktop/scripts/.*
+desktop/sidecar/**/bin/
+desktop/sidecar/**/obj/
+desktop/sidecar/**/out/
+desktop/resources/pencraft-uia.exe
+desktop/resources/light-ai/

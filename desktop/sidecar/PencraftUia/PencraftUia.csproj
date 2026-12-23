@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AssemblyName>pencraft-uia</AssemblyName>
+    <RootNamespace>PencraftUia</RootNamespace>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <DebugType>none</DebugType>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <Version>1.1.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The runtime pack is already restored for self-contained publish. We reference
+         only the managed UI Automation client assemblies, so the sidecar does not pull
+         WPF rendering libraries into the bundle. -->
+    <PackageReference Include="Microsoft.WindowsDesktop.App.Runtime.win-x64" Version="8.0.34" GeneratePathProperty="true" ExcludeAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="UIAutomationClient">
+      <HintPath>$(NuGetPackageRoot)microsoft.windowsdesktop.app.runtime.win-x64/8.0.34/runtimes/win-x64/lib/net8.0/UIAutomationClient.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="UIAutomationTypes">
+      <HintPath>$(NuGetPackageRoot)microsoft.windowsdesktop.app.runtime.win-x64/8.0.34/runtimes/win-x64/lib/net8.0/UIAutomationTypes.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="WindowsBase">
+      <HintPath>$(NuGetPackageRoot)microsoft.windowsdesktop.app.runtime.win-x64/8.0.34/runtimes/win-x64/lib/net8.0/WindowsBase.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

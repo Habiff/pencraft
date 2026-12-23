@@ -1,0 +1,282 @@
+// Types shared by the Electron main process, preload bridge and renderers.
+
+export type IssueCategory = 'Spelling' | 'Grammar' | 'Clarity' | 'Style' | 'Tone'
+export type IssueSource = 'builtin' | 'ai'
+
+export interface Issue {
+  id: string
+  start: number
+  end: number
+  original: string
+  replacement: string
+  category: IssueCategory
+  note: string
+  source: IssueSource
+}
+
+export type EngineMode = 'light' | 'custom' | 'offline'
+export type ModelPresetKey = 'ollama' | 'lmstudio' | 'llamacpp' | 'api'
+
+export interface CustomConfigRequest {
+  preset: ModelPresetKey
+  endpoint: string
+  model: string
+  apiKey: string
+  useStoredKey?: boolean
+}
+
+export interface CustomConfigPublic {
+  preset: ModelPresetKey
+  endpoint: string
+  model: string
+  hasApiKey: boolean
+}
+
+export interface Settings {
+  shortcut: string
+  launchAtLogin: boolean
+  autoAiOnCapture: boolean
+  autoDetectLanguage: boolean
+  defaultLanguage: string
+  enabledLanguages: string[]
+  engineMode: EngineMode
+  lightThreads: number
+  lightIdleMinutes: number
+  liveCheckingEnabled: boolean
+  pausedApps: string[]
+  personalDictionary: string[]
+  showFloatingPill: boolean
+  showInlineUnderlines: boolean
+  tourCompleted: boolean
+}
+
+export interface SettingsPatch {
+  shortcut?: string
+  launchAtLogin?: boolean
+  autoAiOnCapture?: boolean
+  autoDetectLanguage?: boolean
+  defaultLanguage?: string
+  enabledLanguages?: string[]
+  engineMode?: EngineMode
+  lightThreads?: number
+  lightIdleMinutes?: number
+  liveCheckingEnabled?: boolean
+  pausedApps?: string[]
+  personalDictionary?: string[]
+  showFloatingPill?: boolean
+  showInlineUnderlines?: boolean
+  tourCompleted?: boolean
+}
+
+export type LightState = 'unavailable' | 'not-installed' | 'downloading' | 'installing' | 'stopped' | 'starting' | 'ready' | 'error'
+
+export interface LightAiStatus {
+  available: boolean
+  installed: boolean
+  canDownload: boolean
+  state: LightState
+  detail: string
+  modelLabel: string
+  modelSizeMB: number
+  threads: number
+  idleMinutes: number
+  downloadProgress: number | null
+  downloadReceivedMB: number | null
+  downloadTotalMB: number | null
+}
+
+/** A model endpoint or AI app that Pencraft found on this PC. */
+export interface AiConnector {
+  id: string
+  name: string
+  kind: 'local' | 'key' | 'app'
+  provider: string
+  endpoint?: string
+  model?: string
+  models?: string[]
+  envVar?: string
+  status: 'ready' | 'unverified' | 'app-only'
+  detail: string
+  docsUrl?: string
+}
+
+export interface AiDetectionResult {
+  scannedAt: number
+  connectors: AiConnector[]
+  apps: AiConnector[]
+}
+
+export interface LiveRect {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+export interface LiveIssue extends Issue {
+  rects: LiveRect[]
+}
+
+export type LiveStatus = 'checking' | 'ready' | 'clean' | 'error'
+
+export interface LiveState {
+  active: boolean
+  available: boolean
+  enabled: boolean
+  processName: string
+  title: string
+  hwnd: string
+  languageName: string
+  issues: LiveIssue[]
+  dismissedCount: number
+  status: LiveStatus
+  aiPending: boolean
+  aiLabel: string
+  error: string
+  panelOpen: boolean
+  activeIssueId: string | null
+  controlRect: LiveRect | null
+  clipRect: LiveRect | null
+  showFloatingPill: boolean
+  showInlineUnderlines: boolean
+  supportsUnderlines: boolean
+}
+
+export interface LiveInfo {
+  enabled: boolean
+  available: boolean
+  pausedApps: string[]
+  activeProcess: string | null
+  activeTitle: string | null
+  extensionCovered: boolean
+}
+
+export interface ExtensionInfo {
+  running: boolean
+  port: number
+  token: string
+  connected: boolean
+  lastHeartbeat: number | null
+  browserUrl: string | null
+}
+
+export interface AppState {
+  version: string
+  platform: string
+  settings: Settings
+  shortcutRegistered: boolean
+  shortcutError: string | null
+  shortcutLabel: string
+  light: LightAiStatus
+  activeEngineLabel: string
+  customConfigured: boolean
+  customModel: CustomConfigPublic | null
+  history: HistoryItem[]
+  userDataPath: string
+  live: LiveInfo
+  extension: ExtensionInfo
+}
+
+export interface HistoryItem {
+  id: string
+  at: number
+  languageName: string
+  fixes: number
+  engineLabel: string
+}
+
+export interface LanguagePackInfo {
+  id: string
+  name: string
+  nativeName: string
+  bundled: boolean
+  builtIn: boolean
+  installed: boolean
+  enabled: boolean
+  downloadable: boolean
+  downloading: boolean
+  progress: number
+  sizeMB: number
+  license: string
+  sourceUrl: string
+  note: string
+}
+
+export interface LanguagePackProgress {
+  id: string
+  progress: number
+  state: 'downloading' | 'done' | 'error'
+  message?: string
+}
+
+export type DetectedLanguageSource = 'auto' | 'manual' | 'fallback'
+
+export interface DetectionResult {
+  code: string
+  name: string
+  confidence: 'high' | 'medium' | 'low'
+  source: DetectedLanguageSource
+  hasPack: boolean
+}
+
+export interface CheckResponse {
+  language: DetectionResult
+  issues: Issue[]
+  notes: string[]
+}
+
+export interface AiCheckResponse {
+  ok: boolean
+  issues: Issue[]
+  error?: string
+  truncated?: boolean
+  durationMs: number
+  engineLabel: string
+}
+
+export interface ConnectionTestResult {
+  models: string[]
+  message: string
+}
+
+export interface ProviderPreset {
+  key: ModelPresetKey
+  name: string
+  tagline: string
+  hint: string
+  endpoint: string
+  model: string
+  note: string
+}
+
+/* ----------------------------- Overlay state ----------------------------- */
+
+export type OverlayPhase = 'loading' | 'results' | 'error'
+export type OverlayAiState = 'off' | 'pending' | 'done' | 'error'
+
+export interface OverlayState {
+  sessionId: number
+  phase: OverlayPhase
+  original: string
+  languageCode: string
+  languageName: string
+  languageSource: DetectedLanguageSource
+  languageHint: string
+  issues: Issue[]
+  builtinCount: number
+  aiState: OverlayAiState
+  aiMessage: string
+  engineLabel: string
+  aiEngineLabel: string
+  applyShortcutLabel: string
+  errorTitle: string
+  errorMessage: string
+  canRetry: boolean
+  applyError: string
+  maxAiChars: number
+}
+
+export interface OverlayApplyResult {
+  ok: boolean
+  error?: string
+}

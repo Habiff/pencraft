@@ -1,0 +1,56 @@
+appId: com.pencraft.desktop
+productName: Pencraft
+copyright: Copyright © 2026 Pencraft contributors
+
+directories:
+  buildResources: build
+  output: release
+
+files:
+  - dist/**/*
+  - package.json
+
+asarUnpack:
+  - node_modules/hunspell-asm/**/*
+  - node_modules/harper.js/**/*
+
+extraResources:
+  - from: dist/resources/win-helper.ps1
+    to: win-helper.ps1
+  - from: resources/pencraft-uia.exe
+    to: pencraft-uia.exe
+  - from: resources/language-packs
+    to: language-packs
+  - from: resources/tray.png
+    to: tray.png
+  - from: resources/icon.ico
+    to: icon.ico
+  - from: ../extension
+    to: extension
+    filter:
+      - '**/*'
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: build/icon.ico
+  executableName: Pencraft
+  artifactName: Pencraft-Setup.exe
+  legalTrademarks: Pencraft
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Pencraft
+  uninstallDisplayName: Pencraft
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerHeaderIcon: build/icon.ico
+  runAfterFinish: true
+  deleteAppDataOnUninstall: false
+  artifactName: Pencraft-Setup.exe

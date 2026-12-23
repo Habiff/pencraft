@@ -1,0 +1,177 @@
+{
+  "generatedAt": "2026-12-23T22:44:14.846Z",
+  "videos": [
+    {
+      "id": "explainer",
+      "title": "Pencraft in 80 seconds",
+      "summary": "A short tour of Pencraft: type anywhere in Windows, see fixes under your words, hover to review, click to accept. Optional Light AI and your own AI accounts.",
+      "file": "/videos/explainer.mp4",
+      "poster": "/videos/posters/explainer.jpg",
+      "duration": 67.3,
+      "chapters": [
+        {
+          "title": "Everywhere you write",
+          "at": 0.4
+        },
+        {
+          "title": "Fixes under your words",
+          "at": 11.8
+        },
+        {
+          "title": "Hover to review",
+          "at": 21.6
+        },
+        {
+          "title": "One click to fix",
+          "at": 32.5
+        },
+        {
+          "title": "AI is your choice",
+          "at": 41
+        },
+        {
+          "title": "Private and public source",
+          "at": 55
+        }
+      ]
+    },
+    {
+      "id": "install",
+      "title": "Install Pencraft on Windows",
+      "summary": "Download the installer, pass the Windows SmartScreen prompt, finish setup and meet the first-run tour. Pencraft then lives in your tray.",
+      "file": "/videos/install.mp4",
+      "poster": "/videos/posters/install.jpg",
+      "duration": 32.7,
+      "chapters": [
+        {
+          "title": "Download",
+          "at": 0.4
+        },
+        {
+          "title": "SmartScreen",
+          "at": 8.4
+        },
+        {
+          "title": "Install",
+          "at": 17.6
+        },
+        {
+          "title": "Tray and tour",
+          "at": 23.8
+        }
+      ]
+    },
+    {
+      "id": "languages-ai",
+      "title": "Languages and AI",
+      "summary": "Built-in spelling and grammar work offline. Download Light AI in one click, or let Pencraft find AI accounts already on your PC.",
+      "file": "/videos/languages-ai.mp4",
+      "poster": "/videos/posters/languages-ai.jpg",
+      "duration": 48.2,
+      "chapters": [
+        {
+          "title": "Detects the language",
+          "at": 0.4
+        },
+        {
+          "title": "Language packs",
+          "at": 10.2
+        },
+        {
+          "title": "Download Light AI",
+          "at": 18.9
+        },
+        {
+          "title": "Use AI you have",
+          "at": 29.4
+        },
+        {
+          "title": "Offline when you want",
+          "at": 42.1
+        }
+      ]
+    },
+    {
+      "id": "use-any-app",
+      "title": "Use it in any app",
+      "summary": "Live underlines work in Notepad, Word, Outlook, Teams and other Windows apps. The browser extension covers Gmail, Docs and more.",
+      "file": "/videos/use-any-app.mp4",
+      "poster": "/videos/posters/use-any-app.jpg",
+      "duration": 42.1,
+      "chapters": [
+        {
+          "title": "Any Windows app",
+          "at": 0.4
+        },
+        {
+          "title": "In Word and Outlook",
+          "at": 11.3
+        },
+        {
+          "title": "Browser extension",
+          "at": 20.1
+        },
+        {
+          "title": "Pause when you want",
+          "at": 33.3
+        }
+      ]
+    },
+    {
+      "id": "use-cases",
+      "title": "Everyday use cases",
+      "summary": "Email, reports, chat, applications and browser forms: Pencraft helps you send cleaner writing without switching tabs.",
+      "file": "/videos/use-cases.mp4",
+      "poster": "/videos/posters/use-cases.jpg",
+      "duration": 36.9,
+      "chapters": [
+        {
+          "title": "Email",
+          "at": 0.4
+        },
+        {
+          "title": "Reports and docs",
+          "at": 8.2
+        },
+        {
+          "title": "Chat and Teams",
+          "at": 16.6
+        },
+        {
+          "title": "Applications",
+          "at": 23.2
+        },
+        {
+          "title": "Web forms",
+          "at": 30.5
+        }
+      ]
+    },
+    {
+      "id": "uninstall",
+      "title": "Uninstall Pencraft",
+      "summary": "Remove Pencraft cleanly from Windows Settings and delete its local data folder if you want a fresh start.",
+      "file": "/videos/uninstall.mp4",
+      "poster": "/videos/posters/uninstall.jpg",
+      "duration": 30.6,
+      "chapters": [
+        {
+          "title": "Quit from the tray",
+          "at": 0.4
+        },
+        {
+          "title": "Uninstall in Settings",
+          "at": 7.1
+        },
+        {
+          "title": "Delete local data",
+          "at": 15.3
+        },
+        {
+          "title": "Thanks",
+          "at": 23.6
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+import { Container } from '../components/Container'
+import { CheckIcon, CpuIcon, LockIcon, SparkIcon } from '../components/Icons'
+import { SectionHeading } from '../components/SectionHeading'
+
+const lightAi = [
+  'Downloaded in one click from inside the app',
+  'llama.cpp runtime plus Qwen2.5 1.5B: about 1 GB',
+  'Runs on your CPU; no graphics card needed',
+  'Cancel the download or remove the model at any time',
+]
+
+const connectors = [
+  'OpenAI · ChatGPT',
+  'Anthropic · Claude',
+  'Google Gemini',
+  'xAI · Grok',
+  'Groq',
+  'OpenRouter',
+  'DeepSeek',
+  'Mistral',
+  'Local AI servers',
+]
+
+export function Ai() {
+  return (
+    <section id="ai" className="border-y border-line bg-surface py-20 sm:py-28">
+      <Container>
+        <SectionHeading
+          kicker="AI, on your terms"
+          title={
+            <>
+              Small installer. <span className="serif-accent text-accent">Optional AI.</span>
+            </>
+          }
+          lead="Pencraft never bundles a model or downloads one behind your back. Use Light AI, connect AI you already have, or stay with built-in checks only."
+        />
+
+        <div className="mt-12 grid gap-6 lg:grid-cols-2">
+          <article className="card flex flex-col p-6 sm:p-8">
+            <div className="flex items-center justify-between gap-3">
+              <span className="inline-grid size-11 place-items-center rounded-2xl bg-accent-soft text-accent">
+                <CpuIcon className="size-5" />
+              </span>
+              <span className="chip">Not bundled</span>
+            </div>
+            <h3 className="mt-5 text-[21px] font-semibold tracking-[-0.025em] text-ink">Light AI, when you want it</h3>
+            <p className="prose-p mt-2 text-[14.5px]">
+              Deeper suggestions for wording, clarity and tone. Add it from the AI model tab whenever you like and it
+              stays on your PC.
+            </p>
+            <ul className="mt-5 space-y-2.5">
+              {lightAi.map((item) => (
+                <li key={item} className="flex items-start gap-2.5 text-[14px] text-ink">
+                  <CheckIcon className="mt-0.5 size-4 shrink-0 text-accent" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </article>
+
+          <article className="card flex flex-col p-6 sm:p-8">
+            <div className="flex items-center justify-between gap-3">
+              <span className="inline-grid size-11 place-items-center rounded-2xl bg-[#eef0fb] text-clarity">
+                <SparkIcon className="size-5" />
+              </span>
+              <span className="chip">Auto-detected</span>
+            </div>
+            <h3 className="mt-5 text-[21px] font-semibold tracking-[-0.025em] text-ink">The AI you already have</h3>
+            <p className="prose-p mt-2 text-[14.5px]">
+              Pencraft scans your PC for local servers and API keys you have already set up. What it finds appears under
+              “Found on this PC” with a Use button.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              {connectors.map((name) => (
+                <span key={name} className="chip !bg-paper">
+                  {name}
+                </span>
+              ))}
+            </div>
+            <p className="prose-p mt-5 text-[13px]">
+              You can also connect any OpenAI-compatible endpoint by hand with its base URL, model name and key. Your
+              keys stay on your computer.
+            </p>
+          </article>
+        </div>
+
+        <div className="mt-6 flex flex-col gap-4 rounded-3xl border border-line bg-paper p-6 sm:flex-row sm:items-center sm:gap-5 sm:p-7">
+          <span className="inline-grid size-11 shrink-0 place-items-center rounded-2xl bg-surface text-accent shadow-[inset_0_0_0_1px_rgb(17_20_19/0.08)]">
+            <LockIcon className="size-5" />
+          </span>
+          <div className="min-w-0">
+            <h3 className="text-[16.5px] font-semibold tracking-[-0.02em] text-ink">No AI at all? That works too.</h3>
+            <p className="prose-p mt-1 text-[14px]">
+              Built-in spelling and grammar run offline with Harper and Hunspell. Switch to built-in checks only or
+              offline mode in Settings, and nothing is sent anywhere.
+            </p>
+          </div>
+        </div>
+      </Container>
+    </section>
+  )
+}

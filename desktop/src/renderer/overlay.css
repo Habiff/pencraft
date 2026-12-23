@@ -1,0 +1,470 @@
+/* Overlay window: live review panel and the optional shortcut capture card. */
+
+html,
+body,
+#root {
+  height: 100%;
+  background: transparent;
+}
+
+body {
+  overflow: hidden;
+}
+
+.ov-shell {
+  height: 100%;
+  padding: 8px;
+  display: flex;
+}
+
+.ov-card {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 16px 44px rgba(17, 20, 19, 0.22), 0 2px 6px rgba(17, 20, 19, 0.08);
+  overflow: hidden;
+}
+
+.ov-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 12px 11px 14px;
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+
+.ov-logo {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--lime);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.ov-logo svg {
+  width: 13px;
+  height: 13px;
+}
+
+.ov-brand {
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.ov-lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 130px;
+}
+
+.ov-lang svg {
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+}
+
+.ov-grow {
+  flex: 1;
+}
+
+.ov-icon-btn {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.ov-icon-btn:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.ov-icon-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.ov-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ov-checking {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 34px 12px 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.ov-checking .ring,
+.ov-fatal .ring {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+}
+
+.ov-checking .ring svg,
+.ov-fatal .ring svg {
+  width: 18px;
+  height: 18px;
+}
+
+.ov-fatal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 34px 20px 16px;
+}
+
+.ov-fatal h1 {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.ov-fatal p {
+  color: var(--muted);
+  font-size: 13px;
+  max-width: 42ch;
+  line-height: 1.55;
+}
+
+.ov-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 11px 14px 0;
+  flex-shrink: 0;
+}
+
+.ov-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12.5px;
+}
+
+.ov-meta svg {
+  width: 14px;
+  height: 14px;
+}
+
+.ov-meta strong {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ov-quick {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.ov-preview {
+  padding: 10px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #fbfcfa;
+  font-size: 13px;
+  line-height: 1.65;
+  flex-shrink: 0;
+}
+
+.ov-preview .ins {
+  background: rgba(200, 241, 105, 0.6);
+  border-radius: 3px;
+  padding: 0 2px;
+  font-weight: 600;
+}
+
+.ov-preview .del {
+  text-decoration: line-through;
+  text-decoration-color: rgba(185, 28, 28, 0.6);
+  background: var(--err-soft);
+  border-radius: 3px;
+  padding: 0 2px;
+  color: var(--muted);
+}
+
+.ov-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ov-issue {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  text-align: left;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.ov-issue:hover {
+  border-color: var(--line-strong);
+}
+
+.ov-issue.on {
+  border-color: rgba(23, 105, 79, 0.36);
+  background: #fbfdfb;
+}
+
+.ov-check {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  border-radius: 6px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  color: #fff;
+  display: grid;
+  place-items: center;
+}
+
+.ov-check.on {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.ov-check svg {
+  width: 12px;
+  height: 12px;
+}
+
+.ov-issue-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ov-issue-top {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ov-change,
+.live-change {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.ov-change svg,
+.live-change .arrow {
+  width: 12px;
+  height: 12px;
+  color: var(--faint);
+  flex-shrink: 0;
+}
+
+.ov-change .old,
+.live-change .old {
+  text-decoration: line-through;
+  text-decoration-color: rgba(185, 28, 28, 0.55);
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.ov-change .new,
+.live-change .new {
+  color: var(--accent-ink);
+  background: rgba(200, 241, 105, 0.5);
+  border-radius: 4px;
+  padding: 0 3px;
+}
+
+.ov-change .new.empty,
+.live-change .new.empty {
+  background: transparent;
+  color: var(--faint);
+  font-style: italic;
+  font-weight: 500;
+}
+
+.ov-note,
+.live-note {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.ov-foot {
+  flex-shrink: 0;
+  border-top: 1px solid var(--line);
+  padding: 10px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--surface);
+}
+
+.ov-foot-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ov-foot .btn {
+  height: 34px;
+  padding: 0 12px;
+  font-size: 12.5px;
+}
+
+.ov-err {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--amber-soft);
+  color: #8a4a0b;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.ov-err svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.ov-shortcut-note {
+  font-size: 11px;
+  color: var(--faint);
+  line-height: 1.4;
+}
+
+/* Live review panel */
+
+.live-panel-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px 0;
+  flex-shrink: 0;
+}
+
+.live-panel-top strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.live-panel-top span:not(.tag) {
+  display: block;
+  margin-top: 1px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.live-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.live-issue {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 11px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.live-issue-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.live-issue-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 3px;
+}
+
+.live-issue-actions .btn {
+  height: 28px;
+  padding: 0 9px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+
+.live-issue-actions .btn svg {
+  width: 12px;
+  height: 12px;
+}
+
+.live-foot-note {
+  font-size: 11.5px;
+  color: var(--faint);
+  line-height: 1.5;
+}
+
+body.live-panel-body {
+  background: transparent;
+}

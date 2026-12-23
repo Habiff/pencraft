@@ -1,0 +1,71 @@
+// Safe bridge between the renderers and the Electron main process.
+
+import { contextBridge, ipcRenderer } from 'electron'
+import type { PencraftApi } from '../shared/api'
+import type {
+  AiDetectionResult,
+  AppState,
+  LanguagePackInfo,
+  LanguagePackProgress,
+  LightAiStatus,
+  LiveState,
+  OverlayState,
+} from '../shared/types'
+
+function subscribe<T>(channel: string, callback: (value: T) => void): () => void {
+  const listener = (_event: Electron.IpcRendererEvent, value: T) => callback(value)
+  ipcRenderer.on(channel, listener)
+  return () => ipcRenderer.removeListener(channel, listener)
+}
+
+const api: PencraftApi = {
+  getState: () => ipcRenderer.invoke('app:get-state'),
+  onState: (callback: (state: AppState) => void) => subscribe('app:state', callback),
+  onNavigate: (callback: (tab: string) => void) => subscribe('app:navigate', callback),
+  onLightStatus: (callback: (status: LightAiStatus) => void) => subscribe('ai:status', callback),
+  updateSettings: (patch) => ipcRenderer.invoke('settings:update', patch),
+  listLanguages: () => ipcRenderer.invoke('languages:list'),
+  downloadLanguage: (id) => ipcRenderer.invoke('languages:download', id),
+  setLanguageEnabled: (id, enabled) => ipcRenderer.invoke('languages:set-enabled', id, enabled),
+  removeLanguage: (id) => ipcRenderer.invoke('languages:remove', id),
+  onLanguageProgress: (callback: (progress: LanguagePackProgress) => void) => subscribe('languages:progress', callback),
+  onLanguagesChanged: (callback: (languages: LanguagePackInfo[]) => void) => subscribe('languages:changed', callback),
+  lightStart: () => ipcRenderer.invoke('ai:light-start'),
+  lightStop: () => ipcRenderer.invoke('ai:light-stop'),
+  lightDownload: () => ipcRenderer.invoke('ai:light-download'),
+  lightCancelDownload: () => ipcRenderer.invoke('ai:light-cancel-download'),
+  lightRemove: () => ipcRenderer.invoke('ai:light-remove'),
+  detectAi: () => ipcRenderer.invoke('ai:detect') as Promise<AiDetectionResult>,
+  useConnector: (id) => ipcRenderer.invoke('ai:use-connector', id),
+  testCustom: (config) => ipcRenderer.invoke('ai:test-custom', config),
+  saveCustom: (config) => ipcRenderer.invoke('ai:save-custom', config),
+  clearCustomKey: () => ipcRenderer.invoke('ai:clear-custom-key'),
+  regenerateExtensionToken: () => ipcRenderer.invoke('extension:regenerate-token'),
+  checkText: (input) => ipcRenderer.invoke('check:run', input),
+  openExternal: (url) => ipcRenderer.invoke('app:open-external', url),
+  openDataFolder: () => ipcRenderer.invoke('app:open-data-folder'),
+  live: {
+    getState: () => ipcRenderer.invoke('live:get-state'),
+    onState: (callback: (state: LiveState) => void) => subscribe('live:state', callback),
+    onPanelState: (callback: (state: LiveState | null) => void) => subscribe('live:panel-state', callback),
+    accept: (issueId) => ipcRenderer.invoke('live:accept', issueId),
+    dismiss: (issueId) => ipcRenderer.invoke('live:dismiss', issueId),
+    addToDictionary: (issueId) => ipcRenderer.invoke('live:add-dictionary', issueId),
+    hover: (issueId) => ipcRenderer.send('live:hover', issueId),
+    openPanel: () => ipcRenderer.send('live:open-panel'),
+    closePanel: () => ipcRenderer.send('live:close-panel'),
+    setCardActive: (issueId) => ipcRenderer.send('live:card-active', issueId),
+  },
+  overlay: {
+    getState: () => ipcRenderer.invoke('overlay:get-state'),
+    onState: (callback: (state: OverlayState) => void) => subscribe('overlay:state', callback),
+    apply: (selectedIds) => ipcRenderer.invoke('overlay:apply', selectedIds),
+    setSelection: (selectedIds) => ipcRenderer.send('overlay:set-selection', selectedIds),
+    copy: (selectedIds) => ipcRenderer.invoke('overlay:copy', selectedIds),
+    close: () => ipcRenderer.invoke('overlay:close'),
+    retry: () => ipcRenderer.invoke('overlay:retry'),
+    recheck: () => ipcRenderer.invoke('overlay:recheck'),
+  },
+}
+
+contextBridge.exposeInMainWorld('pencraft', api)

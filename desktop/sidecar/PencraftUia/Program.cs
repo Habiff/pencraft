@@ -1,0 +1,1411 @@
+// Pencraft UI Automation sidecar.
+// A persistent, lightweight Windows process that watches the focused editable
+// control with UI Automation and Win32 hooks and talks to the Electron main
+// process with newline-delimited JSON on stdin/stdout. It never reads or writes
+// the clipboard and never polls with PowerShell.
+//
+// Original code for Pencraft. Uses only the .NET runtime and Windows UI
+// Automation APIs. No third-party packages.
+
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Text.Json;
+using System.Windows.Automation;
+using System.Windows.Automation.Text;
+
+namespace PencraftUia;
+
+internal static class Program
+{
+    internal const string Version = "1.1.0";
+    internal const int MaxTextChars = 20_000;
+
+    private static readonly object Gate = new();
+    private static readonly object OutLock = new();
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        WriteIndented = false,
+    };
+
+    private static readonly HashSet<int> OwnPids = new();
+    private static readonly HashSet<string> IgnoredProcesses = new(StringComparer.OrdinalIgnoreCase) { "pencraft.exe" };
+
+    private static ActiveControl? _active;
+    private static string? _lastForeground = "";
+    private static long _lastRectCheckTick;
+    private static long _lastTextCheckTick;
+    private static int _readScheduled;
+    private static int _focusScheduled;
+
+    private static System.Threading.Timer? _readTimer;
+    private static System.Threading.Timer? _pollTimer;
+    private static System.Threading.Timer? _rectEmitTimer;
+
+    private static WinEventDelegate? _winEventDelegate;
+    private static IntPtr _foregroundHook;
+    private static IntPtr _locationHook;
+    private static IntPtr _moveSizeHook;
+    private static IntPtr _destroyHook;
+    private static IntPtr _minimizeHook;
+    private static uint _hookThreadId;
+
+    internal static void Emit(string type, Dictionary<string, object?>? fields = null)
+    {
+        var payload = new Dictionary<string, object?> { ["type"] = type };
+        if (fields != null)
+        {
+            foreach (var pair in fields) payload[pair.Key] = pair.Value;
+        }
+        WriteLine(JsonSerializer.Serialize(payload, JsonOptions));
+    }
+
+    internal static void WriteLine(string line)
+    {
+        lock (OutLock)
+        {
+            try
+            {
+                Console.Out.WriteLine(line);
+                Console.Out.Flush();
+            }
+            catch
+            {
+                // stdout closed: the parent is gone.
+            }
+        }
+    }
+
+    private static int Main()
+    {
+        try
+        {
+            Console.OutputEncoding = new UTF8Encoding(false);
+            Console.InputEncoding = new UTF8Encoding(false);
+        }
+        catch
+        {
+            // Keep the defaults if the handle is redirected in an unusual way.
+        }
+        try
+        {
+            SetProcessDpiAwarenessContext(new IntPtr(-4)); // PER_MONITOR_AWARE_V2
+        }
+        catch
+        {
+            // Older Windows builds fall back to the default awareness.
+        }
+
+        _readTimer = new System.Threading.Timer(_ => ScheduledRead(), null, Timeout.Infinite, Timeout.Infinite);
+        _pollTimer = new System.Threading.Timer(_ => Poll(), null, 150, 150);
+        _rectEmitTimer = new System.Threading.Timer(_ => EmitRectChanged(), null, Timeout.Infinite, Timeout.Infinite);
+
+        var hookThread = new Thread(HookThreadMain)
+        {
+            IsBackground = true,
+            Name = "pencraft-uia-hooks",
+        };
+        hookThread.SetApartmentState(ApartmentState.MTA);
+        hookThread.Start();
+
+        StartUiaEvents();
+
+        Emit("ready", new Dictionary<string, object?> { ["version"] = Version, ["maxTextChars"] = MaxTextChars });
+
+        // Read commands from the parent until stdin closes.
+        try
+        {
+            string? line;
+            while ((line = Console.In.ReadLine()) != null)
+            {
+                if (string.IsNullOrWhiteSpace(line)) continue;
+                ThreadPool.QueueUserWorkItem(_ => HandleLine(line));
+            }
+        }
+        catch
+        {
+            // ignore read errors; treat as shutdown
+        }
+        Shutdown();
+        return 0;
+    }
+
+    private static void Shutdown()
+    {
+        try { _readTimer?.Dispose(); } catch { }
+        try { _pollTimer?.Dispose(); } catch { }
+        try { _rectEmitTimer?.Dispose(); } catch { }
+        try
+        {
+            Automation.RemoveAutomationFocusChangedEventHandler(OnFocusChanged);
+            Automation.RemoveAutomationEventHandler(TextPattern.TextChangedEvent, AutomationElement.RootElement, OnTextChanged);
+            Automation.RemoveAutomationEventHandler(TextPattern.TextSelectionChangedEvent, AutomationElement.RootElement, OnTextChanged);
+        }
+        catch { }
+        try { if (_foregroundHook != IntPtr.Zero) UnhookWinEvent(_foregroundHook); } catch { }
+        try { if (_locationHook != IntPtr.Zero) UnhookWinEvent(_locationHook); } catch { }
+        try { if (_moveSizeHook != IntPtr.Zero) UnhookWinEvent(_moveSizeHook); } catch { }
+        try { if (_destroyHook != IntPtr.Zero) UnhookWinEvent(_destroyHook); } catch { }
+        try { if (_minimizeHook != IntPtr.Zero) UnhookWinEvent(_minimizeHook); } catch { }
+    }
+
+    // ------------------------------------------------------------------ UIA events
+
+    private static void StartUiaEvents()
+    {
+        try
+        {
+            Automation.AddAutomationFocusChangedEventHandler(OnFocusChanged);
+        }
+        catch (Exception ex)
+        {
+            Log("focus handler: " + ex.Message);
+        }
+        try
+        {
+            var root = AutomationElement.RootElement;
+            Automation.AddAutomationEventHandler(TextPattern.TextChangedEvent, root, TreeScope.Subtree, OnTextChanged);
+            Automation.AddAutomationEventHandler(TextPattern.TextSelectionChangedEvent, root, TreeScope.Subtree, OnTextChanged);
+        }
+        catch (Exception ex)
+        {
+            Log("text handlers: " + ex.Message);
+        }
+    }
+
+    private static void OnFocusChanged(object sender, AutomationFocusChangedEventArgs e)
+    {
+        ScheduleFocus();
+    }
+
+    private static void OnTextChanged(object sender, AutomationEventArgs e)
+    {
+        var act = _active;
+        if (act == null) return;
+        try
+        {
+            if (sender is AutomationElement element && element.Current.ProcessId != act.Pid) return;
+        }
+        catch
+        {
+            return;
+        }
+        ScheduleRead();
+    }
+
+    private static void ScheduleFocus()
+    {
+        if (Interlocked.CompareExchange(ref _focusScheduled, 1, 0) != 0) return;
+        ThreadPool.QueueUserWorkItem(_ =>
+        {
+            try { Thread.Sleep(40); RefreshFocus(); }
+            finally { Interlocked.Exchange(ref _focusScheduled, 0); }
+        });
+    }
+
+    private static void ScheduleRead()
+    {
+        try
+        {
+            _readTimer?.Change(70, Timeout.Infinite);
+        }
+        catch { }
+    }
+
+    private static void ScheduledRead()
+    {
+        if (Interlocked.Exchange(ref _readScheduled, 0) == 1) return;
+        ThreadPool.QueueUserWorkItem(_ =>
+        {
+            try { PollRead(); }
+            catch { }
+            finally { Interlocked.Exchange(ref _readScheduled, 0); }
+        });
+    }
+
+    private static void Poll()
+    {
+        try
+        {
+            var fg = GetForegroundWindow();
+            var fgKey = fg.ToInt64().ToString();
+            var act = _active;
+            if (act == null || fgKey != act.TopHwndKey)
+            {
+                RefreshFocus();
+                return;
+            }
+            var now = Environment.TickCount64;
+            if (now - Volatile.Read(ref _lastTextCheckTick) >= 150)
+            {
+                Volatile.Write(ref _lastTextCheckTick, now);
+                PollRead();
+            }
+            else if (now - Volatile.Read(ref _lastRectCheckTick) >= 350)
+            {
+                Volatile.Write(ref _lastRectCheckTick, now);
+                ReadRect(act, force: false);
+            }
+        }
+        catch
+        {
+            // Polling must never kill the daemon.
+        }
+    }
+
+    private static void PollRead()
+    {
+        lock (Gate)
+        {
+            var act = _active;
+            if (act == null) return;
+            var now = Environment.TickCount64;
+            Volatile.Write(ref _lastTextCheckTick, now);
+            if (now - _lastRectCheckTick >= 350)
+            {
+                Volatile.Write(ref _lastRectCheckTick, now);
+                ReadRect(act, force: false);
+            }
+            try
+            {
+                var el = act.Element;
+                if (el == null) return;
+                var text = ReadText(el, out var supportsTextPattern);
+                if (text != act.Text)
+                {
+                    act.Text = text;
+                    act.SupportsTextPattern = supportsTextPattern;
+                    EmitTextChanged(act);
+                }
+            }
+            catch (ElementNotAvailableException)
+            {
+                RefreshFocusLocked();
+            }
+            catch
+            {
+                // Transient provider errors are common while windows open or close.
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ WinEvent hooks
+
+    private static void HookThreadMain()
+    {
+        _hookThreadId = GetCurrentThreadId();
+        _winEventDelegate = WinEventProc;
+        const uint WINEVENT_OUTOFCONTEXT = 0x0000;
+        const uint WINEVENT_SKIPOWNPROCESS = 0x0002;
+        var flags = WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS;
+        _foregroundHook = SetWinEventHook(0x0003, 0x0003, IntPtr.Zero, _winEventDelegate, 0, 0, flags); // EVENT_SYSTEM_FOREGROUND
+        _locationHook = SetWinEventHook(0x800B, 0x800B, IntPtr.Zero, _winEventDelegate, 0, 0, flags);   // EVENT_OBJECT_LOCATIONCHANGE
+        _moveSizeHook = SetWinEventHook(0x000B, 0x000B, IntPtr.Zero, _winEventDelegate, 0, 0, flags);   // EVENT_SYSTEM_MOVESIZEEND
+        _destroyHook = SetWinEventHook(0x8001, 0x8001, IntPtr.Zero, _winEventDelegate, 0, 0, flags);   // EVENT_OBJECT_DESTROY
+        _minimizeHook = SetWinEventHook(0x0016, 0x0017, IntPtr.Zero, _winEventDelegate, 0, 0, flags);  // MINIMIZESTART / MINIMIZEEND
+        while (GetMessage(out var msg, IntPtr.Zero, 0, 0) > 0)
+        {
+            TranslateMessage(ref msg);
+            DispatchMessage(ref msg);
+        }
+    }
+
+    private static void WinEventProc(IntPtr hWinEventHook, uint eventType, IntPtr hwnd, int idObject, int idChild, uint dwEventThread, uint dwmsEventTime)
+    {
+        try
+        {
+            switch (eventType)
+            {
+                case 0x0003: // foreground
+                    ScheduleFocus();
+                    break;
+                case 0x800B: // location change (window move, scroll, resize)
+                case 0x000B: // move/size end
+                    ScheduleRectCheck();
+                    break;
+                case 0x8001: // destroy
+                {
+                    var act = _active;
+                    if (act != null && hwnd != IntPtr.Zero && (hwnd == act.TopHwnd || hwnd == act.ControlHwnd))
+                    {
+                        ScheduleFocus();
+                    }
+                    break;
+                }
+                case 0x0016: // minimize start
+                    if (_active?.TopHwnd == hwnd) ClearActive("window_hidden");
+                    break;
+                case 0x0017: // minimize end
+                    ScheduleRectCheck();
+                    break;
+            }
+        }
+        catch
+        {
+            // Never let a hook exception cross the native callback boundary.
+        }
+    }
+
+    private static void ScheduleRectCheck()
+    {
+        try { _rectEmitTimer?.Change(70, Timeout.Infinite); } catch { }
+    }
+
+    private static void EmitRectChanged()
+    {
+        try
+        {
+            lock (Gate)
+            {
+                var act = _active;
+                if (act == null) return;
+                if (!IsWindowVisible(act.TopHwnd))
+                {
+                    ClearActiveLocked("window_hidden");
+                    return;
+                }
+                ReadRect(act, force: true);
+            }
+        }
+        catch { }
+    }
+
+    // ------------------------------------------------------------------ Focus + reading
+
+    private static void RefreshFocus()
+    {
+        lock (Gate)
+        {
+            RefreshFocusLocked();
+        }
+    }
+
+    private static void RefreshFocusLocked()
+    {
+        try
+        {
+            var fg = GetForegroundWindow();
+            if (fg == IntPtr.Zero || !IsWindowVisible(fg))
+            {
+                ClearActiveLocked("blur");
+                return;
+            }
+            var fgKey = fg.ToInt64().ToString();
+            if (_lastForeground == fgKey && _active == null)
+            {
+                // Nothing changed and there is still no editable control.
+                return;
+            }
+            _lastForeground = fgKey;
+            GetWindowThreadProcessId(fg, out var fgPid);
+            if (OwnPids.Contains((int)fgPid))
+            {
+                ClearActiveLocked("blur");
+                return;
+            }
+            var fgProc = ProcessName((int)fgPid);
+            if (IsIgnored(fgProc) || IsIgnoredProcess((int)fgPid))
+            {
+                ClearActiveLocked("blur");
+                return;
+            }
+
+            AutomationElement? focused = null;
+            try { focused = AutomationElement.FocusedElement; } catch { }
+            if (focused == null)
+            {
+                ClearActiveLocked("blur");
+                return;
+            }
+            int pid;
+            try { pid = focused.Current.ProcessId; } catch { pid = (int)fgPid; }
+            if (OwnPids.Contains(pid) || IsIgnoredProcess(pid))
+            {
+                ClearActiveLocked("blur");
+                return;
+            }
+            // The focused element should belong to the foreground window.
+            if (fgPid != 0 && (uint)pid != fgPid && !IsChildOfForeground(fg, pid))
+            {
+                ClearActiveLocked("blur");
+                return;
+            }
+
+            var editable = FindEditable(focused);
+            if (editable == null)
+            {
+                ClearActiveLocked("blur");
+                return;
+            }
+
+            var el = editable;
+            RectInfo? rectInfo;
+            try
+            {
+                rectInfo = BuildRects(el, fg);
+            }
+            catch
+            {
+                rectInfo = null;
+            }
+            if (rectInfo == null)
+            {
+                ClearActiveLocked("blur");
+                return;
+            }
+
+            string text;
+            bool supportsTextPattern;
+            try
+            {
+                text = ReadText(el, out supportsTextPattern);
+            }
+            catch (ElementNotAvailableException)
+            {
+                ClearActiveLocked("blur");
+                return;
+            }
+
+            var ctrlHwnd = SafeNativeHandle(el, fg);
+            var procName = ProcessName(pid);
+            var title = WindowTitle(fg);
+            var controlType = SafeControlType(el);
+
+            var same = _active != null && _active.TopHwnd == fg && _active.ControlHwnd == ctrlHwnd && _active.Pid == pid;
+            if (!same)
+            {
+                var previous = _active;
+                _active = new ActiveControl
+                {
+                    TopHwnd = fg,
+                    ControlHwnd = ctrlHwnd,
+                    TopHwndKey = fgKey,
+                    Pid = pid,
+                    ProcessName = procName,
+                    Title = title,
+                    Element = el,
+                    Text = text,
+                    SupportsTextPattern = supportsTextPattern,
+                    SupportTextPattern2 = SupportsTextPattern2(el),
+                    ControlRect = rectInfo.Control,
+                    ClipRect = rectInfo.Clip,
+                    ControlType = controlType,
+                    LastRectCheckTick = Environment.TickCount64,
+                };
+                _ = previous;
+                Emit("focus_changed", new Dictionary<string, object?>
+                {
+                    ["hwnd"] = fgKey,
+                    ["controlHwnd"] = ctrlHwnd.ToInt64().ToString(),
+                    ["processName"] = procName,
+                    ["pid"] = pid,
+                    ["title"] = title,
+                    ["controlType"] = controlType,
+                    ["controlRect"] = RectPayload(rectInfo.Control),
+                    ["clipRect"] = RectPayload(rectInfo.Clip),
+                    ["text"] = text,
+                    ["supportsTextPattern"] = supportsTextPattern,
+                    ["supportsTextPattern2"] = _active.SupportTextPattern2,
+                });
+                return;
+            }
+
+            var active = _active!;
+            active.Element = el;
+            active.Title = title;
+            active.ControlType = controlType;
+            active.SupportsTextPattern = supportsTextPattern;
+            if (text != active.Text)
+            {
+                active.Text = text;
+                EmitTextChanged(active);
+            }
+            if (rectInfo.Control != active.ControlRect || rectInfo.Clip != active.ClipRect)
+            {
+                active.ControlRect = rectInfo.Control;
+                active.ClipRect = rectInfo.Clip;
+                EmitRectChanged(active);
+            }
+        }
+        catch (ElementNotAvailableException)
+        {
+            ClearActiveLocked("blur");
+        }
+        catch (Exception ex)
+        {
+            Log("refresh: " + ex.Message);
+        }
+    }
+
+    private static void ReadRect(ActiveControl act, bool force)
+    {
+        try
+        {
+            var fg = act.TopHwnd;
+            if (!IsWindowVisible(fg))
+            {
+                ClearActiveLocked("window_hidden");
+                return;
+            }
+            var rectInfo = BuildRects(act.Element!, fg);
+            if (rectInfo == null) return;
+            if (force || rectInfo.Control != act.ControlRect || rectInfo.Clip != act.ClipRect)
+            {
+                act.ControlRect = rectInfo.Control;
+                act.ClipRect = rectInfo.Clip;
+                EmitRectChanged(act);
+            }
+        }
+        catch
+        {
+            // ignored
+        }
+    }
+
+    private static void EmitTextChanged(ActiveControl act)
+    {
+        Emit("text_changed", new Dictionary<string, object?>
+        {
+            ["hwnd"] = act.TopHwndKey,
+            ["processName"] = act.ProcessName,
+            ["text"] = act.Text,
+            ["controlRect"] = RectPayload(act.ControlRect),
+            ["clipRect"] = RectPayload(act.ClipRect),
+            ["supportsTextPattern"] = act.SupportsTextPattern,
+        });
+    }
+
+    private static void EmitRectChanged(ActiveControl act)
+    {
+        Emit("rect_changed", new Dictionary<string, object?>
+        {
+            ["hwnd"] = act.TopHwndKey,
+            ["controlRect"] = RectPayload(act.ControlRect),
+            ["clipRect"] = RectPayload(act.ClipRect),
+        });
+    }
+
+    private static void ClearActive(string reason)
+    {
+        lock (Gate) ClearActiveLocked(reason);
+    }
+
+    private static void ClearActiveLocked(string reason)
+    {
+        var act = _active;
+        if (act == null) return;
+        _active = null;
+        _lastForeground = "";
+        Emit(reason == "window_hidden" ? "window_hidden" : "blur", new Dictionary<string, object?>
+        {
+            ["hwnd"] = act.TopHwndKey,
+            ["processName"] = act.ProcessName,
+            ["reason"] = reason,
+        });
+    }
+
+    private static bool IsChildOfForeground(IntPtr fg, int pid)
+    {
+        try
+        {
+            var fgRoot = GetAncestor(fg, 2 /* GA_ROOT */);
+            GetWindowThreadProcessId(fgRoot, out var rootPid);
+            return (int)rootPid == pid;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static bool IsEditable(AutomationElement element)
+    {
+        try
+        {
+            if (!element.Current.IsEnabled) return false;
+            if (element.Current.IsPassword) return false;
+            var controlType = element.Current.ControlType;
+            if (!element.Current.IsKeyboardFocusable) return false;
+
+            bool hasValue = false;
+            bool valueReadOnly = false;
+            if (element.TryGetCurrentPattern(ValuePattern.Pattern, out var vpObj) && vpObj is ValuePattern vp)
+            {
+                hasValue = true;
+                try { valueReadOnly = vp.Current.IsReadOnly; } catch { valueReadOnly = true; }
+            }
+            bool hasText = false;
+            TextPattern? tp = null;
+            if (element.TryGetCurrentPattern(TextPattern.Pattern, out var tpObj) && tpObj is TextPattern pattern)
+            {
+                hasText = true;
+                tp = pattern;
+            }
+
+            if (controlType == ControlType.Edit || controlType == ControlType.ComboBox)
+            {
+                if (hasValue && valueReadOnly) return false;
+                return hasValue || hasText;
+            }
+            if (controlType == ControlType.Document)
+            {
+                // Word, Notepad, rich text boxes and contenteditables expose documents.
+                // Read-only viewers and web pages also expose Document, so require a
+                // writable document (or a writable value) and keyboard focus support.
+                if (hasValue && !valueReadOnly) return true;
+                if (!hasText || tp == null) return false;
+                try
+                {
+                    var ro = tp.DocumentRange.GetAttributeValue(TextPattern.IsReadOnlyAttribute);
+                    if (ro is bool isReadOnly) return !isReadOnly;
+                }
+                catch
+                {
+                    // Some providers do not implement the attribute; allow known editors.
+                    var proc = ProcessName(element.Current.ProcessId);
+                    return proc is "winword.exe" or "soffice.bin" or "notepad.exe" or "wordpad.exe" or "onenote.exe" or "chrome.exe" or "msedge.exe" or "brave.exe" or "firefox.exe";
+                }
+                return true;
+            }
+            // Chromium/Electron contenteditable controls can appear as Custom, Group or Pane.
+            if ((controlType == ControlType.Custom || controlType == ControlType.Group || controlType == ControlType.Pane) && hasText)
+            {
+                try
+                {
+                    var ro = tp!.DocumentRange.GetAttributeValue(TextPattern.IsReadOnlyAttribute);
+                    if (ro is bool isReadOnly) return !isReadOnly;
+                }
+                catch { }
+                return false;
+            }
+            return false;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static AutomationElement? FindEditable(AutomationElement focused)
+    {
+        if (IsEditable(focused)) return focused;
+        try
+        {
+            var walker = TreeWalker.ControlViewWalker;
+            var current = focused;
+            for (var i = 0; i < 6; i++)
+            {
+                var parent = walker.GetParent(current);
+                if (parent == null) break;
+                if (IsEditable(parent)) return parent;
+                current = parent;
+            }
+        }
+        catch { }
+        return null;
+    }
+
+    private static string ReadText(AutomationElement element, out bool supportsTextPattern)
+    {
+        supportsTextPattern = false;
+        try
+        {
+            if (element.TryGetCurrentPattern(TextPattern.Pattern, out var tpObj) && tpObj is TextPattern tp)
+            {
+                supportsTextPattern = true;
+                string? text = null;
+                try { text = tp.DocumentRange.GetText(MaxTextChars); } catch { }
+                if (text != null) return text;
+            }
+        }
+        catch { }
+        try
+        {
+            if (element.TryGetCurrentPattern(ValuePattern.Pattern, out var vpObj) && vpObj is ValuePattern vp)
+            {
+                return vp.Current.Value ?? "";
+            }
+        }
+        catch { }
+        return "";
+    }
+
+    private static bool SupportsTextPattern2(AutomationElement element)
+    {
+        try
+        {
+            var pattern = AutomationPattern.LookupById(10024); // UIA_TextPattern2Id
+            return pattern != null && element.TryGetCurrentPattern(pattern, out _);
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static string SafeControlType(AutomationElement element)
+    {
+        try
+        {
+            var ct = element.Current.ControlType;
+            if (ct == ControlType.Edit) return "Edit";
+            if (ct == ControlType.Document) return "Document";
+            if (ct == ControlType.ComboBox) return "ComboBox";
+            return ct?.ProgrammaticName?.Replace("ControlType.", "") ?? "Unknown";
+        }
+        catch
+        {
+            return "Unknown";
+        }
+    }
+
+    private static IntPtr SafeNativeHandle(AutomationElement element, IntPtr fallback)
+    {
+        try
+        {
+            var h = element.Current.NativeWindowHandle;
+            return h != 0 ? new IntPtr(h) : fallback;
+        }
+        catch
+        {
+            return fallback;
+        }
+    }
+
+    private static string WindowTitle(IntPtr hwnd)
+    {
+        try
+        {
+            var sb = new StringBuilder(512);
+            var len = GetWindowText(hwnd, sb, sb.Capacity);
+            return len > 0 ? sb.ToString(0, len) : "";
+        }
+        catch
+        {
+            return "";
+        }
+    }
+
+    private static string ProcessName(int pid)
+    {
+        try
+        {
+            using var process = Process.GetProcessById(pid);
+            return process.ProcessName.ToLowerInvariant() + ".exe";
+        }
+        catch
+        {
+            return "";
+        }
+    }
+
+    private static bool IsIgnoredProcess(int pid)
+    {
+        try { return OwnPids.Contains(pid); } catch { return false; }
+    }
+
+    private static bool IsIgnored(string processName)
+    {
+        return !string.IsNullOrEmpty(processName) && (IgnoredProcesses.Contains(processName) || processName.Contains("pencraft", StringComparison.OrdinalIgnoreCase));
+    }
+
+    // ------------------------------------------------------------------ Rects
+
+    private sealed class RectInfo
+    {
+        public Dips Control { get; init; }
+        public Dips Clip { get; init; }
+    }
+
+    internal readonly record struct Dips(double X, double Y, double Width, double Height)
+    {
+        public bool Empty => Width <= 0.5 || Height <= 0.5;
+    }
+
+    private static RectInfo? BuildRects(AutomationElement element, IntPtr topHwnd)
+    {
+        double scale = 1.0;
+        try
+        {
+            var dpi = GetDpiForWindow(topHwnd);
+            if (dpi > 0) scale = dpi / 96.0;
+        }
+        catch { }
+
+        double x, y, w, h;
+        try
+        {
+            var r = element.Current.BoundingRectangle;
+            if (r.IsEmpty || double.IsInfinity(r.X) || double.IsInfinity(r.Y)) return null;
+            x = r.X; y = r.Y; w = r.Width; h = r.Height;
+        }
+        catch
+        {
+            return null;
+        }
+        if (w <= 0 || h <= 0 || x < -100000 || y < -100000) return null;
+
+        // Clip to the visible viewport of the top-level window.
+        double vx = x, vy = y, vw = w, vh = h;
+        try
+        {
+            if (GetClientRect(topHwnd, out var client))
+            {
+                var pt = new POINT { X = 0, Y = 0 };
+                if (ClientToScreen(topHwnd, ref pt))
+                {
+                    vx = Math.Max(x, pt.X);
+                    vy = Math.Max(y, pt.Y);
+                    double right = Math.Min(x + w, pt.X + client.Right);
+                    double bottom = Math.Min(y + h, pt.Y + client.Bottom);
+                    vw = Math.Max(0, right - vx);
+                    vh = Math.Max(0, bottom - vy);
+                }
+            }
+        }
+        catch { }
+        if (vw <= 0 || vh <= 0)
+        {
+            vx = x; vy = y; vw = w; vh = h;
+        }
+
+        var control = RoundDips(new Dips(x / scale, y / scale, w / scale, h / scale));
+        var clip = RoundDips(new Dips(vx / scale, vy / scale, vw / scale, vh / scale));
+        if (control.Empty) return null;
+        return new RectInfo { Control = control, Clip = clip };
+    }
+
+    private static Dips RoundDips(Dips r)
+    {
+        return new Dips(Math.Round(r.X, 2), Math.Round(r.Y, 2), Math.Round(r.Width, 2), Math.Round(r.Height, 2));
+    }
+
+    private static Dictionary<string, object?> RectPayload(Dips r) => new()
+    {
+        ["x"] = r.X,
+        ["y"] = r.Y,
+        ["width"] = r.Width,
+        ["height"] = r.Height,
+    };
+
+    private static Dips Intersect(Dips a, Dips b)
+    {
+        var x = Math.Max(a.X, b.X);
+        var y = Math.Max(a.Y, b.Y);
+        var right = Math.Min(a.X + a.Width, b.X + b.Width);
+        var bottom = Math.Min(a.Y + a.Height, b.Y + b.Height);
+        return new Dips(x, y, Math.Max(0, right - x), Math.Max(0, bottom - y));
+    }
+
+    // ------------------------------------------------------------------ Commands
+
+    private static void HandleLine(string line)
+    {
+        string? id = null;
+        try
+        {
+            using var doc = JsonDocument.Parse(line);
+            var root = doc.RootElement;
+            var cmd = root.TryGetProperty("cmd", out var cmdEl) ? cmdEl.GetString() ?? "" : "";
+            if (root.TryGetProperty("id", out var idEl)) id = idEl.ValueKind == JsonValueKind.String ? idEl.GetString() : idEl.ToString();
+
+            switch (cmd)
+            {
+                case "config":
+                    HandleConfig(root);
+                    if (id != null) RespondOk(id, new Dictionary<string, object?> { ["ok"] = true });
+                    break;
+                case "ping":
+                    RespondOk(id, new Dictionary<string, object?> { ["pong"] = true, ["version"] = Version });
+                    break;
+                case "refresh":
+                    RefreshFocus();
+                    RespondOk(id, new Dictionary<string, object?> { ["ok"] = true });
+                    break;
+                case "get_span_rects":
+                    RespondOk(id, HandleSpanRects(root));
+                    break;
+                case "replace_span":
+                    RespondOk(id, HandleReplaceSpan(root));
+                    break;
+                default:
+                    if (id != null) RespondError(id, "unknown_command", "Unknown command.");
+                    break;
+            }
+        }
+        catch (Exception ex)
+        {
+            if (id != null) RespondError(id, "exception", ex.Message);
+            Log("command: " + ex.Message);
+        }
+    }
+
+    private static void HandleConfig(JsonElement root)
+    {
+        if (root.TryGetProperty("ownPids", out var pids) && pids.ValueKind == JsonValueKind.Array)
+        {
+            lock (Gate)
+            {
+                OwnPids.Clear();
+                foreach (var item in pids.EnumerateArray())
+                {
+                    if (item.TryGetInt32(out var pid)) OwnPids.Add(pid);
+                }
+            }
+        }
+        if (root.TryGetProperty("ignoredProcesses", out var ignored) && ignored.ValueKind == JsonValueKind.Array)
+        {
+            lock (Gate)
+            {
+                IgnoredProcesses.Clear();
+                IgnoredProcesses.Add("pencraft.exe");
+                foreach (var item in ignored.EnumerateArray())
+                {
+                    var name = item.GetString();
+                    if (!string.IsNullOrWhiteSpace(name)) IgnoredProcesses.Add(name.Trim());
+                }
+            }
+        }
+        ScheduleFocus();
+    }
+
+    private static Dictionary<string, object?> HandleSpanRects(JsonElement root)
+    {
+        var results = new List<Dictionary<string, object?>>();
+        if (!root.TryGetProperty("spans", out var spans) || spans.ValueKind != JsonValueKind.Array)
+        {
+            return new Dictionary<string, object?> { ["rects"] = results };
+        }
+
+        lock (Gate)
+        {
+            var act = _active;
+            if (act == null)
+            {
+                return new Dictionary<string, object?> { ["rects"] = results, ["active"] = false };
+            }
+            TextPattern? tp = null;
+            try
+            {
+                if (act.Element != null && act.Element.TryGetCurrentPattern(TextPattern.Pattern, out var tpObj)) tp = tpObj as TextPattern;
+            }
+            catch { }
+            if (tp == null)
+            {
+                return new Dictionary<string, object?> { ["rects"] = results, ["supportsTextPattern"] = false };
+            }
+
+            double scale = 1.0;
+            try
+            {
+                var dpi = GetDpiForWindow(act.TopHwnd);
+                if (dpi > 0) scale = dpi / 96.0;
+            }
+            catch { }
+
+            foreach (var span in spans.EnumerateArray())
+            {
+                var spanId = span.TryGetProperty("id", out var sid) ? (sid.ValueKind == JsonValueKind.String ? sid.GetString() ?? "" : sid.ToString()) : "";
+                if (spanId.Length == 0) continue;
+                var start = span.TryGetProperty("start", out var s) && s.TryGetInt32(out var sv) ? sv : 0;
+                var end = span.TryGetProperty("end", out var e) && e.TryGetInt32(out var ev) ? ev : 0;
+                string? expected = span.TryGetProperty("text", out var t) && t.ValueKind == JsonValueKind.String ? t.GetString() : null;
+                var rects = new List<Dictionary<string, object?>>();
+                if (start < 0 || end <= start || start > act.Text.Length || end > act.Text.Length)
+                {
+                    results.Add(new Dictionary<string, object?> { ["id"] = spanId, ["rects"] = rects });
+                    continue;
+                }
+                try
+                {
+                    var range = BuildRange(tp, start, end);
+                    var selected = range.GetText(-1);
+                    if (expected != null && selected != expected)
+                    {
+                        results.Add(new Dictionary<string, object?> { ["id"] = spanId, ["rects"] = rects, ["mismatch"] = true });
+                        continue;
+                    }
+                    var raw = range.GetBoundingRectangles();
+                    if (raw != null)
+                    {
+                        foreach (var rect in raw)
+                        {
+                            var r = new Dips(rect.X / scale, rect.Y / scale, rect.Width / scale, rect.Height / scale);
+                            if (r.Empty) continue;
+                            var clipped = Intersect(r, act.ClipRect);
+                            if (clipped.Empty) continue;
+                            rects.Add(new Dictionary<string, object?>
+                            {
+                                ["x"] = Math.Round(clipped.X, 2),
+                                ["y"] = Math.Round(clipped.Y, 2),
+                                ["width"] = Math.Round(clipped.Width, 2),
+                                ["height"] = Math.Round(clipped.Height, 2),
+                            });
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Log("span rect: " + ex.Message);
+                }
+                results.Add(new Dictionary<string, object?> { ["id"] = spanId, ["rects"] = rects });
+            }
+        }
+        return new Dictionary<string, object?> { ["rects"] = results, ["active"] = true };
+    }
+
+    private static Dictionary<string, object?> HandleReplaceSpan(JsonElement root)
+    {
+        var start = root.TryGetProperty("start", out var s) && s.TryGetInt32(out var sv) ? sv : -1;
+        var end = root.TryGetProperty("end", out var e) && e.TryGetInt32(out var ev) ? ev : -1;
+        var expected = root.TryGetProperty("expectedText", out var expectedProp) && expectedProp.ValueKind == JsonValueKind.String ? expectedProp.GetString() ?? "" : null;
+        var replacement = root.TryGetProperty("replacement", out var rp) && rp.ValueKind == JsonValueKind.String ? rp.GetString() ?? "" : "";
+        if (start < 0 || end < start || expected == null) return ErrorResult("bad_request", "Missing span information.");
+
+        lock (Gate)
+        {
+            var act = _active;
+            if (act == null) return ErrorResult("no_active_field", "No active text field.");
+            var el = act.Element;
+            if (el == null) return ErrorResult("no_active_field", "No active text field.");
+
+            string current;
+            bool useTp;
+            try { current = ReadText(el, out useTp); }
+            catch (Exception readEx) { return ErrorResult("read_failed", readEx.Message); }
+
+            // The document may have changed since the issues were computed.
+            if (start > current.Length || end > current.Length || current.Substring(start, end - start) != expected)
+            {
+                act.Text = current;
+                EmitTextChanged(act);
+                return ErrorResult("text_changed", "The text changed. Pencraft will check it again.");
+            }
+
+            if (useTp)
+            {
+                TextPattern? tp = null;
+                try
+                {
+                    if (el.TryGetCurrentPattern(TextPattern.Pattern, out var tpObj)) tp = tpObj as TextPattern;
+                }
+                catch { }
+                if (tp != null)
+                {
+                    try
+                    {
+                        var range = BuildRange(tp, start, end);
+                        var selected = range.GetText(-1);
+                        if (selected != expected)
+                        {
+                            return ErrorResult("range_mismatch", "That span could not be selected safely.");
+                        }
+                        range.Select();
+                        Thread.Sleep(45);
+                        SendReplacement(replacement);
+                        Thread.Sleep(130);
+                        var after = ReadText(el, out _);
+                        if (VerifyReplaced(current, start, end, replacement, after))
+                        {
+                            act.Text = after;
+                            act.SupportsTextPattern = true;
+                            EmitTextChanged(act);
+                            return OkResult("textpattern", after);
+                        }
+                        // Fall through to the ValuePattern fallback below.
+                    }
+                    catch (Exception tpEx)
+                    {
+                        Log("replace textpattern: " + tpEx.Message);
+                    }
+                }
+            }
+
+            // ValuePattern fallback for controls whose TextPattern cannot be changed.
+            try
+            {
+                if (el.TryGetCurrentPattern(ValuePattern.Pattern, out var vpObj) && vpObj is ValuePattern vp && !vp.Current.IsReadOnly)
+                {
+                    var newValue = current.Substring(0, start) + replacement + current.Substring(end);
+                    vp.SetValue(newValue);
+                    Thread.Sleep(80);
+                    var after = ReadText(el, out _);
+                    if (after == newValue || VerifyReplaced(current, start, end, replacement, after))
+                    {
+                        act.Text = after;
+                        EmitTextChanged(act);
+                        return OkResult("value", after);
+                    }
+                    return ErrorResult("verify_failed", "The text did not change as expected.");
+                }
+            }
+            catch (Exception valEx)
+            {
+                Log("replace value: " + valEx.Message);
+                return ErrorResult("replace_failed", valEx.Message);
+            }
+            return ErrorResult("replace_failed", "This control does not let Pencraft change text in place.");
+        }
+    }
+
+    private static bool VerifyReplaced(string before, int start, int end, string replacement, string after)
+    {
+        if (after == before) return false;
+        var normReplacement = replacement.Replace("\r\n", "\n").Replace('\r', '\n');
+        var normBefore = before.Replace("\r\n", "\n").Replace('\r', '\n');
+        var normAfter = after.Replace("\r\n", "\n").Replace('\r', '\n');
+        if (normAfter.Length != normBefore.Length - (end - start) + normReplacement.Length)
+        {
+            // Line endings can change representation after an edit; check the replacement presence instead.
+            return normReplacement.Length > 0 && normAfter.Contains(normReplacement, StringComparison.Ordinal) && !normAfter.Contains(before, StringComparison.Ordinal);
+        }
+        if (start > normAfter.Length) return false;
+        var len = Math.Min(normReplacement.Length, normAfter.Length - start);
+        return normAfter.Substring(start, len) == normReplacement.Substring(0, len);
+    }
+
+    private static void SendReplacement(string replacement)
+    {
+        var inputs = new List<INPUT>();
+        var text = replacement.Replace("\r\n", "\n").Replace('\r', '\n');
+        if (text.Length == 0)
+        {
+            AddKey(inputs, 0x08 /* VK_BACK */, 0x0E, false);
+            AddKey(inputs, 0x08, 0x0E, true);
+        }
+        else
+        {
+            foreach (var ch in text)
+            {
+                if (ch == '\n')
+                {
+                    AddKey(inputs, 0x0D /* VK_RETURN */, 0x1C, false);
+                    AddKey(inputs, 0x0D, 0x1C, true);
+                }
+                else if (ch == '\t')
+                {
+                    inputs.Add(UnicodeInput(ch, false));
+                    inputs.Add(UnicodeInput(ch, true));
+                }
+                else
+                {
+                    inputs.Add(UnicodeInput(ch, false));
+                    inputs.Add(UnicodeInput(ch, true));
+                }
+            }
+        }
+        const int chunkSize = 40;
+        for (var i = 0; i < inputs.Count; i += chunkSize)
+        {
+            var count = Math.Min(chunkSize, inputs.Count - i);
+            var chunk = inputs.GetRange(i, count).ToArray();
+            SendInput((uint)count, chunk, Marshal.SizeOf<INPUT>());
+        }
+    }
+
+    private static void AddKey(List<INPUT> list, ushort vk, ushort scan, bool up)
+    {
+        list.Add(new INPUT
+        {
+            type = 1,
+            U = new InputUnion
+            {
+                ki = new KEYBDINPUT
+                {
+                    wVk = vk,
+                    wScan = scan,
+                    dwFlags = up ? 0x0002u : 0u,
+                },
+            },
+        });
+    }
+
+    private static INPUT UnicodeInput(char ch, bool up)
+    {
+        return new INPUT
+        {
+            type = 1,
+            U = new InputUnion
+            {
+                ki = new KEYBDINPUT
+                {
+                    wVk = 0,
+                    wScan = ch,
+                    dwFlags = 0x0004u | (up ? 0x0002u : 0u),
+                },
+            },
+        };
+    }
+
+    private static TextPatternRange BuildRange(TextPattern tp, int start, int end)
+    {
+        var doc = tp.DocumentRange;
+        var range = doc.Clone();
+        range.MoveEndpointByRange(TextPatternRangeEndpoint.End, doc, TextPatternRangeEndpoint.Start);
+        range.MoveEndpointByUnit(TextPatternRangeEndpoint.End, TextUnit.Character, end);
+        range.MoveEndpointByUnit(TextPatternRangeEndpoint.Start, TextUnit.Character, start);
+        return range;
+    }
+
+    private static Dictionary<string, object?> OkResult(string via, string? text)
+    {
+        var result = new Dictionary<string, object?> { ["ok"] = true, ["via"] = via };
+        if (text != null) result["text"] = text;
+        return result;
+    }
+
+    private static Dictionary<string, object?> ErrorResult(string code, string message)
+    {
+        return new Dictionary<string, object?> { ["ok"] = false, ["code"] = code, ["error"] = message };
+    }
+
+    private static void RespondOk(string? id, Dictionary<string, object?> result)
+    {
+        var payload = new Dictionary<string, object?> { ["id"] = id, ["ok"] = true, ["result"] = result };
+        WriteLine(JsonSerializer.Serialize(payload, JsonOptions));
+    }
+
+    private static void RespondError(string id, string code, string message)
+    {
+        var payload = new Dictionary<string, object?> { ["id"] = id, ["ok"] = false, ["error"] = message, ["code"] = code };
+        WriteLine(JsonSerializer.Serialize(payload, JsonOptions));
+    }
+
+    private static void Log(string message)
+    {
+        try { Console.Error.WriteLine("[pencraft-uia] " + message); } catch { }
+    }
+
+    private sealed class ActiveControl
+    {
+        public IntPtr TopHwnd { get; init; }
+        public IntPtr ControlHwnd { get; init; }
+        public string TopHwndKey { get; init; } = "";
+        public int Pid { get; init; }
+        public string ProcessName { get; set; } = "";
+        public string Title { get; set; } = "";
+        public AutomationElement? Element { get; set; }
+        public string Text { get; set; } = "";
+        public bool SupportsTextPattern { get; set; }
+        public bool SupportTextPattern2 { get; set; }
+        public Dips ControlRect { get; set; }
+        public Dips ClipRect { get; set; }
+        public string ControlType { get; set; } = "";
+        public long LastRectCheckTick { get; set; }
+    }
+
+    // ------------------------------------------------------------------ Win32 interop
+
+    private delegate void WinEventDelegate(IntPtr hWinEventHook, uint eventType, IntPtr hwnd, int idObject, int idChild, uint dwEventThread, uint dwmsEventTime);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct RECT
+    {
+        public int Left;
+        public int Top;
+        public int Right;
+        public int Bottom;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct POINT
+    {
+        public int X;
+        public int Y;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MSG
+    {
+        public IntPtr hwnd;
+        public uint message;
+        public IntPtr wParam;
+        public IntPtr lParam;
+        public uint time;
+        public POINT pt;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct KEYBDINPUT
+    {
+        public ushort wVk;
+        public ushort wScan;
+        public uint dwFlags;
+        public uint time;
+        public IntPtr dwExtraInfo;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    private struct InputUnion
+    {
+        [FieldOffset(0)] public KEYBDINPUT ki;
+        [FieldOffset(0)] public MOUSEINPUT mi;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MOUSEINPUT
+    {
+        public int dx;
+        public int dy;
+        public uint mouseData;
+        public uint dwFlags;
+        public uint time;
+        public IntPtr dwExtraInfo;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct INPUT
+    {
+        public uint type;
+        public InputUnion U;
+    }
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetForegroundWindow();
+
+    [DllImport("user32.dll")]
+    private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
+
+    [DllImport("user32.dll")]
+    private static extern bool IsWindowVisible(IntPtr hWnd);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetWindowText(IntPtr hWnd, StringBuilder lpString, int nMaxCount);
+
+    [DllImport("user32.dll")]
+    private static extern bool GetClientRect(IntPtr hWnd, out RECT lpRect);
+
+    [DllImport("user32.dll")]
+    private static extern bool ClientToScreen(IntPtr hWnd, ref POINT lpPoint);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetAncestor(IntPtr hwnd, uint gaFlags);
+
+    [DllImport("user32.dll")]
+    private static extern uint GetDpiForWindow(IntPtr hwnd);
+
+    [DllImport("user32.dll")]
+    private static extern bool SetProcessDpiAwarenessContext(IntPtr value);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr SetWinEventHook(uint eventMin, uint eventMax, IntPtr hmodWinEventProc, WinEventDelegate lpfnWinEventProc, uint idProcess, uint idThread, uint dwFlags);
+
+    [DllImport("user32.dll")]
+    private static extern bool UnhookWinEvent(IntPtr hWinEventHook);
+
+    [DllImport("user32.dll")]
+    private static extern int GetMessage(out MSG lpMsg, IntPtr hWnd, uint wMsgFilterMin, uint wMsgFilterMax);
+
+    [DllImport("user32.dll")]
+    private static extern bool TranslateMessage(ref MSG lpMsg);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr DispatchMessage(ref MSG lpMsg);
+
+    [DllImport("kernel32.dll")]
+    private static extern uint GetCurrentThreadId();
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern uint SendInput(uint nInputs, INPUT[] pInputs, int cbSize);
+}

@@ -1,0 +1,68 @@
+import { Container } from '../components/Container'
+import { ExternalIcon } from '../components/Icons'
+import { SectionHeading } from '../components/SectionHeading'
+import { site, useCases } from '../content'
+
+export function UseCases() {
+  return (
+    <section id="use-cases" className="py-20 sm:py-28">
+      <Container>
+        <SectionHeading
+          kicker="Use cases"
+          title={
+            <>
+              Wherever words <span className="serif-accent text-accent">matter.</span>
+            </>
+          }
+          lead="If you type it on Windows, Pencraft can help you clean it up before you send, submit or save."
+        />
+
+        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {useCases.map((item) => (
+            <article key={item.title} className="card card-hover flex flex-col p-6">
+              <span className="text-[11px] font-bold tracking-[0.13em] text-accent uppercase">{item.tag}</span>
+              <h3 className="mt-3 text-[17.5px] font-semibold tracking-[-0.02em] text-ink">{item.title}</h3>
+              <p className="prose-p mt-2 text-[14px]">{item.body}</p>
+            </article>
+          ))}
+        </div>
+
+        <div className="mt-6 grid gap-6 rounded-3xl border border-line bg-surface p-6 sm:p-8 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-12">
+          <div>
+            <p className="eyebrow">Browser extension</p>
+            <h3 className="mt-3 text-[22px] font-semibold tracking-[-0.03em] text-ink">
+              The same underlines on <span className="serif-accent text-accent">web pages.</span>
+            </h3>
+            <p className="prose-p mt-2.5 text-[14.5px]">
+              The extension ships with the app. It adds underlines, the count pill and the fix card to text fields on
+              sites like Gmail, Google Docs and online forms in Chrome, Edge, Brave, Arc and Opera.
+            </p>
+            <a
+              href={site.extensionUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-semibold text-accent hover:underline"
+            >
+              Open the extension folder
+              <ExternalIcon className="size-3.5" />
+            </a>
+          </div>
+          <ol className="space-y-3 rounded-2xl border border-line bg-paper p-4">
+            {[
+              'Open chrome://extensions in your browser and turn on Developer mode.',
+              'Choose “Load unpacked” and pick the extension folder included with Pencraft.',
+              'Keep Pencraft running in the tray, then reload your web page and type.',
+            ].map((line, index) => (
+              <li key={line} className="flex items-start gap-3 text-[13.5px] text-ink">
+                <span className="step-num !size-7 !text-[12px]" aria-hidden>
+                  {index + 1}
+                </span>
+                <span className="pt-1">{line}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </Container>
+    </section>
+  )
+}

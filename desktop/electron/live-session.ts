@@ -1,0 +1,626 @@
+// Live field controller. Watches the focused editable control reported by the
+// UI Automation sidecar, checks it while the user types (debounced offline
+// checks plus a slower AI pass with cancellation), keeps issue positions in
+// sync with the screen, and applies single fixes without the clipboard.
+
+import type { Issue, LiveIssue, LiveRect, LiveState, LiveStatus, Settings } from '../shared/types'
+import { mergeIssues, proofreadWithLlm, type LlmEndpoint } from './engine/llm'
+import type { UiaClient } from './uia'
+
+export interface LiveOfflineResult {
+  issues: Issue[]
+  languageName: string
+}
+
+export interface LiveSessionDeps {
+  uia: UiaClient
+  getSettings: () => Settings
+  checkOffline: (text: string) => Promise<LiveOfflineResult>
+  resolveAiEndpoint: () => Promise<LlmEndpoint | null>
+  isExtensionCovered: (processName: string) => boolean
+  addDictionaryWord: (word: string) => string[]
+  onState: (state: LiveState) => void
+}
+
+interface ActiveField {
+  hwnd: string
+  controlHwnd: string
+  processName: string
+  title: string
+  text: string
+  controlRect: LiveRect
+  clipRect: LiveRect
+  supportsTextPattern: boolean
+}
+
+const OFFLINE_DEBOUNCE_MS = 280
+const OFFLINE_IMMEDIATE_MS = 30
+const AI_DEBOUNCE_MS = 1050
+const MAX_LIVE_CHARS = 20_000
+
+function splitParagraphs(text: string): Array<{ text: string; start: number }> {
+  const out: Array<{ text: string; start: number }> = []
+  const re = /[^\n]*\n|[^\n]+/g
+  let match: RegExpExecArray | null
+  while ((match = re.exec(text)) !== null) {
+    out.push({ text: match[0], start: match.index })
+    if (out.length > 400) break
+  }
+  return out
+}
+
+function contextHash(text: string, start: number, end: number): number {
+  const ctx = `${text.slice(Math.max(0, start - 10), start)}|${text.slice(end, end + 10)}`
+  let hash = 5381
+  for (let i = 0; i < ctx.length; i++) hash = ((hash << 5) + hash + ctx.charCodeAt(i)) | 0
+  return hash
+}
+
+function issueSignature(issue: Issue, text: string): string {
+  return `${issue.category}|${issue.original}|${issue.replacement}|${contextHash(text, issue.start, issue.end)}`
+}
+
+function rectFrom(value: unknown): LiveRect | null {
+  if (!value || typeof value !== 'object') return null
+  const raw = value as Record<string, unknown>
+  const x = Number(raw.x)
+  const y = Number(raw.y)
+  const width = Number(raw.width)
+  const height = Number(raw.height)
+  if (![x, y, width, height].every((n) => Number.isFinite(n)) || width <= 0 || height <= 0) return null
+  return { x, y, width, height }
+}
+
+export class LiveSession {
+  private active: ActiveField | null = null
+  private issues: LiveIssue[] = []
+  private coreIssues: Issue[] = []
+  private aiIssues: Issue[] = []
+  private aiText = ''
+  private languageName = ''
+  private status: LiveStatus = 'clean'
+  private aiPending = false
+  private aiLabel = ''
+  private error = ''
+  private panelOpen = false
+  private activeIssueId: string | null = null
+  private dismissed = new Set<string>()
+  private paragraphCache = new Map<string, Issue[]>()
+  private supportsUnderlines = false
+  private uiaAvailable = false
+  private offlineTimer: NodeJS.Timeout | null = null
+  private aiTimer: NodeJS.Timeout | null = null
+  private aiAbort: AbortController | null = null
+  private checkSeq = 0
+  private aiRun = 0
+  private rectSeq = 0
+  private lastAiText = ''
+
+  constructor(private readonly deps: LiveSessionDeps) {
+    const uia = deps.uia
+    uia.on('ready', () => {
+      this.uiaAvailable = true
+      this.emit()
+    })
+    uia.on('focus_changed', (payload) => this.handleFocus(payload))
+    uia.on('text_changed', (payload) => this.handleText(payload))
+    uia.on('rect_changed', (payload) => this.handleRect(payload))
+    uia.on('blur', () => this.clearActive())
+    uia.on('window_hidden', () => this.clearActive())
+    uia.on('exit', () => {
+      this.uiaAvailable = false
+      this.clearActive()
+    })
+  }
+
+  setAvailable(available: boolean) {
+    this.uiaAvailable = available
+    this.emit()
+  }
+
+  getState(): LiveState {
+    const settings = this.deps.getSettings()
+    const active = this.active
+    return {
+      active: Boolean(active),
+      available: this.uiaAvailable,
+      enabled: settings.liveCheckingEnabled,
+      processName: active?.processName ?? '',
+      title: active?.title ?? '',
+      hwnd: active?.hwnd ?? '',
+      languageName: this.languageName,
+      issues: this.issues,
+      dismissedCount: this.dismissed.size,
+      status: active ? this.status : 'clean',
+      aiPending: this.aiPending,
+      aiLabel: this.aiLabel,
+      error: this.error,
+      panelOpen: this.panelOpen,
+      activeIssueId: this.activeIssueId,
+      controlRect: active?.controlRect ?? null,
+      clipRect: active?.clipRect ?? null,
+      showFloatingPill: settings.showFloatingPill,
+      showInlineUnderlines: settings.showInlineUnderlines,
+      supportsUnderlines: this.supportsUnderlines,
+    }
+  }
+
+  private emit() {
+    this.deps.onState(this.getState())
+  }
+
+  private shouldTrack(processName: string): boolean {
+    const settings = this.deps.getSettings()
+    if (!settings.liveCheckingEnabled) return false
+    const proc = processName.toLowerCase()
+    if (settings.pausedApps.some((item) => item === proc)) return false
+    if (this.deps.isExtensionCovered(proc)) return false
+    return true
+  }
+
+  /* ----------------------------- UIA events ----------------------------- */
+
+  private handleFocus(payload: Record<string, unknown>) {
+    const hwnd = typeof payload.hwnd === 'string' ? payload.hwnd : ''
+    const processName = typeof payload.processName === 'string' ? payload.processName : ''
+    const controlRect = rectFrom(payload.controlRect)
+    const clipRect = rectFrom(payload.clipRect) ?? controlRect
+    if (!hwnd || !controlRect) return
+    if (!this.shouldTrack(processName)) {
+      this.clearActive()
+      return
+    }
+    const text = typeof payload.text === 'string' ? payload.text.slice(0, MAX_LIVE_CHARS) : ''
+    this.cancelTimers()
+    this.active = {
+      hwnd,
+      controlHwnd: typeof payload.controlHwnd === 'string' ? payload.controlHwnd : hwnd,
+      processName,
+      title: typeof payload.title === 'string' ? payload.title : '',
+      text,
+      controlRect,
+      clipRect: clipRect ?? controlRect,
+      supportsTextPattern: payload.supportsTextPattern === true,
+    }
+    this.dismissed.clear()
+    this.paragraphCache.clear()
+    this.coreIssues = []
+    this.aiIssues = []
+    this.aiText = ''
+    this.lastAiText = ''
+    this.aiPending = false
+    this.aiLabel = ''
+    this.error = ''
+    this.activeIssueId = null
+    this.languageName = ''
+    this.status = 'checking'
+    this.emit()
+    const seq = ++this.checkSeq
+    void this.runOffline(this.active.text, seq)
+  }
+
+  private handleText(payload: Record<string, unknown>) {
+    const hwnd = typeof payload.hwnd === 'string' ? payload.hwnd : ''
+    const act = this.active
+    if (!act || hwnd !== act.hwnd) return
+    if (!this.shouldTrack(act.processName)) {
+      this.clearActive()
+      return
+    }
+    const controlRect = rectFrom(payload.controlRect)
+    const clipRect = rectFrom(payload.clipRect)
+    if (controlRect) act.controlRect = controlRect
+    if (clipRect) act.clipRect = clipRect
+    const incoming = typeof payload.text === 'string' ? payload.text.slice(0, MAX_LIVE_CHARS) : ''
+    if (incoming === act.text) return
+    act.text = incoming
+    this.error = ''
+    const wasAiPending = this.cancelAi()
+    this.cancelOfflineTimer()
+    const hadStaleAi = this.aiText !== '' && this.aiText !== incoming
+    if (hadStaleAi) {
+      this.aiText = ''
+      this.aiIssues = []
+      this.issues = this.issues.filter((issue) => issue.source !== 'ai')
+      this.coreIssues = this.coreIssues.filter((issue) => issue.end <= incoming.length)
+      if (this.activeIssueId && !this.issues.some((issue) => issue.id === this.activeIssueId)) this.activeIssueId = null
+    }
+    if (wasAiPending || hadStaleAi) {
+      this.status = this.issues.length > 0 ? 'ready' : 'clean'
+      this.emit()
+    }
+    const immediate = /[.!?\n]\s*$/.test(incoming)
+    this.scheduleOffline(incoming, immediate ? OFFLINE_IMMEDIATE_MS : OFFLINE_DEBOUNCE_MS)
+  }
+
+  private handleRect(payload: Record<string, unknown>) {
+    const hwnd = typeof payload.hwnd === 'string' ? payload.hwnd : ''
+    const act = this.active
+    if (!act || hwnd !== act.hwnd) return
+    const controlRect = rectFrom(payload.controlRect)
+    const clipRect = rectFrom(payload.clipRect)
+    if (!controlRect) return
+    const changed =
+      controlRect.x !== act.controlRect.x ||
+      controlRect.y !== act.controlRect.y ||
+      controlRect.width !== act.controlRect.width ||
+      controlRect.height !== act.controlRect.height
+    act.controlRect = controlRect
+    if (clipRect) act.clipRect = clipRect
+    if (changed) this.emit()
+    if (this.issues.length > 0) void this.updateRects(act.text)
+  }
+
+  /* ----------------------------- Checking ----------------------------- */
+
+  private cancelTimers() {
+    this.cancelOfflineTimer()
+    if (this.aiTimer) clearTimeout(this.aiTimer)
+    this.aiTimer = null
+    this.aiAbort?.abort()
+    this.aiAbort = null
+    this.aiPending = false
+  }
+
+  private cancelOfflineTimer() {
+    if (this.offlineTimer) clearTimeout(this.offlineTimer)
+    this.offlineTimer = null
+  }
+
+  private cancelAi(): boolean {
+    if (this.aiTimer) clearTimeout(this.aiTimer)
+    this.aiTimer = null
+    this.aiAbort?.abort()
+    this.aiAbort = null
+    const wasPending = this.aiPending
+    this.aiPending = false
+    this.aiRun += 1
+    return wasPending
+  }
+
+  private scheduleOffline(text: string, delay: number) {
+    this.cancelOfflineTimer()
+    const seq = ++this.checkSeq
+    this.offlineTimer = setTimeout(() => {
+      this.offlineTimer = null
+      void this.runOffline(text, seq)
+    }, delay)
+  }
+
+  private isCurrent(seq: number, text: string): boolean {
+    return seq === this.checkSeq && this.active !== null && this.active.text === text
+  }
+
+  private applyFilters(issues: Issue[], text: string): Issue[] {
+    const dictionary = new Set(this.deps.getSettings().personalDictionary.map((word) => word.toLowerCase()))
+    return issues.filter((issue) => {
+      if (issue.category === 'Spelling' && dictionary.has(issue.original.trim().toLowerCase())) return false
+      if (this.dismissed.has(issueSignature(issue, text))) return false
+      return issue.start >= 0 && issue.end >= issue.start && issue.end <= text.length
+    })
+  }
+
+  private rebuildParagraphCache(text: string, issues: Issue[]) {
+    const paragraphs = splitParagraphs(text)
+    const cache = new Map<string, Issue[]>()
+    for (const paragraph of paragraphs) {
+      const end = paragraph.start + paragraph.text.length
+      const local = issues
+        .filter((issue) => issue.start >= paragraph.start && issue.end <= end)
+        .map((issue) => ({ ...issue, start: issue.start - paragraph.start, end: issue.end - paragraph.start }))
+      if (!cache.has(paragraph.text)) cache.set(paragraph.text, local)
+    }
+    if (cache.size > 400) return
+    this.paragraphCache = cache
+  }
+
+  private async runOffline(text: string, seq: number): Promise<void> {
+    try {
+      let languageName = this.languageName
+      let core: Issue[] = []
+      const paragraphs = splitParagraphs(text)
+      const canUseCache = this.paragraphCache.size > 0 && paragraphs.length > 1 && text.length >= 400
+      const changed = canUseCache ? paragraphs.filter((paragraph) => !this.paragraphCache.has(paragraph.text)) : paragraphs
+      if (!canUseCache || changed.length === 0 || changed.length > Math.max(2, paragraphs.length / 2)) {
+        const result = await this.deps.checkOffline(text)
+        if (!this.isCurrent(seq, text)) return
+        languageName = result.languageName
+        core = result.issues
+        this.rebuildParagraphCache(text, result.issues)
+      } else {
+        // Only re-check paragraphs that are not in the cache (paragraph-relative issues).
+        const freshLocal = new Map<string, Issue[]>()
+        for (const paragraph of changed) {
+          if (!paragraph.text.trim()) {
+            freshLocal.set(paragraph.text, [])
+            continue
+          }
+          const result = await this.deps.checkOffline(paragraph.text)
+          if (!this.isCurrent(seq, text)) return
+          languageName = result.languageName || languageName
+          freshLocal.set(
+            paragraph.text,
+            result.issues.filter((issue) => issue.start >= 0 && issue.end <= paragraph.text.length),
+          )
+        }
+        const nextCache = new Map<string, Issue[]>()
+        for (const paragraph of paragraphs) {
+          const local = freshLocal.get(paragraph.text) ?? this.paragraphCache.get(paragraph.text) ?? []
+          if (!nextCache.has(paragraph.text)) nextCache.set(paragraph.text, local)
+          for (const issue of local) {
+            core.push({ ...issue, start: issue.start + paragraph.start, end: issue.end + paragraph.start })
+          }
+        }
+        this.paragraphCache = nextCache
+      }
+      if (!this.isCurrent(seq, text)) return
+      this.error = ''
+      this.languageName = languageName
+      this.coreIssues = core
+      this.rebuildIssues()
+      this.scheduleAi(text)
+    } catch (error) {
+      if (!this.isCurrent(seq, text)) return
+      this.error = error instanceof Error ? error.message : 'The built-in check failed.'
+      this.status = this.issues.length > 0 ? 'ready' : 'error'
+      this.emit()
+    }
+  }
+
+  private rebuildIssues() {
+    const act = this.active
+    if (!act) return
+    const text = act.text
+    const ai = this.aiText === text ? this.aiIssues : []
+    const merged = this.applyFilters(mergeIssues(this.coreIssues, ai), text).sort(
+      (a, b) => a.start - b.start || b.end - a.end - (a.end - a.start),
+    )
+    this.issues = merged.map((issue) => ({ ...issue, rects: [] }))
+    this.supportsUnderlines = false
+    this.status = this.issues.length > 0 ? 'ready' : this.aiPending ? 'checking' : this.error ? 'error' : 'clean'
+    if (this.activeIssueId && !this.issues.some((issue) => issue.id === this.activeIssueId)) {
+      this.activeIssueId = null
+    }
+    this.emit()
+    if (this.issues.length > 0) void this.updateRects(text)
+  }
+
+  private async updateRects(text: string) {
+    const act = this.active
+    if (!act) return
+    const seq = ++this.rectSeq
+    const settings = this.deps.getSettings()
+    if (!settings.showInlineUnderlines || !this.uiaAvailable || !act.supportsTextPattern) {
+      this.supportsUnderlines = false
+      return
+    }
+    const current = this.issues
+    if (current.length === 0) return
+    try {
+      const result = await this.deps.uia.getSpanRects(
+        current.map((issue) => ({ id: issue.id, start: issue.start, end: issue.end, text: issue.original })),
+      )
+      if (seq !== this.rectSeq || !this.active || this.active.text !== text) return
+      const byId = new Map(result.rects.map((item) => [item.id, item.rects]))
+      let any = false
+      this.issues = this.issues.map((issue) => {
+        const rects = byId.get(issue.id) ?? []
+        if (rects.length > 0) any = true
+        return { ...issue, rects }
+      })
+      this.supportsUnderlines = any
+      this.emit()
+    } catch {
+      // Underlines are optional; the pill and panel still work.
+    }
+  }
+
+  private scheduleAi(text: string) {
+    if (this.aiTimer) clearTimeout(this.aiTimer)
+    this.aiTimer = null
+    const settings = this.deps.getSettings()
+    if (settings.engineMode === 'offline' || !text.trim()) {
+      this.aiPending = false
+      return
+    }
+    if (this.lastAiText === text) return
+    const run = ++this.aiRun
+    this.aiTimer = setTimeout(() => {
+      this.aiTimer = null
+      void this.runAi(text, run)
+    }, AI_DEBOUNCE_MS)
+  }
+
+  private async runAi(text: string, run: number) {
+    if (!this.active || this.active.text !== text) return
+    let endpoint: LlmEndpoint | null = null
+    try {
+      endpoint = await this.deps.resolveAiEndpoint()
+    } catch {
+      endpoint = null
+    }
+    if (!this.active || this.active.text !== text || run !== this.aiRun) return
+    if (!endpoint) {
+      this.aiPending = false
+      this.aiLabel = ''
+      this.emit()
+      return
+    }
+    this.aiAbort?.abort()
+    const controller = new AbortController()
+    this.aiAbort = controller
+    this.aiPending = true
+    this.aiLabel = endpoint.label
+    this.emit()
+    try {
+      const result = await proofreadWithLlm(text, endpoint, { signal: controller.signal })
+      if (controller.signal.aborted || run !== this.aiRun || !this.active || this.active.text !== text) return
+      this.aiIssues = result.issues
+      this.aiText = text
+      this.lastAiText = text
+      this.aiPending = false
+      this.rebuildIssues()
+    } catch (error) {
+      if (controller.signal.aborted || (error instanceof Error && error.name === 'AbortError')) return
+      if (!this.active || this.active.text !== text) return
+      // AI is an extra layer; keep built-in results and stay quiet about transient errors.
+      this.aiPending = false
+      this.lastAiText = text
+      this.emit()
+    } finally {
+      if (this.aiAbort === controller) this.aiAbort = null
+    }
+  }
+
+  /* ----------------------------- User actions ----------------------------- */
+
+  async accept(issueId: string): Promise<{ ok: boolean; error?: string }> {
+    const act = this.active
+    const issue = this.issues.find((item) => item.id === issueId)
+    if (!act || !issue) return { ok: false, error: 'That fix is no longer available.' }
+    try {
+      const result = await this.deps.uia.replaceSpan({
+        start: issue.start,
+        end: issue.end,
+        expectedText: issue.original,
+        replacement: issue.replacement,
+      })
+      if (!result.ok) {
+        if (result.code === 'text_changed' || result.code === 'range_mismatch') {
+          this.paragraphCache.clear()
+          const seq = ++this.checkSeq
+          void this.runOffline(act.text, seq)
+        }
+        return { ok: false, error: result.error || 'Could not replace the text.' }
+      }
+      if (this.active !== act) return { ok: true }
+      const delta = issue.replacement.length - (issue.end - issue.start)
+      const newText = act.text.slice(0, issue.start) + issue.replacement + act.text.slice(issue.end)
+      act.text = newText
+      const shift = (item: Issue): Issue => {
+        if (item.end <= issue.start) return item
+        if (item.start >= issue.end) return { ...item, start: item.start + delta, end: item.end + delta }
+        return item
+      }
+      const replaceEnd = issue.start + issue.replacement.length
+      const survives = (item: Issue): boolean => !(item.start < replaceEnd && item.end > issue.start) || item.id === issue.id
+      this.coreIssues = this.coreIssues.filter((item) => item.id !== issue.id && survives(item)).map(shift)
+      this.aiIssues = this.aiIssues.filter((item) => item.id !== issue.id && survives(item)).map(shift)
+      this.paragraphCache.clear()
+      this.lastAiText = ''
+      this.aiText = ''
+      if (this.activeIssueId === issueId) this.activeIssueId = null
+      this.status = 'checking'
+      this.rebuildIssues()
+      this.scheduleOffline(newText, 420)
+      return { ok: true }
+    } catch (error) {
+      return { ok: false, error: error instanceof Error ? error.message : 'Could not replace the text.' }
+    }
+  }
+
+  dismiss(issueId: string): { ok: boolean } {
+    const act = this.active
+    const issue = this.issues.find((item) => item.id === issueId)
+    if (!act || !issue) return { ok: false }
+    this.dismissed.add(issueSignature(issue, act.text))
+    this.coreIssues = this.coreIssues.filter((item) => item.id !== issueId)
+    this.aiIssues = this.aiIssues.filter((item) => item.id !== issueId)
+    if (this.activeIssueId === issueId) this.activeIssueId = null
+    this.rebuildIssues()
+    return { ok: true }
+  }
+
+  addToDictionary(issueId: string): { ok: boolean; error?: string } {
+    const issue = this.issues.find((item) => item.id === issueId)
+    if (!issue) return { ok: false, error: 'That fix is no longer available.' }
+    const word = issue.original.trim()
+    if (!word) return { ok: false, error: 'There is no word to add.' }
+    this.deps.addDictionaryWord(word)
+    this.rebuildIssues()
+    return { ok: true }
+  }
+
+  setActiveIssue(issueId: string | null) {
+    const next = issueId && this.issues.some((issue) => issue.id === issueId) ? issueId : null
+    if (next === this.activeIssueId) return
+    this.activeIssueId = next
+    this.emit()
+  }
+
+  openPanel(): boolean {
+    if (!this.active) return false
+    this.panelOpen = true
+    this.emit()
+    return true
+  }
+
+  closePanel() {
+    if (!this.panelOpen) return
+    this.panelOpen = false
+    this.emit()
+  }
+
+  /* ----------------------- Settings + external state ----------------------- */
+
+  refreshSettings() {
+    const act = this.active
+    if (!act) return
+    if (!this.shouldTrack(act.processName)) {
+      this.clearActive()
+      return
+    }
+    if (this.deps.getSettings().engineMode === 'offline') {
+      this.cancelAi()
+      this.aiIssues = []
+      this.aiText = ''
+      this.lastAiText = ''
+    } else if (this.aiText !== act.text && !this.aiPending) {
+      this.scheduleAi(act.text)
+    }
+    this.rebuildIssues()
+    if (this.deps.getSettings().showInlineUnderlines && this.issues.length > 0 && !this.supportsUnderlines) {
+      void this.updateRects(act.text)
+    }
+  }
+
+  /** Call when extension heartbeats or browser focus change suppression state. */
+  handleExternalChange() {
+    const act = this.active
+    const settings = this.deps.getSettings()
+    if (act) {
+      if (!this.shouldTrack(act.processName)) this.clearActive()
+      else if (settings.showInlineUnderlines && this.issues.length > 0 && !this.supportsUnderlines) {
+        void this.updateRects(act.text)
+      }
+      return
+    }
+    if (settings.liveCheckingEnabled && this.uiaAvailable) this.deps.uia.refresh()
+  }
+
+  clearActive() {
+    if (!this.active && !this.panelOpen && this.issues.length === 0) return
+    this.cancelTimers()
+    this.cancelOfflineTimer()
+    this.active = null
+    this.issues = []
+    this.coreIssues = []
+    this.aiIssues = []
+    this.aiText = ''
+    this.dismissed.clear()
+    this.paragraphCache.clear()
+    this.panelOpen = false
+    this.activeIssueId = null
+    this.supportsUnderlines = false
+    this.languageName = ''
+    this.error = ''
+    this.status = 'clean'
+    this.emit()
+  }
+
+  dispose() {
+    this.cancelTimers()
+    this.cancelOfflineTimer()
+    this.clearActive()
+  }
+}

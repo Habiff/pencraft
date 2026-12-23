@@ -1,0 +1,88 @@
+import type { ModelPresetKey, ProviderPreset } from '../../shared/types'
+
+export type TabKey = 'home' | 'languages' | 'ai' | 'settings'
+
+export const PROVIDER_PRESETS: ProviderPreset[] = [
+  {
+    key: 'ollama',
+    name: 'Ollama',
+    tagline: 'Local models with one command',
+    hint: 'Any model you have pulled, for example qwen2.5:3b, llama3.2:3b or mistral.',
+    endpoint: 'http://127.0.0.1:11434/v1',
+    model: 'qwen2.5:3b',
+    note: 'Start Ollama, then pull a model once:\nollama pull qwen2.5:3b\nPencraft uses the OpenAI-compatible endpoint on port 11434.',
+  },
+  {
+    key: 'lmstudio',
+    name: 'LM Studio',
+    tagline: 'Local models with a desktop UI',
+    hint: 'Use the model identifier shown in the LM Studio server tab.',
+    endpoint: 'http://127.0.0.1:1234/v1',
+    model: 'qwen2.5-7b-instruct',
+    note: 'In LM Studio, open the Developer tab and click Start Server. Copy the model ID into the Model field.',
+  },
+  {
+    key: 'llamacpp',
+    name: 'llama.cpp',
+    tagline: 'Your own GGUF server',
+    hint: 'A single-model llama-server answers for any model name.',
+    endpoint: 'http://127.0.0.1:8080/v1',
+    model: 'local-model',
+    note: 'Run llama-server with any chat model:\nllama-server -m model.gguf --port 8080\nThen test the connection below.',
+  },
+  {
+    key: 'api',
+    name: 'Any API',
+    tagline: 'OpenAI-compatible cloud or self-hosted',
+    hint: 'Use the base URL that ends in /v1.',
+    endpoint: '',
+    model: '',
+    note: 'Works with OpenAI, OpenRouter, Groq, Together, vLLM, LiteLLM and other OpenAI-compatible APIs. The base URL should end in /v1.',
+  },
+]
+
+export function presetFor(key: ModelPresetKey): ProviderPreset {
+  return PROVIDER_PRESETS.find((preset) => preset.key === key) ?? PROVIDER_PRESETS[0]
+}
+
+export function LogoMark() {
+  return (
+    <span className="brand-mark" aria-hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M5.2 18.8c.9-4.6 3.8-8.3 8.9-10.5l5-2.6-2.4 4.5c-2.1 5.1-5.7 8-10.6 9.1z" />
+        <path d="M5.6 18.4 11.8 12" />
+      </svg>
+    </span>
+  )
+}
+
+export function Keys({ label, size = 'sm' }: { label: string; size?: 'sm' | 'md' | 'lg' }) {
+  const parts = label.split(' + ')
+  return (
+    <span className="key-row">
+      {parts.map((part, index) => (
+        <span key={`${part}-${index}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          {index > 0 && <span className={`key plus${size === 'sm' ? ' sm' : ''}`}>+</span>}
+          <kbd className={`key ${size === 'lg' ? 'lg' : size === 'sm' ? 'sm' : ''}${/space|enter/i.test(part) ? ' key-space' : ''}`}>
+            {part}
+          </kbd>
+        </span>
+      ))}
+    </span>
+  )
+}
+
+export function applyToText(text: string, issues: { start: number; end: number; replacement: string }[], ids?: Set<string>): string {
+  const chosen = issues
+    .map((issue, index) => ({ ...issue, id: String(index) }))
+    .filter((issue) => !ids || ids.has(issue.id))
+    .sort((a, b) => b.start - a.start)
+  let next = text
+  let guard = Number.POSITIVE_INFINITY
+  for (const issue of chosen) {
+    if (issue.start < 0 || issue.end > next.length || issue.end > guard || issue.start > issue.end) continue
+    next = next.slice(0, issue.start) + issue.replacement + next.slice(issue.end)
+    guard = issue.start
+  }
+  return next
+}

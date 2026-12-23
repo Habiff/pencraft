@@ -1,0 +1,201 @@
+# Pencraft
+
+**Pencraft** is a real-time writing assistant for Windows 10 and 11. Type normally in Notepad, Word, Outlook, Teams or any other Windows app: Pencraft underlines mistakes as you write, shows how many fixes are waiting in a small pill, and lets you accept a fix in place with one click. No selection, no keyboard shortcut and no clipboard needed.
+
+- **Download:** [Pencraft-Setup.exe](https://github.com/vyva360-byte/pencraft/releases/latest/download/Pencraft-Setup.exe)
+- **Releases:** https://github.com/vyva360-byte/pencraft/releases
+- **Source:** https://github.com/vyva360-byte/pencraft
+- **Website:** the static site and demo video library in this repository (`src/`, `public/`)
+- **License:** PolyForm Noncommercial 1.0.0 — public source, free for non-commercial use, with a commercial license for business use. See [`LICENSE`](LICENSE) and [`COMMERCIAL-LICENSE.md`](COMMERCIAL-LICENSE.md).
+
+> The Windows installer is not code-signed yet. Windows SmartScreen may warn you the first time. Choose **More info → Run anyway**, or build from source. SHA-256 checksums are listed in the release notes.
+
+## What Pencraft does
+
+1. **Checks while you type.** Focus a text box in any app. About 280 ms after you stop typing (30 ms after a full stop, `!`, `?` or a new line), built-in checks run on your PC. Red and amber underlines appear beneath the words that need attention.
+2. **Shows a small pill.** A corner pill shows the number of fixes for the text box. Click it to open the review list, or hover an underline to open a fix card.
+3. **Fixes in place without stealing focus.** The card shows the correction (for example `Teh → The`) with **Accept**, **Dismiss** and **Add to dictionary**. Accept changes only that word in your app, leaves the rest of the text alone, never touches your clipboard, and keeps **Ctrl+Z** working.
+4. **Adds AI only if you want it.** Built-in checks need no internet or account. You can download the small optional **Light AI** (CPU only), or let Pencraft find AI you already have on your PC or in your environment variables.
+5. **Covers the browser too.** A Manifest V3 extension in `extension/` brings underlines, the pill, the fix card and one-click fixes to Gmail, Google Docs, Notion and any web text box in Chromium browsers.
+6. **Stays out of the way.** Pencraft lives in the tray. Pause all live checking or pause only the current app from the tray. A shortcut fallback (`Ctrl + Shift + Space` on selected text) remains available for apps where live checking is off or unsupported.
+
+Your text and settings stay on your PC. There is no Pencraft account, no telemetry and no Pencraft server.
+
+## Install
+
+Requirements: Windows 10 or 11, 64-bit.
+
+1. Download [Pencraft-Setup.exe](https://github.com/vyva360-byte/pencraft/releases/latest/download/Pencraft-Setup.exe) from GitHub Releases.
+2. Run it. If Windows SmartScreen warns about an unknown publisher, choose **More info → Run anyway**.
+3. Follow the installer. Pencraft starts after setup and shows a short first-run tour (four steps). You can reopen the tour later from **Settings → About Pencraft → Take the tour**.
+4. Pencraft stays in the notification area (tray). Closing the window keeps live checking running; use **Quit Pencraft** in the tray menu to exit.
+
+## Use Pencraft
+
+### Live checking in any app
+
+- Open Notepad, Word, Outlook, Teams, a chat app or any window with an editable text box and start typing. For example: `Teh quick brown fox jump over the lazy dog.`
+- Within about half a second, a pill appears near the text box with the number of fixes (2 for the example above), and underlines appear under the words to fix.
+- **Hover an underline** to open the fix card. It does not take focus from your app. Press **Accept** to replace just that word, **Dismiss** to hide that suggestion for the current text, or **Add to dictionary** to ignore the word from now on.
+- **Click the pill** to open the review list beside the app and work through the fixes there.
+- **Ctrl+Z** in your app undoes an accepted fix like any other edit. Your clipboard is not used.
+- Underline colours: spelling is red, grammar is red-orange, clarity is blue and style/tone is purple. When AI contributes a fix, the card notes its source.
+
+### Pause and privacy controls
+
+- **Tray menu:** **Pause live checking** turns live checking off everywhere; **Pause for &lt;current app&gt;** pauses only that app (for example Microsoft Word). Both are also available in **Settings**.
+- **Tray menu → Check selected text (Ctrl + Shift + Space):** optional shortcut fallback. Select text in an app where live checking is off or unsupported, then press the shortcut to open the review overlay. Live checking itself never uses this shortcut.
+- **Settings → Live checking:** **Check as I type**, **Show the floating badge**, **Show underlines**, **Paused apps** and **Personal dictionary** (one word per line; spelling suggestions for these words are hidden, including in the browser extension).
+- **Home → Try it here:** paste or type text and run built-in checks in a test box without touching another app.
+- **Settings → Privacy & data:** open the data folder. Settings, downloaded language packs, the optional Light AI and recent fix history live there (usually `%APPDATA%\Pencraft`). Keys for your own AI providers are encrypted with Windows safe storage.
+
+### Browser extension (Chrome, Edge, Brave, Arc, Opera)
+
+The desktop app serves a local bridge on `127.0.0.1` (starting at port `47631`) that needs a per-install token.
+
+1. Keep Pencraft running. The installed app includes the extension in `resources\extension` next to `Pencraft.exe`; the same folder is `extension/` in this repository.
+2. In Chrome or Edge, open `chrome://extensions` (or `edge://extensions`), turn on **Developer mode**, click **Load unpacked** and choose the `extension` folder.
+3. In Pencraft, open **Settings → Browser extension** and click **Copy** for the local bridge token. **New token** revokes the old one.
+4. Click the Pencraft icon in the browser toolbar, paste the token and press **Save & connect**.
+5. Type in Gmail, Google Docs, Notion or any web text box. Hover an underline for the fix card, or click the corner pill to open the list.
+
+While the extension is connected, Pencraft hides its desktop underlines for Chromium windows so you do not see two overlays. The extension talks only to the Pencraft app on `127.0.0.1`; it makes no cloud calls itself. It handles top-frame pages only, and the AI pass runs only when an AI engine is selected in the desktop app.
+
+### Languages
+
+- **English (US and UK):** full offline grammar and spelling with [Harper](https://github.com/Automattic/harper) plus clarity rules (for example “in order to → to”).
+- **45 more languages:** Hunspell spelling from pinned open dictionaries, plus safe grammar rules for the core languages (for example Spanish `a sido → ha sido`, French `a cause de → à cause de`, Dutch `Het word → Het wordt`).
+  - **6 core packs are bundled** in the installer: Spanish, French, German, Portuguese (Brazil), Italian and Dutch.
+  - **39 more packs download in the app** from the **Languages** tab (Polish, Russian, Ukrainian, Greek, Turkish, Vietnamese, Arabic, Hindi, Indonesian, Korean and more). Turn packs on or off, or remove them again.
+- **Detection:** automatic language detection across Latin-script languages and Unicode scripts. You can turn detection off and pick a default language in **Languages**, or filter by language in the **Home** test box.
+- The offline packs give spelling and a small set of high-confidence rules. Deeper grammar in other languages comes from AI when you enable it.
+
+### AI: Light AI, or AI you already have
+
+**Built-in only** is the default; live checking works fully offline with it.
+
+- **Light AI (optional download, not bundled):** in **AI model**, press download. Pencraft fetches the llama.cpp CPU runtime (`b13662`, about 27 MB) and the Qwen2.5 1.5B Instruct model (Q4_K_M, about 1.1 GB) from their pinned sources, shows progress, and lets you cancel or remove them later. Both are saved in your Pencraft data folder, never in the installer. The server listens on `127.0.0.1` only and uses your CPU, not your GPU. The model is small: it catches common slips but is not a large model.
+- **Found on this PC:** Pencraft scans for local AI servers you already run (Ollama, LM Studio, llama.cpp server, vLLM, Jan, GPT4All, KoboldCpp, text-generation-webui) and for API keys in your environment variables (OpenAI/GPT, Claude, Gemini, Grok, Groq, OpenRouter, DeepSeek, Mistral, Together AI, Cerebras). It also lists installed AI desktop apps (ChatGPT, Claude, Gemini, Grok, Microsoft Copilot, Ollama, LM Studio and others). Press **Use** to connect a discovered provider; provider apps that need a key show a link to get one.
+- **Manual setup:** enter any OpenAI-compatible base URL and model name in **AI model**.
+- **How AI is used:** the AI pass runs about 1.05 s after you stop typing, only for the active text box, and is cancelled when you keep typing. It returns small exact fixes that merge with the built-in list; overlapping built-in fixes are replaced by the AI version. Text is sent only to the provider you choose. With a hosted API that is the provider you selected.
+
+### Optional shortcut fallback
+
+For apps where live checking is paused or unsupported, select text and press `Ctrl + Shift + Space` (configurable in **Settings → Shortcut for selected text**). A review overlay opens beside your work without taking focus; tick the fixes you want and press **Replace in app**. `Ctrl + Shift + Enter` replaces and `Ctrl + Shift + Backspace` closes the overlay. This fallback captures the selection through the Windows helper (`win-helper.ps1`) and replaces it in place.
+
+## How it works
+
+```
+desktop/ (Electron main + React renderer)
+  ├─ electron/main.ts            tray, windows, IPC, tray pause, overlay + live panel
+  ├─ electron/live-session.ts    live controller: debounce, paragraph cache, AI, filters, fixes
+  ├─ electron/uia.ts             NDJSON client for pencraft-uia.exe
+  ├─ electron/extension-bridge.ts  local HTTP + WebSocket bridge for the browser extension
+  ├─ electron/engine/            Harper + Hunspell + rules, Light AI manager/installer,
+  │                              AI detection, OpenAI-compatible client, store
+  └─ sidecar/PencraftUia/        C#/.NET 8 native Windows UI Automation helper
+```
+
+- **UI Automation sidecar:** `pencraft-uia.exe` is a persistent C#/.NET 8 single-file executable that uses Windows UI Automation to watch the focused text field, read its text, track the caret and control rectangle, and replace an exact text span. It speaks newline-delimited JSON over stdin/stdout (`focus_changed`, `text_changed`, `rect_changed`, `blur`, `window_hidden`, `ready` events; request/response commands for text spans, rectangles and replacement). There is no PowerShell call per check, and live capture does not use Ctrl+C or Ctrl+V.
+- **Overlay windows:** three small always-on-top, non-activating Electron windows show the underlines (`underline`), the corner pill (`pill`) and the fix card (`card`). Clicking the pill opens the live review panel in the app's overlay window. None of them takes focus from your app.
+- **Live session:** `desktop/electron/live-session.ts` debounces text changes by 280 ms (30 ms after `. ! ?` or a newline), checks per paragraph with a paragraph cache, drops suggestions for your personal dictionary and dismissed items, requests element rectangles for the current fixes, and pushes state to the overlay windows. When an AI engine is selected it starts an AI pass after 1050 ms of idle typing with an `AbortController`; typing again cancels the request and clears stale AI fixes. Accepting a fix calls the sidecar to replace only that span, then adjusts the remaining offsets.
+- **Offline engine:** Harper (`harper.js`, WebAssembly) for English grammar and spelling, Hunspell (`hunspell-asm`, WebAssembly) for other languages, plus deterministic clarity, grammar and universal rules. Language detection uses Unicode scripts and stop-word scoring. Built-in checks never leave your PC.
+- **Light AI:** `light-ai-installer.ts` downloads the pinned llama.cpp runtime and Qwen2.5 model with SHA-256 checks and progress; `light-ai.ts` starts and stops `llama-server.exe` on `127.0.0.1` when needed. The model and runtime are not part of the installer.
+- **AI connectors:** `ai-detect.ts` probes the standard local-server ports, reads provider API-key environment variables, and scans installed AI apps. A connector becomes the active AI engine only when you press **Use**. Your own keys are stored with Electron `safeStorage`.
+- **Browser extension:** `extension/` uses Manifest V3. `content.js` finds the focused editable field, mirrors its layout for textarea/input or measures ranges for contenteditable, renders underlines, the pill, the fix card and the review panel in a Shadow DOM, and applies fixes with `insertText`. `background.js` keeps one WebSocket to `ws://127.0.0.1:<port>/ws?token=<token>` with a heartbeat and forwards `check`, `check_ai` and `add_dictionary` requests. The desktop app hides its own UIA overlay in Chromium windows while the extension is connected.
+
+## Uninstall
+
+1. Quit Pencraft from the tray menu (**Quit Pencraft**).
+2. Open **Windows Settings → Apps → Installed apps**, find **Pencraft**, choose **Uninstall**, and follow the uninstaller.
+3. Optional: delete your local data (settings, personal dictionary, downloaded language packs and Light AI) by removing `%APPDATA%\Pencraft`. The installer leaves this folder in place so you do not lose your settings by accident.
+4. Optional, if you loaded the browser extension: open `chrome://extensions` (or `edge://extensions`) and choose **Remove** on Pencraft.
+
+## Build from source
+
+Requirements: Node.js 20+ (22 recommended), npm, Git. The .NET 8 SDK is needed to build the Windows sidecar (set `DOTNET_EXE` if `dotnet` is not on your PATH). Building or running the Windows app needs Windows 10/11; building the NSIS installer on Linux or macOS also needs Wine (electron-builder runs the generated uninstaller once with Wine).
+
+### Windows app
+
+```sh
+cd desktop
+npm install
+npm run build:sidecar        # dotnet publish -> resources/pencraft-uia.exe (needs .NET 8 SDK)
+npm run fetch:assets         # downloads the 6 core Hunspell packs into resources/language-packs
+npm run typecheck
+npm run build                # esbuild main/preload + Vite renderer
+npm start                    # runs the built app (Windows)
+npm run dist:win             # builds release/Pencraft-Setup.exe (NSIS, x64, unsigned)
+```
+
+- If your npm blocks lifecycle scripts, run `node node_modules/esbuild/install.js` and `node node_modules/electron/install.js` once.
+- `npm run dev` is not configured; use `npm run build && npm start`.
+- Light AI is not downloaded or bundled at build time. The app downloads it in **AI model** when the user asks.
+- `npm run verify:languages` checks every catalog download URL.
+- **Engine smoke test:** `desktop/scripts/smoke.ts` exercises the offline checker, language detection, spelling and the LLM client. Bundle and run it from `desktop/` with a local OpenAI-compatible server on `127.0.0.1:3940` (`PENCRAFT_TEST_PORT` overrides):
+
+  ```sh
+  npx esbuild scripts/smoke.ts --bundle --platform=node --format=esm --outfile=scripts/.smoke.mjs \
+    --external:harper.js --external:harper.js/* --external:hunspell-asm --external:diff
+  node scripts/.smoke.mjs
+  ```
+
+### Website
+
+```sh
+npm install
+npm run dev                  # Vite dev server with the Cloudflare plugin
+npm run build                # static site build (dist/client) and worker bundle
+```
+
+The site's download button points at the latest GitHub release of `Pencraft-Setup.exe`. Demo videos, posters and their metadata live in `public/videos/`; the narration script, voice generator and renderer live in `scripts/videos/` (`scenes.json`, `narrate.py` and the renderer script). Narration is an optional step that needs `edge-tts` and network access; the rendered MP4s are committed.
+
+## Repository layout
+
+```
+.
+├─ desktop/                  Windows desktop app (Electron + TypeScript + React + Vite)
+│  ├─ electron/
+│  │  ├─ main.ts             windows, tray, IPC, pause controls, overlay + live panel
+│  │  ├─ live-session.ts     live debounce, AI pass, filters, accept/dismiss/dictionary
+│  │  ├─ uia.ts              sidecar client (NDJSON over stdin/stdout)
+│  │  ├─ extension-bridge.ts local HTTP + WebSocket bridge for the extension
+│  │  ├─ preload.ts          typed window.pencraft bridge
+│  │  ├─ engine/             checker, Harper, Hunspell, rules, Light AI, AI detection, LLM client, store
+│  │  └─ win-helper.ps1      fallback capture/replace helper for the shortcut overlay
+│  ├─ sidecar/PencraftUia/   C#/.NET 8 UI Automation sidecar (pencraft-uia.exe)
+│  ├─ src/renderer/          dashboard, tour, overlay, underline/pill/card windows, light theme
+│  ├─ scripts/               build-main, build-sidecar, fetch-assets, verify-languages, smoke.ts
+│  ├─ resources/             generated at build time (not in git): core dictionaries, sidecar, icons
+│  └─ electron-builder.yml   NSIS x64 installer -> Pencraft-Setup.exe
+├─ extension/                Manifest V3 browser extension (Chrome, Edge, Brave, Arc, Opera)
+├─ src/                      website (React + Vite + Cloudflare Worker)
+├─ public/videos/            demo MP4s, posters and videos.json
+├─ scripts/videos/           video narration scenes, voice generator, renderer
+├─ LICENSE                   PolyForm Noncommercial 1.0.0
+├─ COMMERCIAL-LICENSE.md     commercial licensing for business use
+└─ THIRD_PARTY_NOTICES.md    third-party components, licenses and sources
+```
+
+Assets excluded from git: `desktop/resources/pencraft-uia.exe`, `desktop/resources/language-packs/`, `desktop/resources/light-ai/`, build output and the `.wineprefix` used for cross-building.
+
+## Verification status
+
+Checks run in the Linux build environment used to prepare this release:
+
+- Desktop TypeScript typecheck and production build (main, preload and the renderer pages, including the underline, pill and card windows).
+- Engine smoke test (`desktop/scripts/smoke.ts`) against a local OpenAI-compatible mock: offline checks in several languages, language detection, spelling, LLM correction and merge/apply.
+- A temporary Node harness exercised the live session with a mocked UI Automation sidecar (debounce, hover, accept, dismiss, personal dictionary, paused apps, AI idle pass, abort on typing, stale AI cleanup, merge), the extension bridge (token rejection, dictionary filtering, coverage heartbeat) and AI connector detection.
+- Sidecar build with the .NET 8 SDK produced `desktop/resources/pencraft-uia.exe` (single-file, win-x64).
+
+What was **not** checked: Pencraft was not run on Windows in this environment. Live UI Automation events from real apps (Notepad, Word, Outlook, Teams), overlay focus behaviour, in-place replacement, Ctrl+Z in the target app, clipboard behaviour, tray pause menu, the browser extension in a real browser, the Light AI download/start flow, and installer install/uninstall remain to be tried on a real Windows 10/11 machine. The installer is unsigned.
+
+## Contributing
+
+Issues and pull requests are welcome at https://github.com/vyva360-byte/pencraft. Keep changes small, run the typechecks and builds, and do not commit secrets, generated assets or the `.wineprefix` folder.
+
+## License
+
+Pencraft's source is public under the **PolyForm Noncommercial License 1.0.0**: free to use, modify and share for non-commercial purposes. Commercial or business use needs a commercial license — see [`COMMERCIAL-LICENSE.md`](COMMERCIAL-LICENSE.md). This is not an OSI-approved open-source license.
+
+Third-party components keep their own licenses; see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for Harper, Hunspell and dictionaries, Electron, React, `diff`, `fflate`, Lucide icons, fonts, the .NET runtime, and the optional AI runtime and model that the app downloads (llama.cpp, MIT; Qwen2.5 1.5B Instruct, Apache-2.0; neither is distributed by Pencraft).

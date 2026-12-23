@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pencraft</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="top">
+      <span class="mark" aria-hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5.2 18.8c.9-4.6 3.8-8.3 8.9-10.5l5-2.6-2.4 4.5c-2.1 5.1-5.7 8-10.6 9.1z" />
+          <path d="M5.6 18.4 11.8 12" />
+        </svg>
+      </span>
+      <div>
+        <strong>Pencraft</strong>
+        <span>Browser extension</span>
+      </div>
+    </header>
+
+    <div id="status" class="status">
+      <span id="dot" class="dot"></span>
+      <span id="statusText">Checking Pencraft…</span>
+    </div>
+
+    <p class="hint">
+      Uses the Pencraft app on this PC. Copy the <strong>Local bridge token</strong> from Pencraft → Settings → Browser extension and
+      paste it here.
+    </p>
+
+    <label for="token">Bridge token</label>
+    <input id="token" type="password" spellcheck="false" autocomplete="off" placeholder="Paste the token from Pencraft" />
+
+    <div class="row">
+      <div class="port">
+        <label for="port">Port</label>
+        <input id="port" type="number" min="1024" max="65535" value="47631" />
+      </div>
+      <label class="toggle">
+        <input id="enabled" type="checkbox" checked />
+        <span>Connect automatically</span>
+      </label>
+    </div>
+
+    <button id="save" type="button">Save & connect</button>
+    <div id="message" class="message" role="status"></div>
+
+    <footer>
+      Local only: <code>127.0.0.1</code>. No cloud, no account. Works on Gmail, Google Docs, Notion and web text boxes.
+    </footer>
+    <script src="popup.js"></script>
+  </body>
+</html>

@@ -1,0 +1,258 @@
+{
+  "voice": "en-US-AndrewNeural",
+  "rate": "-3%",
+  "videos": [
+    {
+      "id": "explainer",
+      "title": "Pencraft in 80 seconds",
+      "summary": "A short tour of Pencraft: type anywhere in Windows, see fixes under your words, hover to review, click to accept. Optional Light AI and your own AI accounts.",
+      "lead": 0.35,
+      "gap": 0.55,
+      "tail": 0.85,
+      "poster": {
+        "scene": 1,
+        "at": 3.35
+      },
+      "scenes": [
+        {
+          "id": "everywhere",
+          "chapter": "Everywhere you write",
+          "visual": "liveIntro",
+          "narration": "You write all day: email, reports, chat, and the web. Small mistakes slip into all of it. Pencraft is a Windows writing assistant that checks your words while you type."
+        },
+        {
+          "id": "underline",
+          "chapter": "Fixes under your words",
+          "visual": "liveType",
+          "narration": "Type in any app. Pencraft reads the field you are in. When you pause, red and amber underlines mark mistakes, and a small pill shows how many it found."
+        },
+        {
+          "id": "hover",
+          "chapter": "Hover to review",
+          "visual": "liveHover",
+          "narration": "Point at an underline to see the fix. Here, Teh becomes The. A small card offers Accept, Dismiss, or Add to dictionary. Your cursor stays where you type."
+        },
+        {
+          "id": "accept",
+          "chapter": "One click to fix",
+          "visual": "liveAccept",
+          "narration": "Click Accept. Only that word changes. The pill count drops, your clipboard is untouched, and Control Z still works."
+        },
+        {
+          "id": "ai",
+          "chapter": "AI is your choice",
+          "visual": "liveAi",
+          "narration": "Want deeper help? AI is optional. Download Light AI in the app, and it runs on your CPU. Or let Pencraft find AI already on your PC, like GPT, Claude, Gemini, or Grok."
+        },
+        {
+          "id": "private",
+          "chapter": "Private and public source",
+          "visual": "livePrivate",
+          "narration": "Your words stay on your PC. No account, no telemetry. Pencraft is public source, free for non-commercial use, with a commercial license for business. Free on Windows."
+        }
+      ]
+    },
+    {
+      "id": "install",
+      "title": "Install Pencraft on Windows",
+      "summary": "Download the installer, pass the Windows SmartScreen prompt, finish setup and meet the first-run tour. Pencraft then lives in your tray.",
+      "lead": 0.35,
+      "gap": 0.55,
+      "tail": 0.8,
+      "poster": {
+        "scene": 0,
+        "at": 3.1
+      },
+      "scenes": [
+        {
+          "id": "download",
+          "chapter": "Download",
+          "visual": "installDownload",
+          "narration": "Open the Pencraft download page and get the Windows installer. The file is small, because the AI model is not bundled."
+        },
+        {
+          "id": "smartscreen",
+          "chapter": "SmartScreen",
+          "visual": "installSmartScreen",
+          "narration": "If Windows SmartScreen shows a warning, click More info, then Run anyway. Pencraft is a new, independent app without a paid certificate yet."
+        },
+        {
+          "id": "installer",
+          "chapter": "Install",
+          "visual": "installSteps",
+          "narration": "Follow the setup steps. When setup finishes, leave Run Pencraft checked and click Finish."
+        },
+        {
+          "id": "tray",
+          "chapter": "Tray and tour",
+          "visual": "installTray",
+          "narration": "A short tour shows live checking, underlines, and the tray. Pencraft now lives in the system tray, checking your writing as you go."
+        }
+      ]
+    },
+    {
+      "id": "languages-ai",
+      "title": "Languages and AI",
+      "summary": "Built-in spelling and grammar work offline. Download Light AI in one click, or let Pencraft find AI accounts already on your PC.",
+      "lead": 0.35,
+      "gap": 0.55,
+      "tail": 0.8,
+      "poster": {
+        "scene": 2,
+        "at": 3.2
+      },
+      "scenes": [
+        {
+          "id": "detect",
+          "chapter": "Detects the language",
+          "visual": "langDetect",
+          "narration": "Pencraft detects the language of the field you type in, and underlines mistakes right away, from English to French, Spanish, German and many more."
+        },
+        {
+          "id": "packs",
+          "chapter": "Language packs",
+          "visual": "langPacks",
+          "narration": "The Languages tab shows every pack. Six are included, and dozens more download in one click with offline spelling and safe rules."
+        },
+        {
+          "id": "light",
+          "chapter": "Download Light AI",
+          "visual": "aiLight",
+          "narration": "For deeper grammar and tone, open the AI model tab. One click downloads Light AI: a small model that runs on your CPU, with no graphics card."
+        },
+        {
+          "id": "connectors",
+          "chapter": "Use AI you have",
+          "visual": "aiScan",
+          "narration": "Already have AI? Pencraft scans your PC and finds local servers, plus accounts you set up for OpenAI, Claude, Gemini, Grok, and others. Click Use to connect."
+        },
+        {
+          "id": "offline",
+          "chapter": "Offline when you want",
+          "visual": "offlineMode",
+          "narration": "Choose Offline mode and no text leaves your computer. AI is always your choice."
+        }
+      ]
+    },
+    {
+      "id": "use-any-app",
+      "title": "Use it in any app",
+      "summary": "Live underlines work in Notepad, Word, Outlook, Teams and other Windows apps. The browser extension covers Gmail, Docs and more.",
+      "lead": 0.35,
+      "gap": 0.55,
+      "tail": 0.8,
+      "poster": {
+        "scene": 0,
+        "at": 2.8
+      },
+      "scenes": [
+        {
+          "id": "apps",
+          "chapter": "Any Windows app",
+          "visual": "appsLive",
+          "narration": "Pencraft works in the apps you already use: Notepad, Word, Outlook, Teams, and more. Underlines sit right under your words, and the pill stays out of the way."
+        },
+        {
+          "id": "word",
+          "chapter": "In Word and Outlook",
+          "visual": "wordDemo",
+          "narration": "Write in Word or Outlook as usual. Mistakes show up as you go. Hover one, click Accept, and keep typing without switching tabs."
+        },
+        {
+          "id": "browser",
+          "chapter": "Browser extension",
+          "visual": "browserExt",
+          "narration": "For Gmail, Docs, and other web pages, install the Pencraft browser extension for Chrome, Edge, Brave, Arc, or Opera. It adds the same underlines, pill, and fix card."
+        },
+        {
+          "id": "pause",
+          "chapter": "Pause when you want",
+          "visual": "pauseTray",
+          "narration": "Need a break? From the tray, pause live checking, or pause only for the current app. A keyboard shortcut is there as a backup."
+        }
+      ]
+    },
+    {
+      "id": "use-cases",
+      "title": "Everyday use cases",
+      "summary": "Email, reports, chat, applications and browser forms: Pencraft helps you send cleaner writing without switching tabs.",
+      "lead": 0.35,
+      "gap": 0.55,
+      "tail": 0.8,
+      "poster": {
+        "scene": 0,
+        "at": 2.2
+      },
+      "scenes": [
+        {
+          "id": "email",
+          "chapter": "Email",
+          "visual": "caseEmail",
+          "narration": "Email is where small slips cost the most. Fix a typo and a verb before you press Send, right in Outlook or Gmail."
+        },
+        {
+          "id": "reports",
+          "chapter": "Reports and docs",
+          "visual": "caseReport",
+          "narration": "In reports and proposals, clear grammar and tone help you sound sure. Accept a fix, or ask AI for a cleaner sentence."
+        },
+        {
+          "id": "chat",
+          "chapter": "Chat and Teams",
+          "visual": "caseChat",
+          "narration": "Chat moves fast. Pencraft keeps typos out of Teams and Slack messages without slowing you down."
+        },
+        {
+          "id": "applications",
+          "chapter": "Applications",
+          "visual": "caseApplications",
+          "narration": "For cover letters and forms, fix the errors that a quick read misses, so your words make the right first impression."
+        },
+        {
+          "id": "forms",
+          "chapter": "Web forms",
+          "visual": "caseForms",
+          "narration": "Even short comments and support forms get a quick check in the browser extension, wherever you type."
+        }
+      ]
+    },
+    {
+      "id": "uninstall",
+      "title": "Uninstall Pencraft",
+      "summary": "Remove Pencraft cleanly from Windows Settings and delete its local data folder if you want a fresh start.",
+      "lead": 0.35,
+      "gap": 0.55,
+      "tail": 0.8,
+      "poster": {
+        "scene": 1,
+        "at": 2.2
+      },
+      "scenes": [
+        {
+          "id": "quit",
+          "chapter": "Quit from the tray",
+          "visual": "uninstallQuit",
+          "narration": "To remove Pencraft, first quit it from the system tray. It stops checking your apps and closes its helper."
+        },
+        {
+          "id": "apps",
+          "chapter": "Uninstall in Settings",
+          "visual": "uninstallApps",
+          "narration": "Open Windows Settings, go to Apps, then Installed apps. Find Pencraft, click the menu, and choose Uninstall."
+        },
+        {
+          "id": "data",
+          "chapter": "Delete local data",
+          "visual": "uninstallData",
+          "narration": "To remove your settings and dictionary too, delete the Pencraft folder in AppData. Your files and documents are never touched."
+        },
+        {
+          "id": "thanks",
+          "chapter": "Thanks",
+          "visual": "uninstallEnd",
+          "narration": "That is all. Pencraft is gone, and your documents are untouched. Thanks for trying Pencraft."
+        }
+      ]
+    }
+  ]
+}
