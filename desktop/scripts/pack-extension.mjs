@@ -44,7 +44,10 @@ function writeZip(outFile, files) {
 const chromiumManifest = JSON.parse(readFileSync(join(src, 'manifest.json'), 'utf8'))
 const firefoxManifest = JSON.parse(readFileSync(join(src, 'manifest.firefox.json'), 'utf8'))
 
-const chromiumFiles = collectFiles()
+const chromiumFiles = {
+  ...collectFiles(),
+  'pencraft-extension/LICENSE': new Uint8Array(readFileSync(join(root, 'LICENSE'))),
+}
 if (!chromiumFiles['pencraft-extension/manifest.json']) {
   console.error('extension/manifest.json was not found; nothing packed.')
   process.exit(1)

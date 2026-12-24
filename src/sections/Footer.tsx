@@ -18,8 +18,8 @@ const productLinks = [
 const sourceLinks = [
   { label: 'GitHub repository', href: site.githubUrl },
   { label: 'Releases & checksums', href: site.releasesUrl },
-  { label: 'License (PolyForm NC 1.0.0)', href: site.licenseUrl },
-  { label: 'Commercial license', href: site.commercialLicenseUrl },
+  { label: 'MIT License', href: site.licenseUrl },
+  { label: 'Licensing', href: site.licensingUrl },
   { label: 'Third-party notices', href: site.noticesUrl },
   { label: 'Contributing', href: site.contributingUrl },
   { label: 'Security policy', href: site.securityUrl },
@@ -79,11 +79,17 @@ export function Footer() {
                 <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a>
               </li>
               <li>
-                <a href={`mailto:${site.commercialEmail}`}>Commercial: {site.commercialEmail}</a>
+                <a href={`mailto:${site.commercialEmail}`}>{site.commercialEmail}</a>
+              </li>
+              <li>
+                <a href={`mailto:${site.generalEmail}`}>{site.generalEmail}</a>
+              </li>
+              <li>
+                <a href={`mailto:${site.privacyEmail}`}>{site.privacyEmail}</a>
               </li>
               <li>
                 <a href={site.orgUrl} target="_blank" rel="noreferrer">
-                  habiff.si
+                  a product of habiff.si
                   <ExternalIcon />
                 </a>
               </li>
@@ -98,10 +104,9 @@ export function Footer() {
         </div>
 
         <div className="footer-bottom">
-          <span>© 2026 Habiff and Pencraft contributors</span>
+          <span>© 2026 habiff.si</span>
           <span>
-            {productHunt.live ? 'Live on Product Hunt · ' : ''}PolyForm Noncommercial 1.0.0 · Source-available, not OSI
-            open source
+            {productHunt.live ? 'Live on Product Hunt · ' : ''}MIT-licensed core
           </span>
           <span>Windows 10/11 · macOS 13+</span>
         </div>

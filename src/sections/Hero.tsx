@@ -14,22 +14,20 @@ export function Hero() {
         <div className="hero-copy">
           <p className="kicker hero-kicker">
             <span className="kicker-dot" aria-hidden />
-            <span className="hero-kicker-item">Free &amp; source-available</span>
+            <span className="hero-kicker-item">Free &amp; open source</span>
             <span className="hero-kicker-item" aria-hidden>
               ·
             </span>
             <span className="hero-kicker-item">Windows &amp; macOS</span>
           </p>
           <h1>
-            The <span className="hl">free</span>,
+            <span className="hl">Private</span>, local-first
             <br />
-            source-available
-            <br />
-            <em>Grammarly alternative.</em>
+            <em>writing assistant.</em>
           </h1>
           <p className="hero-lead">
-            Pencraft fixes spelling, grammar and clarity inside the apps you already type in. Checks run on your PC, so{' '}
-            <strong>your writing never leaves your laptop</strong> — and there is no subscription.
+            Pencraft fixes spelling, grammar and clarity inside the apps you already type in. Built-in checks run on your device, so{' '}
+            <strong>your writing stays local by default</strong>.
           </p>
 
           <div className="hero-ctas">

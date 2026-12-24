@@ -40,6 +40,7 @@ interface ChatMessage {
 }
 
 interface RunOutput {
+  source: string
   action: WritingActionKey
   label: string
   text: string
@@ -97,6 +98,11 @@ export function WriteTab({ state, notify, onNavigate }: Props) {
   const [chatError, setChatError] = useState('')
   const [trackAuthorship, setTrackAuthorship] = useState(false)
   const [authorship, setAuthorship] = useState({ human: 0, pasted: 0, ai: 0 })
+  const [saveFailed, setSaveFailed] = useState(false)
+  const [undo, setUndo] = useState<{text: string; applied: number; authorship: typeof authorship} | null>(null)
+  function rememberDraft() {
+    setUndo({ text, applied, authorship })
+  }
   const checkSeq = useRef(0)
   const chatEndRef = useRef<HTMLDivElement>(null)
   const notifyRef = useRef(notify)
@@ -132,14 +138,12 @@ export function WriteTab({ state, notify, onNavigate }: Props) {
           : state.customModel?.model || 'AI'
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      try {
-        localStorage.setItem(DRAFT_KEY, text)
-      } catch {
-        // Draft saving is best effort.
-      }
-    }, 400)
-    return () => window.clearTimeout(timer)
+    try {
+      localStorage.setItem(DRAFT_KEY, text)
+      setSaveFailed(false)
+    } catch {
+      setSaveFailed(true)
+    }
   }, [text])
 
   useEffect(() => {
@@ -188,7 +192,9 @@ export function WriteTab({ state, notify, onNavigate }: Props) {
   }
 
   function onEditorChange(event: ChangeEvent<HTMLTextAreaElement>) {
-    const next = event.target.value.slice(0, MAX_DRAFT)
+    const next = event.target.value
+    if (next.length > MAX_DRAFT) return notify('This edit exceeds 100,000 characters. Paste a smaller section.', 'error')
+    setUndo(null)
     const delta = next.length - text.length
     if (trackAuthorship && delta > 0) {
       const inputType = event.nativeEvent instanceof InputEvent ? event.nativeEvent.inputType : ''
@@ -207,6 +213,7 @@ export function WriteTab({ state, notify, onNavigate }: Props) {
     if (index < 0) return
     const outcome = applyChecked(text, issues, new Set([String(index)]))
     if (outcome.applied.length === 0) return
+    rememberDraft()
     setText(outcome.text)
     setApplied((value) => value + outcome.applied.length)
     void window.pencraft.writing.recordFixes(outcome.applied.length, issue.category)
@@ -222,6 +229,7 @@ export function WriteTab({ state, notify, onNavigate }: Props) {
       total += count
       void window.pencraft.writing.recordFixes(count, category)
     }
+    rememberDraft()
     setText(outcome.text)
     setApplied((value) => value + total)
     notifyRef.current(`Applied ${total} fix${total === 1 ? '' : 'es'}.`)
@@ -260,6 +268,7 @@ export function WriteTab({ state, notify, onNavigate }: Props) {
         return
       }
       setOutput({
+        source: text,
         action,
         label: def.label,
         text: res.text,
@@ -275,17 +284,23 @@ export function WriteTab({ state, notify, onNavigate }: Props) {
 
   function replaceWithOutput() {
     if (!output) return
-    const next = output.text.slice(0, MAX_DRAFT)
+    if (output.source !== text || output.truncated || !output.text.trim() || output.text.length > MAX_DRAFT) {
+      return notify('Cannot safely replace this draft. Copy the result or run the tool again.', 'error')
+    }
+    rememberDraft()
+    const next = output.text
     recordAdded(next.length - text.length, 'ai')
     setText(next)
     setOutput(null)
-    notify('The result is now in the editor. Undo is not available here, so copy it first if you need the old text.')
+    notify('Draft replaced.')
   }
 
   function appendOutput() {
     if (!output) return
-    const base = text.trimEnd()
+    const base = text
     const addition = base ? 2 + output.text.length : output.text.length
+    if (base.length + addition > MAX_DRAFT) return notify('This result will not fit. Copy it instead.', 'error')
+    rememberDraft()
     recordAdded(addition, 'ai')
     setText((base ? `${base}\n\n${output.text}` : output.text).slice(0, MAX_DRAFT))
     setOutput(null)
@@ -395,7 +410,14 @@ export function WriteTab({ state, notify, onNavigate }: Props) {
           aria-label="Writing editor"
         />
 
+        {saveFailed && <p role="alert">Draft could not be saved. Copy it before leaving this tab.</p>}
         <div className="write-foot">
+          {undo && <button type="button" className="btn btn-ghost btn-sm" onClick={() => {
+            setText(undo.text)
+            setAuthorship(undo.authorship)
+            setApplied(undo.applied)
+            setUndo(null)
+          }}>Undo</button>}
           <span className="tag">{wordCount.toLocaleString()} words</span>
           <span className="tag">{charCount.toLocaleString()} chars</span>
           {checking ? (
@@ -416,6 +438,7 @@ export function WriteTab({ state, notify, onNavigate }: Props) {
             type="button"
             className="btn btn-ghost btn-sm"
             onClick={() => {
+              rememberDraft()
               setText('')
               setOutput(null)
               setApplied(0)
@@ -743,7 +766,9 @@ export function WriteTab({ state, notify, onNavigate }: Props) {
                           type="button"
                           className="mini-link"
                           onClick={() => {
-                            const base = text.trimEnd()
+                            const base = text
+                            if (base.length + (base ? 2 : 0) + message.content.length > MAX_DRAFT) return notify('This reply will not fit. Copy it instead.', 'error')
+                            rememberDraft()
                             recordAdded(base ? 2 + message.content.length : message.content.length, 'ai')
                             setText((base ? `${base}\n\n${message.content}` : message.content).slice(0, MAX_DRAFT))
                           }}

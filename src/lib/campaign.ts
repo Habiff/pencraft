@@ -65,15 +65,15 @@ export function shareUrl(channel: Exclude<CampaignSource, 'producthunt'>): strin
 export const shareLinks = [
   {
     label: 'Reddit',
-    href: `https://www.reddit.com/submit?url=${encodeURIComponent(shareUrl('reddit'))}&title=${encodeURIComponent('Pencraft — the free, source-available Grammarly alternative')}`,
+    href: `https://www.reddit.com/submit?url=${encodeURIComponent(shareUrl('reddit'))}&title=${encodeURIComponent('Pencraft — an open-source, private writing assistant')}`,
   },
   {
     label: 'Hacker News',
-    href: `https://news.ycombinator.com/submitlink?u=${encodeURIComponent(shareUrl('hn'))}&t=${encodeURIComponent('Pencraft — free, source-available Grammarly alternative')}`,
+    href: `https://news.ycombinator.com/submitlink?u=${encodeURIComponent(shareUrl('hn'))}&t=${encodeURIComponent('Pencraft — open-source, private writing assistant')}`,
   },
   {
     label: 'X',
-    href: `https://x.com/intent/post?text=${encodeURIComponent('Pencraft fixes your writing on your own PC. Free and source-available, for Windows and macOS.')}&url=${encodeURIComponent(shareUrl('x'))}`,
+    href: `https://x.com/intent/post?text=${encodeURIComponent('Pencraft fixes your writing on your own PC. Free and open source, for Windows and macOS.')}&url=${encodeURIComponent(shareUrl('x'))}`,
   },
   {
     label: 'LinkedIn',

@@ -33,6 +33,7 @@ async function fetchCorePacks() {
     const dir = join(root, 'resources', 'language-packs', id)
     await download(`${WOO}/${id}/index.aff`, join(dir, 'index.aff'))
     await download(`${WOO}/${id}/index.dic`, join(dir, 'index.dic'))
+    await download(`${WOO}/${id}/license`, join(dir, 'LICENSE.txt'))
   }
   log(`Core language packs ready: ${CORE_PACKS.join(', ')}`)
 }

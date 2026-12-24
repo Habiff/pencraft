@@ -2,11 +2,11 @@ export const site = {
   name: 'Pencraft',
   company: 'Habiff',
   brandLine: 'by Habiff',
-  title: 'Pencraft: free and source-available Grammarly alternative',
+  title: 'Pencraft: open-source, private writing assistant',
   description:
-    'Pencraft is a free, source-available Grammarly alternative for Windows and macOS. Live spelling, grammar and clarity checks run on your PC, so your writing stays on your laptop.',
+    'Pencraft is an open-source, private, local-first writing assistant for Windows and macOS. Live spelling, grammar and clarity checks run on your PC, so your writing stays on your laptop.',
   siteUrl: 'https://habiff.github.io/pencraft/',
-  version: '2.0.0',
+  version: '2.1.0',
   repoSlug: 'Habiff/pencraft',
   githubUrl: 'https://github.com/Habiff/pencraft',
   releasesUrl: 'https://github.com/Habiff/pencraft/releases',
@@ -18,7 +18,7 @@ export const site = {
   extensionDownloadUrl: 'https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Extension.zip',
   firefoxExtensionUrl: 'https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Extension-Firefox.zip',
   licenseUrl: 'https://github.com/Habiff/pencraft/blob/main/LICENSE',
-  commercialLicenseUrl: 'https://github.com/Habiff/pencraft/blob/main/COMMERCIAL-LICENSE.md',
+  licensingUrl: 'https://github.com/Habiff/pencraft/blob/main/LICENSING.md',
   noticesUrl: 'https://github.com/Habiff/pencraft/blob/main/THIRD_PARTY_NOTICES.md',
   contributingUrl: 'https://github.com/Habiff/pencraft/blob/main/CONTRIBUTING.md',
   issuesUrl: 'https://github.com/Habiff/pencraft/issues',
@@ -27,7 +27,9 @@ export const site = {
   orgUrl: 'https://habiff.si',
   rumeUrl: 'https://github.com/Habiff/rume',
   supportEmail: 'support@habiff.si',
-  commercialEmail: 'victor@habiff.si',
+  generalEmail: 'hello@habiff.si',
+  privacyEmail: 'privacy@habiff.si',
+  commercialEmail: 'licenses@habiff.si',
 } as const
 
 /**
@@ -60,7 +62,7 @@ export const compareRows: CompareRow[] = [
   {
     label: 'Price',
     pencraft:
-      'Free for personal, educational and other noncommercial use under the PolyForm Noncommercial 1.0.0 license. Business use needs a commercial license.',
+      'The MIT-licensed core is free for everyone, including companies.',
     grammarly:
       'Free plan with limits. Pro is a subscription: $12 per member per month billed annually, or $30 billed monthly (US pricing, December 2026).',
   },
@@ -93,7 +95,7 @@ export const compareRows: CompareRow[] = [
   {
     label: 'Source access',
     pencraft:
-      'Public source on GitHub under the PolyForm Noncommercial 1.0.0 license. Read it, fork it, build it yourself.',
+      'The MIT-licensed core is public on GitHub. Read it, fork it or build it yourself.',
     grammarly: 'Proprietary, closed source.',
   },
 ]
@@ -288,7 +290,7 @@ export const faqs: FaqItem[] = [
   {
     question: 'Is Pencraft free?',
     answer:
-      'Yes. Pencraft is free to download and free for personal, educational and other noncommercial use under the PolyForm Noncommercial License 1.0.0. Business or commercial use needs a commercial license. There is no subscription.',
+      'Yes. The MIT-licensed core is free to download and use, including at work. Pencraft Cloud and Pencraft Teams are planned paid offerings.',
   },
   {
     question: 'Is my writing private?',
@@ -298,7 +300,7 @@ export const faqs: FaqItem[] = [
   {
     question: 'How is Pencraft different from Grammarly?',
     answer:
-      'Pencraft covers the local core of Grammarly: live checking in any app, one-click fixes, a browser extension, tone, readability, writing goals, a personal dictionary, voice profile, snippets, a style guide, AI rewrites and chat, local originality and authorship views, and local progress insights. The bigger differences are that built-in checks run on your PC, there is no subscription, you can bring your own AI model or account, and the source is public. Pencraft does not build Grammarly’s cloud services: enterprise admin and SSO, mobile keyboards, connectors, an MCP layer, a web-scale plagiarism index or team analytics. The docs folder has a full 190-item scope matrix that marks each capability as built, partial or not built.',
+      'Pencraft covers the local core of Grammarly: live checking in any app, one-click fixes, a browser extension, tone, readability, writing goals, a personal dictionary, voice profile, snippets, a style guide, AI rewrites and chat, local originality and authorship views, and local progress insights. The bigger differences are that built-in checks run on your PC, there is no subscription, you can bring your own AI model or account, and the source is public. Pencraft does not build Grammarly’s cloud services: enterprise admin and SSO, mobile keyboards, connectors, an MCP layer, a web-scale plagiarism index or team analytics. The scope matrix lists each capability. Pencraft is not affiliated with Grammarly.',
   },
   {
     question: 'Which AI models can I use?',
@@ -333,7 +335,7 @@ export const faqs: FaqItem[] = [
   {
     question: 'Is Pencraft open source?',
     answer:
-      'Pencraft is source-available, not OSI-approved open source. The source code is public on GitHub under the PolyForm Noncommercial License 1.0.0: you can read it, modify it and share it for noncommercial purposes. Commercial use needs a separate commercial license. Third-party components keep their own licenses, listed in THIRD_PARTY_NOTICES.md.',
+      'Yes. The Pencraft core is open source under the MIT License, which permits commercial use, modification and redistribution. Teams is covered by a separate commercial license. Third-party components keep their own licenses.',
   },
   {
     question: 'Does Pencraft update itself?',

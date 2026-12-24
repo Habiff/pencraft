@@ -8,8 +8,7 @@ import { site } from '../content'
 import { outboundUrl } from '../lib/campaign'
 
 const licensePoints = [
-  'Free to use, copy, modify and share for personal, educational and other noncommercial purposes.',
-  'Business or commercial use needs a commercial license — a written agreement is needed before commercial use starts.',
+  'Free to use, copy, modify and share, including for business use.',
   'Fork it, audit it, or build the installer yourself from source.',
   'Third-party components, fonts and the bundled Hunspell dictionaries keep their own licenses.',
 ]
@@ -29,20 +28,50 @@ export function Community() {
       <div className="container">
         <SectionHead
           index="07"
-          kicker="Source-available & community"
+          kicker="Open source & community"
           title={
             <>
-              Public source. <em>Free for people.</em>
+              Open source. <em>Free for everyone.</em>
             </>
           }
-          lead="Pencraft is free and source-available, not a subscription. Read the code, check the claims, or help make it better."
+          lead="Read the code, build Pencraft yourself or contribute a fix."
         />
+
+        <div className="compare-wrap">
+          <table className="compare-table">
+            <caption>Free core, Cloud and Teams</caption>
+            <thead>
+              <tr>
+                <th scope="col">Offering</th>
+                <th scope="col">What it includes</th>
+                <th scope="col">Availability</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Free core</th>
+                <td>Desktop app, browser extension and local writing checks</td>
+                <td>Available under MIT</td>
+              </tr>
+              <tr>
+                <th scope="row">Pencraft Cloud</th>
+                <td>Optional hosted AI credits</td>
+                <td>Planned</td>
+              </tr>
+              <tr>
+                <th scope="row">Pencraft Teams</th>
+                <td>Company features under a commercial license</td>
+                <td>Planned</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
         <div className="community-grid">
           <div className="license-panel">
             <div className="license-head">
-              <span className="license-badge">PolyForm Noncommercial 1.0.0</span>
-              <span className="license-flag">Source-available · not OSI open source</span>
+              <span className="license-badge">MIT License</span>
+              <span className="license-flag">Pencraft core</span>
             </div>
             <ul className="license-list">
               {licensePoints.map((point) => (
@@ -57,8 +86,8 @@ export function Community() {
                 Read the license
                 <ExternalIcon />
               </Button>
-              <Button href={outboundUrl(site.commercialLicenseUrl)} variant="ghost" size="md">
-                Commercial license
+              <Button href={outboundUrl(site.licensingUrl)} variant="ghost" size="md">
+                Licensing details
                 <ArrowRightIcon />
               </Button>
             </div>
@@ -73,7 +102,7 @@ export function Community() {
                 <span className="repo-name">{site.repoSlug}</span>
                 <span className="repo-meta">Public repository · v{site.version}</span>
               </div>
-              <span className="repo-license">PolyForm NC</span>
+              <span className="repo-license">MIT</span>
             </div>
             <p className="repo-lead">
               Open an issue with a bug or an idea. Pull requests are welcome — small, focused changes with a clear note

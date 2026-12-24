@@ -16,7 +16,7 @@ export function FinalCta() {
             Write your best, <em>everywhere you type.</em>
           </h2>
           <p className="cta-lead">
-            Free for personal and other noncommercial use. No account, no telemetry, no subscription — and built-in
+            The core is free for everyone, including companies. No account, no telemetry, no subscription — and built-in
             checks work offline.
           </p>
           <div className="cta-actions">

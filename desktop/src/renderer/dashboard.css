@@ -2131,14 +2131,14 @@ body,
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 16px 18px;
-  font-size: 15px;
-  line-height: 1.7;
+  font: 17px/1.7 'Sitka Text', 'Charter', Georgia, serif;
+  color: var(--ink);
   background: var(--surface);
   outline: none;
 }
 
 .write-input:focus {
-  border-color: rgba(23, 105, 79, 0.45);
+  border-color: var(--accent);
   box-shadow: 0 0 0 3px rgba(23, 105, 79, 0.1);
 }
 

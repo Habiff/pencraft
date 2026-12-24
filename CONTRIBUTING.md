@@ -7,7 +7,7 @@ Thanks for your interest. Pencraft is a writing assistant for Windows and macOS 
 - Keep changes focused. One bug or feature per pull request is easiest to review.
 - Never commit secrets, API keys, private writing, generated installers or the `.wineprefix` folder.
 - Use issues first for large changes, so we can agree on the approach.
-- By contributing, you agree that your code is released under the same license as the project (PolyForm Noncommercial 1.0.0, with the commercial license option described in `COMMERCIAL-LICENSE.md`).
+- Core contributions are licensed under the [MIT License](LICENSE). See [Pencraft licensing](LICENSING.md) for the terms that apply to Teams in `ee/`.
 
 ## Set up
 

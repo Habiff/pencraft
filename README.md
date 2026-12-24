@@ -4,13 +4,13 @@
   <a href="https://github.com/Habiff/pencraft/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Habiff/pencraft?style=flat-square&labelColor=111413&color=17694f&label=release"></a>
   <a href="https://habiff.github.io/pencraft/"><img alt="Website: habiff.github.io/pencraft" src="https://img.shields.io/badge/website-habiff.github.io%2Fpencraft-17694f?style=flat-square&labelColor=111413"></a>
   <a href="#install"><img alt="Platform: Windows and macOS" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS-17694f?style=flat-square&labelColor=111413"></a>
-  <a href="LICENSE"><img alt="License: PolyForm Noncommercial 1.0.0" src="https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-111413?style=flat-square&labelColor=111413"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-111413?style=flat-square&labelColor=111413"></a>
   <a href="https://github.com/Habiff/pencraft/releases"><img alt="GitHub downloads" src="https://img.shields.io/github/downloads/Habiff/pencraft/total?style=flat-square&labelColor=111413&color=17694f"></a>
 </p>
 
-<img src="docs/assets/banner.png" alt="Pencraft by Habiff: the free, source-available Grammarly alternative. Fixes under your words as you type; hover to review, click to accept." width="100%">
+<img src="docs/assets/banner.png" alt="Pencraft by habiff.si, the open-source, private, local-first writing assistant. Fixes under your words as you type; hover to review, click to accept." width="100%">
 
-**Pencraft** is a real-time writing assistant for Windows 10/11 and macOS 13+ — the free, source-available alternative to Grammarly. Type normally in Notepad, Word, Outlook, Teams, Pages, Mail or any other app with a text box: Pencraft checks the field you are typing in, marks mistakes as you go, shows how many fixes are waiting in a small badge, and lets you accept a fix in place with one click. No selection, no keyboard shortcut and no clipboard needed. Built-in checks run on your PC, so your writing stays on your laptop.
+**Pencraft** is an **open-source, private, local-first writing assistant** for Windows 10/11 and macOS 13+. Type normally in Notepad, Word, Outlook, Teams, Pages, Mail or any other app with a text box: Pencraft checks the field you are typing in, marks mistakes as you go, shows how many fixes are waiting in a small badge, and lets you accept a fix in place with one click. No selection, no keyboard shortcut and no clipboard needed. Built-in checks run on your PC, so your writing stays on your laptop.
 
 - **Website:** [habiff.github.io/pencraft](https://habiff.github.io/pencraft/)
 - **Download (Windows):** [Pencraft-Setup.exe](https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Setup.exe)
@@ -19,7 +19,13 @@
 - **Write tab and writing tools:** a focused editor inside the app with live checking, tone, readability, style advice, local originality and authorship views, and 26 AI writing tools. Your voice profile, style guide and snippets live in Settings. See [Write tab](#write-tab) below.
 - **Releases:** https://github.com/Habiff/pencraft/releases
 - **Source:** https://github.com/Habiff/pencraft
-- **License:** PolyForm Noncommercial 1.0.0 — public source, free for noncommercial use, with a commercial license for business use. It is source-available, not OSI-approved open source. See [`LICENSE`](LICENSE) and [`COMMERCIAL-LICENSE.md`](COMMERCIAL-LICENSE.md).
+- **License:** The [MIT-licensed core](LICENSE) is free for everyone, including companies. See [licensing](LICENSING.md) and the [changelog](CHANGELOG.md).
+
+| Offering | What it includes | Availability |
+| --- | --- | --- |
+| Free core | Desktop app, browser extension, local writing checks and your choice of AI provider | Available under MIT |
+| Pencraft Cloud | Optional hosted AI credits | Planned |
+| Pencraft Teams | Company features under a commercial license | Planned |
 
 > Neither build is code-signed yet. On Windows, SmartScreen may warn you the first time: choose **More info → Run anyway**. On macOS, right-click (or Control-click) Pencraft in Applications, choose **Open**, then **Open** again; the macOS builds are ad-hoc signed so Apple Silicon Macs can run them. Each release attaches SHA-256 files (`Pencraft-Setup.exe.sha256`, `Pencraft-mac-arm64.zip.sha256`, `Pencraft-mac-x64.zip.sha256`), and the Windows updater checks the installer hash before install.
 
@@ -36,7 +42,7 @@
 
 Your text and settings stay on your PC. There is no Pencraft account, no telemetry and no Pencraft server, and no subscription.
 
-> **How close is this to Grammarly?** See [`docs/grammarly-scope-matrix.md`](docs/grammarly-scope-matrix.md) for a capability-by-capability map of all 190 items in the Grammarly / Superhuman scope review. It lists what Pencraft 2.0 builds, what is partial and what is not built (for example enterprise admin, SSO, mobile keyboards, connectors and a web-scale plagiarism index). The website has a [side-by-side comparison](https://habiff.github.io/pencraft/#compare) with sources for the Grammarly facts.
+> **How close is this to Grammarly?** See [`docs/grammarly-scope-matrix.md`](docs/grammarly-scope-matrix.md) for a capability-by-capability map of all 190 items in the Grammarly / Superhuman scope review. It lists what Pencraft 2.0 builds, what is partial and what is not built (for example enterprise admin, SSO, mobile keyboards, connectors and a web-scale plagiarism index). The website has a [side-by-side comparison](https://habiff.github.io/pencraft/#compare) with sources for the Grammarly facts. Pencraft is not affiliated with Grammarly.
 
 ## Screenshots
 
@@ -301,7 +307,9 @@ Publishing copies the contents of `dist/` to the `gh-pages` branch; GitHub Pages
 ├─ .github/                  CI workflow, issue forms and pull request template
 ├─ SECURITY.md               how to report a vulnerability privately
 ├─ CONTRIBUTING.md           build, test and pull request notes
-├─ LICENSE                   PolyForm Noncommercial 1.0.0
+├─ LICENSE                   MIT license for the core
+├─ LICENSING.md              Core, Cloud and Teams licensing
+├─ ee/LICENSE                Pencraft Teams commercial license
 ├─ COMMERCIAL-LICENSE.md     commercial licensing for business use
 └─ THIRD_PARTY_NOTICES.md    third-party components, licenses and sources
 ```
@@ -332,8 +340,10 @@ Issues and pull requests are welcome. See [`CONTRIBUTING.md`](CONTRIBUTING.md) f
 
 ## License
 
-Pencraft's source is public under the **PolyForm Noncommercial License 1.0.0**: free to use, modify and share for noncommercial purposes. Commercial or business use needs a commercial license — see [`COMMERCIAL-LICENSE.md`](COMMERCIAL-LICENSE.md). This is not an OSI-approved open-source license.
+The Pencraft core is [MIT-licensed](LICENSE) and free for personal and commercial use. [Pencraft Teams licensing](LICENSING.md) covers the separate commercial module in `ee/`.
 
 Third-party components keep their own licenses; see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for Harper, Hunspell and dictionaries, Electron, React, `diff`, `fflate`, Lucide icons, fonts, the .NET runtime, and the optional AI runtime and model that the app downloads (llama.cpp, MIT; Qwen2.5 1.5B Instruct, Apache-2.0; neither is distributed by Pencraft).
 
-Pencraft is made by [Habiff](https://habiff.si). More local-first tools from Habiff: [Rume](https://github.com/Habiff/rume) for local chat with coding agents. Support: support@habiff.si · Commercial licenses: victor@habiff.si.
+Pencraft is a product of [habiff.si](https://habiff.si). More local-first tools from Habiff include [Rume](https://github.com/Habiff/rume) for local chat with coding agents.
+
+Support at support@habiff.si · General inquiries at hello@habiff.si · Privacy at privacy@habiff.si · Licensing at licenses@habiff.si.

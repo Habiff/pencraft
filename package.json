@@ -1,9 +1,10 @@
 {
   "name": "pencraft-site",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "Pencraft website (static site for GitHub Pages)",
-  "license": "SEE LICENSE IN LICENSE",
+  "author": "habiff.si",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",

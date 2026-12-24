@@ -207,7 +207,7 @@ Pencraft is a local-first desktop app for Windows and macOS with a browser exten
 | SC-13.04 | Personal snippets library | Built | Create, delete and search snippets in Settings; used by the extension picker and symbol auto-expansion. No folders, duplicate action or frequency sorting. |
 | SC-13.05 | Voice profile manager | Built | Edit document/message tones, role, audience, traits and writing sample. No auto-detected traits to remove. |
 | SC-13.06 | Weekly progress reports and insights | Built | Local 7-day card: streak, words checked, fixes applied, AI actions, checks and daily bars. Words checked counts new words added to checked drafts in the app (idle rechecks and extension checks are not added). No email reports or vocabulary percentile. |
-| SC-13.07 | Subscriptions, receipts and trials | N/A | Pencraft has no subscriptions or billing; licensing is PolyForm Noncommercial 1.0.0 with an optional commercial license. |
+| SC-13.07 | Subscriptions, receipts and trials | N/A | The MIT-licensed core has no subscriptions or billing. Pencraft Cloud and Teams are planned. |
 | SC-13.08 | Privacy and data controls | Partial | No Pencraft AI training (nothing is collected). AI provider data use follows the provider the user connects. Sign-out removes stored account tokens; local data is deleted by removing the data folder. No formal DSAR workflow. |
 
 ## D14 — Enterprise admin console, RBAC, writing ops and analytics
@@ -269,7 +269,7 @@ Pencraft is a local-first desktop app for Windows and macOS with a browser exten
 | SC-17.02 | Data handling and subprocessor policy | Built | No Pencraft account, telemetry or data sale. Checks and analysis run locally; text goes only to the AI endpoint the user selects (or nowhere when AI is off). Provider retention is governed by that provider. |
 | SC-17.03 | Certifications (SOC 2, ISO 27001/42001, HIPAA and others) | Not built | No certifications for Pencraft. |
 | SC-17.04 | Security operations (OWASP, IAPP, HackerOne, access reviews, signed binaries) | Partial | Private vulnerability reporting in `SECURITY.md`; local least-privilege design; release checksums published. No bug bounty program, memberships or code signing. |
-| SC-17.05 | Legal entities and policies | Partial | `LICENSE` (PolyForm Noncommercial 1.0.0), `COMMERCIAL-LICENSE.md`, `THIRD_PARTY_NOTICES.md`, `SECURITY.md`, `CONTRIBUTING.md`. No Terms, Privacy Policy, DPA or Cookie pages (the site has no accounts, payments or tracking cookies). |
+| SC-17.05 | Legal entities and policies | Partial | `LICENSE` (MIT core), `LICENSING.md`, `ee/LICENSE` (Teams), `THIRD_PARTY_NOTICES.md`, `SECURITY.md`, `CONTRIBUTING.md`. No Terms, Privacy Policy, DPA or Cookie pages (the site has no accounts, payments or tracking cookies). |
 
 ## D18 — Limits, failure modes and QA
 

@@ -39,3 +39,7 @@ Pencraft updates itself from GitHub Releases through **Settings → Software upd
 - Very large text is limited to 20,000 characters per check.
 - The AI pass only runs when the desktop app has an AI engine selected (Light AI downloaded, or a connector/custom model set).
 - Chrome Web Store / Edge Add-ons listing is not set up; load the folder unpacked for now.
+
+## License
+
+The Pencraft browser extension is part of the [MIT-licensed core](../LICENSE).
