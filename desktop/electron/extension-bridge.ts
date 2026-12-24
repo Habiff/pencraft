@@ -11,6 +11,7 @@ import type { Issue, Snippet, WritingAnalysis } from '../shared/types'
 
 export interface ExtensionBridgeDeps {
   getToken: () => string
+  liveEnabled?: () => boolean
   checkOffline: (text: string) => Promise<{ issues: Issue[]; languageName: string; analysis?: WritingAnalysis }>
   checkAi: (text: string) => Promise<{ issues: Issue[]; engineLabel: string; error?: string } | null>
   addDictionaryWord: (word: string) => string[]
@@ -80,6 +81,8 @@ export class ExtensionBridge {
   private port = 0
   private client: Client | null = null
   private lastHeartbeat = 0
+  private fieldUntil = 0
+  private fieldTimer?: ReturnType<typeof setTimeout>
   private browserUrl: string | null = null
 
   constructor(private readonly deps: ExtensionBridgeDeps) {}
@@ -112,7 +115,7 @@ export class ExtensionBridge {
   }
 
   isExtensionCovered(processName: string): boolean {
-    return this.isChromiumProcess(processName) && this.isRecentlyActive(10_000)
+    return (this.isChromiumProcess(processName) || processName.toLowerCase() === 'firefox.exe') && this.isConnected() && Date.now() < this.fieldUntil
   }
 
   /** Close the active extension connection, for example after the token changes. */
@@ -189,6 +192,7 @@ export class ExtensionBridge {
       }
       const client: Client = { socket, buffer: Buffer.alloc(0), fragments: [], fragmentBytes: 0, alive: true }
       this.client = client
+      this.fieldUntil = 0
       this.lastHeartbeat = 0
       this.browserUrl = null
       socket.on('data', (chunk: Buffer) => this.handleData(client, chunk))
@@ -300,10 +304,27 @@ export class ExtensionBridge {
   private handleMessage(client: Client, msg: Record<string, unknown>) {
     const type = typeof msg.type === 'string' ? msg.type : ''
     const id = typeof msg.id === 'string' ? msg.id : typeof msg.id === 'number' ? String(msg.id) : ''
+    if ((type === 'check' || type === 'check_ai') && this.deps.liveEnabled?.() === false) {
+      this.send(client, { type: type === 'check' ? 'check_result' : 'ai_result', id, issues: [], error: 'Live checking paused' })
+      return
+    }
     switch (type) {
       case 'ping':
         this.send(client, { type: 'pong', id })
         break
+      case 'field-focus': {
+        if (client !== this.client) break
+        clearTimeout(this.fieldTimer)
+        this.fieldUntil = msg.active === true ? Date.now() + 3600 : 0
+        this.browserUrl = this.fieldUntil && typeof msg.url === 'string' ? msg.url.slice(0, 512) : null
+        if (this.fieldUntil) this.fieldTimer = setTimeout(() => {
+          this.fieldUntil = 0
+          this.browserUrl = null
+          this.notify()
+        }, 3650)
+        this.notify()
+        break
+      }
       case 'heartbeat': {
         this.lastHeartbeat = Date.now()
         this.browserUrl = typeof msg.url === 'string' ? msg.url.slice(0, 2000) : this.browserUrl

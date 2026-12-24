@@ -281,6 +281,11 @@ internal static class Program
             {
                 var el = act.Element;
                 if (el == null) return;
+                if (el.Current.IsPassword || !el.Current.HasKeyboardFocus)
+                {
+                    RefreshFocusLocked(true);
+                    return;
+                }
                 var text = ReadText(el, out var supportsTextPattern);
                 if (text != act.Text)
                 {
@@ -438,7 +443,7 @@ internal static class Program
                 return;
             }
             // The focused element should belong to the foreground window.
-            if (fgPid != 0 && (uint)pid != fgPid && !IsChildOfForeground(fg, pid))
+            if (fgPid != 0 && (uint)pid != fgPid && !IsChildOfForeground(fg, focused))
             {
                 ClearActiveLocked("blur");
                 return;
@@ -484,7 +489,7 @@ internal static class Program
             var title = WindowTitle(fg);
             var controlType = SafeControlType(el);
 
-            var same = _active != null && _active.TopHwnd == fg && _active.ControlHwnd == ctrlHwnd && _active.Pid == pid;
+            var same = _active != null && Automation.Compare(_active.Element, el) && _active.TopHwnd == fg && _active.ControlHwnd == ctrlHwnd && _active.Pid == pid;
             if (!same)
             {
                 var previous = _active;
@@ -616,13 +621,21 @@ internal static class Program
         });
     }
 
-    private static bool IsChildOfForeground(IntPtr fg, int pid)
+    private static bool IsChildOfForeground(IntPtr fg, AutomationElement focused)
     {
         try
         {
             var fgRoot = GetAncestor(fg, 2 /* GA_ROOT */);
-            GetWindowThreadProcessId(fgRoot, out var rootPid);
-            return (int)rootPid == pid;
+            if (fgRoot == IntPtr.Zero) return false;
+            // Electron and browser edit providers can live in a separate renderer.
+            var node = focused;
+            for (var depth = 0; node != null && depth < 32; depth++)
+            {
+                var hwnd = new IntPtr(node.Current.NativeWindowHandle);
+                if (hwnd != IntPtr.Zero && GetAncestor(hwnd, 2) == fgRoot) return true;
+                node = TreeWalker.RawViewWalker.GetParent(node);
+            }
+            return false;
         }
         catch
         {
@@ -637,7 +650,7 @@ internal static class Program
             if (!element.Current.IsEnabled) return false;
             if (element.Current.IsPassword) return false;
             var controlType = element.Current.ControlType;
-            if (!element.Current.IsKeyboardFocusable) return false;
+            if (!element.Current.IsKeyboardFocusable && !element.Current.HasKeyboardFocus) return false;
 
             bool hasValue = false;
             bool valueReadOnly = false;
@@ -700,7 +713,10 @@ internal static class Program
 
     private static AutomationElement? FindEditable(AutomationElement focused)
     {
+        // Never promote a protected or read-only edit to its containing document.
+        if (focused.Current.IsPassword || !focused.Current.IsEnabled) return null;
         if (IsEditable(focused)) return focused;
+        if (focused.Current.ControlType == ControlType.Edit) return null;
         try
         {
             var walker = TreeWalker.ControlViewWalker;
@@ -709,6 +725,8 @@ internal static class Program
             {
                 var parent = walker.GetParent(current);
                 if (parent == null) break;
+                if (parent.Current.IsPassword) return null;
+                if (parent.Current.ControlType == ControlType.Document && !parent.Current.HasKeyboardFocus) return null;
                 if (IsEditable(parent)) return parent;
                 current = parent;
             }
@@ -931,7 +949,11 @@ internal static class Program
                     RespondOk(id, new Dictionary<string, object?> { ["pong"] = true, ["version"] = Version });
                     break;
                 case "refresh":
-                    RefreshFocus();
+                    lock (Gate)
+                    {
+                        _active = null;
+                        RefreshFocusLocked(true);
+                    }
                     RespondOk(id, new Dictionary<string, object?> { ["ok"] = true });
                     break;
                 case "get_span_rects":
