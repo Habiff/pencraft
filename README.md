@@ -1,3 +1,5 @@
+<img src="docs/brand/png/pencraft-mark-128.png" alt="Pencraft logo: a pen drawn as one line on a lime tile" width="64" height="64">
+
 # Pencraft
 
 <p>
@@ -8,15 +10,15 @@
   <a href="https://github.com/Habiff/pencraft/releases"><img alt="GitHub downloads" src="https://img.shields.io/github/downloads/Habiff/pencraft/total?style=flat-square&labelColor=111413&color=17694f"></a>
 </p>
 
-<img src="docs/assets/banner.png" alt="Pencraft by Habiff: the free, source-available Grammarly alternative. Fixes under your words as you type; hover to review, click to accept." width="100%">
+<img src="docs/assets/social-preview.png" alt="Pencraft, a product of habiff.si: Write your best, everywhere you type. Spelling, grammar and AI rewrites on Windows and macOS." width="100%">
 
-**Pencraft** is a real-time writing assistant for Windows 10/11 and macOS 13+ — the free, source-available alternative to Grammarly. Type normally in Notepad, Word, Outlook, Teams, Pages, Mail or any other app with a text box: Pencraft checks the field you are typing in, marks mistakes as you go, shows how many fixes are waiting in a small badge, and lets you accept a fix in place with one click. No selection, no keyboard shortcut and no clipboard needed. Built-in checks run on your PC, so your writing stays on your laptop.
+**Pencraft** is a real-time writing assistant for Windows 10/11 and macOS 13+, and a free, source-available alternative to Grammarly. Type in Notepad, Word, Outlook, Teams, Pages, Mail or another app that exposes its text box to the system: Pencraft checks the field you are typing in, marks mistakes as you go, and puts the Pencraft bubble in the corner of the field with the number of fixes waiting. Accept a fix in place with one click, or click the bubble to have your own AI write or rewrite the field. You do not need to select text, press a shortcut or use the clipboard. Built-in checks run on your PC and send your text nowhere.
 
 - **Website:** [habiff.github.io/pencraft](https://habiff.github.io/pencraft/)
 - **Download (Windows):** [Pencraft-Setup.exe](https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Setup.exe)
 - **Download (macOS):** [Apple Silicon (arm64)](https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-arm64.zip) · [Intel (x64)](https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-x64.zip)
 - **Browser extension:** [Chrome/Edge/Brave/Arc/Opera (Pencraft-Extension.zip)](https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Extension.zip) · [Firefox (Pencraft-Extension-Firefox.zip)](https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Extension-Firefox.zip) (also included in the app under `resources\extension` on Windows or `Contents/Resources/extension` on macOS)
-- **Write tab and writing tools:** a focused editor inside the app with live checking, tone, readability, style advice, local originality and authorship views, and 26 AI writing tools. Your voice profile, style guide and snippets live in Settings. See [Write tab](#write-tab) below.
+- **Write tab and writing tools:** an editor inside the app with live checking, tone, readability, style advice, local originality and authorship views, and 26 AI writing tools. Your voice profile, style guide and snippets live in Settings. See [Write tab](#write-tab) below.
 - **Releases:** https://github.com/Habiff/pencraft/releases
 - **Source:** https://github.com/Habiff/pencraft
 - **License:** PolyForm Noncommercial 1.0.0 — public source, free for noncommercial use, with a commercial license for business use. It is source-available, not OSI-approved open source. See [`LICENSE`](LICENSE) and [`COMMERCIAL-LICENSE.md`](COMMERCIAL-LICENSE.md).
@@ -26,35 +28,39 @@
 ## What Pencraft does
 
 1. **Checks while you type.** Focus a text box in any app. About 280 ms after you stop typing (30 ms after a full stop, `!`, `?` or a new line), built-in checks run on your PC. On Windows, coloured underlines appear beneath the words that need attention. On macOS, the badge and the fix list carry the same suggestions.
-2. **Shows a small badge.** A floating badge shows the number of fixes for the text box. Click it to open the review list, or hover an underline (Windows) to open a fix card.
-3. **Fixes in place without stealing focus.** The card shows the correction (for example `Teh → The`) with **Accept**, **Dismiss** and **Add to dictionary**. Accept changes only that word in your app, leaves the rest of the text alone, never touches your clipboard, and keeps **Ctrl+Z** working.
-4. **Adds AI only if you want it.** Built-in checks need no internet or account. Sign in to **GitHub Copilot**, **Claude** or **ChatGPT** in your browser with no API key, download the small optional **Light AI** (CPU only), or let Pencraft find AI you already have on your PC or in your environment variables.
-5. **Covers the browser too.** A Manifest V3 extension in `extension/` brings underlines, the pill, the fix card, one-click fixes and a tone indicator to Gmail, Google Docs, Notion and other web text boxes in Chromium browsers and Firefox. A snippet picker works in standard text areas and inputs, not in contenteditable editors.
-6. **Gives you a Write tab and writing tools.** The **Write** tab in the app is a focused editor with live checks, writing goal, readability, tone, style advice, an AI-style estimate, local originality comparison, and 26 AI tools (improve, shorten, expand, simplify, tone rewrites, humanize, draft, reply, email, summarize, key points, meeting notes, outline, translate, explain, reader reactions, grade and more). Chat with the AI about your draft. Track what you typed, pasted and inserted with AI. Everything is off by default or on this PC only.
-7. **Stays out of the way.** Pencraft lives in the tray. Pause all live checking or pause only the current app from the tray. A shortcut fallback (`Ctrl + Shift + Space` on selected text) remains available for apps where live checking is off or unsupported.
+2. **Puts a bubble in the field.** The Pencraft bubble (the lime tile with the pen) sits in the corner of every text box Pencraft tracks, empty or not, and shows the number of fixes. Hover an underline (Windows) to open a fix card, or click the bubble to review every suggestion. Drag the bubble anywhere around the field; Pencraft remembers the spot for each app. Hover it to turn Pencraft off in that app or for an hour.
+3. **Fixes in place without taking focus.** The card shows the correction (for example `Teh → The`) with **Accept**, **Dismiss** and **Add to dictionary**. Accept changes only that word in your app, leaves the rest of the text alone, never touches your clipboard, and keeps **Ctrl+Z** working.
+4. **Adds AI only if you want it.** Built-in checks need no internet or account. With an AI engine set up, the bubble card can write or rewrite the field: you see the draft first, then choose **Replace text**, **Insert at cursor** or **Copy**. For AI, sign in to **GitHub Copilot**, **Claude** or **ChatGPT** in your browser with no API key, download the small optional **Light AI** (CPU only), or let Pencraft find AI you already have on your PC or in your environment variables.
+5. **Covers the browser too.** A Manifest V3 extension in `extension/` brings the same bubble (with the AI box and a per-site off switch), underlines, the fix card, one-click fixes and a tone indicator to Gmail, Google Docs, Notion and other web text boxes in Chromium browsers and Firefox. A snippet picker works in standard text areas and inputs, not in contenteditable editors.
+6. **Gives you a Write tab and writing tools.** The **Write** tab in the app is an editor with live checks, writing goal, readability, tone, style advice, an AI-style estimate, local originality comparison, and 26 AI tools (improve, shorten, expand, simplify, tone rewrites, humanize, draft, reply, email, summarize, key points, meeting notes, outline, translate, explain, reader reactions, grade and more). Chat with the AI about your draft. Track what you typed, pasted and inserted with AI. Everything is off by default or on this PC only.
+7. **Stays out of the way.** Pencraft lives in the tray. Pause all live checking or only the current app from the tray, or turn it off for an app from the bubble. A shortcut fallback (`Ctrl + Shift + Space` on selected text) remains available for apps where live checking is off or unsupported.
 8. **Keeps itself up to date.** The built-in updater in **Settings → Software updates** checks GitHub Releases. On Windows it downloads the official installer, verifies it against the published SHA-256, then starts the installer and closes Pencraft so the update can finish. On macOS it tells you when a new version is out and links to the release page. A quiet check also runs after launch, and the tray or menu bar shows a note when an update is waiting.
 
-Your text and settings stay on your PC. There is no Pencraft account, no telemetry and no Pencraft server, and no subscription.
+Your text and settings stay on your PC unless you connect an AI provider, and then text goes only to that provider. There is no Pencraft account, no telemetry, no Pencraft server and no subscription.
 
-> **How close is this to Grammarly?** See [`docs/grammarly-scope-matrix.md`](docs/grammarly-scope-matrix.md) for a capability-by-capability map of all 190 items in the Grammarly / Superhuman scope review. It lists what Pencraft 2.0 builds, what is partial and what is not built (for example enterprise admin, SSO, mobile keyboards, connectors and a web-scale plagiarism index). The website has a [side-by-side comparison](https://habiff.github.io/pencraft/#compare) with sources for the Grammarly facts.
+> **How close is this to Grammarly?** See [`docs/grammarly-scope-matrix.md`](docs/grammarly-scope-matrix.md) for a capability-by-capability map of all 190 items in the Grammarly / Superhuman scope review. It lists what Pencraft builds, what is partial and what is not built (for example enterprise admin, SSO, mobile keyboards, connectors and a web-scale plagiarism index). The website has a [side-by-side comparison](https://habiff.github.io/pencraft/#compare) with sources for the Grammarly facts.
 
 ## Screenshots
 
-All screenshots below come from the real Pencraft 2.0 interface (the Pencraft renderer with sample text and real built-in checker output). The overlay screenshots use the real Notepad window with the actual Pencraft underline, pill and fix-card components. The videos in [`public/videos/`](public/videos/) show the same flow in motion.
+The screenshots below come from the real Pencraft 2.0 interface (the Pencraft renderer with sample text and real built-in checker output). The overlay screenshot uses the real Notepad window with the Pencraft underline and fix card; it still shows the 2.0 count pill, which the bubble replaced in 2.1. The videos in [`public/videos/`](public/videos/) show the same flow in motion.
 
 | | |
 | --- | --- |
-| ![Live fix card over Notepad: spelling "Teh" and grammar "jump" underlined, a 2-fixes pill, and a card offering Teh to The](docs/assets/screenshot-live.jpg) **Fix as you type.** Real Harper output: `Teh → The` and `jump → jumps`, with Accept, Dismiss and Add to dictionary. | ![Pencraft Write tab with a draft to Maya, five built-in suggestions, writing insights and 26 AI writing tools](docs/assets/screenshot-write.jpg) **Write tab.** A focused editor with live checks, insights, 26 tools and chat. |
+| ![Live fix card over Notepad: spelling "Teh" and grammar "jump" underlined, a 2-fixes pill, and a card offering Teh to The](docs/assets/screenshot-live.jpg) **Fix as you type.** Real Harper output: `Teh → The` and `jump → jumps`, with Accept, Dismiss and Add to dictionary. | ![Pencraft Write tab with a draft to Maya, five built-in suggestions, writing insights and 26 AI writing tools](docs/assets/screenshot-write.jpg) **Write tab.** An editor with live checks, insights, 26 tools and chat. |
 | ![Pencraft AI tab with account sign-in, Light AI on this PC, local models and an option to keep AI off](docs/assets/screenshot-ai.jpg) **AI on your terms.** Sign in with your own account, run Light AI on your CPU, use a local model or key, or keep AI off. | ![Pencraft Home tab with the Try it here box, five suggestions and a Your last 7 days card](docs/assets/screenshot-home.jpg) **Home.** Try built-in checks in the app and see local 7-day progress. |
 | ![Pencraft Settings tab with writing preferences, style guide, voice profile, live checking and updates](docs/assets/screenshot-settings.jpg) **Settings.** Live checking per app, voice profile, style guide, dictionary, keys, snippets and updates. | ![Pencraft Languages tab with English (US), English (UK), Spanish, French, German and more language packs](docs/assets/screenshot-languages.jpg) **Languages.** English in full; 45 more languages with Hunspell packs. |
 
-The brand banner is [`docs/assets/banner.png`](docs/assets/banner.png), and the social preview image (1200×630) is [`docs/assets/social-preview.png`](docs/assets/social-preview.png) (also at `public/og-image.png`). A one-page brand kit card is in [`docs/assets/brand-kit.png`](docs/assets/brand-kit.png), explained below.
+The social preview image (1280×640) is [`docs/assets/social-preview.png`](docs/assets/social-preview.png), and the Open Graph image (1200×630) is [`public/og-image.png`](public/og-image.png). The older banner is [`docs/assets/banner.png`](docs/assets/banner.png).
 
-## Brand kit
+## Brand
 
-![Pencraft brand kit card: the leaf pen logo on a lime tile, the solid black pen app icon, the palette swatches and the three typefaces](docs/assets/brand-kit.png)
+![Pencraft brand card: the pen on a lime tile, app icon sizes, clear space, the wordmark on light and dark, the palette, the three typefaces, and do and don't](docs/brand/brand-card.png)
 
-The brand kit card shows the mark, the app icon, the eight shared core colour tokens and the typefaces. The image is [`docs/assets/brand-kit.png`](docs/assets/brand-kit.png) (3200×2400) and is rendered by [`scripts/brand-kit.cjs`](scripts/brand-kit.cjs) from the app icon and the bundled fonts in `scripts/videos/fonts/`. To regenerate it, run `node scripts/brand-kit.cjs`; it needs `@napi-rs/canvas` under `/tmp/video-tools/node_modules` (or set `PENCRAFT_BRAND_TOOLS` to a `node_modules` folder that has it).
+The Pencraft logo is a leaf pen drawn as one line in ink (`#111413`) on a lime tile (`#c8f169`). The same mark is the app icon, the tray icon, the extension icons, the favicon and the bubble. The brand card ([`docs/brand/brand-card.png`](docs/brand/brand-card.png), source [`docs/brand/brand-card.html`](docs/brand/brand-card.html)) shows the mark, icon sizes, clear space, the wordmark, the palette, Manrope, Instrument Serif and JetBrains Mono, and what not to do with the tile.
+
+- Vector files: [`pencraft-mark.svg`](docs/brand/pencraft-mark.svg) (tile and pen), [`pencraft-pen.svg`](docs/brand/pencraft-pen.svg) and [`pencraft-pen-white.svg`](docs/brand/pencraft-pen-white.svg) (pen only), [`pencraft-wordmark.svg`](docs/brand/pencraft-wordmark.svg) and [`pencraft-wordmark-on-dark.svg`](docs/brand/pencraft-wordmark-on-dark.svg).
+- PNG files: [`docs/brand/png/`](docs/brand/png/) has the mark at 16 to 1024 px and the wordmark.
+- [`docs/brand/build.py`](docs/brand/build.py) builds every logo file from the one mark: app and tray icons, extension icons, favicon, touch icon, Open Graph image and the GitHub social preview.
 
 ## Install
 
@@ -80,16 +86,17 @@ Requirements: Windows 10 or 11 (64-bit), or macOS 13 or newer (Apple Silicon or 
 ### Live checking in any app
 
 - Open Notepad, Word, Outlook, Teams, a chat app or any window with an editable text box and start typing. For example: `Teh quick brown fox jump over the lazy dog.`
-- Within about half a second, a small badge appears beside the text box with the number of fixes (2 for the example above). On Windows, underlines also appear under the words to fix.
-- **Hover an underline** (Windows) to open the fix card, or **click the badge** to open the review list beside the app on Windows and macOS. The card does not take focus from your app. Press **Accept** to replace just that word, **Dismiss** to hide that suggestion for the current text, or **Add to dictionary** to ignore the word from now on.
+- Within about half a second, the bubble in the corner of the text box shows the number of fixes (2 for the example above). On Windows, underlines also appear under the words to fix.
+- **Drag the bubble** if it covers something; Pencraft remembers the spot for that app. Hover it for a power button (turn Pencraft off in this app) and options (off for an hour, reset position, settings).
+- **Hover an underline** (Windows) to open the fix card, or **click the bubble** to open its card on Windows and macOS: accept or dismiss suggestions, or ask your AI to write or rewrite the field and preview the draft before it goes in. The card does not take focus from your app. Press **Accept** to replace just that word, **Dismiss** to hide that suggestion for the current text, or **Add to dictionary** to ignore the word from now on.
 - **Ctrl+Z** in your app undoes an accepted fix like any other edit. Your clipboard is not used.
 - Underline colours (Windows): spelling is red, grammar is red-orange, clarity is blue and style/tone is purple. When AI contributes a fix, the card notes its source.
 
 ### Pause and privacy controls
 
-- **Tray or menu bar:** **Pause live checking** turns live checking off everywhere; **Pause for &lt;current app&gt;** pauses only that app (for example Microsoft Word). Both are also available in **Settings**.
+- **Tray or menu bar:** **Pause live checking** turns live checking off everywhere; **Pause for &lt;current app&gt;** pauses only that app (for example Microsoft Word). Both are also available in **Settings**, and the bubble's power button pauses the app it sits in.
 - **Tray menu → Check selected text (Ctrl + Shift + Space):** optional shortcut fallback. Select text in an app where live checking is off or unsupported, then press the shortcut to open the review overlay. Live checking itself never uses this shortcut.
-- **Settings → Live checking:** **Check as I type**, **Show the floating badge**, **Show underlines**, **Paused apps** and **Personal dictionary** (one word per line; spelling suggestions for these words are hidden, including in the browser extension).
+- **Settings → Live checking:** **Check as I type**, **Underlines**, **Paused apps** and **Personal dictionary** (one word per line; spelling suggestions for these words are hidden, including in the browser extension).
 - **Home → Try it here:** paste or type text and run built-in checks in a test box without touching another app.
 - **Settings → Privacy & data:** open the data folder. Settings, downloaded language packs, the optional Light AI and recent fix history live there (`%APPDATA%\Pencraft` on Windows, `~/Library/Application Support/Pencraft` on macOS). AI keys and account tokens are encrypted with the system keystore (Electron `safeStorage`).
 
@@ -101,7 +108,7 @@ The desktop app serves a local bridge on `127.0.0.1` (starting at port `47631`) 
 2. **Chrome or Edge:** open `chrome://extensions` (or `edge://extensions`), turn on **Developer mode**, click **Load unpacked** and choose the unzipped `pencraft-extension` folder (or `resources\extension`). **Firefox 121+:** unzip the Firefox build, open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on** and pick `manifest.json` inside the folder. The Firefox manifest is `manifest.firefox.json` in the source; the pack script uses it for the Firefox zip.
 3. In Pencraft, open **Settings → Browser extension** and click **Copy** for the local bridge token. **New token** revokes the old one.
 4. Click the Pencraft icon in the browser toolbar, paste the token and press **Save & connect**.
-5. Type in Gmail, Google Docs, Notion or any web text box. Hover an underline for the fix card, or click the corner pill to open the list.
+5. Type in Gmail, Notion or a web text box. Hover an underline for the fix card, or click the bubble to review fixes or use the AI box (write or rewrite, preview, then replace the field, insert at the cursor or copy). The bubble shows in focused web fields even before the extension connects, remembers its spot for each site, and can be turned off for a site from its hover controls; turn the site back on from the extension popup.
 
 New in 2.0 for the extension:
 
@@ -109,7 +116,7 @@ New in 2.0 for the extension:
 - **Tone indicator:** for text with a detected tone, a small emoji chip appears beside the count pill and in the review panel. Turn it off in the extension popup under **Show tone indicator**.
 - **Insights:** accepting a fix in the extension counts toward your local 7-day progress in the app.
 
-The extension popup also shows whether the local bridge is connected. While the extension is connected, Pencraft hides its desktop underlines for Chromium windows so you do not see two overlays. The extension talks only to the Pencraft app on `127.0.0.1`; it makes no cloud calls itself. It handles top-frame pages only, and the AI pass runs only when an AI engine is selected in the desktop app.
+The extension popup also shows whether the local bridge is connected. When the extension reports a focused field, the desktop app stands down for that browser window so you do not see two overlays. The extension talks only to the Pencraft app on `127.0.0.1`; it makes no cloud calls itself. It handles top-frame pages only, and the AI pass runs only when an AI engine is selected in the desktop app.
 
 ### Write tab
 
@@ -175,9 +182,9 @@ desktop/ (Electron main + React renderer)
   └─ sidecar/PencraftUia/        C#/.NET 8 native Windows UI Automation helper
 ```
 
-- **UI Automation sidecar (Windows):** `pencraft-uia.exe` is a persistent C#/.NET 8 single-file executable that uses Windows UI Automation to watch the focused text field, read its text, track the caret and control rectangle, and replace an exact text span. It speaks newline-delimited JSON over stdin/stdout (`focus_changed`, `text_changed`, `rect_changed`, `blur`, `window_hidden`, `ready` events; request/response commands for text spans, rectangles and replacement). There is no PowerShell call per check, and live capture does not use Ctrl+C or Ctrl+V. If the helper exits, the Electron client restarts it with backoff. While no field is tracked, the main process re-checks the foreground window every 450 ms so a text box that gains focus is picked up again.
+- **UI Automation sidecar (Windows):** `pencraft-uia.exe` is a persistent C#/.NET 8 self-contained single-file executable (it bundles the Windows desktop runtime, so it needs no .NET install) that uses Windows UI Automation to watch the focused text field, read its text, track the caret and control rectangle, and replace an exact text span. It speaks newline-delimited JSON over stdin/stdout (`focus_changed`, `text_changed`, `rect_changed`, `blur`, `window_hidden`, `ready` events; request/response commands for text spans, rectangles, replacement and `hold`, which keeps the current field while the assist card has focus). Clicks on Pencraft's own overlays do not end the session, and a browser page is never taken for a text field; only the text box inside it is. There is no PowerShell call per check, and live capture does not use Ctrl+C or Ctrl+V. If the helper exits, the Electron client restarts it with backoff. While no field is tracked, the main process re-checks the foreground window every 450 ms so a text box that gains focus is picked up again.
 - **macOS live helper:** `mac-watch.js` is a JXA script run by `/usr/bin/osascript`. It uses System Events to read the focused UI element (`AXTextArea`, `AXTextField`, `AXComboBox`, `AXSearchField` or any element reporting `AXEditable`) and emits the same NDJSON events (`ready`, `permission`, `focus_changed`, `text_changed`, `blur`). It reads text through the Accessibility API, so macOS gets the badge and fix list rather than inline underlines (`supportsTextPattern: false`), and fixing a span writes the new text back through the element's value. `mac-command.js` handles clipboard capture and paste for the shortcut overlay. Both need Accessibility permission (System Settings → Privacy & Security → Accessibility).
-- **Overlay windows:** three small always-on-top, non-activating Electron windows show the underlines (`underline`), the corner pill (`pill`) and the fix card (`card`). Clicking the pill opens the live review panel in the app's overlay window. None of them takes focus from your app.
+- **Overlay windows:** small always-on-top, non-activating Electron windows show the underlines (`underline`), the bubble (`pill`) and the fix card (`card`). Clicking the bubble opens the assist card (`assist`) with the suggestion list and the AI box; it takes keyboard focus only when you click into the AI box, and inserting a draft returns focus to your app. The bubble window lets clicks through except over the tile and its controls, and bubble positions are saved per app in `bubble-positions.json` in the data folder.
 - **Live session:** `desktop/electron/live-session.ts` debounces text changes by 280 ms (30 ms after `. ! ?` or a newline), checks per paragraph with a paragraph cache, drops suggestions for your personal dictionary and dismissed items, requests element rectangles for the current fixes, and pushes state to the overlay windows. When an AI engine is selected it starts an AI pass after 1050 ms of idle typing with an `AbortController`; typing again cancels the request and clears stale AI fixes. Accepting a fix calls the sidecar to replace only that span, then adjusts the remaining offsets.
 - **Offline engine:** Harper (`harper.js`, WebAssembly) for English grammar and spelling, Hunspell (`hunspell-asm`, WebAssembly) for other languages, plus deterministic clarity, grammar and universal rules. Language detection uses Unicode scripts and stop-word scoring. Built-in checks never leave your PC.
 - **Light AI:** `light-ai-installer.ts` downloads the pinned llama.cpp runtime and Qwen2.5 model with SHA-256 checks and progress; `light-ai.ts` starts and stops `llama-server.exe` on `127.0.0.1` when needed. The model and runtime are not part of the installer.
@@ -256,12 +263,12 @@ npm run build                # static site in dist/ (base path /pencraft/, .noje
 npm run preview              # serve the production build at http://localhost:4173/pencraft/
 ```
 
-Publishing copies the contents of `dist/` to the `gh-pages` branch; GitHub Pages serves that branch at https://habiff.github.io/pencraft/. The page uses the same palette, fonts (Manrope + Instrument Serif), lime-tile leaf pen mark and ink primary buttons as the app.
+Publishing copies the contents of `dist/` to the `gh-pages` branch; GitHub Pages serves that branch at https://habiff.github.io/pencraft/. The page uses the same palette, fonts (Manrope and Instrument Serif), lime-tile pen mark and ink primary buttons as the app.
 
 - **Product Hunt launch switch:** in `src/content.ts`, set `productHunt.live` to `true` and check that `postUrl` points at the live Product Hunt post; set `productHunt.offer` to a short line if there is a launch-day offer. The badge and offer slot stay hidden while `live` is `false`.
 - **Campaign links:** inbound `?utm_source=producthunt|reddit|hn|x|linkedin` is stored for the tab and added to download, release and GitHub links; footer share links carry per-channel UTM tags. See `src/lib/campaign.ts`.
 - **Content:** the comparison table, FAQs, writing tool groups, install and uninstall steps, use cases and site metadata live in `src/content.ts`; section prose lives in `src/sections/*.tsx`. Shared components are in `src/components/`, and styles are in `src/styles.css`.
-- **Assets:** real app screenshots are in `public/screenshots/` (source copies in `docs/assets/`). Demo videos, posters and their metadata live in `public/videos/`; the narration script, voice generator and renderer live in `scripts/videos/` (`scenes.json`, `narrate.py` and `render.cjs`). Narration is an optional step that needs `edge-tts` and network access; the rendered MP4s are committed. The brand banner, brand kit card, social preview, favicon and OG image are in `docs/assets/` and `public/`; `scripts/brand-kit.cjs` renders the brand kit card.
+- **Assets:** real app screenshots are in `public/screenshots/` (source copies in `docs/assets/`). Demo videos, posters and their metadata live in `public/videos/`; the narration script, voice generator and renderer live in `scripts/videos/` (`scenes.json`, `narrate.py` and `render.cjs`). Narration is an optional step that needs `edge-tts` and network access; the rendered MP4s are committed. The banner and social preview are in `docs/assets/`, the favicon and OG image in `public/`, and the brand card and logo files in `docs/brand/` (built by `docs/brand/build.py`).
 - **SEO:** title, meta description, canonical URL, Open Graph and Twitter card tags and JSON-LD are in `index.html`; `public/robots.txt`, `public/sitemap.xml` and `public/404.html` complete the set.
 
 ## Repository layout
@@ -284,7 +291,7 @@ Publishing copies the contents of `dist/` to the `gh-pages` branch; GitHub Pages
 │  │  ├─ engine/             checker, Harper, Hunspell, rules, Light AI, AI detection, ai-auth.ts, LLM client, store
 │  │  └─ win-helper.ps1      Windows fallback capture/replace helper for the shortcut overlay
 │  ├─ sidecar/PencraftUia/   C#/.NET 8 UI Automation sidecar (pencraft-uia.exe)
-│  ├─ src/renderer/          dashboard (Home, Write, Languages, AI, Settings), tour, overlay windows, light theme
+│  ├─ src/renderer/          dashboard (Home, Write, Languages, AI, Settings), tour, bubble, assist card, overlay windows
 │  │  ├─ WriteTab.tsx        editor, writing tools, chat, originality, authorship, insights
 │  │  ├─ Analysis.tsx        shared insights, analysis, AI-style and progress components
 │  │  └─ WritingSettings.tsx writing preferences, style guide, voice profile and snippets
@@ -294,7 +301,8 @@ Publishing copies the contents of `dist/` to the `gh-pages` branch; GitHub Pages
 │  └─ electron-builder.yml   NSIS x64 installer -> Pencraft-Setup.exe; macOS zips -> Pencraft-mac-<arch>.zip
 ├─ extension/                Manifest V3 browser extension (Chrome, Edge, Firefox, Brave, Arc, Opera)
 ├─ docs/grammarly-scope-matrix.md  status of all 190 items in the Grammarly / Superhuman scope review
-├─ docs/assets/              brand banner, brand kit card, social preview, app screenshots, README media
+├─ docs/assets/              banner, social preview, app screenshots, README media
+├─ docs/brand/               logo files (SVG, PNG), brand card and build.py
 ├─ index.html                website entry (SEO, Open Graph, Twitter card, JSON-LD)
 ├─ public/                   static site assets: screenshots, videos, posters, fonts, favicon, og-image, robots.txt, sitemap.xml, 404.html
 ├─ src/                      website source (React + TypeScript + Vite, static build for GitHub Pages)
@@ -303,7 +311,6 @@ Publishing copies the contents of `dist/` to the `gh-pages` branch; GitHub Pages
 │  ├─ components/            Logo, Button, AppWindow, LiveFixDemo, ProductHuntBadge, StarButton, VideoCard, SectionHead, Icons
 │  ├─ lib/                   campaign.ts (UTM), github.ts (live stars), videos.ts, cx.ts
 │  └─ styles.css             app palette tokens and layout styles
-├─ scripts/brand-kit.cjs     renders the one-page brand kit card (docs/assets/brand-kit.png)
 ├─ scripts/videos/           video narration scenes, voice generator, renderer, bundled OFL fonts
 ├─ .github/                  CI workflow, issue forms and pull request template
 ├─ SECURITY.md               how to report a vulnerability privately
@@ -343,4 +350,6 @@ Pencraft's source is public under the **PolyForm Noncommercial License 1.0.0**: 
 
 Third-party components keep their own licenses; see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for Harper, Hunspell and dictionaries, Electron, React, `diff`, `fflate`, Lucide icons, fonts, the .NET runtime, and the optional AI runtime and model that the app downloads (llama.cpp, MIT; Qwen2.5 1.5B Instruct, Apache-2.0; neither is distributed by Pencraft).
 
-Pencraft is made by [Habiff](https://habiff.si). More local-first tools from Habiff: [Rume](https://github.com/Habiff/rume) for local chat with coding agents. Support: support@habiff.si · Commercial licenses: victor@habiff.si.
+Pencraft is a product of [habiff.si](https://habiff.si). More local-first tools from Habiff: [Rume](https://github.com/Habiff/rume) for local chat with coding agents.
+
+Contact: support@habiff.si (support) · hello@habiff.si (general) · privacy@habiff.si (privacy) · licenses@habiff.si (commercial licenses).
