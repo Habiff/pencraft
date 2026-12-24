@@ -371,7 +371,7 @@ export async function chatCompletion(endpoint: LlmEndpoint, request: CompletionR
           'chatgpt-account-id': endpoint.accountId ?? '',
           'OpenAI-Beta': 'responses=v1',
           originator: 'pencraft',
-          version: '2.1.2',
+          version: '2.1.3',
           session_id: randomUUID(),
           'x-client-request-id': randomUUID(),
         }

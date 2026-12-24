@@ -307,6 +307,14 @@
         style = null
       }
       if (style && (style.display === 'none' || style.visibility === 'hidden')) return
+      // Ghost/placeholder/background indicator text is not user text:
+      // aria-hidden, data-placeholder, placeholder/ghost classes and
+      // readonly islands inside a composer are never checked.
+      if (node.getAttribute?.('aria-hidden') === 'true' ||
+          node.hasAttribute?.('data-placeholder') ||
+          node.getAttribute?.('contenteditable') === 'false' ||
+          node.getAttribute?.('aria-readonly') === 'true' ||
+          /(?:^|\s)(?:placeholder|ghost-text|is-placeholder|ProseMirror-placeholder)(?:\s|$)/.test(node.className?.baseVal ?? node.className ?? '')) return
       const block = BLOCK_TAGS.has(tag)
       if (block && pos > 0 && lastChar !== '\n') push('\n')
       const children = node.shadowRoot ? node.shadowRoot.childNodes : node.childNodes

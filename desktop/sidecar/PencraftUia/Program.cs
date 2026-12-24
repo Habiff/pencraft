@@ -294,7 +294,7 @@ internal static class Program
                     RefreshFocusLocked(true);
                     return;
                 }
-                var text = ReadText(el, out var supportsTextPattern);
+                var text = StripPlaceholder(el, ReadText(el, out var supportsTextPattern));
                 if (text != act.Text)
                 {
                     act.Text = text;
@@ -498,6 +498,7 @@ internal static class Program
             try
             {
                 text = ReadText(el, out supportsTextPattern);
+                text = StripPlaceholder(el, text);
             }
             catch (ElementNotAvailableException)
             {
@@ -673,7 +674,9 @@ internal static class Program
             if (!element.Current.IsEnabled) return false;
             if (element.Current.IsPassword) return false;
             var controlType = element.Current.ControlType;
-            if (!element.Current.IsKeyboardFocusable && !element.Current.HasKeyboardFocus) return false;
+            // Real caret only: a merely focusable container (chat page, message
+            // history, background indicators) must never be checked.
+            if (!element.Current.HasKeyboardFocus) return false;
 
             bool hasValue = false;
             bool valueReadOnly = false;
@@ -705,11 +708,12 @@ internal static class Program
                 try
                 {
                     var ro = tp.DocumentRange.GetAttributeValue(TextPattern.IsReadOnlyAttribute);
-                    if (ro is bool isReadOnly) return !isReadOnly;
-                    // A mixed answer means a page or viewer with only some editable parts.
-                    // Browsers report the whole web page this way when a form on it has a
-                    // text box; the text box itself is the field, never the page.
-                    if (IsBrowserProcess(element)) return false;
+                    if (ro is bool isReadOnly) return !isReadOnly && HasCaret(tp);
+                    // A mixed answer means a page or viewer with only some editable parts:
+                    // chat history + composer, web page + form. The whole document is
+                    // never the field, in browsers and Electron apps alike; only the
+                    // focused editable child is.
+                    return false;
                 }
                 catch
                 {
@@ -725,12 +729,25 @@ internal static class Program
                 try
                 {
                     var ro = tp!.DocumentRange.GetAttributeValue(TextPattern.IsReadOnlyAttribute);
-                    if (ro is bool isReadOnly) return !isReadOnly;
+                    if (ro is bool isReadOnly) return !isReadOnly && HasCaret(tp!);
                 }
                 catch { }
                 return false;
             }
             return false;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static bool HasCaret(TextPattern tp)
+    {
+        try
+        {
+            var selection = tp.GetSelection();
+            return selection != null && selection.Length > 0;
         }
         catch
         {
@@ -766,13 +783,32 @@ internal static class Program
                 var parent = walker.GetParent(current);
                 if (parent == null) break;
                 if (parent.Current.IsPassword) return null;
-                if (parent.Current.ControlType == ControlType.Document && !parent.Current.HasKeyboardFocus) return null;
+                if (!parent.Current.HasKeyboardFocus) return null;
                 if (IsEditable(parent)) return parent;
                 current = parent;
             }
         }
         catch { }
         return null;
+    }
+
+    // Ghost/placeholder text is rendered inside empty fields and chat inputs;
+    // providers surface it as the element Name or HelpText. It is not user
+    // text and must never be checked or underlined.
+    private static string StripPlaceholder(AutomationElement element, string text)
+    {
+        try
+        {
+            var trimmed = text.Trim();
+            if (trimmed.Length == 0) return text;
+            var name = element.Current.Name?.Trim();
+            var help = element.Current.HelpText?.Trim();
+            if (string.Equals(trimmed, name, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(trimmed, help, StringComparison.OrdinalIgnoreCase))
+                return "";
+        }
+        catch { }
+        return text;
     }
 
     private static string ReadText(AutomationElement element, out bool supportsTextPattern)
