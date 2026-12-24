@@ -18,7 +18,7 @@ namespace PencraftUia;
 
 internal static class Program
 {
-    internal const string Version = "1.1.0";
+    internal const string Version = "1.3.0";
     internal const int MaxTextChars = 20_000;
 
     private static readonly object Gate = new();
@@ -34,6 +34,7 @@ internal static class Program
 
     private static ActiveControl? _active;
     private static string? _lastForeground = "";
+    private static long _lastNullCheckTick;
     private static long _lastRectCheckTick;
     private static long _lastTextCheckTick;
     private static int _readScheduled;
@@ -233,7 +234,16 @@ internal static class Program
             var act = _active;
             if (act == null || fgKey != act.TopHwndKey)
             {
-                RefreshFocus();
+                var tick = Environment.TickCount64;
+                // Always look again soon while no field is tracked. Focus events can be
+                // missed by some apps, and a window with no editable control at first
+                // must still be picked up when the user clicks into a text box.
+                var due = act != null || fgKey != _lastForeground || tick - Volatile.Read(ref _lastNullCheckTick) >= 450;
+                if (due)
+                {
+                    Volatile.Write(ref _lastNullCheckTick, tick);
+                    RefreshFocus();
+                }
                 return;
             }
             var now = Environment.TickCount64;
@@ -281,7 +291,7 @@ internal static class Program
             }
             catch (ElementNotAvailableException)
             {
-                RefreshFocusLocked();
+                RefreshFocusLocked(true);
             }
             catch
             {
@@ -373,15 +383,15 @@ internal static class Program
 
     // ------------------------------------------------------------------ Focus + reading
 
-    private static void RefreshFocus()
+    private static void RefreshFocus(bool force = true)
     {
         lock (Gate)
         {
-            RefreshFocusLocked();
+            RefreshFocusLocked(force);
         }
     }
 
-    private static void RefreshFocusLocked()
+    private static void RefreshFocusLocked(bool force)
     {
         try
         {
@@ -392,9 +402,11 @@ internal static class Program
                 return;
             }
             var fgKey = fg.ToInt64().ToString();
-            if (_lastForeground == fgKey && _active == null)
+            // A poll may skip an unchanged window that still has no editable control,
+            // but a real focus change (force) must always be inspected. The old guard
+            // here stopped live checking in a window after the first non-text click.
+            if (!force && _lastForeground == fgKey && _active == null)
             {
-                // Nothing changed and there is still no editable control.
                 return;
             }
             _lastForeground = fgKey;
@@ -596,7 +608,6 @@ internal static class Program
         var act = _active;
         if (act == null) return;
         _active = null;
-        _lastForeground = "";
         Emit(reason == "window_hidden" ? "window_hidden" : "blur", new Dictionary<string, object?>
         {
             ["hwnd"] = act.TopHwndKey,

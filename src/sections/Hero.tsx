@@ -11,26 +11,26 @@ export function Hero() {
         <div className="mx-auto max-w-[790px] text-center">
           <p className="chip mx-auto">
             <span className="chip-dot text-accent" aria-hidden />
-            Windows writing assistant · Free
+            Writing assistant for Windows & macOS · Free
           </p>
           <h1 className="mt-6 text-[clamp(2.55rem,6vw,4.35rem)] leading-[1.02] font-semibold tracking-[-0.045em] text-ink">
             Write your best, <span className="serif-accent text-accent">everywhere</span> you type.
           </h1>
           <p className="prose-p mx-auto mt-6 max-w-[610px] text-[17px] sm:text-[18.5px]">
-            Pencraft underlines mistakes as you type in any Windows app. Hover a word, click Accept, keep writing.
+            Pencraft checks the text box you type in, in any app on Windows or macOS. Review a fix, click Accept, keep writing.
             Built-in checks work offline, and AI is your choice.
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Button href={site.downloadUrl} target="_blank" rel="noreferrer" size="lg" className="w-full sm:w-auto">
               <DownloadIcon />
-              Download for Windows
+              Download for Windows &amp; macOS
             </Button>
             <Button href="#videos" variant="secondary" size="lg" className="w-full sm:w-auto">
               Watch the 80-second tour
             </Button>
           </div>
           <p className="mt-5 text-[12.5px] font-medium text-faint">
-            Free for Windows 10 &amp; 11 · No account · No GPU needed · Clipboard stays untouched
+            Free on Windows 10 &amp; 11 and macOS 13+ · No Pencraft account · No GPU needed · Clipboard stays untouched
           </p>
         </div>
 

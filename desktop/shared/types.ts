@@ -14,7 +14,7 @@ export interface Issue {
   source: IssueSource
 }
 
-export type EngineMode = 'light' | 'custom' | 'offline'
+export type EngineMode = 'light' | 'custom' | 'account' | 'offline'
 export type ModelPresetKey = 'ollama' | 'lmstudio' | 'llamacpp' | 'api'
 
 export interface CustomConfigRequest {
@@ -182,6 +182,31 @@ export interface UpdateState {
   checkedAt: number | null
 }
 
+/** AI providers that support browser sign-in instead of an API key. */
+export type AccountProvider = 'copilot' | 'anthropic' | 'openai'
+
+/** Public account details. Tokens never leave the main process. */
+export interface AccountInfo {
+  provider: AccountProvider
+  account: string
+  model: string
+  models: string[]
+}
+
+export type AuthFlow = 'device' | 'browser' | 'code'
+
+export interface AuthPending {
+  provider: AccountProvider
+  flow: AuthFlow
+  userCode: string
+  verificationUrl: string
+}
+
+export interface AuthUiState {
+  pending: AuthPending | null
+  error: string
+}
+
 export interface AppState {
   version: string
   platform: string
@@ -193,6 +218,8 @@ export interface AppState {
   activeEngineLabel: string
   customConfigured: boolean
   customModel: CustomConfigPublic | null
+  account: AccountInfo | null
+  auth: AuthUiState
   history: HistoryItem[]
   userDataPath: string
   live: LiveInfo

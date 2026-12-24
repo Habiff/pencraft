@@ -5,7 +5,7 @@
 
 import type { Issue, LiveIssue, LiveRect, LiveState, LiveStatus, Settings } from '../shared/types'
 import { mergeIssues, proofreadWithLlm, type LlmEndpoint } from './engine/llm'
-import type { UiaClient } from './uia'
+import type { LiveFieldClient } from './uia'
 
 export interface LiveOfflineResult {
   issues: Issue[]
@@ -13,7 +13,7 @@ export interface LiveOfflineResult {
 }
 
 export interface LiveSessionDeps {
-  uia: UiaClient
+  uia: LiveFieldClient
   getSettings: () => Settings
   checkOffline: (text: string) => Promise<LiveOfflineResult>
   resolveAiEndpoint: () => Promise<LlmEndpoint | null>
@@ -101,6 +101,14 @@ export class LiveSession {
     uia.on('ready', () => {
       this.uiaAvailable = true
       this.emit()
+    })
+    uia.on('permission', (payload) => {
+      const trusted = payload.trusted === true
+      if (trusted !== this.uiaAvailable) {
+        this.uiaAvailable = trusted
+        if (!trusted) this.clearActive()
+        this.emit()
+      }
     })
     uia.on('focus_changed', (payload) => this.handleFocus(payload))
     uia.on('text_changed', (payload) => this.handleText(payload))
@@ -565,7 +573,13 @@ export class LiveSession {
 
   refreshSettings() {
     const act = this.active
-    if (!act) return
+    if (!act) {
+      // Turning live checking back on with no tracked field should look at the
+      // current app right away instead of waiting for the next focus change.
+      const settings = this.deps.getSettings()
+      if (settings.liveCheckingEnabled && this.uiaAvailable) this.deps.uia.refresh()
+      return
+    }
     if (!this.shouldTrack(act.processName)) {
       this.clearActive()
       return

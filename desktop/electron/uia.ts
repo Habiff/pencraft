@@ -30,13 +30,24 @@ interface Pending {
 
 type UiaListener = (payload: Record<string, unknown>) => void
 
-export class UiaClient {
+/** The parts of a live field client that the LiveSession and main process use. */
+export interface LiveFieldClient {
+  readonly running: boolean
+  on(event: string, listener: UiaListener): void
+  getSpanRects(spans: Array<{ id: string; start: number; end: number; text?: string }>): Promise<UiaRectsResult>
+  replaceSpan(payload: { start: number; end: number; expectedText: string; replacement: string }): Promise<UiaReplaceResult>
+  refresh(): void
+}
+
+export class UiaClient implements LiveFieldClient {
   private child: ChildProcess | null = null
   private nextId = 1
   private pending = new Map<string, Pending>()
   private listeners = new Map<string, Set<UiaListener>>()
   private ready: Promise<boolean> | null = null
   private stopped = false
+  private restartTimer: NodeJS.Timeout | null = null
+  private restartAttempts = 0
   private config: { ownPids: number[]; ignoredProcesses: string[] } = { ownPids: [], ignoredProcesses: ['pencraft.exe'] }
 
   constructor(private readonly exePath: string) {}
@@ -95,17 +106,20 @@ export class UiaClient {
           stdio: ['pipe', 'pipe', 'pipe'],
         })
         this.child = child
+        this.restartAttempts = 0
         child.on('error', () => {
-          this.child = null
+          if (this.child === child) this.child = null
           finish(false)
           this.emit('exit', { reason: 'spawn' })
+          this.scheduleRestart()
         })
         child.on('exit', () => {
           if (this.child !== child) return
           this.child = null
-          this.rejectPending('The Windows assistant stopped.')
+          this.rejectPending('The live helper stopped.')
           finish(false)
           this.emit('exit', { reason: 'exit' })
+          this.scheduleRestart()
         })
         if (child.stdin) {
           child.stdin.on('error', () => {
@@ -127,9 +141,27 @@ export class UiaClient {
       }
     })
     void this.ready.then((ok) => {
-      if (!ok) this.ready = null
+      if (!ok) {
+        this.ready = null
+        this.scheduleRestart()
+      }
     })
     return this.ready
+  }
+
+  /** Start the helper again after an unexpected exit so live checking recovers by itself. */
+  private scheduleRestart() {
+    if (this.stopped || this.restartTimer) return
+    if (this.restartAttempts >= 8) return
+    const delay = Math.min(8000, 700 * 2 ** this.restartAttempts)
+    this.restartAttempts += 1
+    this.restartTimer = setTimeout(() => {
+      this.restartTimer = null
+      if (this.stopped) return
+      this.ready = null
+      void this.start().catch(() => undefined)
+    }, delay)
+    this.restartTimer.unref?.()
   }
 
   private handleLine(line: string) {
@@ -156,6 +188,9 @@ export class UiaClient {
       return
     }
     const type = typeof msg.type === 'string' ? msg.type : ''
+    if (type === 'ready') {
+      this.restartAttempts = 0
+    }
     if (type) this.emit(type, msg)
   }
 
@@ -217,6 +252,8 @@ export class UiaClient {
 
   dispose() {
     this.stopped = true
+    if (this.restartTimer) clearTimeout(this.restartTimer)
+    this.restartTimer = null
     this.rejectPending('Pencraft is closing.')
     const child = this.child
     this.child = null

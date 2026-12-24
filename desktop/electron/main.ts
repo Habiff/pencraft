@@ -13,6 +13,7 @@ import {
   safeStorage,
   screen,
   shell,
+  systemPreferences,
   Tray,
 } from 'electron'
 import { existsSync } from 'node:fs'
@@ -27,7 +28,9 @@ import {
   OVERLAY_CLOSE_ACCELERATOR,
 } from '../shared/accelerator'
 import type {
+  AccountProvider,
   AppState,
+  AuthPending,
   CheckResponse,
   CustomConfigRequest,
   DetectionResult,
@@ -59,6 +62,14 @@ import { LightAiManager } from './engine/light-ai'
 import { LightAiInstaller } from './engine/light-ai-installer'
 import { detectAiConnectors, getCachedConnector } from './engine/ai-detect'
 import {
+  AccountAuth,
+  accountEndpoint,
+  accountNeedsRefresh,
+  accountProviderName,
+  isAccountProvider,
+  refreshAccountTokens,
+} from './engine/ai-auth'
+import {
   applyIssues,
   MAX_AI_CHARS,
   mergeIssues,
@@ -69,6 +80,7 @@ import {
 } from './engine/llm'
 import { Store, type KeyCrypto } from './engine/store'
 import { WindowsHelper, type HelperResult } from './helper'
+import { MacClient, MacHelper } from './mac'
 import { UiaClient } from './uia'
 import { LiveSession } from './live-session'
 import { ExtensionBridge } from './extension-bridge'
@@ -91,6 +103,8 @@ const helperPath = app.isPackaged ? join(process.resourcesPath, 'win-helper.ps1'
 const trayIconPath = app.isPackaged ? join(process.resourcesPath, 'tray.png') : join(resourcesDir, 'tray.png')
 const appIconPath = app.isPackaged ? join(process.resourcesPath, 'icon.ico') : join(resourcesDir, 'icon.ico')
 const sidecarPath = app.isPackaged ? join(process.resourcesPath, 'pencraft-uia.exe') : join(resourcesDir, 'pencraft-uia.exe')
+const macWatchPath = app.isPackaged ? join(process.resourcesPath, 'mac-watch.js') : join(__dirname, '..', 'electron', 'mac-watch.js')
+const macCommandPath = app.isPackaged ? join(process.resourcesPath, 'mac-command.js') : join(__dirname, '..', 'electron', 'mac-command.js')
 
 interface OverlaySession {
   id: number
@@ -119,12 +133,16 @@ let store: Store
 let languages: LanguageManager
 let checker: BuiltinChecker
 let light: LightAiManager
-let helper: WindowsHelper
+let helper: WindowsHelper | MacHelper
 let installer: LightAiInstaller
-let uia: UiaClient
+let uia: UiaClient | MacClient
 let live: LiveSession
 let bridge: ExtensionBridge
 let updates: UpdateManager
+let accountAuth: AccountAuth
+let pendingAuth: AuthPending | null = null
+let authError = ''
+let accessibilityPrompted = false
 let dashboardWin: BrowserWindow | null = null
 let overlayWin: BrowserWindow | null = null
 let overlayLoad: Promise<void> | null = null
@@ -175,6 +193,10 @@ function engineLabelForSettings(settings: Settings): string {
     const custom = store.getCustomPublic()
     return custom ? `Custom · ${custom.model}` : 'Built-in checks'
   }
+  if (settings.engineMode === 'account') {
+    const account = store.getAccountPublic()
+    return account ? `${accountProviderName(account.provider)} · ${account.model}` : 'Built-in checks'
+  }
   return 'Built-in checks'
 }
 
@@ -191,6 +213,8 @@ function getAppState(): AppState {
     activeEngineLabel: engineLabelForSettings(settings),
     customConfigured: Boolean(store.getCustomPublic()),
     customModel: store.getCustomPublic(),
+    account: store.getAccountPublic(),
+    auth: { pending: pendingAuth, error: authError },
     history: store.getHistory(),
     userDataPath: app.getPath('userData'),
     live: buildLiveInfo(),
@@ -198,12 +222,18 @@ function getAppState(): AppState {
   }
 }
 
+function liveHelperAvailable(): boolean {
+  if (!uia?.running) return false
+  if (uia instanceof MacClient) return uia.accessibilityTrusted
+  return true
+}
+
 function buildLiveInfo(): LiveInfo {
   const settings = store.getSettings()
   const state = live?.getState() ?? null
   return {
     enabled: settings.liveCheckingEnabled,
-    available: Boolean(uia?.running),
+    available: liveHelperAvailable(),
     pausedApps: [...settings.pausedApps],
     activeProcess: state?.active ? state.processName : null,
     activeTitle: state?.active ? state.title : null,
@@ -286,7 +316,7 @@ function refreshTrayMenu() {
     { type: 'separator' },
     {
       label: `Check selected text  (${formatShortcut(settings.shortcut)})`,
-      enabled: process.platform === 'win32',
+      enabled: process.platform === 'win32' || process.platform === 'darwin',
       click: () => void triggerCapture(),
     },
     { type: 'separator' },
@@ -440,16 +470,21 @@ function createTray() {
 }
 
 function applyLoginSetting(enabled: boolean) {
-  if (process.platform !== 'win32' || !app.isPackaged) return
+  if (!app.isPackaged) return
   try {
-    app.setLoginItemSettings({ openAtLogin: enabled, path: process.execPath, args: ['--hidden'] })
+    if (process.platform === 'win32') {
+      app.setLoginItemSettings({ openAtLogin: enabled, path: process.execPath, args: ['--hidden'] })
+    } else if (process.platform === 'darwin') {
+      app.setLoginItemSettings({ openAtLogin: enabled })
+    }
   } catch {
     // Login items are optional; never block startup.
   }
 }
 
 async function initServices(): Promise<void> {
-  helper = new WindowsHelper(helperPath)
+  const macClient = process.platform === 'darwin' ? new MacClient(macWatchPath, macCommandPath) : null
+  helper = macClient ? new MacHelper(macClient) : new WindowsHelper(helperPath)
   light = new LightAiManager(resourcesDir, app.getPath('userData'))
   store = new Store(app.getPath('userData'), DEFAULT_ENABLED_LANGUAGES, makeCrypto())
   languages = new LanguageManager(resourcesDir, app.getPath('userData'))
@@ -465,9 +500,12 @@ async function initServices(): Promise<void> {
   if (settings.engineMode === 'custom' && !store.getCustomPublic()) {
     settings = store.updateSettings({ engineMode: light.available ? 'light' : 'offline' })
   }
+  if (settings.engineMode === 'account' && !store.getAccountPublic()) {
+    settings = store.updateSettings({ engineMode: light.available ? 'light' : 'offline' })
+  }
 
-  // Live assistant: UIA sidecar, live session and browser extension bridge.
-  uia = new UiaClient(sidecarPath)
+  // Live assistant: UIA sidecar (Windows), JXA watcher (macOS), live session and browser extension bridge.
+  uia = macClient ?? new UiaClient(sidecarPath)
   bridge = new ExtensionBridge({
     getToken: () => store.getExtensionToken(),
     checkOffline: (text) => runBuiltinCheck(text),
@@ -512,6 +550,32 @@ async function initServices(): Promise<void> {
     }
   }
   void bridge.start().catch(() => undefined)
+  accountAuth = new AccountAuth({
+    openExternal: (url) => openExternalSafe(url),
+    onTokens: (tokens) => {
+      store.saveAccount({
+        provider: tokens.provider,
+        account: tokens.account,
+        model: tokens.model,
+        models: tokens.models,
+        accessToken: tokens.accessToken,
+        refreshToken: tokens.refreshToken,
+        expiresAt: tokens.expiresAt,
+        accountId: tokens.accountId,
+      })
+      pendingAuth = null
+      authError = ''
+      light.stop('Turned off. Starts again if you switch back to Light AI.')
+      live?.refreshSettings()
+      broadcastState()
+      scheduleTrayRefresh()
+    },
+    onState: (pending, error) => {
+      pendingAuth = pending
+      authError = error
+      broadcastState()
+    },
+  })
   updates = new UpdateManager({
     currentVersion: app.getVersion(),
     appIsPackaged: app.isPackaged,
@@ -527,9 +591,30 @@ async function initServices(): Promise<void> {
     }, 6000)
   }
   uia.configure({ ownPids: [process.pid], ignoredProcesses: [app.isPackaged ? 'pencraft.exe' : 'electron.exe'] })
+  if (macClient) {
+    macClient.on('permission', (payload) => {
+      const trusted = payload.trusted === true
+      live?.setAvailable(trusted)
+      if (!trusted && store.getSettings().liveCheckingEnabled && !accessibilityPrompted) {
+        accessibilityPrompted = true
+        try {
+          systemPreferences.isTrustedAccessibilityClient(true)
+        } catch {
+          // The prompt is optional; the Settings button opens the pane directly.
+        }
+      }
+      broadcastState()
+    })
+    macClient.on('exit', () => {
+      live?.setAvailable(false)
+      broadcastState()
+    })
+  }
   void uia
     .start()
-    .then((ok) => live?.setAvailable(ok))
+    .then((ok) => {
+      if (!macClient) live?.setAvailable(ok)
+    })
     .catch(() => undefined)
 
   light.configure(settings.lightThreads, settings.lightIdleMinutes)
@@ -588,8 +673,8 @@ function applyShortcut(next: string): { ok: boolean; error?: string } {
     return { ok: true }
   }
   shortcutError = error
-    ? `Windows did not allow ${formatShortcut(next)}: ${error}`
-    : `Windows did not allow ${formatShortcut(next)}. Another app may already use it. Try a different shortcut.`
+    ? `The system did not allow ${formatShortcut(next)}: ${error}`
+    : `The system did not allow ${formatShortcut(next)}. Another app may already use it. Try a different shortcut.`
   if (previous && previous !== next) {
     try {
       if (globalShortcut.register(previous, () => void triggerCapture())) {
@@ -1133,6 +1218,31 @@ async function resolveAiEndpoint(): Promise<LlmEndpoint | null> {
     if (!light.available) return null
     return light.ensureStarted(settings.lightThreads, settings.lightIdleMinutes)
   }
+  if (settings.engineMode === 'account') {
+    const secret = store.getAccountSecret()
+    if (!secret) throw new Error('Sign in to your AI account again in AI settings.')
+    let tokens = secret
+    if (accountNeedsRefresh(tokens)) {
+      try {
+        const fresh = await refreshAccountTokens(tokens)
+        store.saveAccount({
+          provider: fresh.provider,
+          account: fresh.account,
+          model: fresh.model,
+          models: fresh.models,
+          accessToken: fresh.accessToken,
+          refreshToken: fresh.refreshToken,
+          expiresAt: fresh.expiresAt,
+          accountId: fresh.accountId,
+        })
+        tokens = fresh
+        broadcastState()
+      } catch (error) {
+        throw new Error(error instanceof Error ? error.message : 'Your AI sign-in expired. Sign in again in AI settings.')
+      }
+    }
+    return accountEndpoint(tokens)
+  }
   const secret = store.getCustomSecret()
   if (!secret || !secret.endpoint.trim() || !secret.model.trim()) {
     throw new Error('Connect a custom model in AI settings first.')
@@ -1432,12 +1542,15 @@ async function handleUpdateSettings(raw: SettingsPatch): Promise<{ state: AppSta
   if (typeof raw.lightIdleMinutes === 'number' && Number.isFinite(raw.lightIdleMinutes)) {
     patch.lightIdleMinutes = Math.max(0, Math.min(240, Math.round(raw.lightIdleMinutes)))
   }
-  if (typeof raw.engineMode === 'string' && (['light', 'custom', 'offline'] as EngineMode[]).includes(raw.engineMode)) {
+  if (typeof raw.engineMode === 'string' && (['light', 'custom', 'account', 'offline'] as EngineMode[]).includes(raw.engineMode)) {
     if (raw.engineMode === 'light' && !light.available) {
       return { state: getAppState(), error: 'Download Light AI first, or connect a model you already use.' }
     }
     if (raw.engineMode === 'custom' && !store.getCustomPublic()) {
       return { state: getAppState(), error: 'Connect a custom model first.' }
+    }
+    if (raw.engineMode === 'account' && !store.getAccountPublic()) {
+      return { state: getAppState(), error: 'Sign in to an AI account first.' }
     }
     patch.engineMode = raw.engineMode
   }
@@ -1696,6 +1809,81 @@ function setupIpc() {
     return { state: getAppState() }
   })
 
+  ipcMain.handle('account:start', async (_event, provider: unknown) => {
+    if (!isAccountProvider(provider)) return { ok: false, error: 'Unknown AI provider.' }
+    authError = ''
+    const result = await accountAuth.start(provider)
+    if (!result.ok) {
+      authError = result.error ?? 'The sign-in could not start.'
+      broadcastState()
+    }
+    return result
+  })
+  ipcMain.handle('account:complete', async (_event, provider: unknown, code: unknown) => {
+    if (!isAccountProvider(provider)) return { ok: false, error: 'Unknown AI provider.' }
+    authError = ''
+    const result = await accountAuth.complete(provider, typeof code === 'string' ? code : '')
+    if (!result.ok) {
+      authError = result.error ?? 'The sign-in did not finish.'
+      broadcastState()
+    }
+    return result
+  })
+  ipcMain.handle('account:cancel', () => {
+    accountAuth.cancel()
+    authError = ''
+    broadcastState()
+    return { ok: true }
+  })
+  ipcMain.handle('account:sign-out', () => {
+    accountAuth.cancel()
+    pendingAuth = null
+    authError = ''
+    store.clearAccount()
+    live?.refreshSettings()
+    broadcastState()
+    scheduleTrayRefresh()
+    return { state: getAppState() }
+  })
+  ipcMain.handle('account:set-model', (_event, model: unknown) => {
+    if (typeof model !== 'string' || !model.trim()) {
+      return { state: getAppState(), error: 'Pick a model from the list.' }
+    }
+    const before = store.getAccountPublic()
+    if (!before) return { state: getAppState(), error: 'Sign in to an AI account first.' }
+    if (before.models.length > 0 && !before.models.includes(model.trim())) {
+      return { state: getAppState(), error: 'That model is not in the list for this account.' }
+    }
+    store.setAccountModel(model.trim())
+    live?.refreshSettings()
+    broadcastState()
+    return { state: getAppState() }
+  })
+  ipcMain.handle('account:use', () => {
+    const account = store.getAccountPublic()
+    if (!account) return { state: getAppState(), error: 'Sign in to an AI account first.' }
+    store.updateSettings({ engineMode: 'account' })
+    light.stop('Turned off. Starts again if you switch back to Light AI.')
+    live?.refreshSettings()
+    broadcastState()
+    return { state: getAppState() }
+  })
+  ipcMain.handle('app:open-accessibility', async () => {
+    if (process.platform !== 'darwin') return false
+    try {
+      accessibilityPrompted = true
+      systemPreferences.isTrustedAccessibilityClient(true)
+    } catch {
+      // ignore
+    }
+    try {
+      await shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility')
+    } catch {
+      // ignore
+    }
+    return true
+  })
+
   ipcMain.handle('check:run', async (_event, input: { text?: unknown; language?: unknown; allowAi?: unknown }) => {
     const text = typeof input?.text === 'string' ? input.text.slice(0, 20_000) : ''
     const settings = store.getSettings()
@@ -1756,14 +1944,42 @@ function setupIpc() {
 
 /* ------------------------------- Lifecycle ------------------------------- */
 
+function setupApplicationMenu() {
+  if (process.platform !== 'darwin') {
+    Menu.setApplicationMenu(null)
+    return
+  }
+  // macOS needs an Edit menu for Cmd+C, Cmd+V and Cmd+Z in text fields.
+  const template: Electron.MenuItemConstructorOptions[] = [
+    {
+      label: APP_NAME,
+      submenu: [
+        { role: 'about' },
+        { type: 'separator' },
+        { role: 'hide' },
+        { role: 'hideOthers' },
+        { role: 'unhide' },
+        { type: 'separator' },
+        { role: 'quit' },
+      ],
+    },
+    { role: 'editMenu' },
+    { role: 'windowMenu' },
+  ]
+  Menu.setApplicationMenu(Menu.buildFromTemplate(template))
+}
+
 const gotLock = app.requestSingleInstanceLock()
 if (!gotLock) {
   app.quit()
 } else {
   app.on('second-instance', () => showDashboard())
+  app.on('activate', () => {
+    if (app.isReady()) showDashboard()
+  })
   app.whenReady().then(async () => {
     await initServices()
-    Menu.setApplicationMenu(null)
+    setupApplicationMenu()
     setupIpc()
     createTray()
     const startHidden = process.argv.includes('--hidden') || process.argv.includes('--autostart')
@@ -1779,6 +1995,7 @@ if (!gotLock) {
     clearSessionTimer(overlaySession)
     live?.dispose()
     bridge?.stop()
+    accountAuth?.dispose()
     updates?.dispose()
     installer?.cancel()
     uia?.dispose()

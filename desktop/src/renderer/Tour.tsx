@@ -27,7 +27,7 @@ const SLIDES: Slide[] = [
         See what needs <em>a second look.</em>
       </>
     ),
-    body: 'Red underlines mean spelling, amber means grammar, blue means clarity. The small badge in the corner of the text box shows how many fixes are waiting.',
+    body: 'On Windows, red underlines mean spelling, amber means grammar and blue means clarity. The small badge beside the text box shows how many fixes are waiting, and works on Windows and macOS.',
     art: (
       <div className="tour-demo">
         <u>Teh</u> quick brown fox <u>jump</u> over the lazy dog.
@@ -40,7 +40,7 @@ const SLIDES: Slide[] = [
         Hover. Click. <em>Fixed in place.</em>
       </>
     ),
-    body: 'Hover an underline to open the fix card. Click Accept and only that word changes in your app. Ctrl+Z still works, and your clipboard is never touched.',
+    body: 'Open the fix card from the badge or an underline. Click Accept and only that word changes in your app. Ctrl+Z still works, and your clipboard is never touched.',
     art: (
       <div className="tour-demo">
         <u>Teh</u> → <span className="fix">The</span>
@@ -53,7 +53,7 @@ const SLIDES: Slide[] = [
         Works on its own, <em>or with your AI.</em>
       </>
     ),
-    body: 'Built-in checks need no internet or setup. Want deeper edits? Pencraft finds AI you already have, or you can download the small Light AI once. Pause anytime from the tray.',
+    body: 'Built-in checks need no internet. For deeper edits, sign in to a GitHub Copilot, Claude or ChatGPT account in your browser, download the small Light AI once, or point Pencraft at a model you already run.',
     art: <Wand2 aria-hidden />,
   },
 ]

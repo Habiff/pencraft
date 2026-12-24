@@ -1,0 +1,186 @@
+// Pencraft macOS live field watcher. Runs under osascript (JavaScript for
+// Automation) and prints newline-delimited JSON events to stdout, using the
+// same event names as the Windows UI Automation sidecar:
+//   ready, permission, focus_changed, text_changed, blur
+// Arguments: argv[0] = JSON config ({ ownPids, ignoredProcesses, maxTextChars }).
+//
+// It uses System Events (Accessibility) to read the focused editable element
+// and its screen rectangle. Underlines are not drawn on macOS; the floating
+// badge and the review panel are used instead.
+
+function run(argv) {
+  ObjC.import('Foundation');
+  ObjC.import('AppKit');
+  ObjC.import('ApplicationServices');
+
+  var config = {};
+  try { config = JSON.parse(argv[0] || '{}'); } catch (e) { config = {}; }
+  var own = {};
+  (config.ownPids || []).forEach(function (pid) { own[Number(pid)] = true; });
+  var ignored = {};
+  (config.ignoredProcesses || []).forEach(function (name) { ignored[String(name).toLowerCase()] = true; });
+  var maxChars = Number(config.maxTextChars) || 20000;
+  var VERSION = '1.3.0';
+  var editableRoles = { AXTextArea: 1, AXTextField: 1, AXComboBox: 1, AXSearchField: 1 };
+  var se = null;
+  try { se = Application('System Events'); } catch (e) { se = null; }
+
+  function spin(seconds) {
+    try {
+      $.NSRunLoop.currentRunLoop.runModeBeforeDate($.NSDefaultRunLoopMode, $.NSDate.dateWithTimeIntervalSinceNow(seconds));
+    } catch (e) {
+      var until = Date.now() + seconds * 1000;
+      while (Date.now() < until) { /* wait */ }
+    }
+  }
+
+  function emit(type, fields) {
+    var out = { type: type };
+    if (fields) {
+      for (var key in fields) {
+        if (Object.prototype.hasOwnProperty.call(fields, key)) out[key] = fields[key];
+      }
+    }
+    try {
+      var line = JSON.stringify(out) + '\n';
+      var data = $(line).dataUsingEncoding($.NSUTF8StringEncoding);
+      $.NSFileHandle.fileHandleWithStandardOutput.writeData(data);
+    } catch (e) { /* the parent is gone */ }
+  }
+
+  function safe(fn, fallback) {
+    try {
+      var value = fn();
+      return value === undefined ? fallback : value;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function attr(el, name) {
+    return safe(function () { return el.attributes.byName(name).value(); }, undefined);
+  }
+
+  function readFocused(proc) {
+    var el = safe(function () { return proc.attributes.byName('AXFocusedUIElement').value(); }, null);
+    if (!el) return null;
+    var role = String(safe(function () { return el.role(); }, '') || '');
+    var subrole = String(safe(function () { return el.subrole(); }, '') || '');
+    var editableFlag = safe(function () { return attr(el, 'AXEditable'); }, undefined);
+    var editable = editableRoles[role] === 1 || editableFlag === true || editableFlag === 1;
+    if (!editable) return null;
+    if (subrole === 'AXSecureTextField') return null;
+    if (safe(function () { return el.enabled(); }, true) === false) return null;
+
+    var value = safe(function () { return el.value(); }, null);
+    if (value === null || value === undefined) value = attr(el, 'AXValue');
+    if (typeof value !== 'string') {
+      value = safe(function () { return String(ObjC.unwrap(value)); }, '');
+      if (typeof value !== 'string') value = '';
+    }
+    if (value.length > maxChars) value = value.slice(0, maxChars);
+
+    var pos = safe(function () { return el.position(); }, null);
+    var size = safe(function () { return el.size(); }, null);
+    if (!pos || !size || pos.length < 2 || size.length < 2) return null;
+    var x = Number(pos[0]);
+    var y = Number(pos[1]);
+    var w = Number(size[0]);
+    var h = Number(size[1]);
+    if (!isFinite(x) || !isFinite(y) || !isFinite(w) || !isFinite(h) || w <= 2 || h <= 2) return null;
+    return {
+      role: role,
+      value: value,
+      rect: { x: x, y: y, width: w, height: h }
+    };
+  }
+
+  function reset() {
+    return { key: '', text: '', hwnd: '', procName: '', pid: 0 };
+  }
+
+  emit('ready', { version: VERSION, maxTextChars: maxChars });
+
+  var last = reset();
+  var lastTrusted = null;
+
+  for (;;) {
+    var trusted = safe(function () { return !!$.AXIsProcessTrusted(); }, true);
+    if (trusted !== lastTrusted) {
+      lastTrusted = trusted;
+      emit('permission', { trusted: trusted });
+    }
+    if (!trusted || !se) {
+      if (last.key) {
+        emit('blur', { hwnd: last.hwnd, processName: last.procName, reason: trusted ? 'noservice' : 'permission' });
+        last = reset();
+      }
+      spin(0.7);
+      continue;
+    }
+
+    var proc = null;
+    var pid = 0;
+    var name = '';
+    try {
+      proc = se.applicationProcesses.whose({ frontmost: true })[0];
+      pid = Number(proc.unixId());
+      name = String(proc.name());
+    } catch (e) {
+      proc = null;
+      pid = 0;
+    }
+
+    var skip = !proc || !pid || own[pid] === true || ignored[String(name).toLowerCase()] === true || /pencraft/i.test(name);
+    var focus = null;
+    if (!skip) {
+      focus = safe(function () { return readFocused(proc); }, null);
+    }
+
+    if (!focus) {
+      if (last.key) {
+        emit('blur', { hwnd: last.hwnd, processName: last.procName, reason: 'blur' });
+        last = reset();
+      }
+      spin(skip ? 0.55 : 0.3);
+      continue;
+    }
+
+    var rect = focus.rect;
+    var key = pid + '|' + focus.role + '|' + Math.round(rect.x) + ',' + Math.round(rect.y) + ',' + Math.round(rect.width) + ',' + Math.round(rect.height);
+    var hwnd = 'mac:' + pid;
+
+    if (key !== last.key) {
+      var title = '';
+      try {
+        var wins = proc.windows;
+        if (wins && wins.length > 0) title = String(wins[0].name());
+      } catch (e) { title = ''; }
+      last = { key: key, text: focus.value, hwnd: hwnd, procName: name, pid: pid };
+      emit('focus_changed', {
+        hwnd: hwnd,
+        controlHwnd: key,
+        processName: name,
+        pid: pid,
+        title: title,
+        controlType: focus.role,
+        controlRect: rect,
+        clipRect: rect,
+        text: focus.value,
+        supportsTextPattern: false
+      });
+    } else if (focus.value !== last.text) {
+      last.text = focus.value;
+      emit('text_changed', {
+        hwnd: hwnd,
+        processName: name,
+        text: focus.value,
+        controlRect: rect,
+        clipRect: rect,
+        supportsTextPattern: false
+      });
+    }
+
+    spin(0.28);
+  }
+}

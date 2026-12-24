@@ -18,7 +18,7 @@ export function Footer() {
           <div>
             <Logo />
             <p className="prose-p mt-3 max-w-[270px] text-[13.5px]">
-              A calm writing assistant for Windows. Underlines when you type, a click when you want a fix.
+              A calm writing assistant for Windows and macOS. Checks the text box you type in, and fixes mistakes with a click.
             </p>
           </div>
 
@@ -83,8 +83,8 @@ export function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col gap-2 border-t border-line pt-6 text-[12px] text-faint sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 Pencraft contributors. Free for Windows.</p>
-          <p>Made for Windows 10 &amp; 11 · Your words stay yours.</p>
+          <p>© 2026 Pencraft contributors. Free for Windows and macOS.</p>
+          <p>Windows 10 &amp; 11 · macOS 13+ · Your words stay yours.</p>
         </div>
       </Container>
     </footer>

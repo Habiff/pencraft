@@ -2,7 +2,7 @@ export const site = {
   name: 'Pencraft',
   tagline: 'Write your best, everywhere you type.',
   description:
-    'Pencraft is a free writing assistant for Windows. Fixes appear under your words as you type in any app. Review with a hover, accept with a click. Built-in checks work offline; AI is optional.',
+    'Pencraft is a free writing assistant for Windows and macOS. It checks the text box you type in, in any app, and fixes mistakes in place. Built-in checks work offline; AI is optional, with browser sign-in for GitHub Copilot, Claude and ChatGPT.',
   downloadUrl: 'https://github.com/vyva360-byte/pencraft/releases/latest',
   githubUrl: 'https://github.com/vyva360-byte/pencraft',
   licenseUrl: 'https://github.com/vyva360-byte/pencraft/blob/main/LICENSE',
@@ -11,6 +11,8 @@ export const site = {
   extensionUrl: 'https://github.com/vyva360-byte/pencraft/tree/main/extension',
   extensionDownloadUrl: 'https://github.com/vyva360-byte/pencraft/releases/latest/download/Pencraft-Extension.zip',
   installerName: 'Pencraft-Setup.exe',
+  macArmUrl: 'https://github.com/vyva360-byte/pencraft/releases/latest/download/Pencraft-mac-arm64.zip',
+  macIntelUrl: 'https://github.com/vyva360-byte/pencraft/releases/latest/download/Pencraft-mac-x64.zip',
 } as const
 
 export const navLinks = [
@@ -31,7 +33,7 @@ export interface Step {
 export const howSteps: Step[] = [
   {
     title: 'Type like you always do',
-    body: 'Open Notepad, Word, Outlook, Teams or almost any Windows app and write. Pencraft watches the field you are typing in and underlines mistakes as you go. A small pill shows how many fixes are waiting.',
+    body: 'Open Notepad, Word, Outlook, Teams, Pages, Mail or almost any app with a text box and write. Pencraft watches the field you are typing in and marks mistakes as you go. A small badge shows how many fixes are waiting.',
     hint: 'Underlines in colour: spelling, grammar, clarity, style.',
   },
   {
@@ -53,42 +55,41 @@ export const howSteps: Step[] = [
 
 export const installSteps: Step[] = [
   {
-    title: 'Download the installer',
-    body: 'Get Pencraft-Setup.exe from the latest GitHub release. The installer is small: the AI model is not bundled and is only downloaded if you ask for it later.',
-    hint: 'Windows 10 or 11, 64-bit.',
+    title: 'Download the app',
+    body: 'For Windows, get Pencraft-Setup.exe. For macOS, choose Pencraft-mac-arm64.zip on Apple Silicon (M1 or newer) or Pencraft-mac-x64.zip on an Intel Mac. Both are on the latest GitHub release. The download is small: the AI model is not bundled.',
+    hint: 'Windows 10 or 11, 64-bit · macOS 13 or newer.',
   },
   {
-    title: 'Pass the SmartScreen prompt',
-    body: 'Because Pencraft is new, Windows may show “Windows protected your PC”. Click More info, then Run anyway. The build is the same file published on the GitHub release page.',
+    title: 'Pass the first-launch prompt',
+    body: 'Pencraft is new and not yet code-signed. On Windows, if SmartScreen says “Windows protected your PC”, click More info, then Run anyway. On macOS, right-click (or Control-click) Pencraft in Applications, choose Open, then Open again. The build is the same file on the GitHub release page.',
   },
   {
-    title: 'Run setup',
-    body: 'Keep the default folder or pick your own, then finish setup. Pencraft adds a Start menu shortcut and a desktop shortcut, and opens when setup completes.',
-    hint: 'The folder is yours to choose; no admin rights are required.',
+    title: 'Install it',
+    body: 'On Windows, run setup and keep the default folder or pick your own; no admin rights are needed. On macOS, unzip the download and move Pencraft to your Applications folder. Pencraft opens when the install finishes.',
+    hint: 'Pencraft runs from the menu bar on macOS and the system tray on Windows.',
+  },
+  {
+    title: 'Allow live checking',
+    body: 'On macOS, the first live check asks for Accessibility access. Open System Settings → Privacy & Security → Accessibility and turn on Pencraft; live checking then connects by itself. On Windows it works without extra permission.',
   },
   {
     title: 'Meet the first-run tour',
-    body: 'A short tour opens the first time. It shows live checking, the AI options and where settings live. You can replay the tour later from Home or Settings in the app.',
-  },
-  {
-    title: 'Find Pencraft in the tray',
-    body: 'Closing the dashboard keeps Pencraft running in the system tray, so live checking stays on. Right-click the tray icon to pause all checking or pause for the app in front of you. New versions arrive through the built-in updater in Settings → Software updates.',
-    hint: 'The tray menu also opens the dashboard and quits the app.',
+    body: 'A short tour opens the first time. It shows live checking, the AI options and where settings live. You can replay the tour later from Settings in the app. Closing the window keeps Pencraft running in the tray or menu bar, so live checking stays on.',
   },
 ]
 
 export const uninstallSteps: Step[] = [
   {
     title: 'Open installed apps',
-    body: 'Open Start, then Settings → Apps → Installed apps (Apps & features on Windows 10).',
+    body: 'On Windows, open Start, then Settings → Apps → Installed apps (Apps & features on Windows 10). On macOS, open Applications and drag Pencraft to the Trash, then empty the Trash.',
   },
   {
     title: 'Uninstall Pencraft',
-    body: 'Find Pencraft in the list, open the menu next to it and choose Uninstall. Confirm the prompt and follow the uninstaller.',
+    body: 'On Windows, find Pencraft in the list, open the menu next to it and choose Uninstall. Confirm the prompt and follow the uninstaller. On macOS, no uninstaller is needed.',
   },
   {
     title: 'Remove local data (optional)',
-    body: 'Settings, your personal dictionary and any downloaded Light AI files live in %APPDATA%\\Pencraft. Delete that folder if you want a completely fresh start or to free the disk space.',
+    body: 'Settings, your personal dictionary and any downloaded Light AI files live in %APPDATA%\\Pencraft on Windows and ~/Library/Application Support/Pencraft on macOS. Delete that folder if you want a completely fresh start or to free the disk space.',
   },
   {
     title: 'Remove the browser extension (optional)',
@@ -154,7 +155,7 @@ export const faqs: FaqItem[] = [
   {
     question: 'Which apps does it work in?',
     answer:
-      'Live underlines work in Windows apps that expose their text to Windows UI Automation, such as Notepad, Word, Outlook, Teams and many others. For web pages, load the included browser extension in Chrome, Edge, Brave, Arc or Opera.',
+      'Live checking works in apps that expose their text to the system accessibility layer, such as Notepad, Word, Outlook, Teams, Pages, Mail and many others. On Windows, mistakes get coloured underlines in place. On macOS, a small badge and a fix list appear beside the text box. For web pages, load the included browser extension in Chrome, Edge, Brave, Arc or Opera.',
   },
   {
     question: 'Does it work offline?',
@@ -169,7 +170,7 @@ export const faqs: FaqItem[] = [
   {
     question: 'Can Pencraft use AI I already have?',
     answer:
-      'Yes. Pencraft looks for local AI servers and API keys already set up on your PC, including OpenAI, Anthropic Claude, Google Gemini, xAI Grok, Groq, OpenRouter, DeepSeek and Mistral, and shows what it found as connectors with a Use button. You can also connect any OpenAI-compatible endpoint by hand.',
+      'Yes. Sign in through your browser with a GitHub Copilot, Claude or ChatGPT account, with no API key to copy. You can also download Light AI once and run it offline on your CPU, or point Pencraft at a local server such as Ollama or LM Studio. Pencraft also finds API keys already in your environment and lets you connect any OpenAI-compatible endpoint by hand.',
   },
   {
     question: 'Does my writing leave my PC?',
@@ -179,16 +180,16 @@ export const faqs: FaqItem[] = [
   {
     question: 'How do I uninstall Pencraft?',
     answer:
-      'Open Windows Settings → Apps → Installed apps, find Pencraft and choose Uninstall. To remove settings, your dictionary and any downloaded Light AI files too, delete the %APPDATA%\\Pencraft folder.',
+      'On Windows, open Settings → Apps → Installed apps, find Pencraft and choose Uninstall. On macOS, drag Pencraft from Applications to the Trash. To remove settings, your dictionary and any downloaded Light AI files too, delete %APPDATA%\\Pencraft on Windows or ~/Library/Application Support/Pencraft on macOS.',
   },
   {
     question: 'Does Pencraft update itself?',
     answer:
-      'Yes. Open Settings → Software updates and choose Check for updates. Pencraft checks GitHub Releases, downloads the official installer, checks it against the SHA-256 published with the release, then starts the installer and closes Pencraft so the update can finish. A quiet check also runs after the app starts, and the tray shows a note when an update is ready. You can also download a new installer from the release page at any time.',
+      'Yes. Open Settings → Software updates and choose Check for updates. Pencraft checks GitHub Releases. On Windows it downloads the official installer, checks it against the SHA-256 published with the release, then starts the installer and closes Pencraft so the update can finish. On macOS it tells you when a new version is out and links to the release page for the new zip. A quiet check also runs after the app starts, and the tray shows a note when an update is ready.',
   },
   {
     question: 'Where do I get the browser extension?',
     answer:
-      'The extension is included in the installed app under resources\\extension. You can also download Pencraft-Extension.zip from the latest GitHub release and unzip it. Then open chrome://extensions or edge://extensions, turn on Developer mode, choose Load unpacked, pick the pencraft-extension folder, and paste your local bridge token from Pencraft Settings.',
+      'The extension is included in the installed app under resources\\extension (Windows) or Contents/Resources/extension (macOS). You can also download Pencraft-Extension.zip from the latest GitHub release and unzip it. Then open chrome://extensions or edge://extensions, turn on Developer mode, choose Load unpacked, pick the pencraft-extension folder, and paste your local bridge token from Pencraft Settings.',
   },
 ]

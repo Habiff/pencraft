@@ -10,15 +10,17 @@ const lightAi = [
 ]
 
 const connectors = [
-  'OpenAI · ChatGPT',
-  'Anthropic · Claude',
+  'GitHub Copilot · browser sign-in',
+  'Claude · browser sign-in',
+  'ChatGPT · browser sign-in',
+  'Ollama and LM Studio',
+  'OpenAI-compatible APIs',
   'Google Gemini',
   'xAI · Grok',
   'Groq',
   'OpenRouter',
   'DeepSeek',
   'Mistral',
-  'Local AI servers',
 ]
 
 export function Ai() {
@@ -45,7 +47,7 @@ export function Ai() {
             </div>
             <h3 className="mt-5 text-[21px] font-semibold tracking-[-0.025em] text-ink">Light AI, when you want it</h3>
             <p className="prose-p mt-2 text-[14.5px]">
-              Deeper suggestions for wording, clarity and tone. Add it from the AI model tab whenever you like and it
+              Deeper suggestions for wording, clarity and tone. Add it from the AI tab whenever you like and it
               stays on your PC.
             </p>
             <ul className="mt-5 space-y-2.5">
@@ -63,12 +65,13 @@ export function Ai() {
               <span className="inline-grid size-11 place-items-center rounded-2xl bg-[#eef0fb] text-clarity">
                 <SparkIcon className="size-5" />
               </span>
-              <span className="chip">Auto-detected</span>
+              <span className="chip">Sign in or connect</span>
             </div>
-            <h3 className="mt-5 text-[21px] font-semibold tracking-[-0.025em] text-ink">The AI you already have</h3>
+            <h3 className="mt-5 text-[21px] font-semibold tracking-[-0.025em] text-ink">Your AI account, no key to copy</h3>
             <p className="prose-p mt-2 text-[14.5px]">
-              Pencraft scans your PC for local servers and API keys you have already set up. What it finds appears under
-              “Found on this PC” with a Use button.
+              Sign in to GitHub Copilot, Claude or ChatGPT in your browser and use the plan you already pay for. Prefer
+              an API key or a local model? Pencraft also finds servers and keys on your PC, or you can connect one by
+              hand.
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
               {connectors.map((name) => (
@@ -78,8 +81,8 @@ export function Ai() {
               ))}
             </div>
             <p className="prose-p mt-5 text-[13px]">
-              You can also connect any OpenAI-compatible endpoint by hand with its base URL, model name and key. Your
-              keys stay on your computer.
+              Tokens and keys stay on your computer and are stored encrypted. You can also connect any
+              OpenAI-compatible endpoint by hand with its base URL, model name and key.
             </p>
           </article>
         </div>

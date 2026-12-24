@@ -21,33 +21,18 @@ interface Toast {
   tone: Tone
 }
 
-const TAB_COPY: Record<Exclude<TabKey, 'home'>, { eyebrow: string; title: ReactNode; description: string }> = {
+const TAB_COPY: Record<Exclude<TabKey, 'home'>, { title: string; description: string }> = {
   languages: {
-    eyebrow: 'Languages',
-    title: (
-      <>
-        Type in <em>any language.</em>
-      </>
-    ),
-    description: 'Pencraft detects the language for you. English grammar is built in. More languages download when you need them, and every check stays on this PC.',
+    title: 'Languages',
+    description: 'Pencraft detects the language for you. English is built in. Other languages download only when you need them.',
   },
   ai: {
-    eyebrow: 'AI model',
-    title: (
-      <>
-        Use the AI <em>you already have.</em>
-      </>
-    ),
-    description: 'Pencraft looks for AI on this PC — local models, API keys and installed apps. Or download the small Light AI, or turn AI off. Built-in spelling and grammar always work.',
+    title: 'AI',
+    description: 'Sign in to an AI account, use Light AI on this PC, or turn AI off. Built-in checks always work.',
   },
   settings: {
-    eyebrow: 'Settings',
-    title: (
-      <>
-        Keep it <em>simple.</em>
-      </>
-    ),
-    description: 'Live checking, the browser extension, your personal dictionary and the optional shortcut.',
+    title: 'Settings',
+    description: 'Live checking, your dictionary, the browser extension, updates and shortcuts.',
   },
 }
 
@@ -128,14 +113,7 @@ function DashboardApp() {
     window.scrollTo({ top: 0, behavior: 'auto' })
   }, [tab])
 
-  const counts = useMemo(() => {
-    const installed = langs.filter((lang) => lang.installed)
-    return {
-      enabled: installed.filter((lang) => lang.enabled).length,
-      installed: installed.length,
-      total: langs.length,
-    }
-  }, [langs])
+  const installedCount = useMemo(() => langs.filter((lang) => lang.installed && lang.enabled).length, [langs])
 
   if (loadError) {
     return (
@@ -168,28 +146,15 @@ function DashboardApp() {
     )
   }
 
-  const navItems: Array<{ key: TabKey; label: string; icon: ReactNode; badge?: string }> = [
+  const navItems: Array<{ key: TabKey; label: string; icon: ReactNode }> = [
     { key: 'home', label: 'Home', icon: <LayoutDashboard aria-hidden /> },
-    { key: 'languages', label: 'Languages', icon: <Languages aria-hidden />, badge: counts.installed ? String(counts.installed) : undefined },
-    { key: 'ai', label: 'AI model', icon: <Sparkles aria-hidden /> },
+    { key: 'languages', label: 'Languages', icon: <Languages aria-hidden /> },
+    { key: 'ai', label: 'AI', icon: <Sparkles aria-hidden /> },
     { key: 'settings', label: 'Settings', icon: <Settings2 aria-hidden /> },
   ]
 
-  const shortcutParts = state.shortcutLabel.split(' + ')
   const copy = tab === 'home' ? null : TAB_COPY[tab]
   const liveOn = state.settings.liveCheckingEnabled && state.live.available
-  const engineDot =
-    state.settings.engineMode === 'offline'
-      ? 'dot grey'
-      : state.settings.engineMode === 'light'
-        ? state.light.state === 'ready'
-          ? 'dot pulse'
-          : state.light.state === 'starting' || state.light.state === 'downloading'
-            ? 'dot amber'
-            : state.light.state === 'error'
-              ? 'dot red'
-              : 'dot grey'
-        : 'dot pulse'
 
   async function finishTour() {
     setTourOpen(false)
@@ -206,14 +171,10 @@ function DashboardApp() {
       <aside className="sidebar">
         <div className="brand">
           <LogoMark />
-          <div>
-            <div className="brand-name">Pencraft</div>
-            <div className="brand-sub">Writing assistant</div>
-          </div>
+          <div className="brand-name">Pencraft</div>
         </div>
 
         <nav className="nav" aria-label="Main navigation">
-          <div className="nav-label">Workspace</div>
           {navItems.map((item) => (
             <button
               key={item.key}
@@ -224,38 +185,17 @@ function DashboardApp() {
             >
               {item.icon}
               {item.label}
-              {item.badge && <span className="nav-badge">{item.badge}</span>}
+              {item.key === 'languages' && installedCount > 0 && <span className="nav-badge">{installedCount}</span>}
             </button>
           ))}
         </nav>
 
         <div className="sidebar-spacer" />
 
-        <div className="side-card">
-          <div className="side-card-top">
-            <span className={liveOn ? 'dot pulse' : 'dot grey'} />
-            <span>{liveOn ? 'Live checking on' : 'Live checking off'}</span>
-          </div>
-          <div className="side-card-sub">
-            {state.live.extensionCovered
-              ? 'The browser extension is handling this tab.'
-              : liveOn
-                ? 'Type in any app. Underlines and fixes appear as you write.'
-                : 'Turn it on in Settings, or use the optional shortcut.'}
-          </div>
-          <div className="side-keys" aria-label={`Fallback shortcut ${state.shortcutLabel}`}>
-            {shortcutParts.map((part, index) => (
-              <span key={`${part}-${index}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                {index > 0 && <span style={{ color: 'var(--faint)', fontSize: 10 }}>+</span>}
-                <kbd className="key sm">{part}</kbd>
-              </span>
-            ))}
-          </div>
-          <div className="side-card-sub">Optional shortcut for selected text</div>
-          <button type="button" className="side-card-btn" onClick={() => setTab('settings')}>
-            Live settings <span aria-hidden>→</span>
-          </button>
-        </div>
+        <button type="button" className="side-status" onClick={() => setTab('settings')}>
+          <span className={liveOn ? 'dot pulse' : 'dot grey'} />
+          <span>{liveOn ? 'Live checking on' : state.settings.liveCheckingEnabled ? 'Live checking needs setup' : 'Live checking off'}</span>
+        </button>
 
         <div className="side-foot">
           <span>v{state.version}</span>
@@ -270,38 +210,19 @@ function DashboardApp() {
           {copy && (
             <header className="page-head">
               <div>
-                <span className="eyebrow">
-                  <Sparkles aria-hidden /> {copy.eyebrow}
-                </span>
                 <h1>{copy.title}</h1>
-                <p>
-                  {tab === 'languages' ? `${copy.description} ${counts.total || 45} packs, ${counts.enabled} turned on.` : copy.description}
-                </p>
+                <p>{copy.description}</p>
               </div>
               <div className="head-actions">
-                {tab === 'languages' && (
-                  <span className="pill accent">
-                    <span className="dot pulse" /> On this PC
-                  </span>
-                )}
+                {tab === 'languages' && installedCount > 0 && <span className="pill accent">{installedCount} on</span>}
                 {tab === 'ai' && (
-                  <span className={`pill ${state.settings.engineMode === 'offline' ? '' : 'accent'}`}>
-                    <span className={engineDot} /> {state.activeEngineLabel}
-                  </span>
+                  <span className={`pill ${state.settings.engineMode === 'offline' ? '' : 'accent'}`}>{state.activeEngineLabel}</span>
                 )}
               </div>
             </header>
           )}
 
-          {tab === 'home' && (
-            <HomeTab
-              state={state}
-              langs={langs}
-              onNavigate={setTab}
-              onOpenTour={() => setTourOpen(true)}
-              notify={notify}
-            />
-          )}
+          {tab === 'home' && <HomeTab state={state} langs={langs} onNavigate={setTab} notify={notify} />}
           {tab === 'languages' && (
             <LanguagesTab state={state} langs={langs} progress={progress} notify={notify} onLanguagesChanged={setLangs} />
           )}

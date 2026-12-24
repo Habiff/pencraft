@@ -196,8 +196,10 @@ export class UpdateManager {
       const checkedAt = Date.now()
 
       const assets: ReleaseAsset[] = Array.isArray(release.assets) ? (release.assets as ReleaseAsset[]) : []
-      const installer = assets.find((asset) => asset.name === INSTALLER_NAME)
-      const checksum = assets.find((asset) => asset.name === `${INSTALLER_NAME}${CHECKSUM_SUFFIX}`)
+      // Only Windows has an auto-installing asset. macOS and other systems get a link to the release page.
+      const windowsBuild = this.deps.platform === 'win32'
+      const installer = windowsBuild ? assets.find((asset) => asset.name === INSTALLER_NAME) : undefined
+      const checksum = windowsBuild ? assets.find((asset) => asset.name === `${INSTALLER_NAME}${CHECKSUM_SUFFIX}`) : undefined
       const installerUrl = typeof installer?.browser_download_url === 'string' ? installer.browser_download_url : ''
       const checksumUrl = typeof checksum?.browser_download_url === 'string' ? checksum.browser_download_url : ''
       const assetSize = typeof installer?.size === 'number' && Number.isFinite(installer.size) ? installer.size : 0
@@ -218,6 +220,26 @@ export class UpdateManager {
           canInstall: false,
           error: '',
           message: `You have the newest version (${this.deps.currentVersion}).`,
+        })
+      }
+
+      if (!windowsBuild) {
+        const platformName = this.deps.platform === 'darwin' ? 'macOS' : 'your system'
+        this.assetUrl = ''
+        this.checksumUrl = ''
+        return this.set({
+          status: 'available',
+          latestVersion,
+          releaseName,
+          notes,
+          releaseUrl,
+          publishedAt,
+          checkedAt,
+          assetName: '',
+          assetSize: 0,
+          canInstall: false,
+          error: '',
+          message: `Version ${latestVersion} is out. Download the ${platformName} build from the release page and replace the app by hand.`,
         })
       }
 

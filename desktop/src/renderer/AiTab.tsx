@@ -12,7 +12,6 @@ import {
   Moon,
   Play,
   Radar,
-  Server,
   Sparkles,
   Trash2,
   WifiOff,
@@ -20,7 +19,7 @@ import {
 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 
-import type { AiConnector, AiDetectionResult, AppState, ModelPresetKey } from '../../shared/types'
+import type { AccountProvider, AiConnector, AiDetectionResult, AppState, ModelPresetKey } from '../../shared/types'
 import { PROVIDER_PRESETS, presetFor } from './ui'
 
 interface Props {
@@ -36,6 +35,12 @@ const IDLE_OPTIONS = [
   { value: 15, label: 'After 15 minutes' },
   { value: 30, label: 'After 30 minutes' },
   { value: 60, label: 'After 60 minutes' },
+]
+
+const ACCOUNTS: Array<{ provider: AccountProvider; name: string; hint: string }> = [
+  { provider: 'copilot', name: 'GitHub Copilot', hint: 'Use your GitHub Copilot plan.' },
+  { provider: 'anthropic', name: 'Claude', hint: 'Use your Claude Pro or Max plan.' },
+  { provider: 'openai', name: 'ChatGPT', hint: 'Use your ChatGPT account.' },
 ]
 
 function sameEndpoint(a: string, b: string): boolean {
@@ -81,6 +86,8 @@ function connectorInitial(connector: AiConnector): string {
 
 export function AiTab({ state, notify, onState }: Props) {
   const [lightBusy, setLightBusy] = useState(false)
+  const [authBusy, setAuthBusy] = useState(false)
+  const [authCode, setAuthCode] = useState('')
 
   const saved = state.customModel
   const initialPreset: ModelPresetKey = saved?.preset ?? 'ollama'
@@ -101,6 +108,8 @@ export function AiTab({ state, notify, onState }: Props) {
 
   const mode = state.settings.engineMode
   const light = state.light
+  const account = state.account
+  const auth = state.auth
   const presetInfo = presetFor(preset)
   const useStoredKey =
     Boolean(saved?.hasApiKey) && !apiKey.trim() && saved?.preset === preset && sameEndpoint(saved?.endpoint ?? '', endpoint)
@@ -137,6 +146,78 @@ export function AiTab({ state, notify, onState }: Props) {
     } catch (error) {
       notify(error instanceof Error ? error.message : 'Could not save that setting.', 'error')
       return false
+    }
+  }
+
+  async function startAuth(provider: AccountProvider) {
+    if (authBusy) return
+    setAuthBusy(true)
+    setAuthCode('')
+    try {
+      const res = await window.pencraft.account.start(provider)
+      if (!res.ok) notify(res.error || 'Could not start the sign-in.', 'error')
+    } catch (error) {
+      notify(error instanceof Error ? error.message : 'Could not start the sign-in.', 'error')
+    } finally {
+      setAuthBusy(false)
+    }
+  }
+
+  async function completeAuth() {
+    if (authBusy || !authCode.trim()) return
+    setAuthBusy(true)
+    try {
+      const res = await window.pencraft.account.complete('anthropic', authCode)
+      if (!res.ok) {
+        notify(res.error || 'Claude did not accept that code.', 'error')
+        return
+      }
+      setAuthCode('')
+      notify('Signed in to Claude.')
+    } catch (error) {
+      notify(error instanceof Error ? error.message : 'Claude did not accept that code.', 'error')
+    } finally {
+      setAuthBusy(false)
+    }
+  }
+
+  async function cancelAuth() {
+    try {
+      await window.pencraft.account.cancel()
+      setAuthCode('')
+    } catch {
+      // The state refreshes from the main process.
+    }
+  }
+
+  async function signOut() {
+    try {
+      const res = await window.pencraft.account.signOut()
+      onState(res.state)
+      notify('Signed out.')
+    } catch (error) {
+      notify(error instanceof Error ? error.message : 'Could not sign out.', 'error')
+    }
+  }
+
+  async function useAccount() {
+    try {
+      const res = await window.pencraft.account.use()
+      onState(res.state)
+      if (res.error) notify(res.error, 'error')
+      else notify(`${account ? ACCOUNTS.find((item) => item.provider === account.provider)?.name ?? 'Your account' : 'Your account'} is now your AI engine.`)
+    } catch (error) {
+      notify(error instanceof Error ? error.message : 'Could not use that account.', 'error')
+    }
+  }
+
+  async function setAccountModel(value: string) {
+    try {
+      const res = await window.pencraft.account.setModel(value)
+      onState(res.state)
+      if (res.error) notify(res.error, 'error')
+    } catch (error) {
+      notify(error instanceof Error ? error.message : 'Could not change the model.', 'error')
     }
   }
 
@@ -202,6 +283,11 @@ export function AiTab({ state, notify, onState }: Props) {
     } finally {
       setLightBusy(false)
     }
+  }
+
+  async function useLight() {
+    const ok = await update({ engineMode: 'light' }, 'Light AI is now your AI engine.')
+    if (!ok) return
   }
 
   async function handleUseConnector(connector: AiConnector) {
@@ -298,82 +384,281 @@ export function AiTab({ state, notify, onState }: Props) {
     ? lightDownloading
       ? light.detail
       : light.canDownload
-        ? 'Optional. Download it once (about 1.1 GB) and it runs on your CPU only. Pencraft does not bundle it, so the installer stays small.'
+        ? 'A small model that runs on this PC. No account, and no internet after the one-time download.'
         : light.detail
-    : light.detail ||
-      (light.state === 'ready'
-        ? 'Ready on CPU only. It answers in about a second and never uses your GPU.'
-        : 'Asleep to save memory. It wakes on CPU only at the next AI check.')
+    : light.state === 'ready'
+      ? 'Ready on this PC. It answers in about a second and never uses your GPU.'
+      : 'Asleep to save memory. It wakes on CPU at the next AI check.'
 
   const readyConnectors = detection?.connectors ?? []
   const apps = detection?.apps ?? []
-  const serverCount = readyConnectors.length
+  const pending = auth.pending
 
   return (
     <div className="stack">
-      <section className={`engine-card${lightActive ? ' active' : ''}`}>
-        <div className="engine-head">
-          <span className="engine-ic">
-            <Cpu aria-hidden />
-          </span>
-          <div className="engine-title">
-            <h3>
-              Light AI
-              {lightActive ? (
-                <span className="pill accent">Active engine</span>
-              ) : light.installed ? (
-                <span className="pill accent">Installed</span>
-              ) : (
-                <span className="pill">Free download · {light.modelSizeMB} MB</span>
-              )}
-            </h3>
-            <p>
-              A small Qwen2.5 1.5B proofreading model that runs on your CPU with llama.cpp. No GPU, no account, no internet once
-              downloaded. It is not bundled in the installer; add it here only if you want it.
-            </p>
-          </div>
-        </div>
-        <div className="engine-body">
-          <div className="meta-row">
-            <span className="pill">
-              <span className={lightDot} /> {light.modelLabel}
+      <section className="card card-pad">
+        <div className="card-head">
+          <div className="card-head-title">
+            <span className="ic">
+              <KeyRound aria-hidden />
             </span>
-            <span className="pill">CPU only · no GPU</span>
-            <span className="pill">~{light.modelSizeMB} MB on disk</span>
-            <span className="pill">Works offline</span>
+            <div>
+              <h3>Use your AI account</h3>
+              <p>Sign in through your browser. No API key to copy.</p>
+            </div>
           </div>
+          {mode === 'account' && account ? (
+            <span className="pill accent">
+              <span className="dot pulse" /> In use
+            </span>
+          ) : null}
+        </div>
 
-          {lightDownloading ? (
-            <>
-              <div className="status-line">
-                <Download aria-hidden />
-                <span style={{ flex: 1 }}>
-                  {lightDescription}
-                  {light.downloadReceivedMB != null && light.downloadTotalMB != null && (
-                    <span className="muted"> · {light.downloadReceivedMB} MB of {light.downloadTotalMB} MB</span>
-                  )}
-                </span>
-                <span className="mono" style={{ fontWeight: 700 }}>{lightPercent}%</span>
-              </div>
-              <div className="progress-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={lightPercent}>
-                <i style={{ width: `${Math.max(3, lightPercent)}%` }} />
-              </div>
+        {auth.error && (
+          <div className="status-line err" role="alert" style={{ marginBottom: 12 }}>
+            <AlertTriangle aria-hidden />
+            <span>{auth.error}</span>
+          </div>
+        )}
+
+        {pending ? (
+          <div className="auth-pending">
+            {pending.flow === 'device' ? (
+              <>
+                <p>
+                  Open{' '}
+                  <button type="button" className="link-btn" onClick={() => void window.pencraft.openExternal(pending.verificationUrl)}>
+                    {pending.verificationUrl.replace(/^https?:\/\//, '')}
+                  </button>{' '}
+                  and enter this code:
+                </p>
+                <div className="auth-code">{pending.userCode}</div>
+                <div className="ai-actions">
+                  <span className="test-meta">
+                    <Loader2 className="spin" style={{ width: 13, height: 13 }} /> Waiting for GitHub to finish…
+                  </span>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => {
+                      void navigator.clipboard.writeText(pending.userCode).then(() => notify('Code copied.'))
+                    }}
+                  >
+                    Copy code
+                  </button>
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => void cancelAuth()}>
+                    Cancel
+                  </button>
+                </div>
+              </>
+            ) : pending.provider === 'anthropic' ? (
+              <>
+                <p>Finish signing in to Claude in your browser, then paste the code shown on the page.</p>
+                <div className="inline-form">
+                  <input
+                    className="input mono"
+                    value={authCode}
+                    onChange={(event) => setAuthCode(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') void completeAuth()
+                    }}
+                    placeholder="Paste the code here"
+                    aria-label="Claude sign-in code"
+                    spellCheck={false}
+                    autoComplete="off"
+                  />
+                  <button type="button" className="btn btn-primary btn-sm" onClick={() => void completeAuth()} disabled={authBusy || !authCode.trim()}>
+                    {authBusy ? <Loader2 className="spin" /> : <CheckCircle2 />}
+                    Finish sign-in
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => void window.pencraft.openExternal(pending.verificationUrl)}
+                  >
+                    Open page again
+                  </button>
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => void cancelAuth()}>
+                    Cancel
+                  </button>
+                </div>
+              </>
+            ) : (
               <div className="ai-actions">
-                <button type="button" className="btn btn-secondary" onClick={() => void handleLightCancel()}>
-                  <X /> Cancel download
+                <span className="test-meta">
+                  <Loader2 className="spin" style={{ width: 13, height: 13 }} /> Waiting for ChatGPT in your browser…
+                </span>
+                <button type="button" className="btn btn-secondary btn-sm" onClick={() => void window.pencraft.openExternal(pending.verificationUrl)}>
+                  Open page again
                 </button>
-                <span className="test-meta">Partial files are removed if you cancel. Download again anytime.</span>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => void cancelAuth()}>
+                  Cancel
+                </button>
               </div>
-            </>
-          ) : (
-            <>
-              <div className={`status-line${light.state === 'error' ? ' err' : light.state === 'ready' ? ' ok' : ''}`}>
-                {light.state === 'ready' ? <CheckCircle2 aria-hidden /> : light.state === 'error' ? <AlertTriangle aria-hidden /> : light.state === 'stopped' ? <Moon aria-hidden /> : <Info aria-hidden />}
-                <span>{lightDescription}</span>
-              </div>
+            )}
+          </div>
+        ) : (
+          <>
+            <div className="account-list">
+              {ACCOUNTS.map((item) => {
+                const signed = account?.provider === item.provider
+                const active = signed && mode === 'account'
+                return (
+                  <div key={item.provider} className={`account-row${signed ? ' signed' : ''}`}>
+                    <div className="account-main">
+                      <strong>{item.name}</strong>
+                      <span>{signed && account ? `${account.account} · ${account.model}` : item.hint}</span>
+                    </div>
+                    {signed && account ? (
+                      <div className="account-actions">
+                        {account.models.length > 1 && (
+                          <span className="select-wrap">
+                            <select
+                              className="select select-sm"
+                              value={account.model}
+                              onChange={(event) => void setAccountModel(event.target.value)}
+                              aria-label={`${item.name} model`}
+                            >
+                              {account.models.map((name) => (
+                                <option key={name} value={name}>
+                                  {name}
+                                </option>
+                              ))}
+                            </select>
+                            <ChevronDown aria-hidden />
+                          </span>
+                        )}
+                        {active ? (
+                          <span className="pill accent">In use</span>
+                        ) : (
+                          <button type="button" className="btn btn-primary btn-sm" onClick={() => void useAccount()}>
+                            Use
+                          </button>
+                        )}
+                        <button type="button" className="btn btn-ghost btn-sm" onClick={() => void signOut()}>
+                          Sign out
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => void startAuth(item.provider)}
+                        disabled={authBusy}
+                      >
+                        Sign in
+                      </button>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+            <p className="test-meta" style={{ marginTop: 10 }}>
+              Each one needs its own plan. Sign-in happens on the provider's page, so Pencraft never sees your password.
+            </p>
+          </>
+        )}
+      </section>
 
+      <section className={`card card-pad${lightActive ? ' engine-active' : ''}`}>
+        <div className="card-head" style={{ marginBottom: 10 }}>
+          <div className="card-head-title">
+            <span className="ic">
+              <Cpu aria-hidden />
+            </span>
+            <div>
+              <h3>Light AI on this PC</h3>
+              <p>Runs offline on your CPU. Good for privacy and for machines without another AI.</p>
+            </div>
+          </div>
+          {lightActive ? (
+            <span className="pill accent">
+              <span className="dot pulse" /> In use
+            </span>
+          ) : light.installed ? (
+            <span className="pill">Installed</span>
+          ) : (
+            <span className="pill">Free download · {light.modelSizeMB} MB</span>
+          )}
+        </div>
+
+        {lightDownloading ? (
+          <>
+            <div className="status-line">
+              <Download aria-hidden />
+              <span style={{ flex: 1 }}>
+                {lightDescription}
+                {light.downloadReceivedMB != null && light.downloadTotalMB != null && (
+                  <span className="muted">
+                    {' '}
+                    · {light.downloadReceivedMB} MB of {light.downloadTotalMB} MB
+                  </span>
+                )}
+              </span>
+              <span className="mono" style={{ fontWeight: 700 }}>
+                {lightPercent}%
+              </span>
+            </div>
+            <div className="progress-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={lightPercent} style={{ marginTop: 10 }}>
+              <i style={{ width: `${Math.max(3, lightPercent)}%` }} />
+            </div>
+            <div className="ai-actions" style={{ marginTop: 12 }}>
+              <button type="button" className="btn btn-secondary" onClick={() => void handleLightCancel()}>
+                <X /> Cancel download
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className={`status-line${light.state === 'error' ? ' err' : light.state === 'ready' ? ' ok' : ''}`}>
+              {light.state === 'ready' ? (
+                <CheckCircle2 aria-hidden />
+              ) : light.state === 'error' ? (
+                <AlertTriangle aria-hidden />
+              ) : light.state === 'stopped' ? (
+                <Moon aria-hidden />
+              ) : (
+                <Info aria-hidden />
+              )}
+              <span>{lightDescription}</span>
+              <span className="pill" style={{ marginLeft: 'auto' }}>
+                <span className={lightDot} /> {light.modelLabel}
+              </span>
+            </div>
+
+            <div className="ai-actions" style={{ marginTop: 12 }}>
+              {!light.installed && light.canDownload && (
+                <button type="button" className="btn btn-primary" onClick={() => void handleLightDownload()} disabled={lightBusy}>
+                  {lightBusy ? <Loader2 className="spin" /> : <Download />}
+                  {lightBusy ? 'Preparing download…' : `Download Light AI (~${light.modelSizeMB} MB)`}
+                </button>
+              )}
+              {light.installed && !lightActive && (
+                <button type="button" className="btn btn-primary" onClick={() => void useLight()}>
+                  <Sparkles /> Use Light AI
+                </button>
+              )}
+              {light.installed &&
+                (light.state === 'ready' || light.state === 'starting' ? (
+                  <button type="button" className="btn btn-secondary" onClick={() => void handleLightStop()} disabled={lightBusy}>
+                    {lightBusy ? <Loader2 className="spin" /> : <Moon />} Put to sleep
+                  </button>
+                ) : (
+                  <button type="button" className="btn btn-secondary" onClick={() => void handleLightStart()} disabled={lightBusy}>
+                    {lightBusy ? <Loader2 className="spin" /> : <Play />} Start now
+                  </button>
+                ))}
               {light.installed && (
-                <div className="engine-row">
+                <button type="button" className="btn btn-ghost" onClick={() => void handleLightRemove()} disabled={lightBusy}>
+                  <Trash2 /> Remove
+                </button>
+              )}
+            </div>
+
+            {light.installed && (
+              <details className="mini-details">
+                <summary>Light AI options</summary>
+                <div className="engine-row" style={{ marginTop: 10 }}>
                   <div className="field">
                     <label htmlFor="light-threads">CPU threads</label>
                     <span className="select-wrap" style={{ display: 'block', width: '100%' }}>
@@ -412,330 +697,267 @@ export function AiTab({ state, notify, onState }: Props) {
                       <ChevronDown aria-hidden />
                     </span>
                   </div>
-                  <div className="ai-actions" style={{ marginLeft: 'auto' }}>
-                    {!lightActive && (
-                      <button type="button" className="btn btn-primary" onClick={() => void update({ engineMode: 'light' }, 'Light AI is now your AI engine.')}>
-                        <Sparkles /> Use Light AI
-                      </button>
-                    )}
-                    {light.state === 'ready' || light.state === 'starting' ? (
-                      <button type="button" className="btn btn-secondary" onClick={() => void handleLightStop()} disabled={lightBusy}>
-                        {lightBusy ? <Loader2 className="spin" /> : <Moon />} Put to sleep
-                      </button>
-                    ) : (
-                      <button type="button" className="btn btn-secondary" onClick={() => void handleLightStart()} disabled={lightBusy}>
-                        {lightBusy ? <Loader2 className="spin" /> : <Play />} Start now
-                      </button>
-                    )}
-                  </div>
                 </div>
-              )}
-
-              <div className="ai-actions">
-                {!light.installed && light.canDownload && (
-                  <button type="button" className="btn btn-primary" onClick={() => void handleLightDownload()} disabled={lightBusy}>
-                    {lightBusy ? <Loader2 className="spin" /> : <Download />}
-                    {lightBusy ? 'Preparing download…' : `Download Light AI (~1.1 GB)`}
-                  </button>
-                )}
-                {light.installed && (
-                  <button type="button" className="btn btn-ghost" onClick={() => void handleLightRemove()} disabled={lightBusy || lightDownloading}>
-                    <Trash2 /> Remove download
-                  </button>
-                )}
-                <span className="test-meta">Sources: llama.cpp (MIT) and Qwen2.5 1.5B Instruct (Apache-2.0). Files are checked with SHA-256.</span>
-              </div>
-            </>
-          )}
-        </div>
-      </section>
-
-      <section className="card card-pad">
-        <div className="card-head">
-          <div className="card-head-title">
-            <span className="ic">
-              <Radar aria-hidden />
-            </span>
-            <div>
-              <h3>Found on this PC</h3>
-              <p>
-                Pencraft looked for AI you already have: local model servers running on this PC, API keys in your Windows
-                environment (GPT, Claude, Gemini, Grok and more), and installed AI apps. One click to use.
-              </p>
-            </div>
-          </div>
-          <button type="button" className="btn btn-secondary btn-sm" onClick={() => void scan()} disabled={scanning}>
-            {scanning ? <Loader2 className="spin" /> : <Radar />}
-            {scanning ? 'Scanning…' : 'Scan again'}
-          </button>
-        </div>
-
-        {scanError && (
-          <div className="notice warn" style={{ marginBottom: 10 }}>
-            <AlertTriangle aria-hidden />
-            <span>{scanError}</span>
-          </div>
-        )}
-
-        {!detection && scanning && (
-          <div className="test-empty">
-            <Loader2 className="spin" style={{ width: 18, height: 18, color: 'var(--accent)' }} />
-            <strong>Looking for AI on this PC…</strong>
-            <span>Checking local ports and your environment. This takes a second or two.</span>
-          </div>
-        )}
-
-        {detection && (
-          <>
-            {serverCount === 0 && apps.length === 0 && (
-              <div className="notice" style={{ marginBottom: 10 }}>
-                <Info aria-hidden />
-                <span>
-                  <strong>No ready AI found yet.</strong> Start Ollama, LM Studio or another local server, or set an API key like{' '}
-                  <code>OPENAI_API_KEY</code> / <code>ANTHROPIC_API_KEY</code> in Windows. Then press Scan again. You can also enter
-                  a model by hand below.
-                </span>
-              </div>
+              </details>
             )}
-
-            {readyConnectors.length > 0 && (
-              <div className="connector-list">
-                {readyConnectors.map((connector) => (
-                  <div key={connector.id} className="connector">
-                    <span className={`connector-ic${connector.status === 'ready' ? ' ready' : ''}`}>{connectorInitial(connector)}</span>
-                    <div className="connector-main">
-                      <strong>
-                        {connector.name}
-                        <span className={`connector-badge${connector.status === 'ready' ? ' ready' : ''}`}>
-                          {connector.kind === 'local' ? 'Local server' : 'API key found'}
-                        </span>
-                      </strong>
-                      <span>
-                        {connector.detail}
-                        {connector.model ? ` · model: ${connector.model}` : ''}
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      className="btn btn-accent btn-sm"
-                      disabled={connector.status !== 'ready' || !connector.model || Boolean(usingId)}
-                      onClick={() => void handleUseConnector(connector)}
-                      title={connector.status === 'ready' && connector.model ? `Use ${connector.name} as your AI engine` : 'No model available yet'}
-                    >
-                      {usingId === connector.id ? <Loader2 className="spin" /> : <Sparkles />}
-                      {usingId === connector.id ? 'Connecting…' : 'Use'}
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {apps.length > 0 && (
-              <>
-                <div className="detect-head" style={{ marginTop: readyConnectors.length ? 16 : 0 }}>
-                  <strong>AI apps and tools installed on this PC</strong>
-                  <span className="test-meta">These apps do not share a local API; connect a key or local server above to use them.</span>
-                </div>
-                <div className="connector-list">
-                  {apps.map((app) => (
-                    <div key={app.id} className="connector">
-                      <span className="connector-ic">{connectorInitial(app)}</span>
-                      <div className="connector-main">
-                        <strong>
-                          {app.name}
-                          <span className="connector-badge">Installed</span>
-                        </strong>
-                        <span>{app.detail}</span>
-                      </div>
-                      {app.docsUrl && (
-                        <button type="button" className="btn btn-secondary btn-sm" onClick={() => void window.pencraft.openExternal(app.docsUrl as string)}>
-                          <KeyRound /> Get key
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </>
-            )}
-
-            <div className="test-meta" style={{ marginTop: 10 }}>
-              Scanned {new Date(detection.scannedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}. Keys stay on
-              this PC and are stored encrypted when you press Use.
-            </div>
           </>
         )}
       </section>
 
-      <section className={`engine-card${mode === 'custom' ? ' active' : ''}`}>
-        <div className="engine-head">
-          <span className="engine-ic">
-            <Server aria-hidden />
-          </span>
-          <div className="engine-title">
-            <h3>
-              Or connect by hand
-              {mode === 'custom' ? (
-                <span className="pill accent">Active engine</span>
-              ) : saved ? (
-                <span className="pill sky">Saved</span>
-              ) : (
-                <span className="pill">Optional</span>
-              )}
-            </h3>
-            <p>
-              Any OpenAI-compatible endpoint works: Ollama, LM Studio, llama.cpp, OpenAI, OpenRouter, Groq and others. Text goes
-              only to the server you enter here.
-            </p>
-          </div>
-        </div>
-        <div className="engine-body">
-          <div className="preset-row" role="tablist" aria-label="Model provider presets">
-            {PROVIDER_PRESETS.map((item) => (
-              <button
-                key={item.key}
-                type="button"
-                role="tab"
-                aria-selected={preset === item.key}
-                className={`preset-btn${preset === item.key ? ' on' : ''}`}
-                onClick={() => choosePreset(item.key)}
-                title={item.tagline}
-              >
-                {item.name}
+      <details className="card fold">
+        <summary>Use a local model or an API key instead</summary>
+        <div className="fold-body">
+          <div className="fold-section">
+            <div className="fold-head">
+              <div>
+                <h4>AI found on this PC</h4>
+                <p className="lead">Local servers, API keys in your environment, and installed AI apps.</p>
+              </div>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => void scan()} disabled={scanning}>
+                {scanning ? <Loader2 className="spin" /> : <Radar />}
+                {scanning ? 'Scanning…' : 'Scan again'}
               </button>
-            ))}
-          </div>
-          <div className="form-grid">
-            <div className="field">
-              <label htmlFor="custom-endpoint">Base URL</label>
-              <input
-                id="custom-endpoint"
-                className="input mono"
-                value={endpoint}
-                onChange={(event) => {
-                  setEndpoint(event.target.value)
-                  setTestResult(null)
-                  setFormError('')
-                }}
-                placeholder={presetInfo.endpoint || 'https://api.example.com/v1'}
-                spellCheck={false}
-                autoComplete="off"
-              />
-              <span className="hint">Ends in /v1. Pencraft calls /models and /chat/completions.</span>
             </div>
-            <div className="field">
-              <label htmlFor="custom-model">Model</label>
-              <input
-                id="custom-model"
-                className="input mono"
-                value={model}
-                onChange={(event) => {
-                  setModel(event.target.value)
-                  setTestResult(null)
-                  setFormError('')
-                }}
-                placeholder="qwen2.5:3b"
-                spellCheck={false}
-                autoComplete="off"
-              />
-              <span className="hint">{presetInfo.hint}</span>
-            </div>
-          </div>
-          <div className="field">
-            <label htmlFor="custom-key">API key</label>
-            <div style={{ display: 'flex', gap: 7, alignItems: 'center' }}>
-              <input
-                id="custom-key"
-                className="input mono"
-                style={{ flex: 1, minWidth: 0 }}
-                type={showKey ? 'text' : 'password'}
-                value={apiKey}
-                onChange={(event) => setApiKey(event.target.value)}
-                placeholder={saved?.hasApiKey ? '•••••••• (saved)' : 'Optional for local models'}
-                spellCheck={false}
-                autoComplete="off"
-              />
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() => setShowKey((value) => !value)}
-                aria-label={showKey ? 'Hide API key' : 'Show API key'}
-                title={showKey ? 'Hide API key' : 'Show API key'}
-                style={{ height: 38, width: 38, padding: 0 }}
-              >
-                {showKey ? <EyeOff /> : <Eye />}
-              </button>
-              {saved?.hasApiKey && (
-                <button type="button" className="btn btn-ghost btn-sm" onClick={() => void handleClearKey()} title="Remove the saved API key" style={{ height: 38 }}>
-                  <Trash2 /> Clear
-                </button>
-              )}
-            </div>
-            <span className="hint">
-              {useStoredKey
-                ? 'Using the key saved on this PC. Type a new key to replace it.'
-                : saved?.hasApiKey
-                  ? 'A key is saved for a different endpoint. It will not be sent to this URL.'
-                  : 'Stored encrypted on this PC with Windows safe storage.'}
-            </span>
-          </div>
-          <div className="preset-note">
-            <Info aria-hidden />
-            <div>
-              <strong>{presetInfo.name}:</strong> {presetInfo.tagline}.
-              <code>{presetInfo.note}</code>
-            </div>
-          </div>
-          {testResult && (
-            <div className={`status-line ${testResult.ok ? 'ok' : 'err'}`}>
-              {testResult.ok ? <CheckCircle2 aria-hidden /> : <AlertTriangle aria-hidden />}
-              <span>{testResult.message}</span>
-            </div>
-          )}
-          {formError && (
-            <div className="status-line err" role="alert">
-              <AlertTriangle aria-hidden />
-              <span>{formError}</span>
-            </div>
-          )}
-          <div className="ai-actions">
-            <button type="button" className="btn btn-secondary" onClick={() => void handleTest()} disabled={testing || saving}>
-              {testing ? <Loader2 className="spin" /> : <KeyRound />}
-              {testing ? 'Testing…' : 'Test connection'}
-            </button>
-            <button type="button" className="btn btn-primary" onClick={() => void handleSave()} disabled={saving || testing}>
-              {saving ? <Loader2 className="spin" /> : <CheckCircle2 />}
-              {saving ? 'Saving…' : 'Save & use'}
-            </button>
-            <span className="test-meta">Saving switches your AI engine to this model.</span>
-          </div>
-        </div>
-      </section>
 
-      <section className={`engine-card${mode === 'offline' ? ' active' : ''}`}>
-        <div className="engine-head">
-          <span className="engine-ic">
-            <WifiOff aria-hidden />
-          </span>
-          <div className="engine-title">
-            <h3>
-              Built-in checks only
-              {mode === 'offline' ? <span className="pill accent">Active engine</span> : <span className="pill">No AI</span>}
-            </h3>
-            <p>
-              Turn the AI pass off. Built-in spelling, Harper grammar and language rules keep working as you type; only the slower
-              AI suggestions are skipped.
-            </p>
+            {scanError && (
+              <div className="notice warn" style={{ marginTop: 10 }}>
+                <AlertTriangle aria-hidden />
+                <span>{scanError}</span>
+              </div>
+            )}
+
+            {!detection && scanning && (
+              <div className="test-empty">
+                <Loader2 className="spin" style={{ width: 18, height: 18, color: 'var(--accent)' }} />
+                <strong>Looking for AI on this PC…</strong>
+              </div>
+            )}
+
+            {detection && (
+              <>
+                {readyConnectors.length === 0 && apps.length === 0 && (
+                  <div className="notice" style={{ marginTop: 10 }}>
+                    <Info aria-hidden />
+                    <span>
+                      No ready AI found yet. Start Ollama or LM Studio, or enter a model by hand below.
+                    </span>
+                  </div>
+                )}
+
+                {readyConnectors.length > 0 && (
+                  <div className="connector-list">
+                    {readyConnectors.map((connector) => (
+                      <div key={connector.id} className="connector">
+                        <span className={`connector-ic${connector.status === 'ready' ? ' ready' : ''}`}>{connectorInitial(connector)}</span>
+                        <div className="connector-main">
+                          <strong>
+                            {connector.name}
+                            <span className={`connector-badge${connector.status === 'ready' ? ' ready' : ''}`}>
+                              {connector.kind === 'local' ? 'Local server' : 'API key found'}
+                            </span>
+                          </strong>
+                          <span>
+                            {connector.detail}
+                            {connector.model ? ` · model: ${connector.model}` : ''}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          className="btn btn-accent btn-sm"
+                          disabled={connector.status !== 'ready' || !connector.model || Boolean(usingId)}
+                          onClick={() => void handleUseConnector(connector)}
+                        >
+                          {usingId === connector.id ? <Loader2 className="spin" /> : <Sparkles />}
+                          {usingId === connector.id ? 'Connecting…' : 'Use'}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {apps.length > 0 && (
+                  <>
+                    <div className="detect-head" style={{ marginTop: readyConnectors.length ? 14 : 0 }}>
+                      <strong>AI apps and tools installed on this PC</strong>
+                      <span className="test-meta">These apps do not share a local API. Sign in above, or connect a key or local server.</span>
+                    </div>
+                    <div className="connector-list">
+                      {apps.map((app) => (
+                        <div key={app.id} className="connector">
+                          <span className="connector-ic">{connectorInitial(app)}</span>
+                          <div className="connector-main">
+                            <strong>
+                              {app.name}
+                              <span className="connector-badge">Installed</span>
+                            </strong>
+                            <span>{app.detail}</span>
+                          </div>
+                          {app.docsUrl && (
+                            <button type="button" className="btn btn-secondary btn-sm" onClick={() => void window.pencraft.openExternal(app.docsUrl as string)}>
+                              <KeyRound /> Get key
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                )}
+                <div className="test-meta" style={{ marginTop: 10 }}>
+                  Keys stay on this PC and are stored encrypted when you press Use.
+                </div>
+              </>
+            )}
           </div>
-          {mode !== 'offline' && (
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => void update({ engineMode: 'offline' }, 'AI is off. Built-in checks still run as you type.')}
-            >
-              Turn AI off
-            </button>
-          )}
+
+          <div className="fold-section">
+            <div className="fold-head">
+              <div>
+                <h4>Connect by hand</h4>
+                <p className="lead">Any OpenAI-compatible endpoint: Ollama, LM Studio, llama.cpp, OpenAI, OpenRouter and others.</p>
+              </div>
+              {mode === 'custom' && (
+                <span className="pill accent">
+                  <span className="dot pulse" /> In use
+                </span>
+              )}
+            </div>
+
+            <div className="preset-row" role="tablist" aria-label="Model provider presets" style={{ marginTop: 12 }}>
+              {PROVIDER_PRESETS.map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={preset === item.key}
+                  className={`preset-btn${preset === item.key ? ' on' : ''}`}
+                  onClick={() => choosePreset(item.key)}
+                  title={item.tagline}
+                >
+                  {item.name}
+                </button>
+              ))}
+            </div>
+            <div className="form-grid">
+              <div className="field">
+                <label htmlFor="custom-endpoint">Base URL</label>
+                <input
+                  id="custom-endpoint"
+                  className="input mono"
+                  value={endpoint}
+                  onChange={(event) => {
+                    setEndpoint(event.target.value)
+                    setTestResult(null)
+                    setFormError('')
+                  }}
+                  placeholder={presetInfo.endpoint || 'https://api.example.com/v1'}
+                  spellCheck={false}
+                  autoComplete="off"
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="custom-model">Model</label>
+                <input
+                  id="custom-model"
+                  className="input mono"
+                  value={model}
+                  onChange={(event) => {
+                    setModel(event.target.value)
+                    setTestResult(null)
+                    setFormError('')
+                  }}
+                  placeholder="qwen2.5:3b"
+                  spellCheck={false}
+                  autoComplete="off"
+                />
+              </div>
+            </div>
+            <div className="field" style={{ marginTop: 10 }}>
+              <label htmlFor="custom-key">API key</label>
+              <div style={{ display: 'flex', gap: 7, alignItems: 'center' }}>
+                <input
+                  id="custom-key"
+                  className="input mono"
+                  style={{ flex: 1, minWidth: 0 }}
+                  type={showKey ? 'text' : 'password'}
+                  value={apiKey}
+                  onChange={(event) => setApiKey(event.target.value)}
+                  placeholder={saved?.hasApiKey ? '•••••••• (saved)' : 'Optional for local models'}
+                  spellCheck={false}
+                  autoComplete="off"
+                />
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => setShowKey((value) => !value)}
+                  aria-label={showKey ? 'Hide API key' : 'Show API key'}
+                  style={{ height: 38, width: 38, padding: 0 }}
+                >
+                  {showKey ? <EyeOff /> : <Eye />}
+                </button>
+                {saved?.hasApiKey && (
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => void handleClearKey()} style={{ height: 38 }}>
+                    <Trash2 /> Clear
+                  </button>
+                )}
+              </div>
+              <span className="hint">
+                {useStoredKey
+                  ? 'Using the key saved on this PC. Type a new key to replace it.'
+                  : saved?.hasApiKey
+                    ? 'A key is saved for a different endpoint. It will not be sent to this URL.'
+                    : 'Stored encrypted on this PC. Local models usually need no key.'}
+              </span>
+            </div>
+            <div className="preset-note">
+              <Info aria-hidden />
+              <div>
+                <strong>{presetInfo.name}:</strong> {presetInfo.tagline}.<code>{presetInfo.note}</code>
+              </div>
+            </div>
+            {testResult && (
+              <div className={`status-line ${testResult.ok ? 'ok' : 'err'}`}>
+                {testResult.ok ? <CheckCircle2 aria-hidden /> : <AlertTriangle aria-hidden />}
+                <span>{testResult.message}</span>
+              </div>
+            )}
+            {formError && (
+              <div className="status-line err" role="alert">
+                <AlertTriangle aria-hidden />
+                <span>{formError}</span>
+              </div>
+            )}
+            <div className="ai-actions" style={{ marginTop: 12 }}>
+              <button type="button" className="btn btn-secondary" onClick={() => void handleTest()} disabled={testing || saving}>
+                {testing ? <Loader2 className="spin" /> : <KeyRound />}
+                {testing ? 'Testing…' : 'Test connection'}
+              </button>
+              <button type="button" className="btn btn-primary" onClick={() => void handleSave()} disabled={saving || testing}>
+                {saving ? <Loader2 className="spin" /> : <CheckCircle2 />}
+                {saving ? 'Saving…' : 'Save & use'}
+              </button>
+            </div>
+          </div>
         </div>
+      </details>
+
+      <section className="card card-pad turn-off-row">
+        <div>
+          <strong>Built-in checks only</strong>
+          <p>Turn the AI pass off. Spelling and grammar checks still run on this PC.</p>
+        </div>
+        {mode === 'offline' ? (
+          <span className="pill accent">
+            <span className="dot grey" /> In use
+          </span>
+        ) : (
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => void update({ engineMode: 'offline' }, 'AI is off. Built-in checks still run as you type.')}
+          >
+            <WifiOff /> Turn AI off
+          </button>
+        )}
       </section>
     </div>
   )

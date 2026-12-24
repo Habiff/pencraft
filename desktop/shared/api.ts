@@ -1,6 +1,7 @@
 // Typed API surface exposed by the preload script on window.pencraft.
 
 import type {
+  AccountProvider,
   AiDetectionResult,
   AppState,
   CheckResponse,
@@ -53,6 +54,15 @@ export interface PencraftApi {
   lightDownload(): Promise<{ ok: boolean; error?: string; state: AppState }>
   lightCancelDownload(): Promise<{ state: AppState }>
   lightRemove(): Promise<{ ok: boolean; error?: string; state: AppState }>
+  account: {
+    start(provider: AccountProvider): Promise<{ ok: boolean; error?: string }>
+    complete(provider: AccountProvider, code: string): Promise<{ ok: boolean; error?: string }>
+    cancel(): Promise<{ ok: boolean }>
+    signOut(): Promise<{ state: AppState }>
+    setModel(model: string): Promise<{ state: AppState; error?: string }>
+    use(): Promise<{ state: AppState; error?: string }>
+  }
+  openAccessibilitySettings(): Promise<boolean>
   detectAi(): Promise<AiDetectionResult>
   useConnector(id: string): Promise<{ ok: boolean; error?: string; state?: AppState }>
   testCustom(config: CustomConfigRequest): Promise<{ ok: boolean; message: string; models?: string[] }>

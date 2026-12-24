@@ -15,16 +15,10 @@ asarUnpack:
   - node_modules/harper.js/**/*
 
 extraResources:
-  - from: dist/resources/win-helper.ps1
-    to: win-helper.ps1
-  - from: resources/pencraft-uia.exe
-    to: pencraft-uia.exe
   - from: resources/language-packs
     to: language-packs
   - from: resources/tray.png
     to: tray.png
-  - from: resources/icon.ico
-    to: icon.ico
   - from: ../extension
     to: extension
     filter:
@@ -39,6 +33,33 @@ win:
   executableName: Pencraft
   artifactName: Pencraft-Setup.exe
   legalTrademarks: Pencraft
+  extraResources:
+    - from: dist/resources/win-helper.ps1
+      to: win-helper.ps1
+    - from: resources/pencraft-uia.exe
+      to: pencraft-uia.exe
+    - from: resources/icon.ico
+      to: icon.ico
+
+mac:
+  target:
+    - target: zip
+      arch:
+        - x64
+        - arm64
+  icon: build/icon.png
+  category: public.app-category.productivity
+  artifactName: Pencraft-mac-${arch}.zip
+  identity: null
+  hardenedRuntime: false
+  extendInfo:
+    NSAppleEventsUsageDescription: Pencraft reads the text box you type in and applies fixes in your apps.
+    LSUIElement: false
+  extraResources:
+    - from: electron/mac-watch.js
+      to: mac-watch.js
+    - from: electron/mac-command.js
+      to: mac-command.js
 
 nsis:
   oneClick: false

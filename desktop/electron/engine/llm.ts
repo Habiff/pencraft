@@ -1,6 +1,8 @@
 // OpenAI-compatible client used both for the bundled light model and for any
 // endpoint the user connects (Ollama, LM Studio, llama.cpp, hosted APIs).
 
+import { randomUUID } from 'node:crypto'
+
 import type { Issue, IssueCategory, IssueSource } from '../../shared/types'
 import { detectLanguage } from './detection'
 import { diffRewrite } from './diff'
@@ -10,12 +12,18 @@ export const MAX_AI_CHARS = 3000
 const CHUNK_CHARS = 1600
 const REQUEST_TIMEOUT_MS = 45_000
 
+export type LlmAuthStyle = 'api-key' | 'anthropic-oauth' | 'copilot' | 'openai-codex'
+
 export interface LlmEndpoint {
   baseUrl: string
   model: string
   apiKey?: string
   label: string
   provider?: string
+  /** How requests authenticate. Defaults to an API key or Anthropic x-api-key. */
+  authStyle?: LlmAuthStyle
+  /** ChatGPT account id for the Codex backend. */
+  accountId?: string
 }
 
 /** Anthropic's API is not OpenAI-compatible: it uses x-api-key and /messages. */
@@ -55,6 +63,29 @@ function anthropicHeaders(apiKey?: string): Record<string, string> {
   const key = (apiKey ?? '').trim()
   if (key) out['x-api-key'] = key
   return out
+}
+
+/** Claude Pro/Max accounts use a Bearer token with the OAuth beta header. */
+function anthropicOAuthHeaders(accessToken?: string): Record<string, string> {
+  return {
+    'Content-Type': 'application/json',
+    Accept: 'application/json',
+    Authorization: `Bearer ${(accessToken ?? '').trim()}`,
+    'anthropic-version': '2023-06-01',
+    'anthropic-beta': 'oauth-2025-04-20',
+  }
+}
+
+function copilotHeaders(copilotToken?: string): Record<string, string> {
+  return {
+    'Content-Type': 'application/json',
+    Accept: 'application/json',
+    Authorization: `Bearer ${(copilotToken ?? '').trim()}`,
+    'Copilot-Integration-Id': 'vscode-chat',
+    'Editor-Version': 'vscode/1.104.0',
+    'Editor-Plugin-Version': 'copilot-chat/0.26.0',
+    'X-GitHub-Api-Version': '2025-04-01',
+  }
 }
 
 async function readErrorDetail(response: Response): Promise<string> {
@@ -185,6 +216,7 @@ function cancelledError(): Error {
 }
 
 async function requestCorrection(text: string, endpoint: LlmEndpoint, externalSignal?: AbortSignal): Promise<string> {
+  if (endpoint.authStyle === 'openai-codex') return requestCodexCorrection(text, endpoint, externalSignal)
   const base = normalizeBaseUrl(endpoint.baseUrl)
   if (!base) throw new Error('Add a base URL first.')
   if (!endpoint.model.trim()) throw new Error('Add a model name first.')
@@ -196,13 +228,21 @@ async function requestCorrection(text: string, endpoint: LlmEndpoint, externalSi
   }
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
   const maxTokens = Math.min(1100, Math.max(256, Math.ceil(text.length / 2.2) + 96))
-  const anthropic = isAnthropicEndpoint(base, endpoint.provider)
+  const anthropic = endpoint.authStyle === 'anthropic-oauth' || isAnthropicEndpoint(base, endpoint.provider)
+  const requestHeaders =
+    endpoint.authStyle === 'anthropic-oauth'
+      ? anthropicOAuthHeaders(endpoint.apiKey)
+      : endpoint.authStyle === 'copilot'
+        ? copilotHeaders(endpoint.apiKey)
+        : anthropic
+          ? anthropicHeaders(endpoint.apiKey)
+          : headers(endpoint.apiKey)
   try {
     let response: Response
     try {
       response = await fetch(anthropic ? `${base}/messages` : `${base}/chat/completions`, {
         method: 'POST',
-        headers: anthropic ? anthropicHeaders(endpoint.apiKey) : headers(endpoint.apiKey),
+        headers: requestHeaders,
         signal: controller.signal,
         body: JSON.stringify(
           anthropic
@@ -241,6 +281,157 @@ async function requestCorrection(text: string, endpoint: LlmEndpoint, externalSi
   } catch (error) {
     if (externalSignal?.aborted) throw cancelledError()
     if (isAbort(error)) throw new Error('The model took too long to answer. Try a smaller model or use the built-in checks.')
+    throw error
+  } finally {
+    clearTimeout(timeout)
+    externalSignal?.removeEventListener('abort', onAbort)
+  }
+}
+
+function extractCodexText(json: unknown): string {
+  const record = json && typeof json === 'object' ? (json as Record<string, unknown>) : null
+  if (!record) return ''
+  if (typeof record.output_text === 'string') return record.output_text
+  const output = Array.isArray(record.output) ? record.output : []
+  let content = ''
+  for (const item of output) {
+    if (!item || typeof item !== 'object') continue
+    const parts = (item as { content?: unknown }).content
+    if (!Array.isArray(parts)) continue
+    for (const part of parts) {
+      if (!part || typeof part !== 'object') continue
+      const block = part as { type?: unknown; text?: unknown }
+      if (typeof block.text !== 'string') continue
+      if (block.type === 'output_text' || block.type === 'text' || block.type === undefined) content += block.text
+    }
+  }
+  return content
+}
+
+/** Read the text from a Codex Responses SSE stream. */
+async function readCodexStream(body: ReadableStream<Uint8Array>, signal: AbortSignal): Promise<string> {
+  const reader = body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  let pendingData = ''
+  let deltaText = ''
+  let doneText = ''
+  let streamError = ''
+  const handleData = (data: string) => {
+    if (!data || data === '[DONE]') return
+    let event: Record<string, unknown>
+    try {
+      event = JSON.parse(data) as Record<string, unknown>
+    } catch {
+      return
+    }
+    const type = typeof event.type === 'string' ? event.type : ''
+    if (type === 'response.output_text.delta' && typeof event.delta === 'string') {
+      deltaText += event.delta
+    } else if (type === 'response.output_text.done' && typeof event.text === 'string') {
+      doneText = event.text
+    } else if (type === 'response.completed' || type === 'response.done') {
+      doneText = extractCodexText(event.response) || doneText
+    } else if (type === 'response.failed' || type === 'response.incomplete') {
+      const response = event.response as { error?: { message?: unknown } } | undefined
+      const message = response?.error?.message
+      if (typeof message === 'string' && message.trim()) streamError = message.trim()
+    } else if (type === 'error') {
+      const error = event.error as { message?: unknown } | undefined
+      const message = error?.message ?? event.message
+      if (typeof message === 'string' && message.trim()) streamError = message.trim()
+    }
+  }
+  for (;;) {
+    if (signal.aborted) throw cancelledError()
+    const { done, value } = await reader.read()
+    if (done) break
+    if (!value || value.byteLength === 0) continue
+    buffer += decoder.decode(value, { stream: true })
+    let newline = buffer.indexOf('\n')
+    while (newline !== -1) {
+      const line = buffer.slice(0, newline).replace(/\r$/, '')
+      buffer = buffer.slice(newline + 1)
+      if (line === '') {
+        if (pendingData) {
+          handleData(pendingData)
+          pendingData = ''
+        }
+      } else if (line.startsWith('data:')) {
+        pendingData += line.slice(5).trim()
+      }
+      newline = buffer.indexOf('\n')
+    }
+  }
+  buffer += decoder.decode()
+  for (const raw of buffer.split(/\r?\n/)) {
+    if (raw.startsWith('data:')) pendingData += raw.slice(5).trim()
+  }
+  if (pendingData) handleData(pendingData)
+  if (streamError) throw new Error(streamError.slice(0, 200))
+  return deltaText || doneText
+}
+
+/** ChatGPT accounts use the Codex Responses backend with the OAuth access token. */
+async function requestCodexCorrection(text: string, endpoint: LlmEndpoint, externalSignal?: AbortSignal): Promise<string> {
+  const base = normalizeBaseUrl(endpoint.baseUrl)
+  if (!base) throw new Error('Sign in to your ChatGPT account again in AI settings.')
+  if (!endpoint.model.trim()) throw new Error('Pick a ChatGPT model first.')
+  const controller = new AbortController()
+  const onAbort = () => controller.abort()
+  if (externalSignal) {
+    if (externalSignal.aborted) controller.abort()
+    else externalSignal.addEventListener('abort', onAbort, { once: true })
+  }
+  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
+  const requestHeaders: Record<string, string> = {
+    'Content-Type': 'application/json',
+    Accept: 'text/event-stream',
+    Authorization: `Bearer ${(endpoint.apiKey ?? '').trim()}`,
+    'chatgpt-account-id': endpoint.accountId ?? '',
+    'OpenAI-Beta': 'responses=v1',
+    originator: 'pencraft',
+    version: '1.3.0',
+    session_id: randomUUID(),
+    'x-client-request-id': randomUUID(),
+  }
+  try {
+    let response: Response
+    try {
+      response = await fetch(`${base}/responses`, {
+        method: 'POST',
+        headers: requestHeaders,
+        signal: controller.signal,
+        body: JSON.stringify({
+          model: endpoint.model.trim(),
+          instructions: SYSTEM_PROMPT,
+          input: [{ type: 'message', role: 'user', content: [{ type: 'input_text', text }] }],
+          store: false,
+          stream: true,
+        }),
+      })
+    } catch (error) {
+      throw connectionError(error, base)
+    }
+    if (!response.ok) {
+      const detail = await readErrorDetail(response)
+      throw new Error(`ChatGPT replied ${response.status}${detail ? `: ${detail}` : ''}.`)
+    }
+    const contentType = (response.headers.get('content-type') ?? '').toLowerCase()
+    let content = ''
+    if (contentType.includes('text/event-stream') && response.body) {
+      content = await readCodexStream(response.body, controller.signal)
+    } else {
+      const json = (await response.json().catch(() => null)) as unknown
+      const errorMessage = (json as { error?: { message?: string } } | null)?.error?.message
+      if (typeof errorMessage === 'string' && errorMessage.trim()) throw new Error(errorMessage.trim().slice(0, 200))
+      content = extractCodexText(json)
+    }
+    if (!content.trim()) throw new Error('ChatGPT returned an empty answer. Pick another model and try again.')
+    return cleanModelText(content)
+  } catch (error) {
+    if (externalSignal?.aborted) throw cancelledError()
+    if (isAbort(error)) throw new Error('ChatGPT took too long to answer. Try again or use the built-in checks.')
     throw error
   } finally {
     clearTimeout(timeout)

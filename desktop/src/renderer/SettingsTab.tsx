@@ -44,6 +44,8 @@ export function SettingsTab({ state, notify, onState, onOpenTour }: Props) {
   const [updateState, setUpdateState] = useState<UpdateState | null>(null)
   const [updateBusy, setUpdateBusy] = useState(false)
   const settings = state.settings
+  const isMac = state.platform === 'darwin'
+  const isWin = state.platform === 'win32'
 
   useEffect(() => {
     let alive = true
@@ -80,7 +82,7 @@ export function SettingsTab({ state, notify, onState, onOpenTour }: Props) {
   async function applyShortcut(accelerator: string) {
     if (accelerator === settings.shortcut && state.shortcutRegistered) return
     const ok = await update({ shortcut: accelerator }, `Shortcut changed to ${formatAccelerator(accelerator)}.`)
-    if (!ok) setActionError(`Windows did not allow ${formatAccelerator(accelerator)}. Another app may already use it. Try a different shortcut.`)
+    if (!ok) setActionError(`Your system did not allow ${formatAccelerator(accelerator)}. Another app may already use it. Try a different shortcut.`)
     else setActionError('')
   }
 
@@ -105,7 +107,7 @@ export function SettingsTab({ state, notify, onState, onOpenTour }: Props) {
       if (event.altKey) mods.push('Alt')
       if (event.shiftKey) mods.push('Shift')
       if (!event.ctrlKey && !event.metaKey && !event.altKey) {
-        setRecordError('Hold Ctrl or Alt as well, for example Ctrl + Alt + K.')
+        setRecordError(isMac ? 'Hold Command or Option as well, for example Command + Option + K.' : 'Hold Ctrl or Alt as well, for example Ctrl + Alt + K.')
         return
       }
       const accelerator = [...mods, key].join('+')
@@ -227,8 +229,9 @@ export function SettingsTab({ state, notify, onState, onOpenTour }: Props) {
             ? { label: 'Check failed', cls: 'warn', dot: 'red' }
             : { label: 'Not checked', cls: '', dot: 'grey' }
   const updateProgress = updateState?.progress != null ? Math.round(updateState.progress * 100) : null
-
+  const canAutoInstall = isWin && updateState?.canInstall !== false
   const shownToken = tokenVisible ? state.extension.token : `${state.extension.token.slice(0, 6)}${'•'.repeat(22)}`
+  const liveOk = settings.liveCheckingEnabled && state.live.available
 
   return (
     <div className="stack">
@@ -240,12 +243,11 @@ export function SettingsTab({ state, notify, onState, onOpenTour }: Props) {
             </span>
             <div>
               <h3>Live checking</h3>
-              <p>Underlines and the corner badge follow the text box you type in. Everything runs on this PC.</p>
+              <p>Check the text box you type in, in any app. Everything runs on this PC.</p>
             </div>
           </div>
-          <span className={`pill ${settings.liveCheckingEnabled && state.live.available ? 'accent' : ''}`}>
-            <span className={`dot ${settings.liveCheckingEnabled && state.live.available ? 'pulse' : 'grey'}`} />
-            {settings.liveCheckingEnabled && state.live.available ? 'On' : 'Off'}
+          <span className={`pill ${liveOk ? 'accent' : ''}`}>
+            <span className={`dot ${liveOk ? 'pulse' : 'grey'}`} /> {liveOk ? 'On' : 'Off'}
           </span>
         </div>
 
@@ -263,7 +265,7 @@ export function SettingsTab({ state, notify, onState, onOpenTour }: Props) {
             onClick={() =>
               void update(
                 { liveCheckingEnabled: !settings.liveCheckingEnabled },
-                !settings.liveCheckingEnabled ? 'Live checking is on.' : 'Live checking is paused. Press the shortcut for selected text if you need it.',
+                !settings.liveCheckingEnabled ? 'Live checking is on.' : 'Live checking is paused.',
               )
             }
           />
@@ -271,14 +273,14 @@ export function SettingsTab({ state, notify, onState, onOpenTour }: Props) {
 
         <div className="setting-row">
           <div>
-            <strong>Show the floating badge</strong>
-            <p>The small circle in the bottom-right corner of the text box. It shows a spinner, the number of fixes, or a checkmark. Click it to open the full list.</p>
+            <strong>Floating badge</strong>
+            <p>The small circle in the corner of the text box. It shows fixes waiting, or a checkmark. Click it for the full list.</p>
           </div>
           <button
             type="button"
             role="switch"
             aria-checked={settings.showFloatingPill}
-            aria-label="Show the floating badge"
+            aria-label="Floating badge"
             className={`switch${settings.showFloatingPill ? ' on' : ''}`}
             onClick={() => void update({ showFloatingPill: !settings.showFloatingPill })}
           />
@@ -286,15 +288,16 @@ export function SettingsTab({ state, notify, onState, onOpenTour }: Props) {
 
         <div className="setting-row">
           <div>
-            <strong>Show underlines</strong>
-            <p>Colored underlines under spelling (red), grammar (amber), clarity (blue) and style (purple) issues. Hover one to see the fix card.</p>
+            <strong>Underlines</strong>
+            <p>{isMac ? 'Underlines are available on Windows. On macOS, use the badge and the fix list.' : 'Colored marks under spelling, grammar and clarity issues. Hover one to see the fix card.'}</p>
           </div>
           <button
             type="button"
             role="switch"
             aria-checked={settings.showInlineUnderlines}
-            aria-label="Show underlines"
+            aria-label="Underlines"
             className={`switch${settings.showInlineUnderlines ? ' on' : ''}`}
+            disabled={isMac}
             onClick={() => void update({ showInlineUnderlines: !settings.showInlineUnderlines })}
           />
         </div>
@@ -302,10 +305,7 @@ export function SettingsTab({ state, notify, onState, onOpenTour }: Props) {
         <div className="setting-row">
           <div>
             <strong>Paused apps</strong>
-            <p>
-              Pencraft stays quiet in these apps. Use the tray menu <em>Pause for {activeAppName || 'this app'}</em> while you are in
-              an app, or add a program name here.
-            </p>
+            <p>Pencraft stays quiet in these apps. Use the tray menu to pause the app in front of you.</p>
             {pausedApps.length > 0 && (
               <div className="chip-list">
                 {pausedApps.map((app) => (
@@ -335,25 +335,36 @@ export function SettingsTab({ state, notify, onState, onOpenTour }: Props) {
               </button>
             </div>
           </div>
-          {activeApp && !pausedApps.includes(activeApp.toLowerCase()) && (
+          {activeApp && isWin && !pausedApps.includes(activeApp.toLowerCase()) && (
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => addPaused(activeApp)}>
               <Monitor /> Pause for {activeAppName}
             </button>
           )}
         </div>
 
-        {!state.live.available && (
+        {isWin && !state.live.available && (
+          <div className="notice warn" style={{ marginTop: 10 }}>
+            <AlertTriangle aria-hidden />
+            <span>The live helper is starting. Pencraft restarts it on its own. If this stays, restart Pencraft.</span>
+          </div>
+        )}
+        {isMac && settings.liveCheckingEnabled && !state.live.available && (
           <div className="notice warn" style={{ marginTop: 10 }}>
             <AlertTriangle aria-hidden />
             <span>
-              The Windows live helper is not running on this system. Live checking needs the Windows app. The built-in checker still
-              works in the test box on Home.
+              Pencraft needs Accessibility access to read the text box you type in.{' '}
+              <button type="button" className="link-btn" onClick={() => void window.pencraft.openAccessibilitySettings()}>
+                Open Accessibility settings
+              </button>
             </span>
           </div>
         )}
-        <div className="test-meta" style={{ marginTop: 10 }}>
-          Typing updates appear after about a quarter of a second; longer AI suggestions wait until you pause for about a second.
-        </div>
+        {!isWin && !isMac && (
+          <div className="notice" style={{ marginTop: 10 }}>
+            <AlertTriangle aria-hidden />
+            <span>Live checking works on Windows and macOS. The test box on Home works here too.</span>
+          </div>
+        )}
       </section>
 
       <section className="card card-pad">
@@ -364,10 +375,12 @@ export function SettingsTab({ state, notify, onState, onOpenTour }: Props) {
             </span>
             <div>
               <h3>Personal dictionary</h3>
-              <p>Names, brands and jargon you use. These words are never marked as spelling mistakes.</p>
+              <p>Names and words Pencraft should never mark as mistakes.</p>
             </div>
           </div>
-          <span className="pill">{dictionary.length} word{dictionary.length === 1 ? '' : 's'}</span>
+          <span className="pill">
+            {dictionary.length} word{dictionary.length === 1 ? '' : 's'}
+          </span>
         </div>
         <div className="inline-form" style={{ marginTop: 0 }}>
           <input
@@ -398,7 +411,7 @@ export function SettingsTab({ state, notify, onState, onOpenTour }: Props) {
           </div>
         ) : (
           <div className="test-meta" style={{ marginTop: 10 }}>
-            No words yet. You can also add a word from any spelling card with “Add to dictionary”.
+            No words yet. You can also add a word from any spelling card.
           </div>
         )}
       </section>
@@ -411,265 +424,56 @@ export function SettingsTab({ state, notify, onState, onOpenTour }: Props) {
             </span>
             <div>
               <h3>Browser extension</h3>
-              <p>
-                Better underlines inside Gmail, Google Docs, Notion and web text boxes. It reuses this app’s local engine, so nothing
-                goes to the cloud. While the extension is connected, desktop underlines step aside for the browser.
-              </p>
+              <p>Better checking inside Gmail, Google Docs, Notion and web forms. It uses this app's local engine.</p>
             </div>
           </div>
           <span className={`pill ${state.extension.connected ? 'accent' : ''}`}>
-            <span className={`dot ${state.extension.connected ? 'green' : 'grey'}`} />
+            <span className={`dot ${state.extension.connected ? 'green' : 'grey'}`} />{' '}
             {state.extension.connected ? 'Connected' : state.extension.running ? 'Waiting' : 'Unavailable'}
           </span>
         </div>
 
-        <ol className="steps-list">
-          <li>
-            Keep Pencraft running. The local bridge listens only on this PC ({state.extension.running ? `port ${state.extension.port}` : 'not started yet'}).
-          </li>
-          <li>
-            Download the extension zip from the release page and unzip it, or open the bundled <code>extension</code> folder with
-            the button below. Then in Chrome or Edge open the extensions page, turn on Developer mode and choose Load unpacked.
-          </li>
-          <li>Open the extension popup and paste the token below. It stays on this PC.</li>
-          <li>Type in Gmail, Docs, Notion or any web text box. Underlines, the badge and one-click fixes appear there.</li>
-        </ol>
-
-        <div style={{ marginTop: 12 }}>
-          <div className="field">
-            <label htmlFor="extension-token">Local bridge token</label>
-            <div className="token-box">
-              <span id="extension-token" title="Per-install secret token" style={{ userSelect: tokenVisible ? 'text' : 'none' }}>
-                {shownToken}
-              </span>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setTokenVisible((value) => !value)}>
-                {tokenVisible ? 'Hide' : 'Show'}
-              </button>
-              <button type="button" className="btn btn-secondary btn-sm" onClick={() => void copyToken()}>
-                <Copy /> Copy
-              </button>
-            </div>
-          </div>
-          <div className="ai-actions" style={{ marginTop: 10 }}>
-            <button type="button" className="btn btn-secondary btn-sm" onClick={() => void regenerateToken()}>
-              <RefreshCw /> New token
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => void openExtensionFolder()}
-            >
-              <FolderOpen /> Open extension folder
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() =>
-                void window.pencraft.openExternal('https://github.com/vyva360-byte/pencraft/releases/latest/download/Pencraft-Extension.zip')
-              }
-            >
-              <Download /> Download extension (.zip)
-            </button>
-            <span className="test-meta">A new token disconnects the extension until you paste it again.</span>
-          </div>
-        </div>
-      </section>
-
-      <section className="card card-pad">
-        <div className="card-head">
-          <div className="card-head-title">
-            <span className="ic">
-              <Keyboard aria-hidden />
+        <div className="field">
+          <label htmlFor="extension-token">Local bridge token</label>
+          <div className="token-box">
+            <span id="extension-token" title="Per-install secret token" style={{ userSelect: tokenVisible ? 'text' : 'none' }}>
+              {shownToken}
             </span>
-            <div>
-              <h3>Shortcut for selected text</h3>
-              <p>
-                Optional fallback for apps where live checking is off or unsupported. Select text, then press this shortcut. Live
-                checking never uses it.
-              </p>
-            </div>
-          </div>
-          <span className={`pill ${state.shortcutRegistered ? 'accent' : 'warn'}`}>
-            <span className={`dot ${state.shortcutRegistered ? 'pulse' : 'red'}`} />
-            {state.shortcutRegistered ? 'Active' : 'Inactive'}
-          </span>
-        </div>
-
-        <div className="shortcut-current">
-          <Keys label={state.shortcutLabel} size="lg" />
-          <span className="faint" style={{ fontSize: 12 }}>
-            Current shortcut
-          </span>
-        </div>
-
-        <div className="shortcut-presets" aria-label="Shortcut suggestions">
-          {SHORTCUT_PRESETS.map((accelerator) => (
-            <button
-              key={accelerator}
-              type="button"
-              className={`shortcut-preset${settings.shortcut === accelerator ? ' on' : ''}`}
-              onClick={() => void applyShortcut(accelerator)}
-              disabled={recording}
-            >
-              {formatAccelerator(accelerator)}
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setTokenVisible((value) => !value)}>
+              {tokenVisible ? 'Hide' : 'Show'}
             </button>
-          ))}
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => void copyToken()}>
+              <Copy /> Copy
+            </button>
+          </div>
         </div>
-
-        {recording && (
-          <div className="recorder" role="status">
-            <span className="dot pulse" />
-            <span>Press the keys you want to use now. Esc cancels.</span>
-            <span style={{ marginLeft: 'auto' }}>
-              <button type="button" className="mini-link" onClick={() => setRecording(false)}>
-                Cancel
-              </button>
-            </span>
-          </div>
-        )}
-
-        {recordError && !recording && (
-          <div className="notice warn" style={{ marginBottom: 10 }}>
-            <AlertTriangle aria-hidden />
-            <span>{recordError}</span>
-          </div>
-        )}
-
-        <div className="ai-actions">
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={() => {
-              setRecordError('')
-              setRecording((value) => !value)
-            }}
-          >
-            <Keyboard />
-            {recording ? 'Cancel recording' : 'Record a shortcut'}
+        <div className="ai-actions" style={{ marginTop: 10 }}>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => void regenerateToken()}>
+            <RefreshCw /> New token
           </button>
-          <span className="test-meta">Use Ctrl or Alt plus a letter, number, Space, F-key or punctuation key.</span>
-        </div>
-
-        {shortcutError && (
-          <div className="notice warn" role="alert" style={{ marginTop: 12 }}>
-            <AlertTriangle aria-hidden />
-            <span>
-              <strong>Shortcut not changed.</strong> {shortcutError}
-            </span>
-          </div>
-        )}
-      </section>
-
-      <section className="card card-pad">
-        <div className="card-head">
-          <div className="card-head-title">
-            <span className="ic">
-              <Gauge aria-hidden />
-            </span>
-            <div>
-              <h3>Startup & AI behavior</h3>
-              <p>Small choices that make Pencraft fit how you work.</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="setting-row" style={{ paddingTop: 0 }}>
-          <div>
-            <strong>Start Pencraft when I sign in to Windows</strong>
-            <p>It starts hidden in the tray, ready to help. Closing the window keeps it running in the tray until you choose Quit.</p>
-          </div>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => void openExtensionFolder()}>
+            <FolderOpen /> Open folder
+          </button>
           <button
             type="button"
-            role="switch"
-            aria-checked={settings.launchAtLogin}
-            aria-label="Start Pencraft when I sign in to Windows"
-            className={`switch${settings.launchAtLogin ? ' on' : ''}`}
+            className="btn btn-secondary btn-sm"
             onClick={() =>
-              void update(
-                { launchAtLogin: !settings.launchAtLogin },
-                !settings.launchAtLogin ? 'Pencraft will start in the tray when you sign in.' : 'Pencraft will not start automatically.',
-              )
+              void window.pencraft.openExternal('https://github.com/vyva360-byte/pencraft/releases/latest/download/Pencraft-Extension.zip')
             }
-          />
+          >
+            <Download /> Download .zip
+          </button>
         </div>
 
-        <div className="setting-row">
-          <div>
-            <strong>Check selected text with AI right away</strong>
-            <p>Applies to the optional shortcut fallback. Built-in checks always run first and show instantly; AI follows when this is on.</p>
-          </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={settings.autoAiOnCapture}
-            aria-label="Check selected text with AI right away"
-            className={`switch${settings.autoAiOnCapture ? ' on' : ''}`}
-            onClick={() =>
-              void update(
-                { autoAiOnCapture: !settings.autoAiOnCapture },
-                !settings.autoAiOnCapture ? 'AI will check selected text right away.' : 'AI will only run when you ask for it.',
-              )
-            }
-          />
-        </div>
-      </section>
-
-      <section className="card card-pad">
-        <div className="card-head">
-          <div className="card-head-title">
-            <span className="ic">
-              <ShieldCheck aria-hidden />
-            </span>
-            <div>
-              <h3>Privacy & data</h3>
-              <p>Your writing stays yours. No account, no telemetry, no Pencraft servers.</p>
-            </div>
-          </div>
-        </div>
-
-        <ul className="privacy-list">
-          <li>
-            <CheckCircle2 aria-hidden />
-            <span>
-              <strong>Built-in checks run on this PC.</strong> Spelling, Harper grammar, language packs and spacing rules work with no
-              internet.
-            </span>
-          </li>
-          <li>
-            <CheckCircle2 aria-hidden />
-            <span>
-              <strong>Light AI is optional.</strong> If you download it, the model and runtime live in your Pencraft data folder and
-              use your CPU only.
-            </span>
-          </li>
-          <li>
-            <CheckCircle2 aria-hidden />
-            <span>
-              <strong>Your own AI works where you point it.</strong> Text goes only to the endpoint you choose, such as Ollama on
-              localhost or a provider you trust.
-            </span>
-          </li>
-          <li>
-            <CheckCircle2 aria-hidden />
-            <span>
-              <strong>The extension bridge is local.</strong> It listens only on 127.0.0.1 and needs your secret token. Saved API keys
-              are encrypted with Windows safe storage.
-            </span>
-          </li>
-        </ul>
-
-        <div className="stack-sm" style={{ marginTop: 14 }}>
-          <div className="data-path">
-            <FolderOpen aria-hidden style={{ width: 13, height: 13, flexShrink: 0, color: 'var(--faint)' }} />
-            <span>{state.userDataPath}</span>
-          </div>
-          <div className="ai-actions">
-            <button type="button" className="btn btn-secondary btn-sm" onClick={() => void window.pencraft.openDataFolder()}>
-              <FolderOpen /> Open data folder
-            </button>
-            <span className="test-meta">Settings, downloaded language packs and recent fix history live here.</span>
-          </div>
-        </div>
+        <details className="mini-details">
+          <summary>How to install the extension</summary>
+          <ol className="steps-list" style={{ marginTop: 10 }}>
+            <li>Unzip the downloaded file, or press Open folder above to find the bundled copy.</li>
+            <li>In Chrome or Edge, open the extensions page, turn on Developer mode and choose Load unpacked.</li>
+            <li>Pick the extension folder, then open the Pencraft toolbar button and paste the token above.</li>
+            <li>Type in Gmail, Google Docs, Notion or any web text box. The same underlines and fixes appear there.</li>
+          </ol>
+        </details>
       </section>
 
       <section className="card card-pad">
@@ -680,12 +484,11 @@ export function SettingsTab({ state, notify, onState, onOpenTour }: Props) {
             </span>
             <div>
               <h3>Software updates</h3>
-              <p>Built-in updater: checks GitHub Releases, downloads the official installer and verifies its SHA-256 before install.</p>
+              <p>Pencraft checks GitHub Releases, downloads the official build and verifies its SHA-256 before install.</p>
             </div>
           </div>
           <span className={`pill ${updatePill.cls}`}>
-            <span className={`dot ${updatePill.dot}`} />
-            {updatePill.label}
+            <span className={`dot ${updatePill.dot}`} /> {updatePill.label}
           </span>
         </div>
 
@@ -715,7 +518,7 @@ export function SettingsTab({ state, notify, onState, onOpenTour }: Props) {
             </div>
           ) : (
             <p className="test-meta" style={{ margin: 0 }}>
-              Check GitHub Releases for a newer version. Pencraft {state.version} is installed. Updates come only from github.com/vyva360-byte/pencraft and are checked against their published SHA-256.
+              Pencraft {state.version} is installed. Updates come only from github.com/vyva360-byte/pencraft and are checked against their published SHA-256.
             </p>
           )}
 
@@ -734,7 +537,7 @@ export function SettingsTab({ state, notify, onState, onOpenTour }: Props) {
                 <RefreshCw /> Install update
               </button>
             ) : null}
-            {updateStatus === 'available' ? (
+            {updateStatus === 'available' && updateState?.assetName ? (
               <button type="button" className="btn btn-primary btn-sm" disabled={updateBusy} onClick={() => void runUpdate('download')}>
                 <Download /> Download update
               </button>
@@ -763,50 +566,217 @@ export function SettingsTab({ state, notify, onState, onOpenTour }: Props) {
               </span>
             ) : null}
           </div>
+          {!canAutoInstall && updateStatus === 'available' ? (
+            <span className="test-meta">Automatic install works in the installed Windows app. On this system, download the build for your platform from the release page.</span>
+          ) : null}
         </div>
       </section>
 
-      <section className="card card-pad">
-        <div className="card-head" style={{ marginBottom: 8 }}>
-          <div className="card-head-title">
-            <span className="ic">
-              <Download aria-hidden />
-            </span>
-            <div>
-              <h3>About Pencraft</h3>
-              <p>Public source, free for non-commercial use. A commercial license is available for business use.</p>
+      <details className="card fold">
+        <summary>Shortcut, startup & tour</summary>
+        <div className="fold-body">
+          <div className="fold-section">
+            <div className="fold-head">
+              <div>
+                <h4>Shortcut for selected text</h4>
+                <p className="lead">Optional fallback. Select text in any app, then press this shortcut.</p>
+              </div>
+              <span className={`pill ${state.shortcutRegistered ? 'accent' : 'warn'}`}>
+                <span className={`dot ${state.shortcutRegistered ? 'pulse' : 'red'}`} /> {state.shortcutRegistered ? 'Active' : 'Inactive'}
+              </span>
+            </div>
+
+            <div className="shortcut-current">
+              <Keys label={state.shortcutLabel} size="lg" />
+              <span className="faint" style={{ fontSize: 12 }}>
+                Current shortcut
+              </span>
+            </div>
+
+            <div className="shortcut-presets" aria-label="Shortcut suggestions">
+              {SHORTCUT_PRESETS.map((accelerator) => (
+                <button
+                  key={accelerator}
+                  type="button"
+                  className={`shortcut-preset${settings.shortcut === accelerator ? ' on' : ''}`}
+                  onClick={() => void applyShortcut(accelerator)}
+                  disabled={recording}
+                >
+                  {formatAccelerator(accelerator)}
+                </button>
+              ))}
+            </div>
+
+            {recording && (
+              <div className="recorder" role="status">
+                <span className="dot pulse" />
+                <span>Press the keys you want to use now. Esc cancels.</span>
+                <span style={{ marginLeft: 'auto' }}>
+                  <button type="button" className="mini-link" onClick={() => setRecording(false)}>
+                    Cancel
+                  </button>
+                </span>
+              </div>
+            )}
+
+            {recordError && !recording && (
+              <div className="notice warn" style={{ marginBottom: 10 }}>
+                <AlertTriangle aria-hidden />
+                <span>{recordError}</span>
+              </div>
+            )}
+
+            <div className="ai-actions">
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => {
+                  setRecordError('')
+                  setRecording((value) => !value)
+                }}
+              >
+                <Keyboard />
+                {recording ? 'Cancel recording' : 'Record a shortcut'}
+              </button>
+            </div>
+
+            {shortcutError && (
+              <div className="notice warn" role="alert" style={{ marginTop: 12 }}>
+                <AlertTriangle aria-hidden />
+                <span>
+                  <strong>Shortcut not changed.</strong> {shortcutError}
+                </span>
+              </div>
+            )}
+          </div>
+
+          <div className="fold-section">
+            <div className="fold-head">
+              <div>
+                <h4>Startup & AI behavior</h4>
+                <p className="lead">Small choices that make Pencraft fit how you work.</p>
+              </div>
+            </div>
+            <div className="setting-row" style={{ paddingTop: 4 }}>
+              <div>
+                <strong>Start Pencraft when I sign in</strong>
+                <p>It starts hidden in the tray, ready to help.</p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={settings.launchAtLogin}
+                aria-label="Start Pencraft when I sign in"
+                className={`switch${settings.launchAtLogin ? ' on' : ''}`}
+                onClick={() =>
+                  void update(
+                    { launchAtLogin: !settings.launchAtLogin },
+                    !settings.launchAtLogin ? 'Pencraft will start in the tray when you sign in.' : 'Pencraft will not start automatically.',
+                  )
+                }
+              />
+            </div>
+            <div className="setting-row">
+              <div>
+                <strong>Check selected text with AI right away</strong>
+                <p>Applies to the shortcut fallback. Built-in checks always run first.</p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={settings.autoAiOnCapture}
+                aria-label="Check selected text with AI right away"
+                className={`switch${settings.autoAiOnCapture ? ' on' : ''}`}
+                onClick={() =>
+                  void update(
+                    { autoAiOnCapture: !settings.autoAiOnCapture },
+                    !settings.autoAiOnCapture ? 'AI will check selected text right away.' : 'AI will only run when you ask for it.',
+                  )
+                }
+              />
             </div>
           </div>
-          <span className="pill">Version {state.version}</span>
+
+          <div className="fold-section">
+            <div className="fold-head">
+              <div>
+                <h4>About Pencraft</h4>
+                <p className="lead">Public source, free for non-commercial use. A commercial license is available for business use.</p>
+              </div>
+              <span className="pill">Version {state.version}</span>
+            </div>
+            <div className="about-row">
+              <button type="button" className="btn btn-secondary btn-sm" onClick={onOpenTour}>
+                Take the tour
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => void window.pencraft.openExternal('https://github.com/vyva360-byte/pencraft')}
+              >
+                <ExternalLink /> GitHub repository
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => void window.pencraft.openExternal('https://github.com/vyva360-byte/pencraft/releases/latest')}
+              >
+                <Download /> Releases
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => void window.pencraft.openExternal('https://github.com/vyva360-byte/pencraft/blob/main/LICENSE')}
+              >
+                <BookOpen /> License
+              </button>
+            </div>
+          </div>
         </div>
-        <div className="about-row">
-          <button type="button" className="btn btn-secondary btn-sm" onClick={onOpenTour}>
-            Take the tour
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={() => void window.pencraft.openExternal('https://github.com/vyva360-byte/pencraft')}
-          >
-            <ExternalLink /> GitHub repository
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={() => void window.pencraft.openExternal('https://github.com/vyva360-byte/pencraft/releases/latest')}
-          >
-            <Download /> Releases
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={() => void window.pencraft.openExternal('https://github.com/vyva360-byte/pencraft/blob/main/LICENSE')}
-          >
-            <BookOpen /> License
-          </button>
-          <span className="test-meta">Custom LLM text, language packs and licenses are listed in the repository.</span>
+      </details>
+
+      <details className="card fold">
+        <summary>Privacy & data</summary>
+        <div className="fold-body">
+          <div className="fold-section">
+            <ul className="privacy-list">
+              <li>
+                <CheckCircle2 aria-hidden />
+                <span>
+                  <strong>Built-in checks run on this PC.</strong> Spelling, grammar, language packs and spacing rules work with no internet.
+                </span>
+              </li>
+              <li>
+                <CheckCircle2 aria-hidden />
+                <span>
+                  <strong>Light AI is optional.</strong> If you download it, the model lives in your Pencraft data folder and uses your CPU only.
+                </span>
+              </li>
+              <li>
+                <CheckCircle2 aria-hidden />
+                <span>
+                  <strong>AI works where you point it.</strong> Text goes only to the AI account or endpoint you choose, such as Ollama on localhost or a provider you trust.
+                </span>
+              </li>
+              <li>
+                <CheckCircle2 aria-hidden />
+                <span>
+                  <strong>The extension bridge is local.</strong> It listens only on 127.0.0.1 and needs your secret token. Tokens and keys are stored encrypted on this PC.
+                </span>
+              </li>
+            </ul>
+            <div className="data-path">
+              <FolderOpen aria-hidden style={{ width: 13, height: 13, flexShrink: 0, color: 'var(--faint)' }} />
+              <span>{state.userDataPath}</span>
+            </div>
+            <div className="ai-actions">
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => void window.pencraft.openDataFolder()}>
+                <FolderOpen /> Open data folder
+              </button>
+            </div>
+          </div>
         </div>
-      </section>
+      </details>
     </div>
   )
 }

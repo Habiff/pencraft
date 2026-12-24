@@ -77,7 +77,7 @@ export function Nav() {
             <div className="mt-3 flex items-center gap-2 border-t border-line px-1 pt-4">
               <Button href={site.downloadUrl} target="_blank" rel="noreferrer" size="md" className="flex-1">
                 <DownloadIcon />
-                Download for Windows
+                Download Pencraft
               </Button>
               <a
                 href={site.githubUrl}

@@ -4,6 +4,8 @@ import { randomBytes } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type {
+  AccountInfo,
+  AccountProvider,
   CustomConfigPublic,
   CustomConfigRequest,
   EngineMode,
@@ -25,9 +27,21 @@ interface StoredCustom {
   apiKeyEnc: string | null
 }
 
+interface StoredAccount {
+  provider: AccountProvider
+  account: string
+  model: string
+  models: string[]
+  accessTokenEnc: string | null
+  refreshTokenEnc: string | null
+  expiresAt: number
+  accountId: string
+}
+
 interface StoredData {
   settings: Settings
   custom: StoredCustom | null
+  account: StoredAccount | null
   history: HistoryItem[]
   extensionToken: string
 }
@@ -36,8 +50,28 @@ export interface CustomSecret extends CustomConfigPublic {
   apiKey: string
 }
 
+/** Decrypted account data. Stays inside the main process. */
+export interface AccountSecret extends AccountInfo {
+  accessToken: string
+  refreshToken: string
+  expiresAt: number
+  accountId: string
+}
+
+export interface AccountInput {
+  provider: AccountProvider
+  account: string
+  model: string
+  models: string[]
+  accessToken: string
+  refreshToken: string
+  expiresAt: number
+  accountId: string
+}
+
 const PRESETS: ModelPresetKey[] = ['ollama', 'lmstudio', 'llamacpp', 'api']
-const MODES: EngineMode[] = ['light', 'custom', 'offline']
+const MODES: EngineMode[] = ['light', 'custom', 'account', 'offline']
+const ACCOUNT_PROVIDERS: AccountProvider[] = ['copilot', 'anthropic', 'openai']
 
 export class Store {
   private readonly file: string
@@ -66,7 +100,7 @@ export class Store {
       showInlineUnderlines: true,
       tourCompleted: false,
     }
-    this.data = { settings: { ...this.defaults }, custom: null, history: [], extensionToken: this.newToken() }
+    this.data = { settings: { ...this.defaults }, custom: null, account: null, history: [], extensionToken: this.newToken() }
     this.load()
   }
 
@@ -128,12 +162,28 @@ export class Store {
               apiKeyEnc: typeof custom.apiKeyEnc === 'string' && custom.apiKeyEnc ? custom.apiKeyEnc : null,
             }
           : null
+      const rawAccount = raw.account && typeof raw.account === 'object' ? (raw.account as Partial<StoredAccount>) : null
+      const validAccount: StoredAccount | null =
+        rawAccount && ACCOUNT_PROVIDERS.includes(rawAccount.provider as AccountProvider) && typeof rawAccount.model === 'string'
+          ? {
+              provider: rawAccount.provider as AccountProvider,
+              account: typeof rawAccount.account === 'string' ? rawAccount.account : '',
+              model: rawAccount.model,
+              models: Array.isArray(rawAccount.models)
+                ? rawAccount.models.filter((item): item is string => typeof item === 'string').slice(0, 80)
+                : [],
+              accessTokenEnc: typeof rawAccount.accessTokenEnc === 'string' && rawAccount.accessTokenEnc ? rawAccount.accessTokenEnc : null,
+              refreshTokenEnc: typeof rawAccount.refreshTokenEnc === 'string' && rawAccount.refreshTokenEnc ? rawAccount.refreshTokenEnc : null,
+              expiresAt: typeof rawAccount.expiresAt === 'number' && Number.isFinite(rawAccount.expiresAt) ? rawAccount.expiresAt : 0,
+              accountId: typeof rawAccount.accountId === 'string' ? rawAccount.accountId : '',
+            }
+          : null
       const history = Array.isArray(raw.history)
         ? raw.history
             .filter((item): item is HistoryItem => Boolean(item && typeof item.id === 'string' && typeof item.at === 'number'))
             .slice(0, 12)
         : []
-      this.data = { settings, custom: validCustom, history, extensionToken }
+      this.data = { settings, custom: validCustom, account: validAccount, history, extensionToken }
     } catch {
       // Corrupt file: keep a backup and start fresh.
       try {
@@ -141,7 +191,7 @@ export class Store {
       } catch {
         // ignore
       }
-      this.data = { settings: { ...this.defaults }, custom: null, history: [], extensionToken: this.newToken() }
+      this.data = { settings: { ...this.defaults }, custom: null, account: null, history: [], extensionToken: this.newToken() }
       this.save()
     }
   }
@@ -273,6 +323,83 @@ export class Store {
       this.save()
     }
     return this.getCustomPublic()
+  }
+
+  /* ------------------------------ Signed-in AI account ------------------------------ */
+
+  getAccountPublic(): AccountInfo | null {
+    const account = this.data.account
+    if (!account) return null
+    return {
+      provider: account.provider,
+      account: account.account,
+      model: account.model,
+      models: [...account.models],
+    }
+  }
+
+  getAccountSecret(): AccountSecret | null {
+    const account = this.data.account
+    if (!account) return null
+    let accessToken = ''
+    let refreshToken = ''
+    try {
+      if (account.accessTokenEnc) accessToken = this.crypto.decrypt(account.accessTokenEnc)
+    } catch {
+      accessToken = ''
+    }
+    try {
+      if (account.refreshTokenEnc) refreshToken = this.crypto.decrypt(account.refreshTokenEnc)
+    } catch {
+      refreshToken = ''
+    }
+    return {
+      provider: account.provider,
+      account: account.account,
+      model: account.model,
+      models: [...account.models],
+      accessToken,
+      refreshToken,
+      expiresAt: account.expiresAt,
+      accountId: account.accountId,
+    }
+  }
+
+  /** Save a signed-in account and switch the AI engine to it. */
+  saveAccount(input: AccountInput): AccountInfo {
+    const models = [...new Set(input.models.filter((item) => typeof item === 'string' && item.trim().length > 0))].slice(0, 80)
+    this.data.account = {
+      provider: input.provider,
+      account: input.account,
+      model: input.model,
+      models,
+      accessTokenEnc: input.accessToken ? this.crypto.encrypt(input.accessToken) : null,
+      refreshTokenEnc: input.refreshToken ? this.crypto.encrypt(input.refreshToken) : null,
+      expiresAt: Number.isFinite(input.expiresAt) ? input.expiresAt : 0,
+      accountId: input.accountId,
+    }
+    this.data.settings.engineMode = 'account'
+    this.save()
+    return this.getAccountPublic() as AccountInfo
+  }
+
+  setAccountModel(model: string): AccountInfo | null {
+    const account = this.data.account
+    if (!account) return null
+    const next = model.trim()
+    if (!next || (account.models.length > 0 && !account.models.includes(next))) return this.getAccountPublic()
+    account.model = next
+    this.save()
+    return this.getAccountPublic()
+  }
+
+  clearAccount(): AccountInfo | null {
+    this.data.account = null
+    if (this.data.settings.engineMode === 'account') {
+      this.data.settings.engineMode = this.data.custom ? 'custom' : 'offline'
+    }
+    this.save()
+    return null
   }
 
   getHistory(): HistoryItem[] {

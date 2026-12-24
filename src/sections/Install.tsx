@@ -17,7 +17,7 @@ export function Install() {
                   Ready in <span className="serif-accent text-accent">a minute.</span>
                 </>
               }
-              lead="A small installer, a short first-run tour, and Pencraft is waiting in your system tray."
+              lead="A small download, a short first-run tour, and Pencraft waits in your tray or menu bar."
             />
 
             <div className="card mt-8 p-6 sm:p-7">
@@ -32,6 +32,19 @@ export function Install() {
                 <DownloadIcon />
                 Download for Windows
               </Button>
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                <Button href={site.macArmUrl} target="_blank" rel="noreferrer" variant="secondary" size="md">
+                  <DownloadIcon />
+                  macOS · Apple Silicon
+                </Button>
+                <Button href={site.macIntelUrl} target="_blank" rel="noreferrer" variant="secondary" size="md">
+                  <DownloadIcon />
+                  macOS · Intel
+                </Button>
+              </div>
+              <p className="mt-3 text-[12px] leading-relaxed text-faint">
+                macOS 13 or newer. Apple Silicon covers M1, M2, M3, M4 and newer chips. Both builds are unsigned for now: right-click the app and choose Open the first time, then allow Accessibility access for live checking.
+              </p>
               <a
                 href={`${site.githubUrl}/releases`}
                 target="_blank"
