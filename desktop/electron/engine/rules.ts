@@ -279,6 +279,9 @@ function thirdPersonSingular(verb: string): string {
 function agreementIssue(text: string, match: RegExpExecArray, subject: string, ws: string, verb: string, offsetInMatch: number): RawIssue | null {
   const words = subject.trim().split(/\s+/)
   const lowerWords = words.map((word) => word.toLowerCase())
+  // Never inflect a bare infinitive after a modal or infinitive marker.
+  if (lowerWords.some(word => /^(?:will|would|can|could|may|might|must|shall|should|to|do|does|did|cannot|won't|can't|don't|doesn't|didn't|shouldn't|wouldn't|couldn't)$/.test(word))) return null
+  if (lowerWords.includes('and') || /\band\s+$/i.test(text.slice(0, match.index))) return null
   // "I watched the fox jump over…": perception and causative verbs take a bare infinitive.
   if (lowerWords.some((word) => EN_PERCEPTION_VERBS.has(word) || word === 'i' || word === 'we' || word === 'they' || word === 'you')) return null
   const last = lowerWords[lowerWords.length - 1] ?? ''
@@ -303,6 +306,13 @@ function agreementIssue(text: string, match: RegExpExecArray, subject: string, w
 
 export function checkEnglishRules(text: string): RawIssue[] {
   const out: RawIssue[] = []
+  // Restrict this to clause boundaries so possessives such as "its going rate" survive.
+  for (const match of text.matchAll(/(?:^|[.!?]\s+|\b(?:and|but|because|that)\s+)(its)(?=\s+going\s+to\s+be\b)/gi)) {
+    const original = match[1]
+    const start = match.index! + match[0].length - original.length
+    out.push({ start, end: start + original.length, original, replacement: matchCase(original, "it's"),
+      category: 'Grammar', note: "Use “it’s” here to mean “it is”." })
+  }
   // 1. A clear singular subject phrase at the start of a sentence: "The fox jump over…"
   const subjectRe = new RegExp(
     `\\b([A-Z][\\p{L}'-]*(?:\\s+[a-z][\\p{L}'-]*){1,4}?)(\\s+)(${EN_AGREEMENT_VERBS})\\b`,
