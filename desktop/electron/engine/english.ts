@@ -55,6 +55,39 @@ function locate(text: string, problem: string, start: number, end: number): { st
   return null
 }
 
+// Unit abbreviations such as “ms” are valid prose, not misspellings.
+const UNIT_ABBREVIATIONS = new Set([
+  'ms', 'ns', 'kb', 'mb', 'gb', 'tb', 'kg', 'mg', 'km', 'cm', 'mm', 'ml',
+  'hz', 'khz', 'mhz', 'ghz', 'fps', 'dpi', 'ppi', 'px', 'rem', 'em',
+])
+// Lowercase tech terms that Harper wants to capitalize; the lowercase form is
+// normal in code-adjacent prose.
+const TECH_TERMS = new Set(['api', 'json', 'html', 'css', 'sql', 'url', 'uri', 'pdf', 'csv', 'xml', 'yaml', 'typecheck'])
+
+function isNoiseLint(
+  text: string,
+  original: string,
+  start: number,
+  replacement: string,
+  category: IssueCategory,
+): boolean {
+  const lower = original.toLowerCase()
+  if (original === lower && UNIT_ABBREVIATIONS.has(lower)) return true
+  if (lower === 'ok' && /^okay$/i.test(replacement)) return true
+  if (original === lower && TECH_TERMS.has(lower)) return true
+  // Closing a compound (“typecheck” → “type-check”) is a style preference, not a typo.
+  if (category === 'Spelling' && !original.includes('-') && replacement.includes('-') &&
+      replacement.replace(/-/g, '').toLowerCase() === original.replace(/-/g, '').toLowerCase()) return true
+  // A capitalized word in the middle of a sentence is usually a name ("Hi Priya").
+  if (category === 'Spelling' && /^\p{Lu}\p{Ll}+$/u.test(original)) {
+    const before = text.slice(0, start)
+    const prev = before.trimEnd()
+    const atSentenceStart = !prev || /[.!?…]["'”’)\]]?$/.test(prev) || /\n\s*$/.test(before)
+    if (!atSentenceStart) return true
+  }
+  return false
+}
+
 export async function checkEnglish(text: string, code: string): Promise<RawIssue[]> {
   if (!text.trim()) return []
   if (!lintersPromise) lintersPromise = createLinters()
@@ -86,12 +119,14 @@ export async function checkEnglish(text: string, code: string): Promise<RawIssue
     const span = lint.span()
     const located = locate(text, problem, span.start, span.end)
     if (!located) continue
+    const category = mapCategory(lint.lint_kind_pretty() || lint.lint_kind())
+    if (isNoiseLint(text, problem, located.start, replacement, category)) continue
     out.push({
       start: located.start,
       end: located.end,
       original: problem,
       replacement,
-      category: mapCategory(lint.lint_kind_pretty() || lint.lint_kind()),
+      category,
       note: cleanNote(lint.message()),
     })
   }

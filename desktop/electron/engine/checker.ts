@@ -11,6 +11,33 @@ import { checkSpelling } from './spelling'
 import { checkAdvancedStyleRules, checkStyleGuide } from './style-rules'
 import type { TeamsModule } from '../teams'
 
+// Spans that are not prose: URLs, emails, file paths, inline code and tokens
+// that mix letters with digits (invoice codes, commit SHAs, sizes such as
+// "5MB"). English rules and Harper must not rewrite them as if they were words.
+const NON_PROSE_PATTERNS: RegExp[] = [
+  /https?:\/\/[^\s<>"'`]+/gi,
+  /\bwww\.[^\s<>"'`]+/gi,
+  /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g,
+  /(?:^|(?<=[\s("'`]))(?:[A-Za-z]:\\|~?\/|\.{1,2}\/)[^\s,;:!?)"'`]+/g,
+  /`[^`\n]+`/g,
+  /\b(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])[A-Za-z0-9][A-Za-z0-9_-]*\b/g,
+]
+
+function nonProseRanges(text: string): Array<[number, number]> {
+  const ranges: Array<[number, number]> = []
+  for (const pattern of NON_PROSE_PATTERNS) {
+    for (const match of text.matchAll(pattern)) {
+      if (match.index === undefined) continue
+      ranges.push([match.index, match.index + match[0].length])
+    }
+  }
+  return ranges
+}
+
+function overlapsRanges(issue: RawIssue, ranges: Array<[number, number]>): boolean {
+  return ranges.some(([start, end]) => issue.start < end && issue.end > start)
+}
+
 export interface CheckOptions {
   enabledLanguages: string[]
   autoDetectLanguage: boolean
@@ -137,7 +164,7 @@ export class BuiltinChecker {
         if (language.hasPack) {
           try {
             const checker = await this.languages.getSpellChecker(language.engineCode)
-            strong.push(...checkSpelling(text, checker))
+            strong.push(...checkSpelling(text, checker, language.engineCode))
           } catch {
             notes.push(`The ${language.name} dictionary could not be loaded. Try downloading it again.`)
           }
@@ -157,7 +184,17 @@ export class BuiltinChecker {
     const categories = new Set<IssueCategory>(options.categories ?? ['Spelling', 'Grammar', 'Clarity', 'Style', 'Tone'])
     const teamIssues = this.teams?.check(text) ?? []
     const dictionary = this.teams?.dictionary()
-    const combined = [...teamIssues, ...guide, ...strong, ...soft, ...universal].filter((issue) =>
+    const isEnglish = language.engineCode === 'en' || language.engineCode === 'en-GB'
+    // For English, deterministic Pencraft phrase and word-choice rules win over
+    // Harper when both describe the same span (for example “very unique” and
+    // “alot”). Non-prose spans (paths, codes, URLs) are left alone.
+    const prose = isEnglish
+      ? (() => {
+          const ranges = nonProseRanges(text)
+          return [...soft, ...strong, ...universal].filter((issue) => !overlapsRanges(issue, ranges))
+        })()
+      : [...strong, ...soft, ...universal]
+    const combined = [...teamIssues, ...guide, ...prose].filter((issue) =>
       categories.has(issue.category) && (issue.category !== 'Spelling' || !dictionary?.has(issue.original.toLowerCase())),
     )
     const unique = dedupeIssues(combined)

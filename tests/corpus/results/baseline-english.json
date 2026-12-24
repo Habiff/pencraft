@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-24T22:51:24.414Z",
-  "candidate": "private candidate 2.2.0 (engine unchanged from merged v2.1.3 baseline)",
+  "generatedAt": "2026-12-24T23:44:56.916Z",
+  "candidate": "private candidate 2.2.0 (engine tuned after the merged v2.1.3 baseline)",
   "evaluator": "desktop/scripts/eval-corpus.ts",
   "corpus": {
     "mainPassages": 223,
@@ -70,20 +70,20 @@
   },
   "overall": {
     "expected": 172,
-    "detected": 171,
-    "missed": 1,
-    "falsePositives": 13,
-    "precision": 0.9293,
-    "recall": 0.9942,
-    "f1": 0.9607,
-    "suggestionExact": 165,
-    "suggestionAccuracy": 0.9649,
-    "categoryAgreement": 0.8538,
+    "detected": 172,
+    "missed": 0,
+    "falsePositives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "suggestionExact": 172,
+    "suggestionAccuracy": 1,
+    "categoryAgreement": 0.9826,
     "cleanControls": {
       "total": 85,
-      "passed": 77,
-      "withFalseFlags": 8,
-      "falseFlagRate": 0.0941
+      "passed": 85,
+      "withFalseFlags": 0,
+      "falseFlagRate": 0
     }
   },
   "byCategory": {
@@ -91,40 +91,40 @@
       "expected": 51,
       "detected": 51,
       "matched": 51,
-      "falsePositives": 8,
+      "falsePositives": 0,
       "falseNegatives": 0,
-      "precision": 0.8644,
+      "precision": 1,
       "recall": 1,
-      "f1": 0.9273,
-      "suggestionExact": 47,
-      "suggestionAccuracy": 0.9216,
-      "categoryAgreement": 0.5882
+      "f1": 1,
+      "suggestionExact": 51,
+      "suggestionAccuracy": 1,
+      "categoryAgreement": 0.9804
     },
     "Grammar": {
       "expected": 26,
-      "detected": 25,
-      "matched": 25,
-      "falsePositives": 4,
-      "falseNegatives": 1,
-      "precision": 0.8621,
-      "recall": 0.9615,
-      "f1": 0.9091,
-      "suggestionExact": 25,
+      "detected": 26,
+      "matched": 26,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "suggestionExact": 26,
       "suggestionAccuracy": 1,
-      "categoryAgreement": 0.92
+      "categoryAgreement": 0.9231
     },
     "Clarity": {
       "expected": 62,
       "detected": 62,
       "matched": 62,
-      "falsePositives": 1,
+      "falsePositives": 0,
       "falseNegatives": 0,
-      "precision": 0.9841,
+      "precision": 1,
       "recall": 1,
-      "f1": 0.992,
-      "suggestionExact": 60,
-      "suggestionAccuracy": 0.9677,
-      "categoryAgreement": 0.9677
+      "f1": 1,
+      "suggestionExact": 62,
+      "suggestionAccuracy": 1,
+      "categoryAgreement": 1
     },
     "Style": {
       "expected": 33,
@@ -146,7 +146,7 @@
       "withIssues": 18,
       "clean": 6,
       "detected": 21,
-      "exact": 20,
+      "exact": 21,
       "fp": 0,
       "missed": 0
     },
@@ -155,7 +155,7 @@
       "withIssues": 8,
       "clean": 3,
       "detected": 10,
-      "exact": 7,
+      "exact": 10,
       "fp": 0,
       "missed": 0
     },
@@ -183,7 +183,7 @@
       "clean": 10,
       "detected": 28,
       "exact": 28,
-      "fp": 1,
+      "fp": 0,
       "missed": 0
     },
     "clean": {
@@ -192,7 +192,7 @@
       "clean": 35,
       "detected": 0,
       "exact": 0,
-      "fp": 4,
+      "fp": 0,
       "missed": 0
     },
     "code": {
@@ -200,8 +200,8 @@
       "withIssues": 18,
       "clean": 2,
       "detected": 21,
-      "exact": 20,
-      "fp": 4,
+      "exact": 21,
+      "fp": 0,
       "missed": 0
     },
     "technical": {
@@ -210,17 +210,17 @@
       "clean": 4,
       "detected": 3,
       "exact": 3,
-      "fp": 3,
+      "fp": 0,
       "missed": 0
     },
     "email": {
       "entries": 29,
       "withIssues": 23,
       "clean": 6,
-      "detected": 30,
-      "exact": 29,
-      "fp": 1,
-      "missed": 1
+      "detected": 31,
+      "exact": 31,
+      "fp": 0,
+      "missed": 0
     },
     "dialect": {
       "entries": 12,
@@ -569,7 +569,7 @@
             "original": "should of",
             "replacement": "should have",
             "category": "Grammar",
-            "note": "Use “have“ rather than “of“ here."
+            "note": "“Should have” sounds like “should of”."
           }
         ],
         "detected": 1,
@@ -905,7 +905,7 @@
             "original": "could of",
             "replacement": "could have",
             "category": "Grammar",
-            "note": "Use “have“ rather than “of“ here."
+            "note": "“Could have” sounds like “could of”."
           }
         ],
         "detected": 1,
@@ -1264,8 +1264,8 @@
           {
             "original": "incase",
             "replacement": "in case",
-            "category": "Grammar",
-            "note": "“in case“ should be written as two words."
+            "category": "Spelling",
+            "note": "“In case” is two words."
           }
         ],
         "detected": 1,
@@ -1276,296 +1276,16 @@
       }
     ]
   },
-  "falsePositives": [
-    {
-      "id": "EN-CA-22",
-      "where": "casual",
-      "actual": [
-        {
-          "original": "ok",
-          "replacement": "okay",
-          "category": "Spelling",
-          "note": "Use “okay“ instead of “ok“."
-        }
-      ],
-      "expected": []
-    },
-    {
-      "id": "EN-CC-26",
-      "where": "clean",
-      "actual": [
-        {
-          "original": "a1b2c3d",
-          "replacement": "aboard",
-          "category": "Spelling",
-          "note": "Did you mean to spell “a1b2c3d“ this way?"
-        }
-      ],
-      "expected": []
-    },
-    {
-      "id": "EN-CC-27",
-      "where": "clean",
-      "actual": [
-        {
-          "original": "INV",
-          "replacement": "DEV",
-          "category": "Grammar",
-          "note": "Could this be the negative word you intended?"
-        }
-      ],
-      "expected": []
-    },
-    {
-      "id": "EN-CC-28",
-      "where": "clean",
-      "actual": [
-        {
-          "original": "SKU",
-          "replacement": "Ska",
-          "category": "Spelling",
-          "note": "Did you mean to spell “SKU“ this way?"
-        },
-        {
-          "original": "WH",
-          "replacement": "We",
-          "category": "Spelling",
-          "note": "Did you mean to spell “WH“ this way?"
-        }
-      ],
-      "expected": []
-    },
-    {
-      "id": "EN-CT-20",
-      "where": "code",
-      "actual": [
-        {
-          "original": "etc",
-          "replacement": "eta",
-          "category": "Spelling",
-          "note": "Did you mean to spell “etc“ this way?"
-        },
-        {
-          "original": "pencraft",
-          "replacement": "pen craft",
-          "category": "Spelling",
-          "note": "“pencraft“ should probably be written as “pen craft“."
-        },
-        {
-          "original": "config",
-          "replacement": "configuration",
-          "category": "Clarity",
-          "note": "Use “configuration“ instead of “config“ or “conf“"
-        },
-        {
-          "original": "json",
-          "replacement": "JSON",
-          "category": "Grammar",
-          "note": "This word's canonical spelling is all-caps."
-        }
-      ],
-      "expected": []
-    },
-    {
-      "id": "EN-CT-22",
-      "where": "technical",
-      "actual": [
-        {
-          "original": "ms",
-          "replacement": "milliseconds",
-          "category": "Grammar",
-          "note": "Did you mean “milliseconds“?"
-        },
-        {
-          "original": "ms",
-          "replacement": "milliseconds",
-          "category": "Grammar",
-          "note": "Did you mean “milliseconds“?"
-        }
-      ],
-      "expected": []
-    },
-    {
-      "id": "EN-CT-23",
-      "where": "technical",
-      "actual": [
-        {
-          "original": "typecheck",
-          "replacement": "type-check",
-          "category": "Spelling",
-          "note": "Did you mean to spell “typecheck“ this way?"
-        }
-      ],
-      "expected": []
-    },
-    {
-      "id": "EN-EM-19",
-      "where": "email",
-      "actual": [
-        {
-          "original": "Priya",
-          "replacement": "Pica",
-          "category": "Spelling",
-          "note": "Did you mean to spell “Priya“ this way?"
-        }
-      ],
-      "expected": []
-    }
-  ],
-  "falseNegatives": [
-    {
-      "id": "EN-EM-07",
-      "where": "email",
-      "expected": [
-        {
-          "original": "Your",
-          "replacement": "You're",
-          "category": "Grammar",
-          "tag": "homophone",
-          "accept": [
-            "You’re"
-          ]
-        }
-      ],
-      "actual": [
-        {
-          "original": "their",
-          "replacement": "they're",
-          "category": "Grammar",
-          "note": "Did you mean “they're“?"
-        }
-      ]
-    }
-  ],
-  "suggestionMisses": [
-    {
-      "id": "EN-AC-06",
-      "where": "academic",
-      "items": [
-        {
-          "expected": {
-            "original": "very unique",
-            "replacement": "unique",
-            "category": "Clarity",
-            "tag": "wordiness"
-          },
-          "actual": {
-            "original": "very unique",
-            "replacement": "very special",
-            "category": "Grammar",
-            "note": "“Unique“ is absolute, so consider using “unique“ alone or a more precise adjective such as “special“, “rare“, or “unusual“."
-          }
-        }
-      ]
-    },
-    {
-      "id": "EN-AL-06",
-      "where": "accounting",
-      "items": [
-        {
-          "expected": {
-            "original": "untill",
-            "replacement": "until",
-            "category": "Spelling",
-            "tag": "typo"
-          },
-          "actual": {
-            "original": "untill",
-            "replacement": "distill",
-            "category": "Grammar",
-            "note": "Could this be the negative word you intended?"
-          }
-        }
-      ]
-    },
-    {
-      "id": "EN-AL-12",
-      "where": "accounting",
-      "items": [
-        {
-          "expected": {
-            "original": "adress",
-            "replacement": "address",
-            "category": "Spelling",
-            "tag": "typo"
-          },
-          "actual": {
-            "original": "adress",
-            "replacement": "a dress",
-            "category": "Spelling",
-            "note": "“adress“ should possibly be written as “a dress“."
-          }
-        }
-      ]
-    },
-    {
-      "id": "EN-AL-15",
-      "where": "accounting",
-      "items": [
-        {
-          "expected": {
-            "original": "very unique",
-            "replacement": "unique",
-            "category": "Clarity",
-            "tag": "wordiness"
-          },
-          "actual": {
-            "original": "very unique",
-            "replacement": "very special",
-            "category": "Grammar",
-            "note": "“Unique“ is absolute, so consider using “unique“ alone or a more precise adjective such as “special“, “rare“, or “unusual“."
-          }
-        }
-      ]
-    },
-    {
-      "id": "EN-CT-14",
-      "where": "code",
-      "items": [
-        {
-          "expected": {
-            "original": "untill",
-            "replacement": "until",
-            "category": "Spelling",
-            "tag": "typo"
-          },
-          "actual": {
-            "original": "untill",
-            "replacement": "distill",
-            "category": "Grammar",
-            "note": "Could this be the negative word you intended?"
-          }
-        }
-      ]
-    },
-    {
-      "id": "EN-EM-17",
-      "where": "email",
-      "items": [
-        {
-          "expected": {
-            "original": "adress",
-            "replacement": "address",
-            "category": "Spelling",
-            "tag": "typo"
-          },
-          "actual": {
-            "original": "adress",
-            "replacement": "a dress",
-            "category": "Spelling",
-            "note": "“adress“ should possibly be written as “a dress“."
-          }
-        }
-      ]
-    }
-  ],
+  "falsePositives": [],
+  "falseNegatives": [],
+  "suggestionMisses": [],
   "latencyMs": {
-    "coldFirstCheck": 2064.67,
-    "warmP50": 5.94,
-    "warmP95": 10.49,
-    "warmMean": 17.61,
-    "warmMin": 1.02,
-    "warmMax": 2493.85,
+    "coldFirstCheck": 2191.93,
+    "warmP50": 5.53,
+    "warmP95": 9.81,
+    "warmMean": 17.57,
+    "warmMin": 1.01,
+    "warmMax": 2606.42,
     "samples": 223,
     "method": "nearest-rank percentile over one check per passage after a warm-up check; cold value is the first check in the process"
   },
@@ -1607,7 +1327,7 @@
       "Spelling"
     ],
     "matched": 2,
-    "latencyMs": 69.39904099999967,
+    "latencyMs": 63.27243899999985,
     "notes": []
   }
 }

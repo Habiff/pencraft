@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-24T22:51:33.905Z",
-  "candidate": "private candidate 2.2.0 (engine unchanged from merged v2.1.3 baseline)",
+  "generatedAt": "2026-12-24T23:45:06.515Z",
+  "candidate": "private candidate 2.2.0 (engine tuned after the merged v2.1.3 baseline)",
   "evaluator": "desktop/scripts/eval-corpus.ts",
   "languages": {
     "es": {
@@ -42,9 +42,9 @@
         }
       },
       "latencyMs": {
-        "p50": 0.19,
-        "p95": 30.98,
-        "mean": 9.75,
+        "p50": 0.14,
+        "p95": 41.01,
+        "mean": 9.83,
         "samples": 52
       },
       "failures": [
@@ -230,9 +230,9 @@
         }
       },
       "latencyMs": {
-        "p50": 0.32,
-        "p95": 313.4,
-        "mean": 67.71,
+        "p50": 0.24,
+        "p95": 309.15,
+        "mean": 65.83,
         "samples": 52
       },
       "failures": [
@@ -463,24 +463,24 @@
       "cleanControls": 26,
       "cleanPassed": 26,
       "cleanWithFlags": 0,
-      "detected": 9,
-      "exact": 8,
+      "detected": 26,
+      "exact": 23,
       "fp": 0,
-      "missed": 17,
+      "missed": 0,
       "precision": 1,
-      "recall": 0.3462,
-      "f1": 0.5143,
-      "suggestionAccuracy": 0.8889,
+      "recall": 1,
+      "f1": 1,
+      "suggestionAccuracy": 0.8846,
       "byCategory": {
         "Spelling": {
           "expected": 26,
-          "detected": 9,
-          "missed": 17,
-          "suggestionExact": 8,
+          "detected": 26,
+          "missed": 0,
+          "suggestionExact": 23,
           "falsePositives": 0,
-          "recall": 0.3462,
+          "recall": 1,
           "precision": 1,
-          "suggestionAccuracy": 0.8889
+          "suggestionAccuracy": 0.8846
         },
         "Grammar": {
           "expected": 0,
@@ -494,35 +494,12 @@
         }
       },
       "latencyMs": {
-        "p50": 0.13,
-        "p95": 34.51,
-        "mean": 5.02,
+        "p50": 0.36,
+        "p95": 41.97,
+        "mean": 13.66,
         "samples": 52
       },
       "failures": [
-        {
-          "id": "DE-02",
-          "text": "Wir treffen uns morgen um zehn Urh im Büro.",
-          "expected": [
-            {
-              "original": "Urh",
-              "replacement": "Uhr",
-              "category": "Spelling",
-              "tag": "typo"
-            }
-          ],
-          "actual": [],
-          "missed": [
-            {
-              "original": "Urh",
-              "replacement": "Uhr",
-              "category": "Spelling",
-              "tag": "typo"
-            }
-          ],
-          "suggestionMisses": [],
-          "falsePositives": []
-        },
         {
           "id": "DE-03",
           "text": "Die Kinder spielen im Gartn hinter dem Haus.",
@@ -534,131 +511,31 @@
               "tag": "typo"
             }
           ],
-          "actual": [],
-          "missed": [
+          "actual": [
             {
               "original": "Gartn",
-              "replacement": "Garten",
+              "replacement": "Garn",
               "category": "Spelling",
-              "tag": "typo"
+              "note": "Spelling suggestion from the installed dictionary."
             }
           ],
-          "suggestionMisses": [],
-          "falsePositives": []
-        },
-        {
-          "id": "DE-05",
-          "text": "Meine Schwester arbeitet in einem kleinen Resturant.",
-          "expected": [
+          "missed": [],
+          "suggestionMisses": [
             {
-              "original": "Resturant",
-              "replacement": "Restaurant",
-              "category": "Spelling",
-              "tag": "typo"
+              "expected": {
+                "original": "Gartn",
+                "replacement": "Garten",
+                "category": "Spelling",
+                "tag": "typo"
+              },
+              "actual": {
+                "original": "Gartn",
+                "replacement": "Garn",
+                "category": "Spelling",
+                "note": "Spelling suggestion from the installed dictionary."
+              }
             }
           ],
-          "actual": [],
-          "missed": [
-            {
-              "original": "Resturant",
-              "replacement": "Restaurant",
-              "category": "Spelling",
-              "tag": "typo"
-            }
-          ],
-          "suggestionMisses": [],
-          "falsePositives": []
-        },
-        {
-          "id": "DE-06",
-          "text": "Wir müssen die Aufgabe bis Freiatg erledigen.",
-          "expected": [
-            {
-              "original": "Freiatg",
-              "replacement": "Freitag",
-              "category": "Spelling",
-              "tag": "typo"
-            }
-          ],
-          "actual": [],
-          "missed": [
-            {
-              "original": "Freiatg",
-              "replacement": "Freitag",
-              "category": "Spelling",
-              "tag": "typo"
-            }
-          ],
-          "suggestionMisses": [],
-          "falsePositives": []
-        },
-        {
-          "id": "DE-07",
-          "text": "Das Früstück ist fertig und der Kaffee ist heiß.",
-          "expected": [
-            {
-              "original": "Früstück",
-              "replacement": "Frühstück",
-              "category": "Spelling",
-              "tag": "typo"
-            }
-          ],
-          "actual": [],
-          "missed": [
-            {
-              "original": "Früstück",
-              "replacement": "Frühstück",
-              "category": "Spelling",
-              "tag": "typo"
-            }
-          ],
-          "suggestionMisses": [],
-          "falsePositives": []
-        },
-        {
-          "id": "DE-08",
-          "text": "Mein Bruder kauft ein neues Fharrad.",
-          "expected": [
-            {
-              "original": "Fharrad",
-              "replacement": "Fahrrad",
-              "category": "Spelling",
-              "tag": "typo"
-            }
-          ],
-          "actual": [],
-          "missed": [
-            {
-              "original": "Fharrad",
-              "replacement": "Fahrrad",
-              "category": "Spelling",
-              "tag": "typo"
-            }
-          ],
-          "suggestionMisses": [],
-          "falsePositives": []
-        },
-        {
-          "id": "DE-11",
-          "text": "Ich habe meinen Schlüsel im Büro vergessen.",
-          "expected": [
-            {
-              "original": "Schlüsel",
-              "replacement": "Schlüssel",
-              "category": "Spelling",
-              "tag": "typo"
-            }
-          ],
-          "actual": [],
-          "missed": [
-            {
-              "original": "Schlüsel",
-              "replacement": "Schlüssel",
-              "category": "Spelling",
-              "tag": "typo"
-            }
-          ],
-          "suggestionMisses": [],
           "falsePositives": []
         },
         {
@@ -700,213 +577,6 @@
           "falsePositives": []
         },
         {
-          "id": "DE-13",
-          "text": "Wir wohnen in einer kleinen Wonung im Zentrum.",
-          "expected": [
-            {
-              "original": "Wonung",
-              "replacement": "Wohnung",
-              "category": "Spelling",
-              "tag": "typo"
-            }
-          ],
-          "actual": [],
-          "missed": [
-            {
-              "original": "Wonung",
-              "replacement": "Wohnung",
-              "category": "Spelling",
-              "tag": "typo"
-            }
-          ],
-          "suggestionMisses": [],
-          "falsePositives": []
-        },
-        {
-          "id": "DE-15",
-          "text": "Die Straßenbahn fährt alle zehn Minunten.",
-          "expected": [
-            {
-              "original": "Minunten",
-              "replacement": "Minuten",
-              "category": "Spelling",
-              "tag": "typo"
-            }
-          ],
-          "actual": [],
-          "missed": [
-            {
-              "original": "Minunten",
-              "replacement": "Minuten",
-              "category": "Spelling",
-              "tag": "typo"
-            }
-          ],
-          "suggestionMisses": [],
-          "falsePositives": []
-        },
-        {
-          "id": "DE-16",
-          "text": "Ich suche meinen Kalendar für das nächste Jahr.",
-          "expected": [
-            {
-              "original": "Kalendar",
-              "replacement": "Kalender",
-              "category": "Spelling",
-              "tag": "typo"
-            }
-          ],
-          "actual": [],
-          "missed": [
-            {
-              "original": "Kalendar",
-              "replacement": "Kalender",
-              "category": "Spelling",
-              "tag": "typo"
-            }
-          ],
-          "suggestionMisses": [],
-          "falsePositives": []
-        },
-        {
-          "id": "DE-18",
-          "text": "Das Weter wird morgen besser und sonniger.",
-          "expected": [
-            {
-              "original": "Weter",
-              "replacement": "Wetter",
-              "category": "Spelling",
-              "tag": "typo"
-            }
-          ],
-          "actual": [],
-          "missed": [
-            {
-              "original": "Weter",
-              "replacement": "Wetter",
-              "category": "Spelling",
-              "tag": "typo"
-            }
-          ],
-          "suggestionMisses": [],
-          "falsePositives": []
-        },
-        {
-          "id": "DE-19",
-          "text": "Er hat die Prüfung mit gutem Erfog bestanden.",
-          "expected": [
-            {
-              "original": "Erfog",
-              "replacement": "Erfolg",
-              "category": "Spelling",
-              "tag": "typo"
-            }
-          ],
-          "actual": [],
-          "missed": [
-            {
-              "original": "Erfog",
-              "replacement": "Erfolg",
-              "category": "Spelling",
-              "tag": "typo"
-            }
-          ],
-          "suggestionMisses": [],
-          "falsePositives": []
-        },
-        {
-          "id": "DE-20",
-          "text": "Die Kinder freuen sich auf die Sommerferian.",
-          "expected": [
-            {
-              "original": "Sommerferian",
-              "replacement": "Sommerferien",
-              "category": "Spelling",
-              "tag": "typo"
-            }
-          ],
-          "actual": [],
-          "missed": [
-            {
-              "original": "Sommerferian",
-              "replacement": "Sommerferien",
-              "category": "Spelling",
-              "tag": "typo"
-            }
-          ],
-          "suggestionMisses": [],
-          "falsePositives": []
-        },
-        {
-          "id": "DE-21",
-          "text": "Der Kafee schmeckt am Morgen am besten.",
-          "expected": [
-            {
-              "original": "Kafee",
-              "replacement": "Kaffee",
-              "category": "Spelling",
-              "tag": "typo"
-            }
-          ],
-          "actual": [],
-          "missed": [
-            {
-              "original": "Kafee",
-              "replacement": "Kaffee",
-              "category": "Spelling",
-              "tag": "typo"
-            }
-          ],
-          "suggestionMisses": [],
-          "falsePositives": []
-        },
-        {
-          "id": "DE-23",
-          "text": "Die Stadt hat viele alte Kirchen und Museeen.",
-          "expected": [
-            {
-              "original": "Museeen",
-              "replacement": "Museen",
-              "category": "Spelling",
-              "tag": "typo"
-            }
-          ],
-          "actual": [],
-          "missed": [
-            {
-              "original": "Museeen",
-              "replacement": "Museen",
-              "category": "Spelling",
-              "tag": "typo"
-            }
-          ],
-          "suggestionMisses": [],
-          "falsePositives": []
-        },
-        {
-          "id": "DE-24",
-          "text": "Meine Mutter kocht heute Abend eine leckere Supppe.",
-          "expected": [
-            {
-              "original": "Supppe",
-              "replacement": "Suppe",
-              "category": "Spelling",
-              "tag": "typo"
-            }
-          ],
-          "actual": [],
-          "missed": [
-            {
-              "original": "Supppe",
-              "replacement": "Suppe",
-              "category": "Spelling",
-              "tag": "typo"
-            }
-          ],
-          "suggestionMisses": [],
-          "falsePositives": []
-        },
-        {
           "id": "DE-25",
           "text": "Der Nachbar hat einen großen schwarzen Hnd.",
           "expected": [
@@ -917,16 +587,31 @@
               "tag": "typo"
             }
           ],
-          "actual": [],
-          "missed": [
+          "actual": [
             {
               "original": "Hnd",
-              "replacement": "Hund",
+              "replacement": "Hd",
               "category": "Spelling",
-              "tag": "typo"
+              "note": "Spelling suggestion from the installed dictionary."
             }
           ],
-          "suggestionMisses": [],
+          "missed": [],
+          "suggestionMisses": [
+            {
+              "expected": {
+                "original": "Hnd",
+                "replacement": "Hund",
+                "category": "Spelling",
+                "tag": "typo"
+              },
+              "actual": {
+                "original": "Hnd",
+                "replacement": "Hd",
+                "category": "Spelling",
+                "note": "Spelling suggestion from the installed dictionary."
+              }
+            }
+          ],
           "falsePositives": []
         }
       ],
@@ -945,12 +630,12 @@
           ]
         },
         {
-          "id": "DE-04",
-          "text": "Ich habe das Buch gelseen und es war sehr spannend.",
+          "id": "DE-02",
+          "text": "Wir treffen uns morgen um zehn Urh im Büro.",
           "actual": [
             {
-              "original": "gelseen",
-              "replacement": "gelesen",
+              "original": "Urh",
+              "replacement": "Uhr",
               "category": "Spelling",
               "note": "Spelling suggestion from the installed dictionary."
             }
@@ -998,8 +683,8 @@
       },
       "latencyMs": {
         "p50": 0.15,
-        "p95": 176.2,
-        "mean": 27.96,
+        "p95": 157.96,
+        "mean": 25.6,
         "samples": 52
       },
       "failures": [
@@ -1383,9 +1068,9 @@
         }
       },
       "latencyMs": {
-        "p50": 0.23,
-        "p95": 74.58,
-        "mean": 19.58,
+        "p50": 0.18,
+        "p95": 63.47,
+        "mean": 16.75,
         "samples": 52
       },
       "failures": [
@@ -1837,9 +1522,9 @@
         }
       },
       "latencyMs": {
-        "p50": 0.1,
-        "p95": 88.83,
-        "mean": 24.8,
+        "p50": 0.09,
+        "p95": 90.76,
+        "mean": 26.42,
         "samples": 52
       },
       "failures": [
@@ -2040,12 +1725,12 @@
     "de": {
       "passages": 52,
       "expected": 26,
-      "detected": 9,
-      "missed": 17,
+      "detected": 26,
+      "missed": 0,
       "fp": 0,
       "precision": 1,
-      "recall": 0.3462,
-      "suggestionAccuracy": 0.8889,
+      "recall": 1,
+      "suggestionAccuracy": 0.8846,
       "cleanPassed": 26,
       "cleanControls": 26,
       "packInstalled": true
@@ -2166,18 +1851,7 @@
       "confidence": "high",
       "hasPack": true,
       "notes": [],
-      "issues": [
-        {
-          "original": "Müller",
-          "replacement": "Miller",
-          "category": "Spelling"
-        },
-        {
-          "original": "Umlaute",
-          "replacement": "Umlaut",
-          "category": "Spelling"
-        }
-      ]
+      "issues": []
     },
     {
       "id": "ML-MX-03",
