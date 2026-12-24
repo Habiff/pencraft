@@ -364,11 +364,11 @@ function logoMark(ctx, x, y, s = 34, o = {}) {
   if (alpha <= 0.01) return
   ctx.save()
   ctx.globalAlpha *= alpha
-  shadowed(ctx, 8, 2, 'rgba(17,20,19,0.18)', () => fillRR(ctx, x, y, s, s, s * 0.3, C.ink))
+  shadowed(ctx, 8, 2, 'rgba(17,20,19,0.18)', () => fillRR(ctx, x, y, s, s, s * 0.3, C.lime))
   ctx.save()
   ctx.translate(x, y)
   ctx.scale(s / 24, s / 24)
-  ctx.strokeStyle = C.lime
+  ctx.strokeStyle = C.ink
   ctx.lineWidth = 2.3
   ctx.lineCap = 'round'
   ctx.lineJoin = 'round'

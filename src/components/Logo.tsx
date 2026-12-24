@@ -1,7 +1,7 @@
 import { site } from '../content'
 import { cx } from '../lib/cx'
 
-/** The Pencraft leaf mark on an ink tile, the same mark the app sidebar and extension use. */
+/** The Pencraft leaf pen on a lime tile, the same mark the app icon, sidebar and extension use. */
 export function LeafIcon({ className }: { className?: string }) {
   return (
     <svg
