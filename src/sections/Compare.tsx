@@ -9,7 +9,6 @@ export function Compare() {
     <section id="compare" className="section section-compare">
       <div className="container">
         <SectionHead
-          index="01"
           kicker="Compare"
           title={
             <>

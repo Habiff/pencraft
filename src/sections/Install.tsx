@@ -9,7 +9,6 @@ export function Install() {
     <section id="install" className="section section-install">
       <div className="container">
         <SectionHead
-          index="06"
           kicker="Install"
           title={
             <>

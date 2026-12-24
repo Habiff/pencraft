@@ -8,7 +8,6 @@ export function Privacy() {
     <section id="privacy" className="section section-ink">
       <div className="container">
         <SectionHead
-          index="04"
           kicker="Privacy & how it works"
           title={
             <>

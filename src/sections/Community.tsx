@@ -27,7 +27,6 @@ export function Community() {
     <section id="community" className="section section-community">
       <div className="container">
         <SectionHead
-          index="07"
           kicker="Open source & community"
           title={
             <>

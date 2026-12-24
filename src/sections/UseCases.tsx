@@ -27,7 +27,6 @@ export function UseCases() {
     <section id="use-cases" className="section section-usecases">
       <div className="container">
         <SectionHead
-          index="05"
           kicker="Use cases"
           title={
             <>
