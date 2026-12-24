@@ -57,6 +57,7 @@ function makeSettings(adaptive: AdaptiveSettings): Settings {
     lightIdleMinutes: 15,
     liveCheckingEnabled: true,
     pausedApps: [],
+    pausedUntil: {},
     personalDictionary: [],
     showFloatingPill: true,
     showInlineUnderlines: false,

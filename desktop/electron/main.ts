@@ -85,6 +85,16 @@ import { checkOriginality } from './engine/originality'
 import { countWords } from './engine/text-utils'
 import { chatWithAi, runWritingTask } from './engine/writing'
 import { isWritingActionKey } from '../shared/writing'
+import {
+  activePausedUntil,
+  clearTimedPause,
+  formatPauseRemaining,
+  isTimedPaused,
+  normalizePauseKey,
+  PAUSE_HOUR_MS,
+  pauseRemainingMs,
+  setTimedPause,
+} from './pause'
 import { Store, type KeyCrypto } from './engine/store'
 import { migrateLegacySecrets, type SecretCipher } from './credential-migration'
 import { WindowsHelper, type HelperResult } from './helper'
@@ -256,6 +266,7 @@ function buildLiveInfo(): LiveInfo {
     enabled: settings.liveCheckingEnabled,
     available: liveHelperAvailable(),
     pausedApps: [...settings.pausedApps],
+    pausedUntil: activePausedUntil(settings.pausedUntil),
     activeProcess: state?.active ? state.processName : null,
     activeTitle: state?.active ? state.title : null,
     extensionCovered: Boolean(state?.active && bridge?.isExtensionCovered(state.processName)),
@@ -340,8 +351,10 @@ function refreshTrayMenu() {
             ? 'Light AI: downloading…'
             : 'Light AI: sleeping'
   const liveState = live?.getState()
-  const currentApp = liveState?.active ? liveState.processName.replace(/\.exe$/i, '') : ''
-  const currentPaused = currentApp ? settings.pausedApps.includes(currentApp.toLowerCase()) : false
+  const currentProcess = liveState?.active ? liveState.processName.toLowerCase() : ''
+  const currentName = liveState?.active ? appLabel(liveState.processName) : ''
+  const currentRemaining = currentProcess ? pauseRemainingMs(settings.pausedUntil, currentProcess) : 0
+  const currentPaused = Boolean(currentProcess) && (settings.pausedApps.includes(currentProcess) || currentRemaining > 0)
   const updateState = updates?.getState()
   const updateNotice = updateState?.status === 'available' && updateState.latestVersion
     ? `Update ${updateState.latestVersion} is available — open Settings to download it.`
@@ -358,10 +371,12 @@ function refreshTrayMenu() {
       click: () => setLiveChecking(!store.getSettings().liveCheckingEnabled),
     },
     {
-      label: currentApp ? `Pause for ${currentApp}` : 'Pause for this app',
+      label: currentName
+        ? `Pause for ${currentName}${currentRemaining > 0 ? ` (${formatPauseRemaining(currentRemaining)} left)` : ''}`
+        : 'Pause for this app',
       type: 'checkbox',
       checked: currentPaused,
-      enabled: Boolean(currentApp),
+      enabled: Boolean(currentName),
       click: () => togglePauseCurrentApp(),
     },
     { type: 'separator' },
@@ -404,11 +419,20 @@ function togglePauseCurrentApp() {
   const state = live?.getState()
   if (!state?.active) return
   const proc = state.processName.toLowerCase()
+  const timedKey = normalizePauseKey(proc)
   const settings = store.getSettings()
-  const paused = settings.pausedApps.includes(proc)
-  store.updateSettings({
-    pausedApps: paused ? settings.pausedApps.filter((item) => item !== proc) : [...settings.pausedApps, proc],
-  })
+  const timed = pauseRemainingMs(settings.pausedUntil, proc) > 0
+  const paused = settings.pausedApps.includes(proc) || (Boolean(timedKey) && settings.pausedApps.includes(timedKey))
+  if (paused || timed) {
+    const patch: SettingsPatch = {
+      pausedApps: settings.pausedApps.filter((item) => item !== proc && item !== timedKey),
+    }
+    if (timed) patch.pausedUntil = clearTimedPause(settings.pausedUntil, proc)
+    store.updateSettings(patch)
+    if (timedKey) clearPauseExpiry(timedKey)
+  } else {
+    store.updateSettings({ pausedApps: [...settings.pausedApps, proc] })
+  }
   live?.refreshSettings()
   broadcastState()
   scheduleTrayRefresh()
@@ -1048,7 +1072,48 @@ const bubblePositionsFile = () => join(app.getPath('userData'), 'bubble-position
 let bubblePositions: Record<string, { dx: number; dy: number }> | null = null
 let bubbleDrag: { timer: NodeJS.Timeout; startCursor: Electron.Point; startBounds: Electron.Rectangle; moved: boolean } | null = null
 let bubbleInteractive = false
-const tempPausedApps = new Map<string, number>()
+const pauseExpiryTimers = new Map<string, NodeJS.Timeout>()
+
+function clearPauseExpiry(key: string): void {
+  const timer = pauseExpiryTimers.get(key)
+  if (timer) clearTimeout(timer)
+  pauseExpiryTimers.delete(key)
+}
+
+/** Re-check a timed pause when its deadline passes and keep tray and state in sync. */
+function armPauseExpiry(key: string, until: number): void {
+  clearPauseExpiry(key)
+  const delay = until - Date.now()
+  if (!key || !Number.isFinite(delay) || delay <= 0) return
+  const timer = setTimeout(() => {
+    pauseExpiryTimers.delete(key)
+    const pausedUntil = store.getSettings().pausedUntil
+    const current = pausedUntil[key]
+    if (current !== undefined && current > Date.now()) {
+      // The deadline changed while this timer was pending; wait for the new one.
+      armPauseExpiry(key, current)
+      return
+    }
+    if (current !== undefined) {
+      store.updateSettings({ pausedUntil: clearTimedPause(pausedUntil, key) })
+    }
+    live?.refreshSettings()
+    live?.handleExternalChange()
+    broadcastState()
+    scheduleTrayRefresh()
+  }, Math.min(delay + 250, 2_147_483_647))
+  timer.unref?.()
+  pauseExpiryTimers.set(key, timer)
+}
+
+/** Restore timers for timed pauses saved before the last quit. */
+function armAllPauseExpiries(): void {
+  for (const timer of pauseExpiryTimers.values()) clearTimeout(timer)
+  pauseExpiryTimers.clear()
+  for (const [key, until] of Object.entries(store.getSettings().pausedUntil)) {
+    armPauseExpiry(key, until)
+  }
+}
 
 function loadBubblePositions(): Record<string, { dx: number; dy: number }> {
   if (bubblePositions) return bubblePositions
@@ -1090,11 +1155,7 @@ function appLabel(processName: string): string {
 }
 
 function isTempPaused(processName: string): boolean {
-  const until = tempPausedApps.get(processName.toLowerCase())
-  if (!until) return false
-  if (Date.now() < until) return true
-  tempPausedApps.delete(processName.toLowerCase())
-  return false
+  return store ? isTimedPaused(store.getSettings().pausedUntil, processName) : false
 }
 
 /** Default bubble spot: inside the field's bottom-right corner. */
@@ -1237,23 +1298,25 @@ function showBubbleMenu() {
   else menu.popup()
 }
 
-function pauseBubbleApp(proc: string, oneHour: boolean) {
+function pauseBubbleApp(rawProc: string, oneHour: boolean) {
+  const proc = normalizePauseKey(rawProc)
   if (!proc) return
   closeAssist()
+  const settings = store.getSettings()
   if (oneHour) {
-    tempPausedApps.set(proc, Date.now() + 60 * 60 * 1000)
-    const timer = setTimeout(() => {
-      tempPausedApps.delete(proc)
-      live?.handleExternalChange()
-      scheduleTrayRefresh()
-    }, 60 * 60 * 1000 + 500)
-    timer.unref?.()
-    live?.refreshSettings()
+    const until = Date.now() + PAUSE_HOUR_MS
+    store.updateSettings({ pausedUntil: setTimedPause(settings.pausedUntil, proc, until) })
+    armPauseExpiry(proc, until)
   } else {
-    const settings = store.getSettings()
-    if (!settings.pausedApps.includes(proc)) store.updateSettings({ pausedApps: [...settings.pausedApps, proc] })
-    live?.refreshSettings()
+    const patch: SettingsPatch = {}
+    // Permanent pauses keep the raw lowercased process name, matching live-session.
+    const rawKey = rawProc.trim().toLowerCase()
+    if (rawKey && !settings.pausedApps.includes(rawKey)) patch.pausedApps = [...settings.pausedApps, rawKey]
+    if (settings.pausedUntil[proc] !== undefined) patch.pausedUntil = clearTimedPause(settings.pausedUntil, proc)
+    if (patch.pausedApps !== undefined || patch.pausedUntil !== undefined) store.updateSettings(patch)
+    clearPauseExpiry(proc)
   }
+  live?.refreshSettings()
   broadcastState()
   scheduleTrayRefresh()
 }
@@ -2737,6 +2800,7 @@ if (!gotLock) {
     setupApplicationMenu()
     setupIpc()
     createTray()
+    armAllPauseExpiries()
     let openedAtLogin = false
     if (process.platform === 'darwin') {
       try {
@@ -2755,6 +2819,8 @@ if (!gotLock) {
     isQuitting = true
     if (trayRefreshTimer) clearTimeout(trayRefreshTimer)
     if (cardHideTimer) clearTimeout(cardHideTimer)
+    for (const timer of pauseExpiryTimers.values()) clearTimeout(timer)
+    pauseExpiryTimers.clear()
     clearSessionTimer(overlaySession)
     live?.dispose()
     bridge?.stop()

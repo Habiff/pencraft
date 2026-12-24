@@ -214,6 +214,8 @@ export interface Settings {
   lightIdleMinutes: number
   liveCheckingEnabled: boolean
   pausedApps: string[]
+  /** Timed per-app pauses: app key -> epoch milliseconds. Kept across restarts. */
+  pausedUntil: Record<string, number>
   personalDictionary: string[]
   showFloatingPill: boolean
   showInlineUnderlines: boolean
@@ -237,6 +239,7 @@ export interface SettingsPatch {
   lightIdleMinutes?: number
   liveCheckingEnabled?: boolean
   pausedApps?: string[]
+  pausedUntil?: Record<string, number>
   personalDictionary?: string[]
   showFloatingPill?: boolean
   showInlineUnderlines?: boolean
@@ -328,6 +331,7 @@ export interface LiveInfo {
   enabled: boolean
   available: boolean
   pausedApps: string[]
+  pausedUntil: Record<string, number>
   activeProcess: string | null
   activeTitle: string | null
   extensionCovered: boolean

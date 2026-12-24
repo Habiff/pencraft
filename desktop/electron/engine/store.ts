@@ -41,6 +41,7 @@ import {
   sanitizeAdaptiveSettings,
 } from '../../shared/writing'
 import { recordAdaptiveFeedback as applyAdaptiveFeedback } from './adaptive'
+import { sanitizePausedUntil } from '../pause'
 
 export interface KeyCrypto {
   encrypt(value: string): string
@@ -253,6 +254,7 @@ export class Store {
       lightIdleMinutes: 15,
       liveCheckingEnabled: true,
       pausedApps: [],
+      pausedUntil: {},
       personalDictionary: [],
       showFloatingPill: true,
       showInlineUnderlines: true,
@@ -304,6 +306,7 @@ export class Store {
       if (Array.isArray(incoming.pausedApps)) {
         settings.pausedApps = [...new Set(incoming.pausedApps.filter((item): item is string => typeof item === 'string' && item.trim().length > 0).map((item) => item.trim().toLowerCase()))]
       }
+      settings.pausedUntil = sanitizePausedUntil(incoming.pausedUntil)
       if (Array.isArray(incoming.personalDictionary)) {
         settings.personalDictionary = [
           ...new Set(
@@ -378,6 +381,7 @@ export class Store {
       engineMode: this.teamsPolicy()?.lockedEngine ?? settings.engineMode,
       enabledLanguages: [...settings.enabledLanguages],
       pausedApps: [...settings.pausedApps],
+      pausedUntil: sanitizePausedUntil(settings.pausedUntil),
       personalDictionary: [...settings.personalDictionary],
       writingPreferences: { ...settings.writingPreferences, categories: [...settings.writingPreferences.categories] },
       styleRules: settings.styleRules.map((rule) => ({ ...rule })),
@@ -413,6 +417,12 @@ export class Store {
     if (typeof patch.tourCompleted === 'boolean') next.tourCompleted = patch.tourCompleted
     if (Array.isArray(patch.pausedApps)) {
       next.pausedApps = [...new Set(patch.pausedApps.filter((item): item is string => typeof item === 'string' && item.trim().length > 0).map((item) => item.trim().toLowerCase()))]
+    }
+    if (patch.pausedUntil !== undefined) {
+      next.pausedUntil = sanitizePausedUntil(patch.pausedUntil)
+    } else {
+      // Drop expired timed pauses whenever settings are saved.
+      next.pausedUntil = sanitizePausedUntil(next.pausedUntil)
     }
     if (Array.isArray(patch.personalDictionary)) {
       next.personalDictionary = [
