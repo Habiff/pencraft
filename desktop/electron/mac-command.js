@@ -136,6 +136,27 @@ function run(argv) {
       if (!el) {
         return JSON.stringify({ ok: false, code: 'no_active_field', error: 'No active text field was found.' });
       }
+      var subrole = '';
+      try { subrole = String(el.subrole() || ''); } catch (eSub) { subrole = ''; }
+      if (subrole === 'AXSecureTextField') {
+        return JSON.stringify({ ok: false, code: 'field_changed', error: 'The active text field changed.' });
+      }
+      // Refuse to touch a different field than the one the watcher reported.
+      // If the current element cannot be inspected, keep the span check below.
+      var expectedKey = typeof req.fieldKey === 'string' ? req.fieldKey : '';
+      if (pid && expectedKey) {
+        try {
+          var curRole = String(el.role() || '');
+          var curPos = el.position();
+          var curSize = el.size();
+          if (curRole && curPos && curSize && curPos.length >= 2 && curSize.length >= 2) {
+            var curKey = pid + '|' + curRole + '|' + Math.round(Number(curPos[0])) + ',' + Math.round(Number(curPos[1])) + ',' + Math.round(Number(curSize[0])) + ',' + Math.round(Number(curSize[1]));
+            if (curKey !== expectedKey) {
+              return JSON.stringify({ ok: false, code: 'field_changed', error: 'Click your text field and try the fix again.' });
+            }
+          }
+        } catch (eKey) { /* key unavailable: fall back to the span and subrole checks */ }
+      }
       var before = '';
       try { before = el.value(); } catch (e) { before = ''; }
       if (typeof before !== 'string') before = '';
@@ -156,12 +177,15 @@ function run(argv) {
         return JSON.stringify({ ok: false, code: 'replace_failed', error: 'This app does not let Pencraft change text in place.' });
       }
       spin(0.14);
-      var after = '';
-      try { after = el.value(); } catch (e3) { after = ''; }
-      if (typeof after !== 'string' || after.length === 0) after = newText;
-      var expectedLength = before.length - (end - start) + replacement.length;
-      if (after !== newText && after.length !== expectedLength) {
-        return JSON.stringify({ ok: false, code: 'verify_failed', error: 'The text did not change as expected. Pencraft will check it again.' });
+      var after = null;
+      try { after = el.value(); } catch (e3) { after = null; }
+      // Some providers return null instead of the new value; an empty string is
+      // a real answer and must fail verification when the replacement is not empty.
+      if (after === null || after === undefined) after = newText;
+      if (typeof after !== 'string') after = String(after);
+      var normalize = function (value) { return value.replace(/\r\n/g, '\n').replace(/\r/g, '\n'); };
+      if (after !== newText && normalize(after) !== normalize(newText)) {
+        return JSON.stringify({ ok: false, code: 'verify_failed', error: 'The text changed in an unexpected way. Pencraft will check it again.' });
       }
       // Caret position is left to the app; setting AXSelectedTextRange from JXA is not reliable.
       return JSON.stringify({ ok: true, via: 'value', text: after.length > 20000 ? after.slice(0, 20000) : after });

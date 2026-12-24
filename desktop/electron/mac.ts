@@ -34,6 +34,7 @@ export class MacClient implements LiveFieldClient {
   private restartTimer: NodeJS.Timeout | null = null
   private restartAttempts = 0
   private lastPid = 0
+  private lastFieldKey = ''
   private trusted = false
   private readyFinish: ((value: boolean) => void) | null = null
   private config: MacConfig = { ownPids: [], ignoredProcesses: ['Pencraft'], maxTextChars: 20_000 }
@@ -111,6 +112,8 @@ export class MacClient implements LiveFieldClient {
         child.on('exit', () => {
           if (this.child !== child) return
           this.child = null
+          this.lastPid = 0
+          this.lastFieldKey = ''
           finish(false)
           this.trusted = false
           this.emit('exit', { reason: 'exit' })
@@ -172,6 +175,13 @@ export class MacClient implements LiveFieldClient {
     }
     if ((type === 'focus_changed' || type === 'text_changed' || type === 'rect_changed') && typeof msg.pid === 'number') {
       this.lastPid = msg.pid
+    }
+    if (type === 'focus_changed') {
+      this.lastFieldKey = typeof msg.controlHwnd === 'string' ? msg.controlHwnd : ''
+    }
+    if (type === 'blur' || type === 'window_hidden') {
+      this.lastPid = 0
+      this.lastFieldKey = ''
     }
     this.emit(type, msg)
   }
@@ -246,7 +256,9 @@ export class MacClient implements LiveFieldClient {
   }
 
   replaceSpan(payload: { start: number; end: number; expectedText: string; replacement: string }): Promise<UiaReplaceResult> {
-    return this.runCommand({ cmd: 'replace_span', pid: this.lastPid, ...payload }, 7000).then((result) => result as UiaReplaceResult)
+    const request: Record<string, unknown> = { cmd: 'replace_span', pid: this.lastPid, ...payload }
+    if (this.lastFieldKey) request.fieldKey = this.lastFieldKey
+    return this.runCommand(request, 7000).then((result) => result as UiaReplaceResult)
   }
 
   refresh() {
@@ -255,6 +267,8 @@ export class MacClient implements LiveFieldClient {
 
   dispose() {
     this.stopped = true
+    this.lastPid = 0
+    this.lastFieldKey = ''
     this.readyFinish?.(false)
     this.readyFinish = null
     if (this.restartTimer) clearTimeout(this.restartTimer)

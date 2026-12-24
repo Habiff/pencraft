@@ -11,6 +11,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Windows.Automation;
 using System.Windows.Automation.Text;
 
@@ -284,7 +285,7 @@ internal static class Program
             {
                 var el = act.Element;
                 if (el == null) return;
-                if (el.Current.IsPassword)
+                if (el.Current.IsPassword || !el.Current.IsEnabled || IsSensitiveField(el))
                 {
                     ClearActiveLocked("blur");
                     return;
@@ -667,12 +668,50 @@ internal static class Program
         }
     }
 
+    // Windows UIA only marks true password boxes with IsPassword. Card, OTP and
+    // passcode boxes are matched by their accessible wording instead. Only Edit
+    // and ComboBox controls are inspected: a Document's Name is the document or
+    // window title, so a document called "Password policy" must stay checked.
+    private static readonly Regex SensitiveFieldPattern = new(
+        @"(?:^|[^a-z0-9])(?:passwords?|pass[ _-]*codes?|pass[ _-]*phrases?|one[ _-]*time(?:[ _-]*codes?)?|otp|totp|2fa|mfa|verification[ _-]*codes?|security[ _-]*codes?|cvv2?|cvc2?|csc|card[ _-]*numbers?|credit[ _-]*cards?|debit[ _-]*cards?|card[ _-]*holders?|cardholders?|expir(?:y|ation)(?:[ _-]*date)?|iban|routing[ _-]*numbers?|sort[ _-]*codes?|ssns?|social[ _-]*security(?:[ _-]*numbers?)?|pins?)(?:$|[^a-z0-9])",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    private static bool IsSensitiveField(AutomationElement element)
+    {
+        try
+        {
+            var type = element.Current.ControlType;
+            if (type != ControlType.Edit && type != ControlType.ComboBox) return false;
+            if (element.Current.IsPassword) return true;
+            var parts = new List<string?>
+            {
+                element.Current.Name,
+                element.Current.HelpText,
+                element.Current.AutomationId,
+                element.Current.ClassName,
+            };
+            try
+            {
+                var labeledBy = element.Current.LabeledBy;
+                if (labeledBy != null) parts.Add(labeledBy.Current.Name);
+            }
+            catch { }
+            foreach (var part in parts)
+            {
+                if (!string.IsNullOrWhiteSpace(part) && SensitiveFieldPattern.IsMatch(part)) return true;
+            }
+        }
+        catch { }
+        return false;
+    }
+
     private static bool IsEditable(AutomationElement element)
     {
         try
         {
             if (!element.Current.IsEnabled) return false;
             if (element.Current.IsPassword) return false;
+            if (IsSensitiveField(element)) return false;
             var controlType = element.Current.ControlType;
             // Real caret only: a merely focusable container (chat page, message
             // history, background indicators) must never be checked.
@@ -721,7 +760,6 @@ internal static class Program
                     var proc = ProcessName(element.Current.ProcessId);
                     return proc is "winword.exe" or "soffice.bin" or "notepad.exe" or "wordpad.exe" or "onenote.exe" or "chrome.exe" or "msedge.exe" or "brave.exe" or "firefox.exe";
                 }
-                return true;
             }
             // Chromium/Electron contenteditable controls can appear as Custom, Group or Pane.
             if ((controlType == ControlType.Custom || controlType == ControlType.Group || controlType == ControlType.Pane) && hasText)
@@ -771,7 +809,7 @@ internal static class Program
     private static AutomationElement? FindEditable(AutomationElement focused)
     {
         // Never promote a protected or read-only edit to its containing document.
-        if (focused.Current.IsPassword || !focused.Current.IsEnabled) return null;
+        if (focused.Current.IsPassword || !focused.Current.IsEnabled || IsSensitiveField(focused)) return null;
         if (IsEditable(focused)) return focused;
         if (focused.Current.ControlType == ControlType.Edit) return null;
         try
@@ -782,7 +820,7 @@ internal static class Program
             {
                 var parent = walker.GetParent(current);
                 if (parent == null) break;
-                if (parent.Current.IsPassword) return null;
+                if (parent.Current.IsPassword || IsSensitiveField(parent)) return null;
                 if (!parent.Current.HasKeyboardFocus) return null;
                 if (IsEditable(parent)) return parent;
                 current = parent;
@@ -814,7 +852,7 @@ internal static class Program
     private static string ReadText(AutomationElement element, out bool supportsTextPattern)
     {
         supportsTextPattern = false;
-        if (element.Current.IsPassword) return "";
+        if (element.Current.IsPassword || IsSensitiveField(element)) return "";
         try
         {
             if (element.TryGetCurrentPattern(TextPattern.Pattern, out var tpObj) && tpObj is TextPattern tp)
@@ -1218,7 +1256,7 @@ internal static class Program
         lock (Gate)
         {
             var act = _active;
-            if (act == null || act.FieldId != fieldId || !HasCurrentFieldFocus(act))
+            if (act == null || act.Element == null || IsSensitiveField(act.Element) || act.FieldId != fieldId || !HasCurrentFieldFocus(act))
                 return ErrorResult("field_changed", "Click the original text box and open Pencraft again.");
 
             if (replace)
@@ -1263,7 +1301,7 @@ internal static class Program
             if (act == null) return ErrorResult("no_active_field", "No active text field.");
             var el = act.Element;
             if (el == null) return ErrorResult("no_active_field", "No active text field.");
-            if (el.Current.IsPassword || (!HasCurrentFieldFocus(act) && !OwnOverlayHasFocus(act)))
+            if (el.Current.IsPassword || IsSensitiveField(el) || (!HasCurrentFieldFocus(act) && !OwnOverlayHasFocus(act)))
                 return ErrorResult("field_changed", "The active text field changed.");
 
             string current;
@@ -1329,7 +1367,7 @@ internal static class Program
             // ValuePattern fallback for controls whose TextPattern cannot be changed.
             try
             {
-                if (el.Current.IsPassword || (!HasCurrentFieldFocus(act) && !OwnOverlayHasFocus(act)))
+                if (el.Current.IsPassword || IsSensitiveField(el) || (!HasCurrentFieldFocus(act) && !OwnOverlayHasFocus(act)))
                     return ErrorResult("field_changed", "The active text field changed.");
                 if (el.TryGetCurrentPattern(ValuePattern.Pattern, out var vpObj) && vpObj is ValuePattern vp && !vp.Current.IsReadOnly)
                 {
