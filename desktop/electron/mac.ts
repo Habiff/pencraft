@@ -307,7 +307,7 @@ export class MacHelper {
         const text = typeof input.text === 'string' ? input.text : ''
         const previous = await clipboard.readText()
         clipboard.writeText(text)
-        const result = await this.client.runCommand({ cmd: 'paste', pid }, timeoutMs)
+        const result = await this.client.runCommand({ cmd: 'paste', pid, selectAll: input.selectAll === true }, timeoutMs)
         try {
           if ((await clipboard.readText()) === text) clipboard.writeText(previous ?? '')
         } catch {

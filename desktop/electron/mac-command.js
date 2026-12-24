@@ -116,6 +116,10 @@ function run(argv) {
         return JSON.stringify({ ok: false, code: 'focus_failed', error: 'Pencraft could not return focus to your app. Select the text again and retry.' });
       }
       spin(0.12);
+      if (req.selectAll === true) {
+        se.keystroke('a', { using: 'command down' });
+        spin(0.08);
+      }
       se.keystroke('v', { using: 'command down' });
       spin(0.45);
       return JSON.stringify({ ok: true, code: 'replaced' });
