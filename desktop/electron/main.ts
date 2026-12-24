@@ -1900,6 +1900,7 @@ function setupIpc() {
     const saved = store.getCustomSecret()
     if (action === 'signin') {
       if (saved?.hasApiKey && saved.endpoint !== endpoint) throw Error('Clear your saved custom API key before switching to Cloud.')
+      if (!safeStorage.isEncryptionAvailable()) throw Error('Unlock secure storage before signing in.')
       const apiKey = await cloudSignIn(origin)
       const account = await cloudAccount(origin, apiKey)
       if (teams.info()?.lockedEngine || JSON.stringify(store.getCustomSecret()) !== JSON.stringify(saved)) {
