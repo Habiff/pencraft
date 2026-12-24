@@ -1,0 +1,9 @@
+{
+  "name": "pencraft-cloud",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "devDependencies": {
+    "cf": "1.4.0"
+  }
+}
