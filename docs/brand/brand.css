@@ -1,0 +1,11 @@
+@font-face { font-family: 'Manrope'; src: url('../../scripts/videos/fonts/Manrope.ttf') format('truetype'); font-weight: 200 800; }
+@font-face { font-family: 'Instrument Serif'; src: url('../../scripts/videos/fonts/InstrumentSerif-Regular.ttf') format('truetype'); font-style: normal; }
+@font-face { font-family: 'Instrument Serif'; src: url('../../scripts/videos/fonts/InstrumentSerif-Italic.ttf') format('truetype'); font-style: italic; }
+@font-face { font-family: 'JetBrains Mono'; src: url('../../scripts/videos/fonts/JetBrainsMono.ttf') format('truetype'); font-weight: 100 800; }
+:root { --paper: #f7f8f5; --surface: #ffffff; --ink: #111413; --muted: #5f6661; --forest: #17694f; --forest-deep: #0f4b39; --soft: #e7f1ec; --lime: #c8f169; --line: rgba(17,20,19,.12); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--paper); color: var(--ink); font-family: 'Manrope', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+.serif { font-family: 'Instrument Serif', Georgia, serif; }
+.tile { flex-shrink: 0; display: grid; place-items: center; background: var(--lime); border-radius: 31.25%; box-shadow: inset 0 0 0 1.5px rgba(17,20,19,.1); }
+.tile svg { width: 56.25%; height: 56.25%; }
