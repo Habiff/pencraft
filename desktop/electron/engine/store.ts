@@ -6,6 +6,8 @@ import { join } from 'node:path'
 import type {
   AccountInfo,
   AccountProvider,
+  AdaptiveFeedback,
+  AdaptiveSettings,
   CustomConfigPublic,
   CustomConfigRequest,
   EngineMode,
@@ -31,11 +33,14 @@ import {
   MAX_STYLE_RULES,
   MAX_STYLE_TERM,
   MAX_VOICE_SAMPLE,
+  defaultAdaptiveSettings,
   defaultStyleRules,
   defaultSnippets,
   defaultVoiceProfile,
   defaultWritingPreferences,
+  sanitizeAdaptiveSettings,
 } from '../../shared/writing'
+import { recordAdaptiveFeedback as applyAdaptiveFeedback } from './adaptive'
 
 export interface KeyCrypto {
   encrypt(value: string): string
@@ -256,6 +261,7 @@ export class Store {
       styleRules: defaultStyleRules(),
       snippets: defaultSnippets(),
       voice: defaultVoiceProfile(),
+      adaptive: defaultAdaptiveSettings(),
     }
     this.data = { settings: { ...this.defaults }, custom: null, account: null, history: [], extensionToken: this.newToken(), insights: {} }
     this.load()
@@ -312,6 +318,7 @@ export class Store {
       settings.styleRules = sanitizeStyleRules(incoming.styleRules)
       settings.snippets = sanitizeSnippets(incoming.snippets)
       settings.voice = sanitizeVoice(incoming.voice)
+      settings.adaptive = sanitizeAdaptiveSettings(incoming.adaptive)
       const extensionToken = typeof raw.extensionToken === 'string' && /^[a-f0-9]{32,96}$/i.test(raw.extensionToken) ? raw.extensionToken : this.newToken()
       const custom = raw.custom && typeof raw.custom === 'object' ? raw.custom : null
       const validCustom: StoredCustom | null =
@@ -376,6 +383,10 @@ export class Store {
       styleRules: settings.styleRules.map((rule) => ({ ...rule })),
       snippets: settings.snippets.map((snippet) => ({ ...snippet })),
       voice: { ...settings.voice },
+      adaptive: {
+        enabled: settings.adaptive.enabled,
+        entries: settings.adaptive.entries.map((entry) => ({ ...entry })),
+      },
     }
   }
 
@@ -417,6 +428,7 @@ export class Store {
     if (patch.styleRules !== undefined) next.styleRules = sanitizeStyleRules(patch.styleRules)
     if (patch.snippets !== undefined) next.snippets = sanitizeSnippets(patch.snippets)
     if (patch.voice !== undefined) next.voice = sanitizeVoice(patch.voice)
+    if (patch.adaptive !== undefined) next.adaptive = sanitizeAdaptiveSettings(patch.adaptive)
     this.data.settings = next
     this.save()
     return this.getSettings()
@@ -581,6 +593,21 @@ export class Store {
   addHistory(item: HistoryItem) {
     this.data.history = [item, ...this.data.history].slice(0, 12)
     this.save()
+  }
+
+  /**
+   * Record one accepted or dismissed live-check fix when adaptive learning is on.
+   * Stored in the local settings file only. Returns the fresh settings copy.
+   */
+  recordAdaptiveFeedback(feedback: AdaptiveFeedback): AdaptiveSettings {
+    const before = this.data.settings.adaptive
+    if (!before.enabled) return this.getSettings().adaptive
+    const next = applyAdaptiveFeedback(before, feedback)
+    if (JSON.stringify(next) !== JSON.stringify(before)) {
+      this.data.settings.adaptive = next
+      this.save()
+    }
+    return this.getSettings().adaptive
   }
 
   /* ------------------------------- Insights ------------------------------- */

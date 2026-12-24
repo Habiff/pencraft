@@ -1,7 +1,8 @@
-import { AlertTriangle, Check, Trash2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { AlertTriangle, Check, Copy, Trash2 } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
 
-import type { IssueCategory, Settings, SettingsPatch, Snippet, StyleRule, VoiceProfile, VoiceTone } from '../../shared/types'
+import { adaptiveEffectLabel, exportAdaptiveJson } from '../../electron/engine/adaptive'
+import type { AdaptiveEntry, IssueCategory, Settings, SettingsPatch, Snippet, StyleRule, VoiceProfile, VoiceTone } from '../../shared/types'
 import { ALL_ISSUE_CATEGORIES, VOICE_TONES, WRITING_GOALS, makeWritingId } from '../../shared/writing'
 
 interface Props {
@@ -32,6 +33,27 @@ export function WritingSettings({ settings, update }: Props) {
   const [snipError, setSnipError] = useState('')
   const [voice, setVoice] = useState<VoiceProfile>(settings.voice)
   const [voiceSaved, setVoiceSaved] = useState(false)
+  const [adaptiveCopied, setAdaptiveCopied] = useState(false)
+  const adaptive = settings.adaptive ?? { enabled: false, entries: [] }
+  const learnedGroups = useMemo(() => {
+    const groups = new Map<string, AdaptiveEntry[]>()
+    for (const entry of adaptive.entries) {
+      const list = groups.get(entry.context) ?? []
+      list.push(entry)
+      groups.set(entry.context, list)
+    }
+    return [...groups.entries()]
+      .map(([context, entries]) => ({
+        context,
+        entries: [...entries].sort(
+          (a, b) =>
+            b.accepted + b.dismissed - (a.accepted + a.dismissed) ||
+            a.original.localeCompare(b.original) ||
+            a.replacement.localeCompare(b.replacement),
+        ),
+      }))
+      .sort((a, b) => a.context.localeCompare(b.context))
+  }, [adaptive.entries])
 
   // Keep lists in step when the settings change elsewhere (another window or a
   // state refresh). The voice form stays local until the user saves it.
@@ -120,6 +142,45 @@ export function WritingSettings({ settings, update }: Props) {
     if (ok) {
       setVoiceSaved(true)
       window.setTimeout(() => setVoiceSaved(false), 2400)
+    }
+  }
+
+  async function toggleAdaptive() {
+    const next = { enabled: !adaptive.enabled, entries: adaptive.entries }
+    await update(
+      { adaptive: next },
+      next.enabled
+        ? 'Adaptive writing is on. Accepted and dismissed fixes are counted on this PC only.'
+        : 'Adaptive writing is off. Learned entries are kept but not used.',
+    )
+  }
+
+  async function removeAdaptiveEntry(entry: AdaptiveEntry) {
+    const entries = adaptive.entries.filter(
+      (item) =>
+        !(
+          item.context === entry.context &&
+          item.original === entry.original &&
+          item.replacement === entry.replacement &&
+          item.category === entry.category
+        ),
+    )
+    await update({ adaptive: { enabled: adaptive.enabled, entries } }, 'Learned entry removed.')
+  }
+
+  async function resetAdaptive() {
+    if (adaptive.entries.length === 0) return
+    if (!window.confirm('Delete all learned fix preferences on this PC? This cannot be undone.')) return
+    await update({ adaptive: { enabled: adaptive.enabled, entries: [] } }, 'All learned entries were deleted.')
+  }
+
+  async function copyAdaptive() {
+    try {
+      await navigator.clipboard.writeText(exportAdaptiveJson(adaptive))
+      setAdaptiveCopied(true)
+      window.setTimeout(() => setAdaptiveCopied(false), 2400)
+    } catch {
+      setAdaptiveCopied(false)
     }
   }
 
@@ -278,6 +339,112 @@ export function WritingSettings({ settings, update }: Props) {
                 <span>{ruleError}</span>
               </div>
             )}
+          </div>
+        </div>
+      </details>
+
+      <details className="card fold">
+        <summary>
+          Adaptive writing {adaptive.entries.length > 0 ? `(${adaptive.entries.length}${adaptive.enabled ? '' : ', paused'})` : ''}
+        </summary>
+        <div className="fold-body">
+          <div className="fold-section">
+            <div className="setting-row">
+              <div>
+                <h4>Learn from my accepted and dismissed fixes</h4>
+                <p className="lead">
+                  Off by default. When on, Pencraft counts accepted and dismissed built-in fixes for each app on this PC. After three
+                  matching decisions with a clear majority (more than twice the other count), the pair becomes a preference: repeated
+                  accepts guide AI rewrites from the bubble in that app, and repeated dismissals hide that exact suggestion in that app.
+                  Only fixes accepted or dismissed in desktop app fields are counted; the browser extension is not included. Learned entries
+                  never cross between apps, and your style guide always takes priority.
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={adaptive.enabled}
+                aria-label="Adaptive writing"
+                className={`switch${adaptive.enabled ? ' on' : ''}`}
+                onClick={() => void toggleAdaptive()}
+              />
+            </div>
+            <p className="muted" style={{ fontSize: 12.5 }}>
+              Nothing is uploaded. Entries hold only the original phrase, the suggested replacement, the category, the app name and two
+              counts. You can delete one entry, reset all of them, or copy them as JSON below.
+            </p>
+            {!adaptive.enabled && adaptive.entries.length > 0 && (
+              <div className="notice info" style={{ marginTop: 10 }}>
+                <AlertTriangle aria-hidden />
+                <span>Learning is paused. Existing entries are kept, but they are not used until you turn adaptive writing on.</span>
+              </div>
+            )}
+          </div>
+
+          {learnedGroups.length === 0 ? (
+            <div className="fold-section">
+              <p className="muted" style={{ fontSize: 13 }}>
+                No learned entries yet. Turn adaptive writing on, then accept or dismiss built-in suggestions while you write in another app.
+              </p>
+            </div>
+          ) : (
+            learnedGroups.map((group) => (
+              <div className="fold-section" key={group.context}>
+                <div className="fold-head">
+                  <div>
+                    <h4>
+                      Context: <code>{group.context}</code>
+                    </h4>
+                    <p className="lead">{group.entries.length} learned {group.entries.length === 1 ? 'entry' : 'entries'}, used only in this app.</p>
+                  </div>
+                </div>
+                <ul className="rule-list">
+                  {group.entries.map((entry) => (
+                    <li key={`${entry.original}|${entry.replacement}|${entry.category}`}>
+                      <div>
+                        <span className="old-term">{entry.original}</span>
+                        <span className="faint"> → </span>
+                        <span className="new-term">{entry.replacement || 'remove'}</span>{' '}
+                        <span className="src-chip">{entry.category}</span>{' '}
+                        <span className="faint" style={{ fontSize: 12 }}>
+                          Accepted {entry.accepted} · Dismissed {entry.dismissed}
+                        </span>
+                        <span className="rule-note" style={{ display: 'block', fontSize: 12 }}>
+                          {adaptiveEffectLabel(entry)}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        className="icon-btn"
+                        aria-label={`Delete learned entry ${entry.original} to ${entry.replacement || 'remove'}`}
+                        onClick={() => void removeAdaptiveEntry(entry)}
+                      >
+                        <Trash2 aria-hidden />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          )}
+
+          <div className="fold-section">
+            <div className="ai-actions">
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => void copyAdaptive()} disabled={adaptive.entries.length === 0}>
+                <Copy /> {adaptiveCopied ? 'Copied learned data' : 'Copy learned data (JSON)'}
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => void resetAdaptive()}
+                disabled={adaptive.entries.length === 0}
+              >
+                <Trash2 /> Reset learned data
+              </button>
+              <span className="faint" style={{ fontSize: 12, alignSelf: 'center' }}>
+                {adaptive.entries.length} of 200 entries kept. Least-used entries are dropped first.
+              </span>
+            </div>
           </div>
         </div>
       </details>

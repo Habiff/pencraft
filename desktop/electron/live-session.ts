@@ -3,10 +3,12 @@
 // checks plus a slower AI pass with cancellation), keeps issue positions in
 // sync with the screen, and applies single fixes without the clipboard.
 
-import type { Issue, LiveIssue, LiveRect, LiveState, LiveStatus, Settings } from '../shared/types'
+import type { AdaptiveFeedback, Issue, LiveIssue, LiveRect, LiveState, LiveStatus, Settings } from '../shared/types'
 import { mergeIssues, proofreadWithLlm, type LlmEndpoint } from './engine/llm'
+import { isSuggestionSuppressed } from './engine/adaptive'
 import type { LiveFieldClient } from './uia'
 import { fixedSentenceText, sentenceIssues } from '../shared/sentence.js'
+import { normalizeLearnContext } from '../shared/writing'
 
 export interface LiveOfflineResult {
   issues: Issue[]
@@ -21,6 +23,8 @@ export interface LiveSessionDeps {
   isExtensionCovered: (processName: string) => boolean
   addDictionaryWord: (word: string) => string[]
   onState: (state: LiveState) => void
+  /** Called with one accepted or dismissed fix when adaptive learning is enabled. */
+  recordFeedback?: (event: AdaptiveFeedback) => void
 }
 
 interface ActiveField {
@@ -302,11 +306,38 @@ export class LiveSession {
     return seq === this.checkSeq && this.active !== null && this.active.text === text
   }
 
+  /** Lowercased app name that scopes adaptive learning for the tracked field. */
+  private learnContext(): string {
+    return normalizeLearnContext(this.active?.processName ?? '')
+  }
+
+  private recordFeedback(issue: Issue, outcome: 'accepted' | 'dismissed'): void {
+    const settings = this.deps.getSettings()
+    if (!settings.adaptive?.enabled) return
+    if (issue.source !== 'builtin') return
+    const context = this.learnContext()
+    if (!context || !issue.original.trim() || !this.deps.recordFeedback) return
+    try {
+      this.deps.recordFeedback({
+        context,
+        original: issue.original,
+        replacement: issue.replacement,
+        category: issue.category,
+        outcome,
+      })
+    } catch {
+      // Learning must never break accepting or dismissing a fix.
+    }
+  }
+
   private applyFilters(issues: Issue[], text: string): Issue[] {
-    const dictionary = new Set(this.deps.getSettings().personalDictionary.map((word) => word.toLowerCase()))
+    const settings = this.deps.getSettings()
+    const dictionary = new Set(settings.personalDictionary.map((word) => word.toLowerCase()))
+    const context = this.learnContext()
     return issues.filter((issue) => {
       if (issue.category === 'Spelling' && dictionary.has(issue.original.trim().toLowerCase())) return false
       if (this.dismissed.has(issueSignature(issue, text))) return false
+      if (isSuggestionSuppressed(settings.adaptive, context, issue)) return false
       return issue.start >= 0 && issue.end >= issue.start && issue.end <= text.length
     })
   }
@@ -504,6 +535,7 @@ export class LiveSession {
         }
         return { ok: false, error: result.error || 'Could not replace the text.' }
       }
+      this.recordFeedback(issue, 'accepted')
       if (this.active !== act) return { ok: true }
       const delta = issue.replacement.length - (issue.end - issue.start)
       const newText = act.text.slice(0, issue.start) + issue.replacement + act.text.slice(issue.end)
@@ -564,6 +596,7 @@ export class LiveSession {
         }
         return { ok: false, error: result.error || 'Could not replace the text.' }
       }
+      for (const item of issues) this.recordFeedback(item, 'accepted')
       if (this.active !== act) return { ok: true, count: issues.length }
       const newText = act.text.slice(0, span.start) + replacement + act.text.slice(span.end)
       act.text = newText
@@ -593,6 +626,7 @@ export class LiveSession {
     const issue = this.issues.find((item) => item.id === issueId)
     if (!act || !issue) return { ok: false }
     this.dismissed.add(issueSignature(issue, act.text))
+    this.recordFeedback(issue, 'dismissed')
     this.coreIssues = this.coreIssues.filter((item) => item.id !== issueId)
     this.aiIssues = this.aiIssues.filter((item) => item.id !== issueId)
     if (this.activeIssueId === issueId) this.activeIssueId = null

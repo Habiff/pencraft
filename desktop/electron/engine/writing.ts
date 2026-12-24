@@ -3,8 +3,9 @@
 // builds a focused prompt from the action, the user's voice profile and style
 // guide, then calls the shared chat completion client.
 
-import type { StyleRule, VoiceProfile, WritingGoal } from '../../shared/types'
+import type { AdaptiveSettings, StyleRule, VoiceProfile, WritingGoal } from '../../shared/types'
 import { WRITING_ACTION_MAP, type WritingActionKey } from '../../shared/writing'
+import { learnedPreferences } from './adaptive'
 import { chatCompletion, type ChatTurn, type LlmEndpoint } from './llm'
 
 export const MAX_WRITING_CHARS = 8000
@@ -21,6 +22,10 @@ export interface WritingTaskRequest {
   voice?: VoiceProfile
   styleRules?: StyleRule[]
   goal?: WritingGoal
+  /** Opt-in learned fix preferences. Applied only for the matching app context. */
+  adaptive?: AdaptiveSettings
+  /** App name for the current context (lowercase or raw; normalized inside). */
+  learnContext?: string
   /** Use the smaller input budget of the on-device Light AI model. */
   compact?: boolean
 }
@@ -98,9 +103,27 @@ function termsLine(rules: StyleRule[] | undefined, compact: boolean): string {
   return `Follow this preferred-terms style guide:\n${lines.join('\n')}`
 }
 
-function systemFor(voiceText: string, terms: string): string {
+function learnedTermsLine(
+  adaptive: AdaptiveSettings | undefined,
+  learnContext: string | undefined,
+  styleRules: StyleRule[] | undefined,
+  compact: boolean,
+): string {
+  const preferences = learnedPreferences(adaptive, learnContext, styleRules).slice(0, compact ? 6 : 12)
+  if (preferences.length === 0) return ''
+  const lines = preferences.map(
+    (item) => `- Use "${item.replacement}" instead of "${item.original}" (${item.category}; accepted ${item.accepted} times).`,
+  )
+  return [
+    'The writer has repeatedly accepted these fixes in this app. Apply the same preference when the wording appears. The preferred-terms style guide above still takes priority.',
+    ...lines,
+  ].join('\n')
+}
+
+function systemFor(voiceText: string, terms: string, learned = ''): string {
   const parts = [BASE_SYSTEM, voiceText]
   if (terms) parts.push(terms)
+  if (learned) parts.push(learned)
   return parts.filter(Boolean).join('\n\n')
 }
 
@@ -210,6 +233,270 @@ function planFor(action: WritingActionKey, inputChars: number, instruction: stri
   }
 }
 
+/* --------------------------- Rewrite safety guard --------------------------- */
+//
+// Rewriting tools must not silently change or invent protected details such as
+// amounts, dates, links, emails, identifiers, names written in capitals or
+// quoted text. The guard compares tokens from the source text with tokens in
+// the model's answer before the answer is shown as a result. It is deliberately
+// conservative and deterministic. Negation words are not checked: synonyms and
+// rephrasing make that unreliable, so it stays a documented limitation.
+
+export interface RewriteSafetyResult {
+  ok: boolean
+  missing: string[]
+  added: string[]
+  message: string
+}
+
+type ProtectedKind = 'url' | 'email' | 'currency' | 'percent' | 'date' | 'identifier' | 'acronym' | 'number'
+
+interface ProtectedToken {
+  kind: ProtectedKind
+  value: string
+  key: string
+  start: number
+  end: number
+  priority: number
+}
+
+const MONTH_PATTERN = 'Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?'
+const CURRENCY_PATTERN = 'USD|EUR|GBP|CHF|CAD|AUD|JPY|INR|SEK|NOK|DKK|PLN|CZK|BRL|MXN'
+
+const TOKEN_PATTERNS: Array<{ kind: ProtectedKind; re: RegExp; priority: number }> = [
+  { kind: 'url', re: /\b(?:https?:\/\/|www\.)[^\s<>()"']+/gi, priority: 0 },
+  { kind: 'email', re: /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, priority: 1 },
+  {
+    kind: 'currency',
+    re: new RegExp(
+      `(?:[$€£¥₹]\\s?\\d[\\d.,]*)|(?:\\b(?:${CURRENCY_PATTERN})\\s?\\d[\\d.,]*)|(?:\\b\\d[\\d.,]*\\s?(?:${CURRENCY_PATTERN}|dollars?|euros?|pounds?)\\b)`,
+      'gi',
+    ),
+    priority: 2,
+  },
+  { kind: 'percent', re: /\b\d[\d.,]*\s?(?:%|percent\b)/gi, priority: 3 },
+  {
+    kind: 'date',
+    re: new RegExp(
+      `\\b\\d{4}-\\d{2}-\\d{2}\\b|\\b\\d{1,2}\\/\\d{1,2}\\/\\d{2,4}\\b|\\b\\d{1,2}\\.\\d{1,2}\\.\\d{2,4}\\b|\\b(?:${MONTH_PATTERN})\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s+\\d{4}\\b|\\b\\d{1,2}(?:st|nd|rd|th)?\\s+(?:${MONTH_PATTERN})\\.?\\s+\\d{4}\\b`,
+      'gi',
+    ),
+    priority: 4,
+  },
+  {
+    kind: 'identifier',
+    re: /(?:\b#[A-Za-z0-9_-]*\d[A-Za-z0-9_-]*\b)|(?:\b(?=[A-Za-z][A-Za-z0-9_./-]*\d)[A-Za-z][A-Za-z0-9]*(?:[._/-][A-Za-z0-9]+)+\b)|(?:\b[A-Za-z]+\d+[A-Za-z0-9]*\b)/g,
+    priority: 5,
+  },
+  { kind: 'acronym', re: /\b[A-Z]{2,}(?:[&/][A-Z]{2,})?\b/g, priority: 6 },
+  { kind: 'number', re: /\b\d[\d.,]*\d\b|\b\d\b/g, priority: 7 },
+]
+
+const STRICT_FACT_ACTIONS = new Set<WritingActionKey>([
+  'improve',
+  'concise',
+  'expand',
+  'simplify',
+  'professional',
+  'casual',
+  'confident',
+  'friendly',
+  'persuasive',
+  'academic',
+  'humanize',
+])
+
+/** Notes, summaries and lists may shorten facts, but must not invent amounts, dates or links. */
+const CONDENSE_ACTIONS = new Set<WritingActionKey>(['summarize', 'bullets', 'meeting'])
+const CONDENSE_KINDS = new Set<ProtectedKind>(['currency', 'percent', 'date', 'url', 'email'])
+
+const KIND_LABEL: Record<ProtectedKind, string> = {
+  url: 'link',
+  email: 'email',
+  currency: 'currency amount',
+  percent: 'percentage',
+  date: 'date',
+  identifier: 'identifier',
+  acronym: 'name in capitals',
+  number: 'number',
+}
+
+function normalizeToken(kind: ProtectedKind, value: string): string {
+  const text = value.trim()
+  switch (kind) {
+    case 'email':
+      return text.toLowerCase()
+    case 'url':
+      return text.replace(/[.,;:!?]+$/, '')
+    case 'currency':
+    case 'percent':
+    case 'number':
+      return text.replace(/[,\s]/g, '').toLowerCase()
+    case 'date':
+      return text.replace(/\s+/g, ' ').replace(/[.,]/g, '').toLowerCase()
+    case 'identifier':
+    case 'acronym':
+      return text
+  }
+}
+
+function collectProtected(text: string, options: { dates: boolean; quotes: boolean }): { tokens: ProtectedToken[]; quotes: string[] } {
+  const raw: Array<{ kind: ProtectedKind; value: string; start: number; end: number; priority: number }> = []
+  for (const pattern of TOKEN_PATTERNS) {
+    if (pattern.kind === 'date' && !options.dates) continue
+    const re = new RegExp(pattern.re.source, pattern.re.flags)
+    let match: RegExpExecArray | null
+    while ((match = re.exec(text)) !== null) {
+      const rawValue = match[0]
+      if (!rawValue) {
+        re.lastIndex += 1
+        continue
+      }
+      // Trailing sentence punctuation is never part of a figure, link or identifier.
+      const value = rawValue.replace(/[.,;:!?]+$/, '')
+      if (!value) continue
+      raw.push({ kind: pattern.kind, value, start: match.index, end: match.index + value.length, priority: pattern.priority })
+    }
+  }
+  raw.sort((a, b) => a.start - b.start || b.end - b.start - (a.end - a.start) || a.priority - b.priority)
+  const picked: Array<{ kind: ProtectedKind; value: string; start: number; end: number; priority: number }> = []
+  let end = -1
+  for (const item of raw) {
+    if (item.start < end) continue
+    picked.push(item)
+    end = item.end
+  }
+  const tokens: ProtectedToken[] = picked.map((item) => ({
+    ...item,
+    key: `${item.kind}:${normalizeToken(item.kind, item.value)}`,
+  }))
+  const quotes: string[] = []
+  if (options.quotes) {
+    const quoteRe = /["“]([^"”\n]{2,80})["”]/g
+    let match: RegExpExecArray | null
+    while ((match = quoteRe.exec(text)) !== null) {
+      const inner = match[1].trim()
+      // Only quoted names, titles and figures are protected; ordinary quoted
+      // words (for example a quoted greeting) may be edited normally.
+      if (/[A-Z][A-Za-z]/.test(inner) || /\d/.test(inner)) quotes.push(inner)
+    }
+  }
+  return { tokens, quotes }
+}
+
+function countProtected(tokens: ProtectedToken[]): Map<string, { count: number; kind: ProtectedKind; value: string }> {
+  const map = new Map<string, { count: number; kind: ProtectedKind; value: string }>()
+  for (const token of tokens) {
+    const existing = map.get(token.key)
+    if (existing) existing.count += 1
+    else map.set(token.key, { count: 1, kind: token.kind, value: token.value })
+  }
+  return map
+}
+
+/**
+ * Translation may reorder or reformat numbers (for example 1,250.50 or 1.250,50).
+ * Compare the digits of numbers, amounts and percentages regardless of format,
+ * while links, emails, identifiers and names in capitals stay exact.
+ */
+function countQuantities(tokens: ProtectedToken[]): Map<string, { count: number; kind: ProtectedKind; value: string }> {
+  const map = new Map<string, { count: number; kind: ProtectedKind; value: string }>()
+  for (const token of tokens) {
+    let key = token.key
+    if (token.kind === 'number' || token.kind === 'percent' || token.kind === 'currency') {
+      const digits = token.value.replace(/\D/g, '')
+      if (!digits) continue
+      key = `quantity:${digits}`
+    }
+    const existing = map.get(key)
+    if (existing) existing.count += 1
+    else map.set(key, { count: 1, kind: token.kind, value: token.value })
+  }
+  return map
+}
+
+function displayToken(kind: ProtectedKind, value: string): string {
+  const short = value.length > 60 ? `${value.slice(0, 57)}...` : value
+  return `"${short}" (${KIND_LABEL[kind]})`
+}
+
+function collapse(text: string): string {
+  return text.replace(/\s+/g, ' ').trim().toLowerCase()
+}
+
+/**
+ * Check an AI answer against the source before the result is accepted.
+ * Returns ok:true for tools where facts are not expected to be preserved.
+ */
+export function checkRewriteSafety(source: string, output: string, action: WritingActionKey, instruction = ''): RewriteSafetyResult {
+  const pass: RewriteSafetyResult = { ok: true, missing: [], added: [], message: '' }
+  const sourceText = source.trim()
+  const resultText = output.trim()
+  if (!sourceText || !resultText) return pass
+
+  const strict = STRICT_FACT_ACTIONS.has(action)
+  const translate = action === 'translate'
+  const condense = CONDENSE_ACTIONS.has(action)
+  if (!strict && !translate && !condense) return pass
+
+  if (condense) {
+    const layout = { dates: true, quotes: false }
+    const allowed = countProtected(
+      [...collectProtected(sourceText, layout).tokens, ...collectProtected(instruction, layout).tokens].filter((token) => CONDENSE_KINDS.has(token.kind)),
+    )
+    const produced = countProtected(collectProtected(resultText, layout).tokens.filter((token) => CONDENSE_KINDS.has(token.kind)))
+    const added: string[] = []
+    for (const [key, item] of produced) {
+      const extra = item.count - (allowed.get(key)?.count ?? 0)
+      for (let i = 0; i < extra; i += 1) added.push(displayToken(item.kind, item.value))
+    }
+    if (added.length === 0) return pass
+    return { ok: false, missing: [], added, message: rewriteSafetyMessage([], added, true) }
+  }
+
+  // Rewrites and translation keep every protected detail. Translation may
+  // reorder or localize dates, so only its numbers, links, emails, names and
+  // identifiers are compared.
+  const layout = { dates: !translate, quotes: strict }
+  const sourceTokens = collectProtected(sourceText, layout)
+  const resultTokens = collectProtected(resultText, layout)
+  const sourceCounts = translate ? countQuantities(sourceTokens.tokens) : countProtected(sourceTokens.tokens)
+  const resultCounts = translate ? countQuantities(resultTokens.tokens) : countProtected(resultTokens.tokens)
+  const missing: string[] = []
+  const added: string[] = []
+  for (const [key, item] of sourceCounts) {
+    const dropped = item.count - (resultCounts.get(key)?.count ?? 0)
+    for (let i = 0; i < dropped; i += 1) missing.push(displayToken(item.kind, item.value))
+  }
+  for (const [key, item] of resultCounts) {
+    const extra = item.count - (sourceCounts.get(key)?.count ?? 0)
+    for (let i = 0; i < extra; i += 1) added.push(displayToken(item.kind, item.value))
+  }
+  if (strict) {
+    const outputFlat = collapse(resultText)
+    for (const quote of sourceTokens.quotes) {
+      if (!outputFlat.includes(collapse(quote))) {
+        const short = quote.length > 60 ? `${quote.slice(0, 57)}...` : quote
+        missing.push(`"${short}" (quoted text)`)
+      }
+    }
+  }
+  if (missing.length === 0 && added.length === 0) return pass
+  return { ok: false, missing, added, message: rewriteSafetyMessage(missing, added, false) }
+}
+
+function rewriteSafetyMessage(missing: string[], added: string[], condensed: boolean): string {
+  const parts: string[] = []
+  if (missing.length > 0) {
+    parts.push(`removed or changed ${missing.slice(0, 4).join(', ')}${missing.length > 4 ? ` and ${missing.length - 4} more` : ''}`)
+  }
+  if (added.length > 0) {
+    const label = condensed ? 'invented' : 'added'
+    parts.push(`${label} ${added.slice(0, 4).join(', ')}${added.length > 4 ? ` and ${added.length - 4} more` : ''}`)
+  }
+  return `The AI answer changed protected details (${parts.join('; ')}). Nothing was changed in the editor. Run the tool again, or use Custom if you meant to change them.`
+}
+
 function needsTextOnly(action: WritingActionKey): boolean {
   const def = WRITING_ACTION_MAP.get(action)
   return Boolean(def?.needsText)
@@ -248,7 +535,11 @@ export async function runWritingTask(endpoint: LlmEndpoint, request: WritingTask
   const truncated = request.text.length > maxSource
   const basePlan = planFor(action, source.length, instruction)
   const plan = compact ? { ...basePlan, maxTokens: Math.min(basePlan.maxTokens, 900) } : basePlan
-  const system = systemFor(voiceLine(request.voice, context, goal, compact), termsLine(request.styleRules, compact))
+  const system = systemFor(
+    voiceLine(request.voice, context, goal, compact),
+    termsLine(request.styleRules, compact),
+    learnedTermsLine(request.adaptive, request.learnContext, request.styleRules, compact),
+  )
 
   let user = ''
   if (action === 'translate') {
@@ -278,8 +569,11 @@ export async function runWritingTask(endpoint: LlmEndpoint, request: WritingTask
     maxTokens: plan.maxTokens,
     temperature: plan.temperature,
   })
-  if (!output.trim()) throw new Error('The AI returned an empty answer. Try again or pick another model.')
-  return { text: output.trim(), truncated, durationMs: Date.now() - started }
+  const cleaned = output.trim()
+  if (!cleaned) throw new Error('The AI returned an empty answer. Try again or pick another model.')
+  const safety = checkRewriteSafety(source, cleaned, action, instruction)
+  if (!safety.ok) throw new Error(safety.message)
+  return { text: cleaned, truncated, durationMs: Date.now() - started }
 }
 
 export async function chatWithAi(endpoint: LlmEndpoint, request: ChatRequestInput): Promise<ChatResult> {

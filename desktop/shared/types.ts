@@ -174,6 +174,34 @@ export interface CustomConfigPublic {
   hasApiKey: boolean
 }
 
+export type AdaptiveEffect = 'prefer' | 'suppress' | 'neutral'
+
+/** One learned fix preference. Context is the app name (lowercase) where it was learned. */
+export interface AdaptiveEntry {
+  context: string
+  original: string
+  replacement: string
+  category: IssueCategory
+  accepted: number
+  dismissed: number
+  updatedAt: number
+}
+
+/** Opt-in, local-only learning from accepted and dismissed fixes. Off by default. */
+export interface AdaptiveSettings {
+  enabled: boolean
+  entries: AdaptiveEntry[]
+}
+
+/** A single accepted or dismissed fix, recorded only when adaptive learning is on. */
+export interface AdaptiveFeedback {
+  context: string
+  original: string
+  replacement: string
+  category: IssueCategory
+  outcome: 'accepted' | 'dismissed'
+}
+
 export interface Settings {
   shortcut: string
   launchAtLogin: boolean
@@ -194,6 +222,7 @@ export interface Settings {
   styleRules: StyleRule[]
   snippets: Snippet[]
   voice: VoiceProfile
+  adaptive: AdaptiveSettings
 }
 
 export interface SettingsPatch {
@@ -216,6 +245,7 @@ export interface SettingsPatch {
   styleRules?: StyleRule[]
   snippets?: Snippet[]
   voice?: VoiceProfile
+  adaptive?: AdaptiveSettings
 }
 
 export type LightState = 'unavailable' | 'not-installed' | 'downloading' | 'installing' | 'stopped' | 'starting' | 'ready' | 'error'
