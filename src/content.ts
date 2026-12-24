@@ -2,18 +2,14 @@ export const site = {
   name: 'Pencraft',
   company: 'Habiff',
   brandLine: 'by Habiff',
-  tagline: 'Write your best, everywhere you type.',
-  positioning: 'The free, source-available Grammarly alternative.',
   title: 'Pencraft: free and source-available Grammarly alternative',
   description:
     'Pencraft is a free, source-available Grammarly alternative for Windows and macOS. Live spelling, grammar and clarity checks run on your PC, so your writing stays on your laptop.',
   siteUrl: 'https://habiff.github.io/pencraft/',
   version: '2.0.0',
-  releaseTag: 'v2.0.0',
   repoSlug: 'Habiff/pencraft',
   githubUrl: 'https://github.com/Habiff/pencraft',
   releasesUrl: 'https://github.com/Habiff/pencraft/releases',
-  downloadUrl: 'https://github.com/Habiff/pencraft/releases/latest',
   windowsUrl: 'https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Setup.exe',
   installerName: 'Pencraft-Setup.exe',
   macArmUrl: 'https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-arm64.zip',
@@ -36,12 +32,11 @@ export const site = {
 
 /**
  * Product Hunt launch switch.
- * Launch day: set `live` to true, paste the numeric `postId` from your Product Hunt launch URL,
- * and check `postUrl`. Set `offer` to a short line if you run a launch-day offer.
+ * Launch day: set `live` to true and check `postUrl` points at the live Product Hunt post.
+ * Set `offer` to a short line if you run a launch-day offer; leave it null for none.
  */
 export const productHunt = {
   live: false, // ← flip to true on launch day
-  postId: '',
   postUrl: 'https://www.producthunt.com/products/pencraft',
   offer: null as string | null,
 }
@@ -298,7 +293,7 @@ export const faqs: FaqItem[] = [
   {
     question: 'Is my writing private?',
     answer:
-      'Built-in checks and Light AI run on your PC. There is no Pencraft account and no telemetry, and Pencraft has no server. Text is sent to an external AI provider only when you connect one yourself; with built-in checks only, or Offline mode, nothing leaves your computer. Settings, your dictionary and progress data stay in your local data folder.',
+      'Built-in checks and Light AI run on your PC. There is no Pencraft account and no telemetry, and Pencraft has no server. Text is sent to an external AI provider only when you connect one yourself; with built-in checks only, or with Turn AI off selected in the AI tab, nothing leaves your computer. Settings, your dictionary and progress data stay in your local data folder.',
   },
   {
     question: 'How is Pencraft different from Grammarly?',
@@ -328,7 +323,7 @@ export const faqs: FaqItem[] = [
   {
     question: 'Does it work offline?',
     answer:
-      'Yes. Built-in spelling, grammar and clarity checks run on your PC with Harper and Hunspell. No AI is needed for them, and there is an offline mode in Settings that keeps AI off entirely. Light AI also runs offline after its one-time download.',
+      'Yes. Built-in spelling, grammar and clarity checks run on your PC with Harper and Hunspell. No AI is needed for them, and the AI tab has a Turn AI off button that keeps AI off entirely. Light AI also runs offline after its one-time download.',
   },
   {
     question: 'Is the AI model included in the installer?',

@@ -47,7 +47,7 @@ export function Privacy() {
                 <GlobeIcon />
                 <div>
                   <strong>No internet needed</strong>
-                  <span>Turn on Offline mode in Settings and AI is skipped. Built-in checks keep working.</span>
+                  <span>Press Turn AI off in the AI tab and AI is skipped. Built-in checks keep working.</span>
                 </div>
               </div>
             </div>

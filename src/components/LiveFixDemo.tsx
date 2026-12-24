@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react'
+import { useState } from 'react'
 
 import { BookIcon, CheckIcon, LockIcon } from './Icons'
 
@@ -160,10 +160,7 @@ export function LiveFixDemo() {
 
           <div className="demo-slot" aria-live="polite">
             {activeIssue ? (
-              <div
-                className="fix-card"
-                style={{ '--cat': `var(--color-${activeIssue.category})` } as CSSProperties}
-              >
+              <div className={`fix-card is-${activeIssue.category}`}>
                 <div className="fix-head">
                   <span className={`cat-chip cat-${activeIssue.category}`}>{activeIssue.label}</span>
                   <span className="fix-src">Built-in</span>

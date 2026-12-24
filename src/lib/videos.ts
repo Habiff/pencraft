@@ -80,9 +80,3 @@ export function formatDuration(seconds: number): string {
   const rest = whole % 60
   return `${minutes}:${rest.toString().padStart(2, '0')}`
 }
-
-/** Format a chapter start time; returns an empty string when unset. */
-export function formatChapterTime(seconds: number): string {
-  if (!Number.isFinite(seconds) || seconds <= 0) return ''
-  return formatDuration(seconds)
-}

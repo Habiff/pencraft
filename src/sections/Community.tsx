@@ -9,9 +9,9 @@ import { outboundUrl } from '../lib/campaign'
 
 const licensePoints = [
   'Free to use, copy, modify and share for personal, educational and other noncommercial purposes.',
-  'Business or commercial use needs a commercial license — a short email is enough to start.',
+  'Business or commercial use needs a commercial license — a written agreement is needed before commercial use starts.',
   'Fork it, audit it, or build the installer yourself from source.',
-  'Third-party components, fonts and the bundled Hunspell dictionaries keep their own permissive licenses.',
+  'Third-party components, fonts and the bundled Hunspell dictionaries keep their own licenses.',
 ]
 
 const repoLinks = [

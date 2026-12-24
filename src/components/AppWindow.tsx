@@ -10,7 +10,6 @@ export function AppWindow({
   height = 800,
   priority = false,
   className,
-  imgClassName,
 }: {
   src: string
   alt: string
@@ -19,7 +18,6 @@ export function AppWindow({
   height?: number
   priority?: boolean
   className?: string
-  imgClassName?: string
 }) {
   return (
     <figure className={cx('app-window', className)}>
@@ -42,7 +40,7 @@ export function AppWindow({
         loading={priority ? 'eager' : 'lazy'}
         decoding="async"
         fetchPriority={priority ? 'high' : undefined}
-        className={cx('app-window-shot', imgClassName)}
+        className="app-window-shot"
       />
     </figure>
   )

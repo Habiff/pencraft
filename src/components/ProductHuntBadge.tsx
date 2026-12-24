@@ -36,7 +36,3 @@ export function ProductHuntOffer() {
     </p>
   )
 }
-
-export function productHuntAvailable(): boolean {
-  return productHunt.live && Boolean(productHunt.postUrl)
-}

@@ -94,14 +94,6 @@ export function CpuIcon(props: IconProps) {
   )
 }
 
-export function SparkIcon(props: IconProps) {
-  return (
-    <svg {...base} {...props}>
-      <path d="M12 3.5 13.9 9l5.6 2-5.6 2-1.9 5.5L10.1 13 4.5 11l5.6-2L12 3.5Z" />
-    </svg>
-  )
-}
-
 export function PlusIcon(props: IconProps) {
   return (
     <svg {...base} {...props}>

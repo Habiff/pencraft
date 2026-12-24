@@ -32,17 +32,21 @@ export function Features() {
             </h3>
             <p className="feature-body">
               Type in Notepad, Word, Outlook, Teams, Pages or Mail. About 280 ms after you pause, Pencraft runs
-              built-in checks on your PC, marks mistakes in place and shows a count pill. Hover an underline to see the
-              fix card; <strong>Accept</strong> replaces only that word.
+              built-in checks on your PC, marks mistakes and shows a count pill. On Windows, hover an underline to see
+              the fix card; <strong>Accept</strong> replaces only that word.
             </p>
             <ul className="feature-list">
               <li>
                 <CheckIcon />
-                Coloured underlines for spelling, grammar, clarity and style
+                Coloured underlines for spelling, grammar, clarity and style on Windows
               </li>
               <li>
                 <CheckIcon />
                 Fix card with Accept, Dismiss and Add to dictionary
+              </li>
+              <li>
+                <CheckIcon />
+                On macOS, a badge and fix list beside the text box carry the same suggestions
               </li>
               <li>
                 <CheckIcon />
@@ -167,7 +171,7 @@ export function Features() {
               </div>
             </div>
             <p className="feature-hint">
-              Built-in only and Offline mode send nothing. Keys and tokens stay encrypted on your PC.
+              Built-in only (the default) and Turn AI off send nothing. Keys and tokens stay encrypted on your PC.
             </p>
           </div>
           <div className="feature-media">

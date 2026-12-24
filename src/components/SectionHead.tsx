@@ -7,18 +7,16 @@ export function SectionHead({
   kicker,
   title,
   lead,
-  align = 'left',
   className,
 }: {
   index?: string
   kicker: string
   title: ReactNode
   lead?: ReactNode
-  align?: 'left' | 'center'
   className?: string
 }) {
   return (
-    <div className={cx('section-head', align === 'center' && 'is-center', className)}>
+    <div className={cx('section-head', className)}>
       <p className="kicker">
         {index ? <span className="kicker-index">{index}</span> : null}
         {kicker}

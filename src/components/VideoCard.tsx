@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { formatChapterTime, formatDuration, type VideoEntry } from '../lib/videos'
+import { formatDuration, type VideoEntry } from '../lib/videos'
 import { PlayIcon } from './Icons'
 
 export function VideoCard({ video }: { video: VideoEntry }) {
@@ -85,7 +85,7 @@ export function VideoCard({ video }: { video: VideoEntry }) {
             </summary>
             <ol>
               {chapters.map((chapter, index) => {
-                const time = formatChapterTime(chapter.at)
+                const time = formatDuration(chapter.at)
                 return (
                   <li key={`${chapter.at}-${index}`}>
                     {time ? <span>{time}</span> : null}
