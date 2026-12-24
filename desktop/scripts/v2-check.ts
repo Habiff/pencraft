@@ -6,6 +6,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
+import { checkEnglishRules } from '../electron/engine/rules'
 import { analyzeWriting } from '../electron/engine/analysis'
 import { detectAiStyle } from '../electron/engine/ai-style'
 import { checkOriginality } from '../electron/engine/originality'
@@ -218,6 +219,17 @@ async function main() {
   })
 
   /* -------------------------------- Rules -------------------------------- */
+
+  await test('rules: preserve modal verbs and correct the dashboard contraction', () => {
+    const sample = 'I recieve teh package tomorow and its going to be a big week. Me and Sarah will make sure everything is ready.'
+    const fixes = checkEnglishRules(sample)
+    assert.ok(fixes.some(f => f.original === 'its' && f.replacement === "it's" && sample.slice(f.start, f.end) === 'its'))
+    assert.ok(!fixes.some(f => f.original === 'make'))
+    for (const phrase of ['She will make plans.', 'The team could make changes.', 'They agreed to make tea.', 'The shop raised its going rate.']) {
+      assert.deepEqual(checkEnglishRules(phrase), [])
+    }
+    assert.ok(checkEnglishRules('The fox jump over the fence.').some(f => f.replacement === 'jumps'))
+  })
 
   await test('rules: able to maps to can/could with case', () => {
     const issues = checkAdvancedStyleRules('We are able to help. She was able to swim. Prior to the meeting, we plan.', 'en')
