@@ -48,7 +48,13 @@ All screenshots below come from the real Pencraft 2.0 interface (the Pencraft re
 | ![Pencraft AI tab with account sign-in, Light AI on this PC, local models and an option to keep AI off](docs/assets/screenshot-ai.jpg) **AI on your terms.** Sign in with your own account, run Light AI on your CPU, use a local model or key, or keep AI off. | ![Pencraft Home tab with the Try it here box, five suggestions and a Your last 7 days card](docs/assets/screenshot-home.jpg) **Home.** Try built-in checks in the app and see local 7-day progress. |
 | ![Pencraft Settings tab with writing preferences, style guide, voice profile, live checking and updates](docs/assets/screenshot-settings.jpg) **Settings.** Live checking per app, voice profile, style guide, dictionary, keys, snippets and updates. | ![Pencraft Languages tab with English (US), English (UK), Spanish, French, German and more language packs](docs/assets/screenshot-languages.jpg) **Languages.** English in full; 45 more languages with Hunspell packs. |
 
-The brand banner is [`docs/assets/banner.png`](docs/assets/banner.png), and the social preview image (1200×630) is [`docs/assets/social-preview.png`](docs/assets/social-preview.png) (also at `public/og-image.png`).
+The brand banner is [`docs/assets/banner.png`](docs/assets/banner.png), and the social preview image (1200×630) is [`docs/assets/social-preview.png`](docs/assets/social-preview.png) (also at `public/og-image.png`). A one-page brand kit card is in [`docs/assets/brand-kit.png`](docs/assets/brand-kit.png), explained below.
+
+## Brand kit
+
+![Pencraft brand kit card: the leaf pen logo on a lime tile, the solid black pen app icon, the palette swatches and the three typefaces](docs/assets/brand-kit.png)
+
+The brand kit card shows the mark, the app icon, the colour palette and the typefaces. The image is [`docs/assets/brand-kit.png`](docs/assets/brand-kit.png) (3200×2400) and is rendered by [`scripts/brand-kit.cjs`](scripts/brand-kit.cjs) from the app icon and the bundled fonts in `scripts/videos/fonts/`.
 
 ## Install
 
@@ -255,7 +261,7 @@ Publishing copies the contents of `dist/` to the `gh-pages` branch; GitHub Pages
 - **Product Hunt launch switch:** in `src/content.ts`, set `productHunt.live` to `true` and check that `postUrl` points at the live Product Hunt post; set `productHunt.offer` to a short line if there is a launch-day offer. The badge and offer slot stay hidden while `live` is `false`.
 - **Campaign links:** inbound `?utm_source=producthunt|reddit|hn|x|linkedin` is stored for the tab and added to download, release and GitHub links; footer share links carry per-channel UTM tags. See `src/lib/campaign.ts`.
 - **Content:** the comparison table, FAQs, writing tool groups, install and uninstall steps, use cases and site metadata live in `src/content.ts`; section prose lives in `src/sections/*.tsx`. Shared components are in `src/components/`, and styles are in `src/styles.css`.
-- **Assets:** real app screenshots are in `public/screenshots/` (source copies in `docs/assets/`). Demo videos, posters and their metadata live in `public/videos/`; the narration script, voice generator and renderer live in `scripts/videos/` (`scenes.json`, `narrate.py` and `render.cjs`). Narration is an optional step that needs `edge-tts` and network access; the rendered MP4s are committed. The brand banner, social preview, favicon and OG image are in `docs/assets/` and `public/`.
+- **Assets:** real app screenshots are in `public/screenshots/` (source copies in `docs/assets/`). Demo videos, posters and their metadata live in `public/videos/`; the narration script, voice generator and renderer live in `scripts/videos/` (`scenes.json`, `narrate.py` and `render.cjs`). Narration is an optional step that needs `edge-tts` and network access; the rendered MP4s are committed. The brand banner, brand kit card, social preview, favicon and OG image are in `docs/assets/` and `public/`; `scripts/brand-kit.cjs` renders the brand kit card.
 - **SEO:** title, meta description, canonical URL, Open Graph and Twitter card tags and JSON-LD are in `index.html`; `public/robots.txt`, `public/sitemap.xml` and `public/404.html` complete the set.
 
 ## Repository layout
@@ -288,7 +294,7 @@ Publishing copies the contents of `dist/` to the `gh-pages` branch; GitHub Pages
 │  └─ electron-builder.yml   NSIS x64 installer -> Pencraft-Setup.exe; macOS zips -> Pencraft-mac-<arch>.zip
 ├─ extension/                Manifest V3 browser extension (Chrome, Edge, Firefox, Brave, Arc, Opera)
 ├─ docs/grammarly-scope-matrix.md  status of all 190 items in the Grammarly / Superhuman scope review
-├─ docs/assets/              brand banner, social preview, app screenshots, README media
+├─ docs/assets/              brand banner, brand kit card, social preview, app screenshots, README media
 ├─ index.html                website entry (SEO, Open Graph, Twitter card, JSON-LD)
 ├─ public/                   static site assets: screenshots, videos, posters, fonts, favicon, og-image, robots.txt, sitemap.xml, 404.html
 ├─ src/                      website source (React + TypeScript + Vite, static build for GitHub Pages)
@@ -297,6 +303,7 @@ Publishing copies the contents of `dist/` to the `gh-pages` branch; GitHub Pages
 │  ├─ components/            Logo, Button, AppWindow, LiveFixDemo, ProductHuntBadge, StarButton, VideoCard, SectionHead, Icons
 │  ├─ lib/                   campaign.ts (UTM), github.ts (live stars), videos.ts, cx.ts
 │  └─ styles.css             app palette tokens and layout styles
+├─ scripts/brand-kit.cjs     renders the one-page brand kit card (docs/assets/brand-kit.png)
 ├─ scripts/videos/           video narration scenes, voice generator, renderer, bundled OFL fonts
 ├─ .github/                  CI workflow, issue forms and pull request template
 ├─ SECURITY.md               how to report a vulnerability privately
