@@ -1,3 +1,4 @@
+import { cloudAccount, cloudOrigin, cloudSignIn } from './cloud'
 // Pencraft desktop main process.
 // Owns the tray, global shortcut, overlay, settings, language packs and
 // local AI. Text goes only to the model endpoint the user chooses.
@@ -90,6 +91,7 @@ import { UiaClient } from './uia'
 import { LiveSession } from './live-session'
 import { ExtensionBridge } from './extension-bridge'
 import { UpdateManager } from './updater'
+import { createTeams, type TeamsModule } from './teams'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const APP_ID = 'com.pencraft.desktop'
@@ -137,6 +139,7 @@ interface OverlaySession {
 let store: Store
 let languages: LanguageManager
 let checker: BuiltinChecker
+let teams: TeamsModule
 let light: LightAiManager
 let helper: WindowsHelper | MacHelper
 let installer: LightAiInstaller
@@ -208,6 +211,8 @@ function engineLabelForSettings(settings: Settings): string {
 function getAppState(): AppState {
   const settings = store.getSettings()
   return {
+    teamsAvailable: teams.available,
+    teams: teams.info(),
     version: app.getVersion(),
     platform: process.platform,
     settings,
@@ -522,9 +527,10 @@ async function initServices(): Promise<void> {
   const macClient = process.platform === 'darwin' ? new MacClient(macWatchPath, macCommandPath) : null
   helper = macClient ? new MacHelper(macClient) : new WindowsHelper(helperPath)
   light = new LightAiManager(resourcesDir, app.getPath('userData'))
-  store = new Store(app.getPath('userData'), DEFAULT_ENABLED_LANGUAGES, makeCrypto())
+  teams = await createTeams(app.getPath('userData'))
+  store = new Store(app.getPath('userData'), DEFAULT_ENABLED_LANGUAGES, makeCrypto(), () => teams.info())
   languages = new LanguageManager(resourcesDir, app.getPath('userData'))
-  checker = new BuiltinChecker(languages)
+  checker = new BuiltinChecker(languages, teams)
   installer = new LightAiInstaller(light)
 
   // Remove enabled ids that no longer exist in the catalog.
@@ -561,7 +567,7 @@ async function initServices(): Promise<void> {
       broadcastState()
       return list
     },
-    getDictionary: () => store.getSettings().personalDictionary,
+    getDictionary: () => [...store.getSettings().personalDictionary, ...teams.dictionary()],
     getSnippets: () => store.getSettings().snippets,
     recordFix: (count, category) => store.recordFixes(count, category),
   })
@@ -625,7 +631,7 @@ async function initServices(): Promise<void> {
   if (app.isPackaged) {
     // Quiet check soon after launch; a failure stays hidden until the user asks.
     setTimeout(() => {
-      if (!isQuitting) void updates.check({ silent: true }).catch(() => undefined)
+      if (!isQuitting && !teams.info()?.disableUpdater) void updates.check({ silent: true }).catch(() => undefined)
     }, 6000)
   }
   uia.configure({ ownPids: [process.pid], ignoredProcesses: [app.isPackaged ? 'pencraft.exe' : 'electron.exe'] })
@@ -1603,6 +1609,8 @@ async function handleUpdateSettings(raw: SettingsPatch): Promise<{ state: AppSta
     patch.lightIdleMinutes = Math.max(0, Math.min(240, Math.round(raw.lightIdleMinutes)))
   }
   if (typeof raw.engineMode === 'string' && (['light', 'custom', 'account', 'offline'] as EngineMode[]).includes(raw.engineMode)) {
+    const locked = teams.info()?.lockedEngine
+    if (locked && raw.engineMode !== locked) return { state: getAppState(), error: 'Your organization manages the AI provider.' }
     if (raw.engineMode === 'light' && !light.available) {
       return { state: getAppState(), error: 'Download Light AI first, or connect a model you already use.' }
     }
@@ -1648,6 +1656,14 @@ async function handleUpdateSettings(raw: SettingsPatch): Promise<{ state: AppSta
 
 function setupIpc() {
   ipcMain.handle('app:get-state', () => getAppState())
+  ipcMain.handle('teams:activate', async (_event, input: import('../shared/types').TeamsActivation) => {
+    await teams.activate(input)
+    if (teams.info()?.disableUpdater) updates.cancel()
+    live?.refreshSettings()
+    broadcastState()
+    scheduleTrayRefresh()
+    return getAppState()
+  })
   ipcMain.handle('app:open-external', (_event, url: unknown) => {
     if (typeof url === 'string') openExternalSafe(url)
   })
@@ -1659,10 +1675,10 @@ function setupIpc() {
     return error ? { ok: false, error } : { ok: true }
   })
   ipcMain.handle('update:get-state', () => updates.getState())
-  ipcMain.handle('update:check', () => updates.check())
-  ipcMain.handle('update:download', () => updates.download())
+  ipcMain.handle('update:check', () => teams.info()?.disableUpdater ? updates.getState() : updates.check())
+  ipcMain.handle('update:download', () => teams.info()?.disableUpdater ? updates.getState() : updates.download())
   ipcMain.handle('update:cancel', () => updates.cancel())
-  ipcMain.handle('update:install', () => updates.install())
+  ipcMain.handle('update:install', () => teams.info()?.disableUpdater ? updates.getState() : updates.install())
   ipcMain.handle('settings:update', (_event, patch: SettingsPatch) => handleUpdateSettings(patch))
 
   ipcMain.handle('languages:list', () => listLanguages())
@@ -1768,6 +1784,7 @@ function setupIpc() {
   })
   ipcMain.handle('ai:detect', () => detectAiConnectors())
   ipcMain.handle('ai:use-connector', async (_event, id: unknown) => {
+    if (teams.info()?.lockedEngine) return { ok: false, error: 'Your organization manages the AI provider.', state: getAppState() }
     if (typeof id !== 'string') return { ok: false, error: 'Unknown connector.' }
     const cached = getCachedConnector(id)
     if (!cached) return { ok: false, error: 'That connector changed. Scan again.' }
@@ -1834,13 +1851,18 @@ function setupIpc() {
     return result
   })
   ipcMain.handle('ai:test-custom', async (_event, config: CustomConfigRequest) => {
+    if (teams.info()?.lockedEngine) return { ok: false, message: 'Your organization manages the AI provider.' }
     try {
       const endpoint = normalizeBaseUrl(typeof config?.endpoint === 'string' ? config.endpoint : '')
       const model = typeof config?.model === 'string' ? config.model.trim() : ''
       if (!endpoint) return { ok: false, message: 'Add a base URL first.' }
       if (!model) return { ok: false, message: 'Add a model name first.' }
       let key = typeof config?.apiKey === 'string' ? config.apiKey.trim() : ''
-      if (!key && config?.useStoredKey) key = store.getCustomSecret()?.apiKey ?? ''
+      if (!key && config?.useStoredKey) {
+        const saved = store.getCustomSecret()
+        if (!saved || saved.endpoint !== endpoint) throw Error('Enter a key for this endpoint.')
+        key = saved.apiKey
+      }
       const { models } = await testConnection(endpoint, key)
       let message = models.length
         ? `Connected. ${models.length} model${models.length === 1 ? '' : 's'} available.`
@@ -1854,6 +1876,7 @@ function setupIpc() {
     }
   })
   ipcMain.handle('ai:save-custom', (_event, config: CustomConfigRequest) => {
+    if (teams.info()?.lockedEngine) return { ok: false, error: 'Your organization manages the AI provider.', state: getAppState() }
     const endpoint = normalizeBaseUrl(typeof config?.endpoint === 'string' ? config.endpoint : '')
     const model = typeof config?.model === 'string' ? config.model.trim() : ''
     if (!endpoint || !model) return { ok: false, error: 'Add a base URL and a model name first.' }
@@ -1862,11 +1885,34 @@ function setupIpc() {
       endpoint,
       model,
       apiKey: typeof config?.apiKey === 'string' ? config.apiKey : '',
-      useStoredKey: config?.useStoredKey === true,
+      useStoredKey: config?.useStoredKey === true && store.getCustomPublic()?.endpoint === endpoint,
     })
     light.stop('Turned off. Starts again if you switch back to Light AI.')
     broadcastState()
     return { ok: true, state: getAppState() }
+  })
+  ipcMain.handle('cloud:account', async (_event, action: string, packId?: string) => {
+    if (teams.info()?.lockedEngine) throw Error('Your organization manages the AI provider.')
+    const origin = cloudOrigin()
+    if (!origin) throw Error('Cloud is not configured for this installation.')
+    const endpoint = origin + '/v1'
+    const saved = store.getCustomSecret()
+    if (action === 'signin') {
+      if (saved?.hasApiKey && saved.endpoint !== endpoint) throw Error('Clear your saved custom API key before switching to Cloud.')
+      const apiKey = await cloudSignIn(origin)
+      const account = await cloudAccount(origin, apiKey)
+      if (teams.info()?.lockedEngine || JSON.stringify(store.getCustomSecret()) !== JSON.stringify(saved)) {
+        throw Error('Provider settings changed. Please sign in again.')
+      }
+      store.saveCustom({ preset: 'api', endpoint, model: 'pencraft-cloud', apiKey, useStoredKey: false })
+      light.stop('Switched to Pencraft Cloud.')
+      broadcastState()
+      return { state: getAppState(), account }
+    }
+    if (saved?.endpoint !== endpoint || !saved.apiKey) throw Error('Sign in to Pencraft Cloud first.')
+    if (action === 'checkout' && !packId) throw Error('Choose a credit pack.')
+    const account = await cloudAccount(origin, saved.apiKey, action === 'checkout' ? packId : undefined)
+    return { state: getAppState(), account }
   })
   ipcMain.handle('ai:clear-custom-key', () => {
     store.clearCustomKey()
@@ -1875,6 +1921,7 @@ function setupIpc() {
   })
 
   ipcMain.handle('account:start', async (_event, provider: unknown) => {
+    if (teams.info()?.lockedEngine !== undefined && teams.info()?.lockedEngine !== 'account') return { ok: false, error: 'Your organization manages the AI provider.' }
     if (!isAccountProvider(provider)) return { ok: false, error: 'Unknown AI provider.' }
     authError = ''
     const result = await accountAuth.start(provider)
@@ -1885,6 +1932,7 @@ function setupIpc() {
     return result
   })
   ipcMain.handle('account:complete', async (_event, provider: unknown, code: unknown) => {
+    if (teams.info()?.lockedEngine !== undefined && teams.info()?.lockedEngine !== 'account') return { ok: false, error: 'Your organization manages the AI provider.' }
     if (!isAccountProvider(provider)) return { ok: false, error: 'Unknown AI provider.' }
     authError = ''
     const result = await accountAuth.complete(provider, typeof code === 'string' ? code : '')
@@ -1925,6 +1973,7 @@ function setupIpc() {
     return { state: getAppState() }
   })
   ipcMain.handle('account:use', () => {
+    if (teams.info()?.lockedEngine !== undefined && teams.info()?.lockedEngine !== 'account') return { ok: false, error: 'Your organization manages the AI provider.', state: getAppState() }
     const account = store.getAccountPublic()
     if (!account) return { state: getAppState(), error: 'Sign in to an AI account first.' }
     store.updateSettings({ engineMode: 'account' })

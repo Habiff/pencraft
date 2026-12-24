@@ -20,6 +20,8 @@ function subscribe<T>(channel: string, callback: (value: T) => void): () => void
 }
 
 const api: PencraftApi = {
+  cloud: (action, packId) => ipcRenderer.invoke('cloud:account', action, packId),
+  activateTeams: (input) => ipcRenderer.invoke('teams:activate', input),
   getState: () => ipcRenderer.invoke('app:get-state'),
   onState: (callback: (state: AppState) => void) => subscribe('app:state', callback),
   onNavigate: (callback: (tab: string) => void) => subscribe('app:navigate', callback),

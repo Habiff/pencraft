@@ -15,5 +15,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["electron", "shared", "src/renderer", "vite.config.ts"]
+  "include": ["electron", "shared", "src/renderer", "vite.config.ts", "../ee/**/*.ts"]
 }

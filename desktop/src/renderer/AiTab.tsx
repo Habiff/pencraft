@@ -85,6 +85,20 @@ function connectorInitial(connector: AiConnector): string {
 }
 
 export function AiTab({ state, notify, onState }: Props) {
+  const [cloudBusy, setCloudBusy] = useState(false)
+  const [balance, setBalance] = useState<Awaited<ReturnType<typeof window.pencraft.cloud>>['account']>()
+  async function cloud(action: 'signin' | 'balance' | 'checkout', packId?: string) {
+    setCloudBusy(true)
+    try {
+      const result = await window.pencraft.cloud(action, packId)
+      if (result.account) setBalance(result.account)
+      onState(result.state)
+    } catch (e) {
+      notify(e instanceof Error ? e.message : 'Cloud request failed.', 'error')
+    } finally {
+      setCloudBusy(false)
+    }
+  }
   const [lightBusy, setLightBusy] = useState(false)
   const [authBusy, setAuthBusy] = useState(false)
   const [authCode, setAuthCode] = useState('')
@@ -396,6 +410,20 @@ export function AiTab({ state, notify, onState }: Props) {
 
   return (
     <div className="stack">
+      {!state.teams?.lockedEngine && <section className="card card-pad">
+        <h2>Pencraft Cloud</h2>
+        <p>Signing in enables hosted AI. AI checks and writing tools send text to the provider and use credits.</p>
+        <div className="write-foot" aria-busy={cloudBusy}>
+          <button className="btn btn-primary" disabled={cloudBusy} onClick={() => void cloud('signin')}>Sign in with GitHub</button>
+          {saved?.model === 'pencraft-cloud' && saved.hasApiKey && <>
+            <button className="btn btn-ghost" disabled={cloudBusy} onClick={() => void cloud('balance')}>Refresh balance</button>
+            {balance && <strong role="status">{balance.credits} credits</strong>}
+            {balance?.packs.map(pack => <button key={pack.id} className="btn btn-ghost" disabled={cloudBusy}
+              onClick={() => void cloud('checkout', pack.id)}>Buy {pack.credits} credits · ${(pack.amountCents / 100).toFixed(2)}</button>)}
+          </>}
+          {cloudBusy && <span role="status">Connecting…</span>}
+        </div>
+      </section>}
       <section className="card card-pad">
         <div className="card-head">
           <div className="card-head-title">

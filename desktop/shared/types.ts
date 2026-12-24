@@ -357,7 +357,23 @@ export interface AuthUiState {
   error: string
 }
 
+export interface TeamsInfo {
+  organization: string
+  seats: number
+  expiresAt: string
+  lockedEngine?: EngineMode
+  disableUpdater?: boolean
+  telemetryFree?: boolean
+}
+
+export interface TeamsActivation {
+  key: string
+  styleGuide?: string
+}
+
 export interface AppState {
+  teamsAvailable?: boolean
+  teams?: TeamsInfo
   version: string
   platform: string
   settings: Settings

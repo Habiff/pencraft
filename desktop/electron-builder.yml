@@ -1,6 +1,6 @@
 appId: com.pencraft.desktop
 productName: Pencraft
-copyright: Copyright © 2026 Pencraft contributors
+copyright: Copyright © 2026 habiff.si
 
 directories:
   buildResources: build
@@ -15,6 +15,10 @@ asarUnpack:
   - node_modules/harper.js/**/*
 
 extraResources:
+  - from: ../LICENSE
+    to: LICENSE-Pencraft.txt
+  - from: ../THIRD_PARTY_NOTICES.md
+    to: THIRD_PARTY_NOTICES.md
   - from: resources/language-packs
     to: language-packs
   - from: resources/tray.png
@@ -32,6 +36,7 @@ win:
   icon: build/icon.ico
   executableName: Pencraft
   artifactName: Pencraft-Setup.exe
+
   legalTrademarks: Pencraft
   extraResources:
     - from: dist/resources/win-helper.ps1
@@ -40,6 +45,10 @@ win:
       to: pencraft-uia.exe
     - from: resources/icon.ico
       to: icon.ico
+
+msi:
+  perMachine: true
+  artifactName: Pencraft-Teams-${version}-${arch}.msi
 
 mac:
   target:

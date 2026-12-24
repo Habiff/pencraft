@@ -9,6 +9,7 @@ import type { LanguageManager } from './language-manager'
 import { asIssues, checkClarityRules, checkEnglishRules, checkGrammarRules, checkUniversalRules, dedupeIssues, type RawIssue } from './rules'
 import { checkSpelling } from './spelling'
 import { checkAdvancedStyleRules, checkStyleGuide } from './style-rules'
+import type { TeamsModule } from '../teams'
 
 export interface CheckOptions {
   enabledLanguages: string[]
@@ -31,7 +32,7 @@ export interface ResolvedLanguage extends DetectionResult {
 }
 
 export class BuiltinChecker {
-  constructor(private readonly languages: LanguageManager) {}
+  constructor(private readonly languages: LanguageManager, private readonly teams?: TeamsModule) {}
 
   isUsable(code: string, enabled: string[]): boolean {
     if (code === 'en' || code === 'en-GB') return enabled.includes('en') || enabled.includes('en-GB')
@@ -154,7 +155,11 @@ export class BuiltinChecker {
 
     const guide = checkStyleGuide(text, options.styleRules)
     const categories = new Set<IssueCategory>(options.categories ?? ['Spelling', 'Grammar', 'Clarity', 'Style', 'Tone'])
-    const combined = [...guide, ...strong, ...soft, ...universal].filter((issue) => categories.has(issue.category))
+    const teamIssues = this.teams?.check(text) ?? []
+    const dictionary = this.teams?.dictionary()
+    const combined = [...teamIssues, ...guide, ...strong, ...soft, ...universal].filter((issue) =>
+      categories.has(issue.category) && (issue.category !== 'Spelling' || !dictionary?.has(issue.original.toLowerCase())),
+    )
     const unique = dedupeIssues(combined)
     // Remove duplicates with identical replacement at the same position that
     // can appear when two rules describe the same fix.

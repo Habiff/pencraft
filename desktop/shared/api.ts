@@ -68,6 +68,11 @@ export interface LanguageListResult {
 }
 
 export interface PencraftApi {
+  cloud(action: 'signin' | 'balance' | 'checkout', packId?: string): Promise<{
+    state: AppState
+    account?: { credits: number; packs: { id: string; credits: number; amountCents: number }[] }
+  }>
+  activateTeams(input: import('./types').TeamsActivation): Promise<AppState>
   getState(): Promise<AppState>
   onState(callback: (state: AppState) => void): () => void
   onNavigate(callback: (tab: string) => void): () => void

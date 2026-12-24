@@ -227,7 +227,12 @@ export class Store {
   private insightsDirty = false
   private insightsTimer: NodeJS.Timeout | null = null
 
-  constructor(userDataDir: string, defaultEnabledLanguages: string[], crypto: KeyCrypto) {
+  constructor(
+    userDataDir: string,
+    defaultEnabledLanguages: string[],
+    crypto: KeyCrypto,
+    private readonly teamsPolicy: () => import('../../shared/types').TeamsInfo | undefined = () => undefined,
+  ) {
     mkdirSync(userDataDir, { recursive: true })
     this.file = join(userDataDir, 'settings.json')
     this.crypto = crypto
@@ -363,6 +368,7 @@ export class Store {
     const settings = this.data.settings
     return {
       ...settings,
+      engineMode: this.teamsPolicy()?.lockedEngine ?? settings.engineMode,
       enabledLanguages: [...settings.enabledLanguages],
       pausedApps: [...settings.pausedApps],
       personalDictionary: [...settings.personalDictionary],
@@ -610,6 +616,7 @@ export class Store {
 
   /** Count a review: the text was checked by the built-in checker or AI. */
   recordCheck(words: number) {
+    if (this.teamsPolicy()?.telemetryFree) return
     const day = this.today()
     day.checks += 1
     if (Number.isFinite(words) && words > 0) day.words += Math.min(200_000, Math.round(words))
@@ -618,6 +625,7 @@ export class Store {
 
   /** Count fixes the user accepted, with an optional issue category. */
   recordFixes(count: number, category?: string) {
+    if (this.teamsPolicy()?.telemetryFree) return
     const safe = Math.max(1, Math.min(50, Math.round(Number.isFinite(count) ? count : 1)))
     const day = this.today()
     day.fixes += safe
@@ -629,6 +637,7 @@ export class Store {
 
   /** Count a rewrite, summary, chat reply or other AI writing action. */
   recordAiAction() {
+    if (this.teamsPolicy()?.telemetryFree) return
     this.today().aiActions += 1
     this.markInsightsDirty()
   }

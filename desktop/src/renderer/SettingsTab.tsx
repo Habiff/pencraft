@@ -573,6 +573,26 @@ export function SettingsTab({ state, notify, onState, onOpenTour }: Props) {
         </div>
       </section>
 
+      {state.teamsAvailable && <details className="card card-pad">
+        <summary>{state.teams ? 'Teams' : 'Organization license'}</summary>
+        {state.teams && <p>{state.teams.organization} · {state.teams.seats} seats · Expires {state.teams.expiresAt}</p>}
+        <form className="write-foot" onSubmit={async event => {
+          event.preventDefault()
+          const form = event.currentTarget
+          const data = new FormData(form)
+          try {
+            onState(await window.pencraft.activateTeams({ key: String(data.get('key')).trim(), styleGuide: String(data.get('guide')).trim() || undefined }))
+            form.reset()
+            notify('Organization license activated.')
+          } catch (e) {
+            notify(e instanceof Error ? e.message : 'Activation failed.', 'error')
+          }
+        }}>
+          <label>License key <input name="key" type="password" required autoComplete="off" /></label>
+          <label>Style guide path or HTTPS URL <input name="guide" /></label>
+          <button className="btn btn-primary" type="submit">Activate</button>
+        </form>
+      </details>}
       <WritingSettings settings={settings} update={update} />
 
       <details className="card fold">
