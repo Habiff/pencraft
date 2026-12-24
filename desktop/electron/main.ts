@@ -94,6 +94,7 @@ import { UpdateManager } from './updater'
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const APP_ID = 'com.pencraft.desktop'
 const APP_NAME = 'Pencraft'
+const TITLE_BAR_HEIGHT = 40
 const FALLBACK_ACCELERATOR = 'CommandOrControl+Shift+Space'
 const OVERLAY_WIDTH = 480
 const OVERLAY_MAX_HEIGHT = 680
@@ -449,6 +450,14 @@ function createDashboardWindow(showOnReady: boolean) {
     backgroundColor: '#f7f8f5',
     icon: existsSync(appIconPath) ? appIconPath : undefined,
     autoHideMenuBar: true,
+    // No native title bar. The app draws to the top edge; the header strip and the
+    // sidebar top are drag regions. Windows keeps its own minimize, maximize and
+    // close buttons (with snap layouts) drawn in the app colors; macOS keeps the
+    // traffic lights inset in the sidebar.
+    titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'hidden',
+    ...(process.platform === 'darwin'
+      ? { trafficLightPosition: { x: 18, y: 18 } }
+      : { titleBarOverlay: { color: '#f7f8f5', symbolColor: '#111413', height: TITLE_BAR_HEIGHT } }),
     webPreferences: secureWebPreferences(),
   })
   hardenWindow(win)

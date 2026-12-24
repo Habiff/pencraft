@@ -11,6 +11,8 @@ import { LanguagesTab } from './LanguagesTab'
 import { SettingsTab } from './SettingsTab'
 import { Tour } from './Tour'
 import { LogoMark } from './ui'
+
+const isMacPlatform = /Mac/i.test(navigator.platform || navigator.userAgent)
 import { WriteTab } from './WriteTab'
 import type { TabKey } from './ui'
 
@@ -173,8 +175,10 @@ function DashboardApp() {
   }
 
   return (
-    <div className="app">
+    <div className={`app ${isMacPlatform ? 'platform-mac' : 'platform-win'}`}>
+      <div className="titlebar" aria-hidden />
       <aside className="sidebar">
+        <div className="sidebar-drag" aria-hidden />
         <div className="brand">
           <LogoMark />
           <div className="brand-name">Pencraft</div>
