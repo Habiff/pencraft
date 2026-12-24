@@ -61,6 +61,12 @@ const api: PencraftApi = {
     install: () => ipcRenderer.invoke('update:install') as Promise<UpdateState>,
   },
   checkText: (input) => ipcRenderer.invoke('check:run', input),
+  writing: {
+    run: (input) => ipcRenderer.invoke('writing:run', input),
+    chat: (input) => ipcRenderer.invoke('writing:chat', input),
+    originality: (text, references) => ipcRenderer.invoke('writing:originality', { text, references }),
+    recordFixes: (count, category) => ipcRenderer.invoke('writing:record-fixes', count, category),
+  },
   openExternal: (url) => ipcRenderer.invoke('app:open-external', url),
   openDataFolder: () => ipcRenderer.invoke('app:open-data-folder'),
   live: {

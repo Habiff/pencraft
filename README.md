@@ -13,7 +13,8 @@
 
 - **Download (Windows):** [Pencraft-Setup.exe](https://github.com/vyva360-byte/pencraft/releases/latest/download/Pencraft-Setup.exe)
 - **Download (macOS):** [Apple Silicon (arm64)](https://github.com/vyva360-byte/pencraft/releases/latest/download/Pencraft-mac-arm64.zip) · [Intel (x64)](https://github.com/vyva360-byte/pencraft/releases/latest/download/Pencraft-mac-x64.zip)
-- **Browser extension:** [Pencraft-Extension.zip](https://github.com/vyva360-byte/pencraft/releases/latest/download/Pencraft-Extension.zip) (also included in the app under `resources\extension` on Windows or `Contents/Resources/extension` on macOS)
+- **Browser extension:** [Chrome/Edge/Brave/Arc/Opera (Pencraft-Extension.zip)](https://github.com/vyva360-byte/pencraft/releases/latest/download/Pencraft-Extension.zip) · [Firefox (Pencraft-Extension-Firefox.zip)](https://github.com/vyva360-byte/pencraft/releases/latest/download/Pencraft-Extension-Firefox.zip) (also included in the app under `resources\extension` on Windows or `Contents/Resources/extension` on macOS)
+- **Write tab and writing tools:** a focused editor inside the app with live checking, tone, readability, style advice, local originality and authorship views, and 26 AI writing tools. Your voice profile, style guide and snippets live in Settings. See [Write tab](#write-tab) below.
 - **Releases:** https://github.com/vyva360-byte/pencraft/releases
 - **Source:** https://github.com/vyva360-byte/pencraft
 - **License:** PolyForm Noncommercial 1.0.0 — public source, free for non-commercial use, with a commercial license for business use. See [`LICENSE`](LICENSE) and [`COMMERCIAL-LICENSE.md`](COMMERCIAL-LICENSE.md).
@@ -26,11 +27,14 @@
 2. **Shows a small badge.** A floating badge shows the number of fixes for the text box. Click it to open the review list, or hover an underline (Windows) to open a fix card.
 3. **Fixes in place without stealing focus.** The card shows the correction (for example `Teh → The`) with **Accept**, **Dismiss** and **Add to dictionary**. Accept changes only that word in your app, leaves the rest of the text alone, never touches your clipboard, and keeps **Ctrl+Z** working.
 4. **Adds AI only if you want it.** Built-in checks need no internet or account. Sign in to **GitHub Copilot**, **Claude** or **ChatGPT** in your browser with no API key, download the small optional **Light AI** (CPU only), or let Pencraft find AI you already have on your PC or in your environment variables.
-5. **Covers the browser too.** A Manifest V3 extension in `extension/` brings underlines, the pill, the fix card and one-click fixes to Gmail, Google Docs, Notion and any web text box in Chromium browsers.
-6. **Stays out of the way.** Pencraft lives in the tray. Pause all live checking or pause only the current app from the tray. A shortcut fallback (`Ctrl + Shift + Space` on selected text) remains available for apps where live checking is off or unsupported.
-7. **Keeps itself up to date.** The built-in updater in **Settings → Software updates** checks GitHub Releases. On Windows it downloads the official installer, verifies it against the published SHA-256, then starts the installer and closes Pencraft so the update can finish. On macOS it tells you when a new version is out and links to the release page. A quiet check also runs after launch, and the tray or menu bar shows a note when an update is waiting.
+5. **Covers the browser too.** A Manifest V3 extension in `extension/` brings underlines, the pill, the fix card, one-click fixes and a tone indicator to Gmail, Google Docs, Notion and other web text boxes in Chromium browsers and Firefox. A snippet picker works in standard text areas and inputs, not in contenteditable editors.
+6. **Gives you a Write tab and writing tools.** The **Write** tab in the app is a focused editor with live checks, writing goal, readability, tone, style advice, an AI-style estimate, local originality comparison, and 26 AI tools (improve, shorten, expand, simplify, tone rewrites, humanize, draft, reply, email, summarize, key points, meeting notes, outline, translate, explain, reader reactions, grade and more). Chat with the AI about your draft. Track what you typed, pasted and inserted with AI. Everything is off by default or on this PC only.
+7. **Stays out of the way.** Pencraft lives in the tray. Pause all live checking or pause only the current app from the tray. A shortcut fallback (`Ctrl + Shift + Space` on selected text) remains available for apps where live checking is off or unsupported.
+8. **Keeps itself up to date.** The built-in updater in **Settings → Software updates** checks GitHub Releases. On Windows it downloads the official installer, verifies it against the published SHA-256, then starts the installer and closes Pencraft so the update can finish. On macOS it tells you when a new version is out and links to the release page. A quiet check also runs after launch, and the tray or menu bar shows a note when an update is waiting.
 
 Your text and settings stay on your PC. There is no Pencraft account, no telemetry and no Pencraft server.
+
+> **How close is this to Grammarly?** See [`docs/grammarly-scope-matrix.md`](docs/grammarly-scope-matrix.md) for a capability-by-capability map of all 190 items in the Grammarly / Superhuman scope review. It lists what Pencraft 2.0 builds, what is partial and what is not built (for example enterprise admin, SSO, mobile keyboards, connectors and a web-scale plagiarism index).
 
 ## Screenshots
 
@@ -78,17 +82,46 @@ Requirements: Windows 10 or 11 (64-bit), or macOS 13 or newer (Apple Silicon or 
 - **Home → Try it here:** paste or type text and run built-in checks in a test box without touching another app.
 - **Settings → Privacy & data:** open the data folder. Settings, downloaded language packs, the optional Light AI and recent fix history live there (`%APPDATA%\Pencraft` on Windows, `~/Library/Application Support/Pencraft` on macOS). AI keys and account tokens are encrypted with the system keystore (Electron `safeStorage`).
 
-### Browser extension (Chrome, Edge, Brave, Arc, Opera)
+### Browser extension (Chrome, Edge, Firefox, Brave, Arc, Opera)
 
 The desktop app serves a local bridge on `127.0.0.1` (starting at port `47631`) that needs a per-install token.
 
-1. Keep Pencraft running. Get the extension in one of two ways: download [Pencraft-Extension.zip](https://github.com/vyva360-byte/pencraft/releases/latest/download/Pencraft-Extension.zip) and unzip it, or use the `extension` folder that ships inside the app (`resources\extension` next to `Pencraft.exe` on Windows, `Contents/Resources/extension` inside `Pencraft.app` on macOS). **Settings → Browser extension → Open folder** opens it for you.
-2. In Chrome or Edge, open `chrome://extensions` (or `edge://extensions`), turn on **Developer mode**, click **Load unpacked** and choose the unzipped `pencraft-extension` folder (or `resources\extension`).
+1. Keep Pencraft running. Get the extension in one of two ways: download [Pencraft-Extension.zip](https://github.com/vyva360-byte/pencraft/releases/latest/download/Pencraft-Extension.zip) for Chrome, Edge, Brave, Arc and Opera (or [Pencraft-Extension-Firefox.zip](https://github.com/vyva360-byte/pencraft/releases/latest/download/Pencraft-Extension-Firefox.zip) for Firefox) and unzip it, or use the `extension` folder that ships inside the app (`resources\extension` next to `Pencraft.exe` on Windows, `Contents/Resources/extension` inside `Pencraft.app` on macOS). **Settings → Browser extension → Open folder** opens it for you.
+2. **Chrome or Edge:** open `chrome://extensions` (or `edge://extensions`), turn on **Developer mode**, click **Load unpacked** and choose the unzipped `pencraft-extension` folder (or `resources\extension`). **Firefox 121+:** unzip the Firefox build, open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on** and pick `manifest.json` inside the folder. The Firefox manifest is `manifest.firefox.json` in the source; the pack script uses it for the Firefox zip.
 3. In Pencraft, open **Settings → Browser extension** and click **Copy** for the local bridge token. **New token** revokes the old one.
 4. Click the Pencraft icon in the browser toolbar, paste the token and press **Save & connect**.
 5. Type in Gmail, Google Docs, Notion or any web text box. Hover an underline for the fix card, or click the corner pill to open the list.
 
-While the extension is connected, Pencraft hides its desktop underlines for Chromium windows so you do not see two overlays. The extension talks only to the Pencraft app on `127.0.0.1`; it makes no cloud calls itself. It handles top-frame pages only, and the AI pass runs only when an AI engine is selected in the desktop app.
+New in 2.0 for the extension:
+
+- **Snippets:** define shortcuts in **Pencraft → Settings → Snippets**. In a text area or text input, type `\` at the start of a word to open a searchable snippet picker (arrow keys, Enter, Esc). Shortcuts that start with a symbol (`;`, `/`, `#`, `.`, `@`) expand as you type. Snippets in contenteditable pages (such as Gmail's message body and Google Docs) are not expanded.
+- **Tone indicator:** for text with a detected tone, a small emoji chip appears beside the count pill and in the review panel. Turn it off in the extension popup under **Show tone indicator**.
+- **Insights:** accepting a fix in the extension counts toward your local 7-day progress in the app.
+
+The extension popup also shows whether the local bridge is connected. While the extension is connected, Pencraft hides its desktop underlines for Chromium windows so you do not see two overlays. The extension talks only to the Pencraft app on `127.0.0.1`; it makes no cloud calls itself. It handles top-frame pages only, and the AI pass runs only when an AI engine is selected in the desktop app.
+
+### Write tab
+
+Open **Write** in the app sidebar. The draft is kept in the local browser storage of the app window (so it survives closing the window) and is never uploaded.
+
+- **Editor and checks:** type or paste up to 20,000 characters (the draft keeps up to 100,000). Built-in checks run about half a second after you pause. Suggestions show their category and source, with **Apply** and **Apply all**. Applied fixes count toward your local progress.
+- **Documents / Messages switch:** chooses which tone in your voice profile the AI tools and chat use.
+- **Writing insights:** word, character, sentence, paragraph, average sentence, reading time, speaking time, readability (Flesch reading ease for English; sentence-length label for other languages), detected tone with confidence and up to three tone scores, and style advice. Advice follows your **writing goal** from Settings (General, Academic, Business, Email, Casual, Creative).
+- **AI-style estimate:** a local, transparent score from sentence rhythm, common AI phrases, linking words, dashes, contractions and hedging. It explains the signals that raised or lowered the score, and it is not proof of AI use. It is not connected to Grammarly's or anyone else's detector.
+- **Writing tools:** a 26-tool grid in four groups:
+  - **Rewrite:** Improve, Shorten, Expand, Simplify, Professional, Casual, Confident, Friendly, Persuasive, Academic, Humanize.
+  - **Write:** Draft, Reply, Email, Continue, Titles, Outline, Brainstorm.
+  - **Understand:** Summarize, Key points, Meeting notes, Translate, Explain.
+  - **Specialist:** Reader reactions, Grade, Custom.
+
+  Each tool sends the editor text (up to 8,000 characters; longer text is marked as truncated) to your selected AI engine with a focused instruction, your voice profile and your style-guide terms. Results can replace the editor text, append to it, or be copied. Nothing is sent while no AI engine is selected.
+- **Chat about this text:** ask questions or request changes. The assistant sees the editor text as context. Each chat is stateless on the provider side: the app sends the last 12 turns with every request; clearing the chat removes them. The app records no chat history to disk.
+- **Originality check (local):** paste reference text (a source, an earlier draft) and compare. It marks shared runs of five or more words, shows coverage and passages, and says clearly that it does not search the web.
+- **Authorship (local, opt-in):** turn on tracking to classify text added in the window as typed, pasted or inserted with AI. It shows counts and a bar, and **Copy report** copies a short report to the clipboard. Counts start when tracking is turned on; deletions and applied fixes are not attributed, and nothing is shared automatically.
+
+Settings has four new sections for writing: **Writing preferences** (goal, suggestion categories, long-sentence limit), **Style guide** (preferred terms such as `utilize → use`; shown as style suggestions and passed to AI rewrites), **Voice profile** (document and message tones, role, audience, traits, optional writing sample), and **Snippets**.
+
+Writing preferences, style guide and voice profile also affect live checking, writing tools and chat. Snippets are used by the browser extension. The **Home** tab shows the same insights and analysis for the test box, plus a **Your last 7 days** card with days active, words checked, fixes applied and AI actions. Words checked counts new words added to checked drafts in the app; idle rechecks do not add to it. All progress data stays in the local settings file.
 
 ### Languages
 
@@ -107,6 +140,7 @@ While the extension is connected, Pencraft hides its desktop underlines for Chro
 - **Light AI (optional download, not bundled):** in the **AI** tab, press download. Pencraft fetches the llama.cpp CPU runtime (`b13662`, about 27 MB) and the Qwen2.5 1.5B Instruct model (Q4_K_M, about 1.1 GB) from their pinned sources, shows progress, and lets you cancel or remove them later. Both are saved in your Pencraft data folder, never in the installer. The server listens on `127.0.0.1` only and uses your CPU, not your GPU. The model is small: it catches common slips but is not a large model.
 - **Local model or API key (under “Use a local model or an API key instead”):** Pencraft scans for local AI servers you already run (Ollama, LM Studio, llama.cpp server, vLLM, Jan, GPT4All, KoboldCpp, text-generation-webui) and for API keys in your environment variables (OpenAI/GPT, Claude, Gemini, Grok, Groq, OpenRouter, DeepSeek, Mistral, Together AI, Cerebras). It also lists installed AI desktop apps. Press **Use** to connect a discovered provider, or enter any OpenAI-compatible base URL, model name and key by hand.
 - **How AI is used:** the AI pass runs about 1.05 s after you stop typing, only for the active text box, and is cancelled when you keep typing. It returns small exact fixes that merge with the built-in list; overlapping built-in fixes are replaced by the AI version. Text is sent only to the provider you choose.
+- **AI writing tools and chat:** the **Write** tab uses the same selected engine through one shared chat-completion client (`engine/llm.ts → chatCompletion`). OpenAI-compatible servers, Anthropic (API key or Claude browser sign-in), GitHub Copilot and ChatGPT (Codex Responses over SSE) are supported. Light AI starts with a 4,096-token context, so writing tools and chat send a smaller input budget to it (1,800 characters of editor text for tools, 1,500 for chat, and the last 6 chat turns). Connected models get up to 8,000 characters for tools and 6,000 for chat context. Each tool has its own instruction and token limit. The proofreader keeps its original single-message input shape.
 
 ### Optional shortcut fallback
 
@@ -123,8 +157,10 @@ desktop/ (Electron main + React renderer)
   ├─ electron/mac-watch.js       JXA watcher: focused text field text, role and frame (macOS)
   ├─ electron/mac-command.js     JXA commands: copy selection, paste (macOS)
   ├─ electron/extension-bridge.ts  local HTTP + WebSocket bridge for the browser extension
-  ├─ electron/engine/            Harper + Hunspell + rules, Light AI manager/installer,
-  │                              AI detection, account sign-in (ai-auth.ts), LLM client, store
+  ├─ electron/engine/            Harper + Hunspell + rules, advanced style rules and style guide,
+  │                              analysis + tone + AI-style estimate, local originality, writing
+  │                              tools and chat, Light AI manager/installer, AI detection,
+  │                              account sign-in (ai-auth.ts), LLM client, store + insights
   └─ sidecar/PencraftUia/        C#/.NET 8 native Windows UI Automation helper
 ```
 
@@ -137,7 +173,8 @@ desktop/ (Electron main + React renderer)
 - **AI connectors:** `ai-detect.ts` probes the standard local-server ports, reads provider API-key environment variables, and scans installed AI apps. A connector becomes the active AI engine only when you press **Use**. Your own keys are stored with Electron `safeStorage`.
 - **AI account sign-in:** `engine/ai-auth.ts` runs the sign-in flows: GitHub device flow for Copilot followed by the Copilot API token, OAuth with PKCE for Claude (code pasted from the Claude page), and OAuth with PKCE for ChatGPT (local callback on `127.0.0.1:1455` or `1457`). `engine/llm.ts` then sends requests with the matching auth style: Copilot headers to `api.githubcopilot.com`, a Bearer token with `anthropic-beta: oauth-2025-04-20` to Claude, or the Codex Responses API over SSE for ChatGPT. Tokens live only in the main process and are stored encrypted in `settings.json`; expired access tokens refresh automatically before a request.
 - **Built-in updater:** `updater.ts` reads the latest public GitHub release and compares versions. On Windows it downloads `Pencraft-Setup.exe` to a temp folder with progress, checks it against the release's `.sha256` asset, then starts the installer and quits. Downloads are only accepted from GitHub hosts, and a checksum mismatch deletes the file. On macOS and other systems it reports that a new version is available and points to the release page; install is manual.
-- **Browser extension:** `extension/` uses Manifest V3. `content.js` finds the focused editable field, mirrors its layout for textarea/input or measures ranges for contenteditable, renders underlines, the pill, the fix card and the review panel in a Shadow DOM, and applies fixes with `insertText`. `background.js` keeps one WebSocket to `ws://127.0.0.1:<port>/ws?token=<token>` with a heartbeat and forwards `check`, `check_ai` and `add_dictionary` requests. The desktop app hides its own UIA overlay in Chromium windows while the extension is connected.
+- **Browser extension:** `extension/` uses Manifest V3 for Chromium and Firefox (event-page background in `manifest.firefox.json`). `content.js` finds the focused editable field, mirrors its layout for textarea/input or measures ranges for contenteditable, renders underlines, the pill, the fix card, the review panel, the tone chip and the snippet picker in a Shadow DOM, and applies fixes with `insertText`. `background.js` keeps one WebSocket to `ws://127.0.0.1:<port>/ws?token=<token>` with a heartbeat and forwards `check`, `check_ai`, `add_dictionary`, `get_snippets` and `fix_accepted` messages. The desktop app hides its own UIA overlay in Chromium windows while the extension is connected.
+- **Writing analysis:** `engine/analysis.ts` computes counts, reading and speaking time, Flesch reading ease (English only), a heuristic tone score across nine tone labels, style advice for the active goal, and calls `engine/ai-style.ts` for the AI-style estimate. `engine/originality.ts` compares five-word runs against pasted reference text. Both run locally on every check and are attached to the `CheckResponse`. `engine/writing.ts` builds the prompts for the 26 tools and chat. `engine/store.ts` validates the new settings, keeps up to 90 days of aggregate insights (`checks`, `fixes`, `words`, `aiActions`, `byCategory`) and flushes them to `settings.json` without blocking typing.
 
 ## Uninstall
 
@@ -160,8 +197,8 @@ npm run fetch:assets         # downloads the 6 core Hunspell packs into resource
 npm run typecheck
 npm run build                # esbuild main/preload + Vite renderer
 npm start                    # runs the built app (Windows)
-npm run dist:win             # builds release/Pencraft-Setup.exe (NSIS, x64, unsigned) and release/Pencraft-Extension.zip
-npm run pack:extension       # packs extension/ into release/Pencraft-Extension.zip
+npm run dist:win             # builds release/Pencraft-Setup.exe (NSIS, x64, unsigned) and both extension zips
+npm run pack:extension       # packs extension/ into release/Pencraft-Extension.zip and release/Pencraft-Extension-Firefox.zip
 ```
 
 ### macOS app
@@ -188,6 +225,13 @@ npm run dist:mac             # packs release/Pencraft-mac-x64.zip and release/Pe
     --external:harper.js --external:harper.js/* --external:hunspell-asm --external:diff
   node scripts/.smoke.mjs
   ```
+- **Writing engine check (v2.0):** `desktop/scripts/v2-check.ts` runs 30 checks against the writing engine with a local mock HTTP server: analysis (including CJK sentences), tone, AI-style estimate, originality, style rules and style guide, settings sanitization, insights, prompt routing for tools and chat (including the smaller Light AI input budget), OpenAI/Anthropic/Codex request shapes, stale-fix protection, and the proofreader paths. It uses a temporary folder and removes it, and it makes no outbound requests. Bundle and run it from `desktop/`:
+
+  ```sh
+  npx esbuild scripts/v2-check.ts --bundle --platform=node --format=esm --outfile=scripts/.v2-check.mjs \
+    --external:harper.js --external:harper.js/* --external:hunspell-asm --external:diff
+  node scripts/.v2-check.mjs
+  ```
 
 ### Website
 
@@ -212,18 +256,23 @@ The site's download button points at the latest GitHub release of `Pencraft-Setu
 │  │  ├─ mac-watch.js        JXA watcher for the focused text field (macOS)
 │  │  ├─ mac-command.js      JXA copy/paste commands (macOS)
 │  │  ├─ extension-bridge.ts local HTTP + WebSocket bridge for the extension
-│  │  ├─ shared/types.ts     shared types (settings, engine mode, account sign-in)
+│  │  ├─ shared/types.ts     shared types (settings, engine mode, account sign-in, writing analysis)
+│  │  ├─ shared/writing.ts   writing tool catalog, goals, voice tones and defaults (main + renderer)
 │  │  ├─ updater.ts          built-in updater: GitHub Releases, SHA-256 check, installer handoff
 │  │  ├─ preload.ts          typed window.pencraft bridge
 │  │  ├─ engine/             checker, Harper, Hunspell, rules, Light AI, AI detection, ai-auth.ts, LLM client, store
 │  │  └─ win-helper.ps1      Windows fallback capture/replace helper for the shortcut overlay
 │  ├─ sidecar/PencraftUia/   C#/.NET 8 UI Automation sidecar (pencraft-uia.exe)
-│  ├─ src/renderer/          dashboard, tour, overlay, underline/pill/card windows, light theme
+│  ├─ src/renderer/          dashboard (Home, Write, Languages, AI, Settings), tour, overlay windows, light theme
+│  │  ├─ WriteTab.tsx        editor, writing tools, chat, originality, authorship, insights
+│  │  ├─ Analysis.tsx        shared insights, analysis, AI-style and progress components
+│  │  └─ WritingSettings.tsx writing preferences, style guide, voice profile and snippets
 │  ├─ scripts/               build-main, build-sidecar, fetch-assets, pack-extension, verify-languages, smoke.ts
 │  ├─ resources/             generated at build time (not in git): core dictionaries, sidecar, icons
 │  ├─ build/entitlements.mac.plist  macOS Electron entitlements
 │  └─ electron-builder.yml   NSIS x64 installer -> Pencraft-Setup.exe; macOS zips -> Pencraft-mac-<arch>.zip
-├─ extension/                Manifest V3 browser extension (Chrome, Edge, Brave, Arc, Opera)
+├─ extension/                Manifest V3 browser extension (Chrome, Edge, Firefox, Brave, Arc, Opera)
+├─ docs/grammarly-scope-matrix.md  status of all 190 items in the Grammarly / Superhuman scope review
 ├─ src/                      website (React + Vite + Cloudflare Worker)
 ├─ public/videos/            demo MP4s, posters and videos.json
 ├─ scripts/videos/           video narration scenes, voice generator, renderer, bundled OFL fonts
@@ -240,18 +289,20 @@ Assets excluded from git: `desktop/resources/pencraft-uia.exe`, `desktop/resourc
 
 ## Verification status
 
-Checks run in the Linux build environment used to prepare this release (v1.3.0):
+Checks run in the Linux build environment used to prepare this release (v2.0.0):
 
-- Desktop TypeScript typecheck and production build (main, preload and the renderer pages, including the underline, pill and card windows). The site typecheck and build also pass.
-- Sidecar build with the .NET 8 SDK produced `desktop/resources/pencraft-uia.exe` (single-file, win-x64, v1.3.0) with the focus-retry fix.
-- A temporary Node harness with local mock providers ran 45 checks: encrypted account storage round-trip and reload, model selection, Copilot device flow end to end (pending poll, token, model list, chat), Claude PKCE code exchange with state mismatch rejection and refresh, ChatGPT loopback callback, account id from the id token, model list and refresh, LLM auth headers for all three providers, Codex SSE parsing, and updater behavior on win32 vs darwin.
-- `mac-watch.js` and `mac-command.js` pass `node --check` (JXA syntax).
-- electron-builder packaged `Pencraft-mac-x64.zip` and `Pencraft-mac-arm64.zip` on Linux. Both `.app` bundles were ad-hoc signed with `rcodesign` using `desktop/build/entitlements.mac.plist`; the main executable carries an `ADHOC` code directory. Both zips pass `unzip -t` and keep framework symlinks.
-- The Windows NSIS installer (`Pencraft-Setup.exe`, x64, unsigned) and `Pencraft-Extension.zip` were built, and the installer SHA-256 file was written.
-- An updater harness with a mocked GitHub release feed checked version comparison, download progress, SHA-256 verification, bad-checksum rejection, untrusted download host rejection, non-installed app handling, up-to-date detection and offline errors in earlier releases; the platform selection change is covered by the check above.
-- The real GitHub release feed was probed by the updater module for versions 1.1.9 and 1.3.0 (see the release notes).
+- Desktop TypeScript typecheck and production build (main, preload, renderer pages with the new Write tab, analysis and writing settings). The website typecheck and build also pass.
+- `node --check` passes on `extension/content.js`, `extension/background.js` and `extension/popup.js`.
+- The writing engine harness (`desktop/scripts/v2-check.ts`) passes **30 of 30** checks: analysis (including CJK sentence splitting), tone, AI-style estimate, originality, style rules and style guide, settings sanitization, insights, prompt routing for all 26 tools and chat, the smaller Light AI input budget, OpenAI / Anthropic key / Anthropic OAuth / Codex request shapes, stale-fix protection, and proofreader requests and replies against local mock servers. It runs on Node with no network access.
+- The v1.3.0 checks (45-check account and updater harness, JXA syntax checks, updater feed probes) passed for that release; they were not re-run in this pass. The account sign-in and updater modules did not change in 2.0.0; the shared chat-completion client was refactored and is covered by the 30-check harness.
+- The Windows sidecar was rebuilt with the .NET 8 SDK as v2.0.0 (`desktop/resources/pencraft-uia.exe`, single-file, win-x64).
+- The Windows NSIS installer (`Pencraft-Setup.exe`, x64, unsigned, 187,212,790 bytes) was built. `Pencraft-Setup.exe.sha256` holds its SHA-256.
+- `Pencraft-Extension.zip` (Chromium v2.0.0) and `Pencraft-Extension-Firefox.zip` (Firefox v2.0.0, gecko id `pencraft@pencraft.local`) were packed, 10 files each. The Firefox manifest was read back from the zip.
+- electron-builder packaged `Pencraft-mac-x64.zip` and `Pencraft-mac-arm64.zip` on Linux, both reporting version 2.0.0 in `Info.plist`. Both `.app` bundles were ad-hoc signed with `rcodesign` using `desktop/build/entitlements.mac.plist`; the main executable carries an `ADHOC` signature for `com.pencraft.desktop`. Both rezipped archives pass `unzip -t` and keep framework symlinks. SHA-256 files were written for both zips.
+- An independent full audit of the v2.0.0 worktree ran before release. It found and we fixed: stale or repeated fixes that could corrupt editor text (fixes now check the flagged original and Write tab hides results after any edit); insights counting every idle recheck (now counts only new words added to checked drafts, and broadcasts are throttled); Light AI context overflow (writing tools and chat now send a smaller input budget to Light AI); CJK sentence splitting; the tone FAQ wording (English lexicon); snippet picker Escape and snippet refresh; writing settings list sync; and unused IPC surface. Typecheck, build and the 30-check harness were re-run after the fixes.
+- `docs/grammarly-scope-matrix.md` maps all 190 Scope IDs (18 domains) to Built, Partial, Not built or N/A; a count script confirmed 190 unique IDs with the expected per-domain totals.
 
-What was **not** checked: Pencraft was not run on Windows or macOS in this environment. On Windows, live UI Automation events from real apps (Notepad, Word, Outlook, Teams), the foreground-focus retry fix, overlay focus behaviour, in-place replacement, Ctrl+Z in the target app, clipboard behaviour, the tray menu, the extension in a real browser, the Light AI download/start flow, the installer handoff from the built-in updater, and installer install/uninstall remain to be tried on a real machine. On macOS, the app has not been launched: the JXA watcher, the Accessibility permission prompt, the badge and fix list, text replacement through the element value, the menu bar, and Gatekeeper first-open behaviour are untested. Account sign-in was tested only against mocks, not against the real GitHub, Claude or OpenAI services; those endpoints use the providers' CLI-style public OAuth clients and may change. Both installers are unsigned, and the macOS builds are not notarized.
+What was **not** checked: Pencraft was not run on Windows or macOS in this environment, and the UI was not viewed. On Windows, live UI Automation events from real apps, overlay focus behaviour, in-place replacement, Ctrl+Z in the target app, the tray menu, and installer install/uninstall remain to be tried on a real machine. On macOS, the app has not been launched: the JXA watcher, the Accessibility permission prompt, the badge and fix list, text replacement through the element value, the menu bar, and Gatekeeper first-open behaviour are untested. The new Write tab, writing settings, analysis panels, insights card, authorship tracker, extension snippet picker and tone chip passed typecheck and build only. The extension was syntax-checked and packed, not loaded in Chrome, Edge or Firefox; Firefox support is new and untested in a real browser. AI provider requests were tested against local mock servers only, not against real GitHub, Claude or OpenAI services. The Light AI model was not downloaded or run in this pass. Both installers are unsigned, and the macOS builds are not notarized.
 
 ## Contributing
 

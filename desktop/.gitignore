@@ -8,4 +8,5 @@ sidecar/**/bin/
 sidecar/**/obj/
 sidecar/**/out/
 scripts/.smoke.mjs
+scripts/.v2-check.mjs
 *.log

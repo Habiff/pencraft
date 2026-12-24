@@ -28,6 +28,7 @@ async function init() {
     if (status) {
       $('port').value = String(status.port || 47631)
       $('enabled').checked = status.enabled !== false
+      $('showTone').checked = status.showTone !== false
       if (status.token) $('token').value = status.token
     }
   } catch {
@@ -41,6 +42,7 @@ $('save').addEventListener('click', async () => {
   const token = $('token').value.trim()
   const port = Number($('port').value)
   const enabled = $('enabled').checked
+  const showTone = $('showTone').checked
   const message = $('message')
   message.className = 'message'
   if (enabled && !token) {
@@ -49,7 +51,7 @@ $('save').addEventListener('click', async () => {
     return
   }
   try {
-    await chrome.runtime.sendMessage({ type: 'config', token, port: Number.isFinite(port) ? port : 47631, enabled })
+    await chrome.runtime.sendMessage({ type: 'config', token, port: Number.isFinite(port) ? port : 47631, enabled, showTone })
     message.textContent = 'Saved. Connecting…'
     setTimeout(() => void refresh(), 500)
   } catch (error) {

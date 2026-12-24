@@ -12,11 +12,41 @@ import type {
   LanguagePackProgress,
   LightAiStatus,
   LiveState,
+  OriginalityResult,
   OverlayApplyResult,
   OverlayState,
   SettingsPatch,
   UpdateState,
 } from './types'
+import type { WritingActionKey } from './writing'
+
+export interface WritingRunInput {
+  action: WritingActionKey
+  text: string
+  instruction?: string
+  context?: 'document' | 'message'
+}
+
+export interface WritingRunResult {
+  ok: boolean
+  error?: string
+  text?: string
+  truncated?: boolean
+  durationMs?: number
+}
+
+export interface WritingChatInput {
+  messages: Array<{ role: 'user' | 'assistant'; content: string }>
+  text?: string
+  context?: 'document' | 'message'
+}
+
+export interface WritingChatResult {
+  ok: boolean
+  error?: string
+  reply?: string
+  durationMs?: number
+}
 
 export interface CheckRunResult {
   offline: CheckResponse
@@ -79,6 +109,12 @@ export interface PencraftApi {
     install(): Promise<UpdateState>
   }
   checkText(input: { text: string; language?: string; allowAi: boolean }): Promise<CheckRunResult>
+  writing: {
+    run(input: WritingRunInput): Promise<WritingRunResult>
+    chat(input: WritingChatInput): Promise<WritingChatResult>
+    originality(text: string, references: string): Promise<OriginalityResult>
+    recordFixes(count: number, category?: string): Promise<{ ok: boolean }>
+  }
   openExternal(url: string): Promise<void>
   openDataFolder(): Promise<void>
   live: {

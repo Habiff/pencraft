@@ -3,7 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import type { CheckRunResult } from '../../shared/api'
 import type { AppState, Issue, LanguagePackInfo } from '../../shared/types'
-import { applyToText } from './ui'
+import { AiStylePanel, AnalysisPanel, InsightsCard, ToneChip } from './Analysis'
+import { applyChecked } from './ui'
 import type { TabKey } from './ui'
 
 const SAMPLE =
@@ -17,7 +18,9 @@ interface Props {
 }
 
 function previewSegments(text: string, issues: Issue[]): Array<{ text: string; ins: boolean }> {
-  const sorted = [...issues].filter((i) => i.start >= 0 && i.end <= text.length && i.end > i.start).sort((a, b) => a.start - b.start)
+  const sorted = [...issues]
+    .filter((i) => i.start >= 0 && i.end <= text.length && i.end > i.start && text.slice(i.start, i.end) === i.original)
+    .sort((a, b) => a.start - b.start)
   const out: Array<{ text: string; ins: boolean }> = []
   let cursor = 0
   for (const issue of sorted) {
@@ -135,16 +138,30 @@ export function HomeTab({ state, langs, onNavigate }: Props) {
 
   function applyOne(index: number) {
     if (!result) return
-    setText(applyToText(text, result.issues, new Set([String(index)])))
+    const issue = result.issues[index]
+    if (!issue) return
+    const outcome = applyChecked(text, result.issues, new Set([String(index)]))
+    if (outcome.applied.length === 0) return
+    setText(outcome.text)
+    void window.pencraft.writing.recordFixes(outcome.applied.length, issue.category)
   }
 
   function applyAll() {
-    if (!result) return
-    setText(applyToText(text, result.issues))
+    if (!result?.issues.length) return
+    const outcome = applyChecked(text, result.issues)
+    if (outcome.applied.length === 0) return
+    const counts = new Map<string, number>()
+    for (const issue of outcome.applied) counts.set(issue.category, (counts.get(issue.category) ?? 0) + 1)
+    for (const [category, count] of counts) void window.pencraft.writing.recordFixes(count, category)
+    setText(outcome.text)
   }
 
-  const issues = result?.issues ?? []
-  const segments = useMemo(() => (result ? previewSegments(text, result.issues) : []), [text, result])
+  // Hide fixes that no longer match the text while the next check runs.
+  const issues = useMemo(
+    () => (result?.issues ?? []).filter((issue) => issue.end <= text.length && text.slice(issue.start, issue.end) === issue.original),
+    [result, text],
+  )
+  const segments = useMemo(() => previewSegments(text, issues), [text, issues])
   const clean = Boolean(result && issues.length === 0 && busy !== 'ai')
   const liveAttached = state.live.enabled && state.live.available
   const liveOn = state.settings.liveCheckingEnabled && state.live.available
@@ -311,6 +328,7 @@ export function HomeTab({ state, langs, onNavigate }: Props) {
                   <Languages aria-hidden style={{ width: 13, height: 13, color: 'var(--clarity)' }} />
                   <strong>{clean ? 'Looks clean' : `${issues.length} fix${issues.length === 1 ? '' : 'es'}`}</strong>
                   <span className="tag">{result.offline.language.name}</span>
+                  {result.offline.analysis && <ToneChip tone={result.offline.analysis.tone} />}
                   {busy === 'offline' && <span className="tag">Updating…</span>}
                   {busy === 'ai' && (
                     <span className="tag ai">
@@ -399,11 +417,22 @@ export function HomeTab({ state, langs, onNavigate }: Props) {
                     <span>{aiError}</span>
                   </div>
                 )}
+                {result.offline.analysis && text.trim() && (
+                  <div className="home-analysis">
+                    <AnalysisPanel analysis={result.offline.analysis} />
+                    <details className="mini-details">
+                      <summary>AI-style estimate</summary>
+                      <AiStylePanel analysis={result.offline.analysis} />
+                    </details>
+                  </div>
+                )}
               </>
             )}
           </div>
         </div>
       </section>
+
+      <InsightsCard insights={state.insights} />
 
       <p className="home-footnote">
         Built-in checks stay on this PC. Text goes to an AI only when you press the AI button.

@@ -1,5 +1,6 @@
 // OpenAI-compatible client used both for the bundled light model and for any
-// endpoint the user connects (Ollama, LM Studio, llama.cpp, hosted APIs).
+// endpoint the user connects (Ollama, LM Studio, llama.cpp, hosted APIs), plus
+// the browser-signed-in AI accounts (Copilot, Claude, ChatGPT).
 
 import { randomUUID } from 'node:crypto'
 
@@ -24,6 +25,20 @@ export interface LlmEndpoint {
   authStyle?: LlmAuthStyle
   /** ChatGPT account id for the Codex backend. */
   accountId?: string
+}
+
+export interface ChatTurn {
+  role: 'user' | 'assistant'
+  content: string
+}
+
+export interface CompletionRequest {
+  system: string
+  messages: ChatTurn[]
+  maxTokens?: number
+  temperature?: number
+  signal?: AbortSignal
+  timeoutMs?: number
 }
 
 /** Anthropic's API is not OpenAI-compatible: it uses x-api-key and /messages. */
@@ -212,80 +227,7 @@ function splitChunks(text: string, limit: number): Array<{ text: string; offset:
 }
 
 function cancelledError(): Error {
-  return Object.assign(new Error('The AI check was cancelled.'), { name: 'AbortError' })
-}
-
-async function requestCorrection(text: string, endpoint: LlmEndpoint, externalSignal?: AbortSignal): Promise<string> {
-  if (endpoint.authStyle === 'openai-codex') return requestCodexCorrection(text, endpoint, externalSignal)
-  const base = normalizeBaseUrl(endpoint.baseUrl)
-  if (!base) throw new Error('Add a base URL first.')
-  if (!endpoint.model.trim()) throw new Error('Add a model name first.')
-  const controller = new AbortController()
-  const onAbort = () => controller.abort()
-  if (externalSignal) {
-    if (externalSignal.aborted) controller.abort()
-    else externalSignal.addEventListener('abort', onAbort, { once: true })
-  }
-  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
-  const maxTokens = Math.min(1100, Math.max(256, Math.ceil(text.length / 2.2) + 96))
-  const anthropic = endpoint.authStyle === 'anthropic-oauth' || isAnthropicEndpoint(base, endpoint.provider)
-  const requestHeaders =
-    endpoint.authStyle === 'anthropic-oauth'
-      ? anthropicOAuthHeaders(endpoint.apiKey)
-      : endpoint.authStyle === 'copilot'
-        ? copilotHeaders(endpoint.apiKey)
-        : anthropic
-          ? anthropicHeaders(endpoint.apiKey)
-          : headers(endpoint.apiKey)
-  try {
-    let response: Response
-    try {
-      response = await fetch(anthropic ? `${base}/messages` : `${base}/chat/completions`, {
-        method: 'POST',
-        headers: requestHeaders,
-        signal: controller.signal,
-        body: JSON.stringify(
-          anthropic
-            ? {
-                model: endpoint.model.trim(),
-                max_tokens: maxTokens,
-                temperature: 0,
-                system: SYSTEM_PROMPT,
-                messages: [{ role: 'user', content: text }],
-              }
-            : {
-                model: endpoint.model.trim(),
-                messages: [
-                  { role: 'system', content: SYSTEM_PROMPT },
-                  { role: 'user', content: text },
-                ],
-                temperature: 0,
-                max_tokens: maxTokens,
-                stream: false,
-              },
-        ),
-      })
-    } catch (error) {
-      throw connectionError(error, base)
-    }
-    if (!response.ok) {
-      const detail = await readErrorDetail(response)
-      throw new Error(`The model server replied ${response.status}${detail ? `: ${detail}` : ''}.`)
-    }
-    const json = (await response.json().catch(() => null)) as unknown
-    const errorMessage = (json as { error?: { message?: string } } | null)?.error?.message
-    if (typeof errorMessage === 'string' && errorMessage.trim()) throw new Error(errorMessage.trim().slice(0, 200))
-    const content = anthropic ? extractAnthropicContent(json) : extractContent(json)
-    if (!content.trim()) throw new Error('The model returned an empty answer. Check the model name and try again.')
-    return cleanModelText(content)
-  } catch (error) {
-    if (externalSignal?.aborted) throw cancelledError()
-    if (isAbort(error)) throw new Error('The model took too long to answer. Try a smaller model or use the built-in checks.')
-    throw error
-  } finally {
-    clearTimeout(timeout)
-    externalSignal?.removeEventListener('abort', onAbort)
-  }
+  return Object.assign(new Error('The AI request was cancelled.'), { name: 'AbortError' })
 }
 
 function extractCodexText(json: unknown): string {
@@ -372,71 +314,161 @@ async function readCodexStream(body: ReadableStream<Uint8Array>, signal: AbortSi
   return deltaText || doneText
 }
 
-/** ChatGPT accounts use the Codex Responses backend with the OAuth access token. */
-async function requestCodexCorrection(text: string, endpoint: LlmEndpoint, externalSignal?: AbortSignal): Promise<string> {
+/** Anthropic needs strictly alternating user/assistant turns. Merge neighbors. */
+function normalizeAnthropicMessages(messages: ChatTurn[]): ChatTurn[] {
+  const out: ChatTurn[] = []
+  for (const message of messages) {
+    const last = out[out.length - 1]
+    if (last && last.role === message.role) last.content = `${last.content}\n\n${message.content}`
+    else out.push({ ...message })
+  }
+  if (out.length === 0 || out[0].role !== 'user') out.unshift({ role: 'user', content: 'Continue.' })
+  return out
+}
+
+/** Codex takes one input item. Single user messages keep their original shape. */
+function flattenForCodex(messages: ChatTurn[]): string {
+  if (messages.length === 1 && messages[0].role === 'user') return messages[0].content
+  return messages.map((message) => `${message.role === 'assistant' ? 'Assistant' : 'User'}: ${message.content}`).join('\n\n')
+}
+
+/**
+ * One chat completion against any supported endpoint. Used by the proofreader
+ * and by the writing tools (rewrite, summarize, chat and so on).
+ */
+export async function chatCompletion(endpoint: LlmEndpoint, request: CompletionRequest): Promise<string> {
   const base = normalizeBaseUrl(endpoint.baseUrl)
-  if (!base) throw new Error('Sign in to your ChatGPT account again in AI settings.')
-  if (!endpoint.model.trim()) throw new Error('Pick a ChatGPT model first.')
+  if (!base) throw new Error('Add a base URL first.')
+  if (!endpoint.model.trim()) throw new Error('Add a model name first.')
   const controller = new AbortController()
   const onAbort = () => controller.abort()
-  if (externalSignal) {
-    if (externalSignal.aborted) controller.abort()
-    else externalSignal.addEventListener('abort', onAbort, { once: true })
+  if (request.signal) {
+    if (request.signal.aborted) controller.abort()
+    else request.signal.addEventListener('abort', onAbort, { once: true })
   }
-  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
-  const requestHeaders: Record<string, string> = {
-    'Content-Type': 'application/json',
-    Accept: 'text/event-stream',
-    Authorization: `Bearer ${(endpoint.apiKey ?? '').trim()}`,
-    'chatgpt-account-id': endpoint.accountId ?? '',
-    'OpenAI-Beta': 'responses=v1',
-    originator: 'pencraft',
-    version: '1.3.0',
-    session_id: randomUUID(),
-    'x-client-request-id': randomUUID(),
-  }
+  const timeout = setTimeout(() => controller.abort(), request.timeoutMs ?? REQUEST_TIMEOUT_MS)
+  const maxTokens = Math.min(4000, Math.max(64, Math.round(request.maxTokens ?? 700)))
+  const temperature = request.temperature ?? 0.2
+  const codex = endpoint.authStyle === 'openai-codex'
+  const anthropic = endpoint.authStyle === 'anthropic-oauth' || isAnthropicEndpoint(base, endpoint.provider)
+  const requestHeaders =
+    endpoint.authStyle === 'anthropic-oauth'
+      ? anthropicOAuthHeaders(endpoint.apiKey)
+      : endpoint.authStyle === 'copilot'
+        ? copilotHeaders(endpoint.apiKey)
+        : anthropic
+          ? anthropicHeaders(endpoint.apiKey)
+          : headers(endpoint.apiKey)
+
   try {
     let response: Response
     try {
-      response = await fetch(`${base}/responses`, {
-        method: 'POST',
-        headers: requestHeaders,
-        signal: controller.signal,
-        body: JSON.stringify({
-          model: endpoint.model.trim(),
-          instructions: SYSTEM_PROMPT,
-          input: [{ type: 'message', role: 'user', content: [{ type: 'input_text', text }] }],
-          store: false,
-          stream: true,
-        }),
-      })
+      if (codex) {
+        const codexHeaders: Record<string, string> = {
+          'Content-Type': 'application/json',
+          Accept: 'text/event-stream',
+          Authorization: `Bearer ${(endpoint.apiKey ?? '').trim()}`,
+          'chatgpt-account-id': endpoint.accountId ?? '',
+          'OpenAI-Beta': 'responses=v1',
+          originator: 'pencraft',
+          version: '2.0.0',
+          session_id: randomUUID(),
+          'x-client-request-id': randomUUID(),
+        }
+        response = await fetch(`${base}/responses`, {
+          method: 'POST',
+          headers: codexHeaders,
+          signal: controller.signal,
+          body: JSON.stringify({
+            model: endpoint.model.trim(),
+            instructions: request.system,
+            input: [
+              { type: 'message', role: 'user', content: [{ type: 'input_text', text: flattenForCodex(request.messages) }] },
+            ],
+            store: false,
+            stream: true,
+          }),
+        })
+      } else {
+        response = await fetch(anthropic ? `${base}/messages` : `${base}/chat/completions`, {
+          method: 'POST',
+          headers: requestHeaders,
+          signal: controller.signal,
+          body: JSON.stringify(
+            anthropic
+              ? {
+                  model: endpoint.model.trim(),
+                  max_tokens: maxTokens,
+                  temperature,
+                  system: request.system,
+                  messages: normalizeAnthropicMessages(request.messages),
+                }
+              : {
+                  model: endpoint.model.trim(),
+                  messages: [{ role: 'system', content: request.system }, ...request.messages],
+                  temperature,
+                  max_tokens: maxTokens,
+                  stream: false,
+                },
+          ),
+        })
+      }
     } catch (error) {
+      if (request.signal?.aborted) throw cancelledError()
       throw connectionError(error, base)
     }
+
     if (!response.ok) {
       const detail = await readErrorDetail(response)
-      throw new Error(`ChatGPT replied ${response.status}${detail ? `: ${detail}` : ''}.`)
+      throw new Error(`${codex ? 'ChatGPT' : 'The model server'} replied ${response.status}${detail ? `: ${detail}` : ''}.`)
     }
-    const contentType = (response.headers.get('content-type') ?? '').toLowerCase()
+
     let content = ''
-    if (contentType.includes('text/event-stream') && response.body) {
-      content = await readCodexStream(response.body, controller.signal)
+    if (codex) {
+      const contentType = (response.headers.get('content-type') ?? '').toLowerCase()
+      if (contentType.includes('text/event-stream') && response.body) {
+        content = await readCodexStream(response.body, controller.signal)
+      } else {
+        const json = (await response.json().catch(() => null)) as unknown
+        const errorMessage = (json as { error?: { message?: string } } | null)?.error?.message
+        if (typeof errorMessage === 'string' && errorMessage.trim()) throw new Error(errorMessage.trim().slice(0, 200))
+        content = extractCodexText(json)
+      }
+      if (!content.trim()) throw new Error('ChatGPT returned an empty answer. Pick another model and try again.')
     } else {
       const json = (await response.json().catch(() => null)) as unknown
       const errorMessage = (json as { error?: { message?: string } } | null)?.error?.message
       if (typeof errorMessage === 'string' && errorMessage.trim()) throw new Error(errorMessage.trim().slice(0, 200))
-      content = extractCodexText(json)
+      content = anthropic ? extractAnthropicContent(json) : extractContent(json)
+      if (!content.trim()) throw new Error('The model returned an empty answer. Check the model name and try again.')
     }
-    if (!content.trim()) throw new Error('ChatGPT returned an empty answer. Pick another model and try again.')
     return cleanModelText(content)
   } catch (error) {
-    if (externalSignal?.aborted) throw cancelledError()
-    if (isAbort(error)) throw new Error('ChatGPT took too long to answer. Try again or use the built-in checks.')
+    if (request.signal?.aborted) throw cancelledError()
+    if (isAbort(error)) {
+      throw new Error(
+        codex
+          ? 'ChatGPT took too long to answer. Try again or use the built-in checks.'
+          : 'The model took too long to answer. Try a smaller model or use the built-in checks.',
+      )
+    }
     throw error
   } finally {
     clearTimeout(timeout)
-    externalSignal?.removeEventListener('abort', onAbort)
+    request.signal?.removeEventListener('abort', onAbort)
   }
+}
+
+async function requestCorrection(text: string, endpoint: LlmEndpoint, externalSignal?: AbortSignal): Promise<string> {
+  const maxTokens = Math.min(1100, Math.max(256, Math.ceil(text.length / 2.2) + 96))
+  return chatCompletion(endpoint, {
+    system: SYSTEM_PROMPT,
+    messages: [{ role: 'user', content: text }],
+    maxTokens,
+    temperature: 0,
+    signal: externalSignal,
+    timeoutMs: REQUEST_TIMEOUT_MS,
+  })
 }
 
 function classifyChange(original: string, replacement: string): IssueCategory {
@@ -490,11 +522,7 @@ export async function proofreadWithLlm(
       const target = detectLanguage(corrected)
       const sourceConfident = source.confidence !== 'low'
       const targetConfident = target.confidence !== 'low'
-      if (
-        sourceConfident &&
-        targetConfident &&
-        source.code.split('-')[0] !== target.code.split('-')[0]
-      ) {
+      if (sourceConfident && targetConfident && source.code.split('-')[0] !== target.code.split('-')[0]) {
         throw new Error('The model changed the language of the text, so its suggestions were discarded.')
       }
     }
@@ -526,7 +554,11 @@ export function applyIssues(text: string, issues: Issue[], selectedIds: Set<stri
   for (const issue of chosen) {
     if (issue.end > next.length || issue.start < 0 || issue.start > issue.end) continue
     if (issue.end > guard) continue
-    next = next.slice(0, issue.start) + issue.replacement + next.slice(issue.end)
+    // Skip a fix when the text no longer matches what was flagged.
+    if (next.slice(issue.start, issue.end) !== issue.original) continue
+    const changed = next.slice(0, issue.start) + issue.replacement + next.slice(issue.end)
+    if (changed === next) continue
+    next = changed
     guard = issue.start
   }
   return next

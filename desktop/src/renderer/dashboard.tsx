@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, ExternalLink, Languages, LayoutDashboard, Loader2, Settings2, Sparkles, X } from 'lucide-react'
+import { AlertTriangle, BookOpen, CheckCircle2, ExternalLink, Languages, LayoutDashboard, Loader2, Settings2, Sparkles, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 
@@ -11,6 +11,7 @@ import { LanguagesTab } from './LanguagesTab'
 import { SettingsTab } from './SettingsTab'
 import { Tour } from './Tour'
 import { LogoMark } from './ui'
+import { WriteTab } from './WriteTab'
 import type { TabKey } from './ui'
 
 type Tone = 'ok' | 'error'
@@ -22,6 +23,10 @@ interface Toast {
 }
 
 const TAB_COPY: Record<Exclude<TabKey, 'home'>, { title: string; description: string }> = {
+  write: {
+    title: 'Write',
+    description: 'A focused editor with live checking, AI writing tools, tone and readability. Your draft stays on this PC.',
+  },
   languages: {
     title: 'Languages',
     description: 'Pencraft detects the language for you. English is built in. Other languages download only when you need them.',
@@ -81,7 +86,7 @@ function DashboardApp() {
       if (alive) setProgress((prev) => ({ ...prev, [update.id]: update }))
     })
     const offNavigate = window.pencraft.onNavigate((next) => {
-      if (alive && (next === 'home' || next === 'languages' || next === 'ai' || next === 'settings')) setTab(next)
+      if (alive && (next === 'home' || next === 'write' || next === 'languages' || next === 'ai' || next === 'settings')) setTab(next)
     })
     Promise.all([window.pencraft.getState(), window.pencraft.listLanguages()])
       .then(([initialState, languages]) => {
@@ -148,6 +153,7 @@ function DashboardApp() {
 
   const navItems: Array<{ key: TabKey; label: string; icon: ReactNode }> = [
     { key: 'home', label: 'Home', icon: <LayoutDashboard aria-hidden /> },
+    { key: 'write', label: 'Write', icon: <BookOpen aria-hidden /> },
     { key: 'languages', label: 'Languages', icon: <Languages aria-hidden /> },
     { key: 'ai', label: 'AI', icon: <Sparkles aria-hidden /> },
     { key: 'settings', label: 'Settings', icon: <Settings2 aria-hidden /> },
@@ -223,6 +229,7 @@ function DashboardApp() {
           )}
 
           {tab === 'home' && <HomeTab state={state} langs={langs} onNavigate={setTab} notify={notify} />}
+          {tab === 'write' && <WriteTab state={state} notify={notify} onNavigate={setTab} />}
           {tab === 'languages' && (
             <LanguagesTab state={state} langs={langs} progress={progress} notify={notify} onLanguagesChanged={setLangs} />
           )}

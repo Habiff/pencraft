@@ -1,12 +1,14 @@
 // Runs the offline spelling and grammar checks and picks the language.
 
-import type { CheckResponse, DetectionResult, Issue } from '../../shared/types'
+import type { CheckResponse, DetectionResult, Issue, IssueCategory, StyleRule, WritingGoal } from '../../shared/types'
+import { analyzeWriting } from './analysis'
 import { languageName } from './catalog'
 import { detectLanguage } from './detection'
 import { checkEnglish } from './english'
 import type { LanguageManager } from './language-manager'
 import { asIssues, checkClarityRules, checkEnglishRules, checkGrammarRules, checkUniversalRules, dedupeIssues, type RawIssue } from './rules'
 import { checkSpelling } from './spelling'
+import { checkAdvancedStyleRules, checkStyleGuide } from './style-rules'
 
 export interface CheckOptions {
   enabledLanguages: string[]
@@ -14,6 +16,12 @@ export interface CheckOptions {
   defaultLanguage: string
   /** Overrides automatic detection when set. */
   language?: string
+  /** Categories that may produce suggestions. Defaults to all categories. */
+  categories?: IssueCategory[]
+  /** User style guide: preferred terms. */
+  styleRules?: StyleRule[]
+  goal?: WritingGoal
+  longSentenceWords?: number
 }
 
 export interface ResolvedLanguage extends DetectionResult {
@@ -105,6 +113,7 @@ export class BuiltinChecker {
         language: { code: language.code, name: language.name, confidence: language.confidence, source: language.source, hasPack: language.hasPack },
         issues: [],
         notes: [],
+        analysis: analyzeWriting('', language.engineCode, { goal: options.goal, longSentenceWords: options.longSentenceWords }),
       }
     }
 
@@ -134,6 +143,7 @@ export class BuiltinChecker {
         }
       }
       soft.push(...checkClarityRules(text, language.engineCode))
+      soft.push(...checkAdvancedStyleRules(text, language.engineCode))
       universal.push(...checkUniversalRules(text, language.engineCode))
     } catch (error) {
       notes.push(error instanceof Error ? error.message : 'The offline checker hit an unexpected problem.')
@@ -142,7 +152,9 @@ export class BuiltinChecker {
     const hint = this.hintFor(language)
     if (hint) notes.unshift(hint)
 
-    const combined = [...strong, ...soft, ...universal]
+    const guide = checkStyleGuide(text, options.styleRules)
+    const categories = new Set<IssueCategory>(options.categories ?? ['Spelling', 'Grammar', 'Clarity', 'Style', 'Tone'])
+    const combined = [...guide, ...strong, ...soft, ...universal].filter((issue) => categories.has(issue.category))
     const unique = dedupeIssues(combined)
     // Remove duplicates with identical replacement at the same position that
     // can appear when two rules describe the same fix.
@@ -155,6 +167,10 @@ export class BuiltinChecker {
     })
 
     const issues: Issue[] = asIssues(filtered, 'builtin').slice(0, 80)
+    const analysis = analyzeWriting(text, language.engineCode, {
+      goal: options.goal,
+      longSentenceWords: options.longSentenceWords,
+    })
     return {
       language: {
         code: language.code,
@@ -165,6 +181,7 @@ export class BuiltinChecker {
       },
       issues,
       notes,
+      analysis,
     }
   }
 }

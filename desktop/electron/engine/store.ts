@@ -10,10 +10,32 @@ import type {
   CustomConfigRequest,
   EngineMode,
   HistoryItem,
+  InsightDay,
+  InsightsSummary,
+  IssueCategory,
   ModelPresetKey,
   Settings,
   SettingsPatch,
+  Snippet,
+  StyleRule,
+  VoiceProfile,
+  VoiceTone,
+  WritingGoal,
+  WritingPreferences,
 } from '../../shared/types'
+import {
+  ALL_ISSUE_CATEGORIES,
+  MAX_SNIPPET_EXPANSION,
+  MAX_SNIPPET_TRIGGER,
+  MAX_SNIPPETS,
+  MAX_STYLE_RULES,
+  MAX_STYLE_TERM,
+  MAX_VOICE_SAMPLE,
+  defaultStyleRules,
+  defaultSnippets,
+  defaultVoiceProfile,
+  defaultWritingPreferences,
+} from '../../shared/writing'
 
 export interface KeyCrypto {
   encrypt(value: string): string
@@ -44,6 +66,130 @@ interface StoredData {
   account: StoredAccount | null
   history: HistoryItem[]
   extensionToken: string
+  insights: Record<string, InsightDay>
+}
+
+const VOICE_TONES: VoiceTone[] = ['match', 'neutral', 'professional', 'friendly', 'confident', 'diplomatic', 'casual', 'direct', 'empathetic']
+const WRITING_GOALS: WritingGoal[] = ['general', 'academic', 'business', 'email', 'casual', 'creative']
+const CATEGORY_SET = new Set<string>(ALL_ISSUE_CATEGORIES)
+
+function cleanText(value: unknown, maxLength: number): string {
+  return typeof value === 'string' ? value.trim().slice(0, maxLength) : ''
+}
+
+function sanitizeWritingPreferences(raw: unknown): WritingPreferences {
+  const fallback = defaultWritingPreferences()
+  if (!raw || typeof raw !== 'object') return fallback
+  const record = raw as Record<string, unknown>
+  let categories = fallback.categories
+  if (Array.isArray(record.categories)) {
+    categories = [...new Set(record.categories.filter((item): item is IssueCategory => typeof item === 'string' && CATEGORY_SET.has(item)))]
+  }
+  const longSentenceWords =
+    typeof record.longSentenceWords === 'number' && Number.isFinite(record.longSentenceWords)
+      ? Math.max(12, Math.min(50, Math.round(record.longSentenceWords)))
+      : fallback.longSentenceWords
+  const goal = WRITING_GOALS.includes(record.goal as WritingGoal) ? (record.goal as WritingGoal) : fallback.goal
+  return { categories, longSentenceWords, goal }
+}
+
+function sanitizeStyleRules(raw: unknown): StyleRule[] {
+  if (!Array.isArray(raw)) return defaultStyleRules()
+  const out: StyleRule[] = []
+  const seen = new Set<string>()
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue
+    const record = item as Record<string, unknown>
+    const from = cleanText(record.from, MAX_STYLE_TERM)
+    const to = cleanText(record.to, MAX_STYLE_TERM)
+    if (!from || !to || from.toLowerCase() === to.toLowerCase()) continue
+    const key = from.toLowerCase()
+    if (seen.has(key)) continue
+    seen.add(key)
+    out.push({
+      id: cleanText(record.id, 64) || `sg-${out.length + 1}`,
+      from,
+      to,
+      note: cleanText(record.note, 200),
+    })
+    if (out.length >= MAX_STYLE_RULES) break
+  }
+  return out
+}
+
+function sanitizeSnippets(raw: unknown): Snippet[] {
+  if (!Array.isArray(raw)) return defaultSnippets()
+  const out: Snippet[] = []
+  const seen = new Set<string>()
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue
+    const record = item as Record<string, unknown>
+    const trigger = cleanText(record.trigger, MAX_SNIPPET_TRIGGER)
+    const expansion = cleanText(record.expansion, MAX_SNIPPET_EXPANSION)
+    if (trigger.length < 2 || /\s/.test(trigger) || !expansion) continue
+    if (seen.has(trigger)) continue
+    seen.add(trigger)
+    out.push({
+      id: cleanText(record.id, 64) || `sn-${out.length + 1}`,
+      trigger,
+      expansion,
+      note: cleanText(record.note, 200),
+    })
+    if (out.length >= MAX_SNIPPETS) break
+  }
+  return out
+}
+
+function sanitizeVoice(raw: unknown): VoiceProfile {
+  const fallback = defaultVoiceProfile()
+  if (!raw || typeof raw !== 'object') return fallback
+  const record = raw as Record<string, unknown>
+  return {
+    documentTone: VOICE_TONES.includes(record.documentTone as VoiceTone) ? (record.documentTone as VoiceTone) : fallback.documentTone,
+    messageTone: VOICE_TONES.includes(record.messageTone as VoiceTone) ? (record.messageTone as VoiceTone) : fallback.messageTone,
+    role: cleanText(record.role, 120),
+    audience: cleanText(record.audience, 160),
+    traits: cleanText(record.traits, 240),
+    sample: cleanText(record.sample, MAX_VOICE_SAMPLE),
+  }
+}
+
+function localDayKey(date = new Date()): string {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+function emptyInsightDay(date: string): InsightDay {
+  return { date, checks: 0, fixes: 0, words: 0, aiActions: 0, byCategory: {} }
+}
+
+function sanitizeInsights(raw: unknown): Record<string, InsightDay> {
+  const out: Record<string, InsightDay> = {}
+  if (!raw || typeof raw !== 'object') return out
+  const entries = Object.entries(raw as Record<string, unknown>)
+    .filter(([key]) => /^\d{4}-\d{2}-\d{2}$/.test(key))
+    .sort(([a], [b]) => (a < b ? 1 : -1))
+    .slice(0, 90)
+  const safeNumber = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) && value > 0 ? Math.round(value) : 0)
+  for (const [key, value] of entries) {
+    if (!value || typeof value !== 'object') continue
+    const record = value as Record<string, unknown>
+    const day = emptyInsightDay(key)
+    day.checks = safeNumber(record.checks)
+    day.fixes = safeNumber(record.fixes)
+    day.words = safeNumber(record.words)
+    day.aiActions = safeNumber(record.aiActions)
+    if (record.byCategory && typeof record.byCategory === 'object') {
+      for (const [category, count] of Object.entries(record.byCategory as Record<string, unknown>)) {
+        const n = safeNumber(count)
+        if (n > 0) day.byCategory[category] = n
+      }
+    }
+    out[key] = day
+  }
+  return out
 }
 
 export interface CustomSecret extends CustomConfigPublic {
@@ -78,6 +224,8 @@ export class Store {
   private data: StoredData
   private readonly defaults: Settings
   private readonly crypto: KeyCrypto
+  private insightsDirty = false
+  private insightsTimer: NodeJS.Timeout | null = null
 
   constructor(userDataDir: string, defaultEnabledLanguages: string[], crypto: KeyCrypto) {
     mkdirSync(userDataDir, { recursive: true })
@@ -99,8 +247,12 @@ export class Store {
       showFloatingPill: true,
       showInlineUnderlines: true,
       tourCompleted: false,
+      writingPreferences: defaultWritingPreferences(),
+      styleRules: defaultStyleRules(),
+      snippets: defaultSnippets(),
+      voice: defaultVoiceProfile(),
     }
-    this.data = { settings: { ...this.defaults }, custom: null, account: null, history: [], extensionToken: this.newToken() }
+    this.data = { settings: { ...this.defaults }, custom: null, account: null, history: [], extensionToken: this.newToken(), insights: {} }
     this.load()
   }
 
@@ -151,6 +303,10 @@ export class Store {
           ),
         ]
       }
+      settings.writingPreferences = sanitizeWritingPreferences(incoming.writingPreferences)
+      settings.styleRules = sanitizeStyleRules(incoming.styleRules)
+      settings.snippets = sanitizeSnippets(incoming.snippets)
+      settings.voice = sanitizeVoice(incoming.voice)
       const extensionToken = typeof raw.extensionToken === 'string' && /^[a-f0-9]{32,96}$/i.test(raw.extensionToken) ? raw.extensionToken : this.newToken()
       const custom = raw.custom && typeof raw.custom === 'object' ? raw.custom : null
       const validCustom: StoredCustom | null =
@@ -183,7 +339,8 @@ export class Store {
             .filter((item): item is HistoryItem => Boolean(item && typeof item.id === 'string' && typeof item.at === 'number'))
             .slice(0, 12)
         : []
-      this.data = { settings, custom: validCustom, account: validAccount, history, extensionToken }
+      const insights = sanitizeInsights(raw.insights)
+      this.data = { settings, custom: validCustom, account: validAccount, history, extensionToken, insights }
     } catch {
       // Corrupt file: keep a backup and start fresh.
       try {
@@ -191,7 +348,7 @@ export class Store {
       } catch {
         // ignore
       }
-      this.data = { settings: { ...this.defaults }, custom: null, account: null, history: [], extensionToken: this.newToken() }
+      this.data = { settings: { ...this.defaults }, custom: null, account: null, history: [], extensionToken: this.newToken(), insights: {} }
       this.save()
     }
   }
@@ -203,11 +360,16 @@ export class Store {
   }
 
   getSettings(): Settings {
+    const settings = this.data.settings
     return {
-      ...this.data.settings,
-      enabledLanguages: [...this.data.settings.enabledLanguages],
-      pausedApps: [...this.data.settings.pausedApps],
-      personalDictionary: [...this.data.settings.personalDictionary],
+      ...settings,
+      enabledLanguages: [...settings.enabledLanguages],
+      pausedApps: [...settings.pausedApps],
+      personalDictionary: [...settings.personalDictionary],
+      writingPreferences: { ...settings.writingPreferences, categories: [...settings.writingPreferences.categories] },
+      styleRules: settings.styleRules.map((rule) => ({ ...rule })),
+      snippets: settings.snippets.map((snippet) => ({ ...snippet })),
+      voice: { ...settings.voice },
     }
   }
 
@@ -245,6 +407,10 @@ export class Store {
         ),
       ]
     }
+    if (patch.writingPreferences !== undefined) next.writingPreferences = sanitizeWritingPreferences(patch.writingPreferences)
+    if (patch.styleRules !== undefined) next.styleRules = sanitizeStyleRules(patch.styleRules)
+    if (patch.snippets !== undefined) next.snippets = sanitizeSnippets(patch.snippets)
+    if (patch.voice !== undefined) next.voice = sanitizeVoice(patch.voice)
     this.data.settings = next
     this.save()
     return this.getSettings()
@@ -409,5 +575,95 @@ export class Store {
   addHistory(item: HistoryItem) {
     this.data.history = [item, ...this.data.history].slice(0, 12)
     this.save()
+  }
+
+  /* ------------------------------- Insights ------------------------------- */
+
+  private today(): InsightDay {
+    const key = localDayKey()
+    const existing = this.data.insights[key]
+    if (existing) return existing
+    const day = emptyInsightDay(key)
+    this.data.insights[key] = day
+    return day
+  }
+
+  private markInsightsDirty() {
+    this.insightsDirty = true
+    if (this.insightsTimer) return
+    this.insightsTimer = setTimeout(() => {
+      this.insightsTimer = null
+      this.flushInsights()
+    }, 1500)
+    this.insightsTimer.unref?.()
+  }
+
+  flushInsights() {
+    if (this.insightsTimer) {
+      clearTimeout(this.insightsTimer)
+      this.insightsTimer = null
+    }
+    if (!this.insightsDirty) return
+    this.insightsDirty = false
+    this.save()
+  }
+
+  /** Count a review: the text was checked by the built-in checker or AI. */
+  recordCheck(words: number) {
+    const day = this.today()
+    day.checks += 1
+    if (Number.isFinite(words) && words > 0) day.words += Math.min(200_000, Math.round(words))
+    this.markInsightsDirty()
+  }
+
+  /** Count fixes the user accepted, with an optional issue category. */
+  recordFixes(count: number, category?: string) {
+    const safe = Math.max(1, Math.min(50, Math.round(Number.isFinite(count) ? count : 1)))
+    const day = this.today()
+    day.fixes += safe
+    if (typeof category === 'string' && CATEGORY_SET.has(category)) {
+      day.byCategory[category] = (day.byCategory[category] ?? 0) + safe
+    }
+    this.markInsightsDirty()
+  }
+
+  /** Count a rewrite, summary, chat reply or other AI writing action. */
+  recordAiAction() {
+    this.today().aiActions += 1
+    this.markInsightsDirty()
+  }
+
+  getInsights(now = new Date()): InsightsSummary {
+    const days: InsightDay[] = []
+    for (let offset = 6; offset >= 0; offset -= 1) {
+      const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset)
+      const key = localDayKey(date)
+      const day = this.data.insights[key]
+      days.push(day ? { ...day, byCategory: { ...day.byCategory } } : emptyInsightDay(key))
+    }
+    const totals = days.reduce(
+      (sum, day) => ({
+        checks: sum.checks + day.checks,
+        fixes: sum.fixes + day.fixes,
+        words: sum.words + day.words,
+        aiActions: sum.aiActions + day.aiActions,
+      }),
+      { checks: 0, fixes: 0, words: 0, aiActions: 0 },
+    )
+    const active = (day: InsightDay | undefined) => Boolean(day && day.checks + day.fixes + day.aiActions > 0)
+    let streakDays = 0
+    for (let offset = 0; offset < 366; offset += 1) {
+      const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset)
+      const day = this.data.insights[localDayKey(date)]
+      if (active(day)) {
+        streakDays += 1
+      } else if (offset === 0) {
+        // Today may not have started yet; a streak from yesterday is still alive.
+        continue
+      } else {
+        break
+      }
+    }
+    return { days, totals, streakDays }
   }
 }

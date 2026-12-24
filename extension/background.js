@@ -5,7 +5,7 @@
 // Chromium windows handled by this extension.
 
 const DEFAULT_PORT = 47631
-const config = { port: DEFAULT_PORT, token: '', enabled: true }
+const config = { port: DEFAULT_PORT, token: '', enabled: true, showTone: true }
 let socket = null
 let connected = false
 let lastError = ''
@@ -17,13 +17,50 @@ const pending = new Map()
 
 async function loadConfig() {
   try {
-    const data = await chrome.storage.local.get({ port: DEFAULT_PORT, token: '', enabled: true })
+    const data = await chrome.storage.local.get({ port: DEFAULT_PORT, token: '', enabled: true, showTone: true })
     config.port = Number(data.port) || DEFAULT_PORT
     config.token = String(data.token || '')
     config.enabled = data.enabled !== false
+    config.showTone = data.showTone !== false
   } catch {
     // Defaults stay.
   }
+}
+
+/** Chrome and Firefox return a Promise or take a callback; never let either throw. */
+function safeTabSend(tabId, payload) {
+  try {
+    const ret = chrome.tabs.sendMessage(tabId, payload)
+    if (ret && typeof ret.catch === 'function') ret.catch(() => {})
+  } catch {
+    // Tab closed or extension reloaded.
+  }
+}
+
+function safeStore(values) {
+  try {
+    const ret = chrome.storage.local.set(values)
+    if (ret && typeof ret.catch === 'function') ret.catch(() => {})
+  } catch {
+    // Storage is best effort.
+  }
+}
+
+function kindFor(bridgeType) {
+  if (bridgeType === 'check') return 'check'
+  if (bridgeType === 'check_ai') return 'ai'
+  if (bridgeType === 'add_dictionary') return 'dictionary'
+  if (bridgeType === 'get_snippets') return 'snippets'
+  return ''
+}
+
+function broadcastTonePref() {
+  chrome.tabs.query({}, (tabs) => {
+    for (const tab of tabs) {
+      if (typeof tab.id !== 'number') continue
+      safeTabSend(tab.id, { type: 'pc-tone-pref', showTone: config.showTone })
+    }
+  })
 }
 
 function setConnected(next, error) {
@@ -37,7 +74,7 @@ function broadcastBridge() {
   chrome.tabs.query({}, (tabs) => {
     for (const tab of tabs) {
       if (typeof tab.id !== 'number') continue
-      chrome.tabs.sendMessage(tab.id, { type: 'pc-bridge', connected, error: lastError }).catch(() => {})
+      safeTabSend(tab.id, { type: 'pc-bridge', connected, error: lastError })
     }
   })
 }
@@ -45,7 +82,7 @@ function broadcastBridge() {
 function replyPending(result) {
   for (const [, entry] of pending) {
     try {
-      chrome.tabs.sendMessage(entry.tabId, { type: 'pc-result', ...result, id: entry.msgId, bridgeId: entry.bridgeId }).catch(() => {})
+      safeTabSend(entry.tabId, { type: 'pc-result', ...result, id: entry.msgId, bridgeId: entry.bridgeId })
     } catch {
       // Tab closed.
     }
@@ -119,9 +156,21 @@ function connect() {
     const entry = pending.get(bridgeId)
     if (!entry) return
     pending.delete(bridgeId)
-    const kind = msg.type === 'check_result' ? 'check' : msg.type === 'ai_result' ? 'ai' : msg.type === 'dictionary_result' ? 'dictionary' : ''
-    const result = { type: 'pc-result', kind, id: entry.msgId, issues: msg.issues, languageName: msg.languageName, engineLabel: msg.engineLabel, error: msg.error, ok: msg.ok }
-    chrome.tabs.sendMessage(entry.tabId, result).catch(() => {})
+    const kind = msg.type === 'check_result' ? 'check' : msg.type === 'ai_result' ? 'ai' : msg.type === 'dictionary_result' ? 'dictionary' : msg.type === 'snippets_result' ? 'snippets' : ''
+    const result = {
+      type: 'pc-result',
+      kind,
+      id: entry.msgId,
+      issues: msg.issues,
+      languageName: msg.languageName,
+      engineLabel: msg.engineLabel,
+      error: msg.error,
+      ok: msg.ok,
+      tone: msg.tone,
+      stats: msg.stats,
+      snippets: msg.snippets,
+    }
+    safeTabSend(entry.tabId, result)
   }
   ws.onerror = () => {
     if (socket === ws) setConnected(false, 'Pencraft is not reachable on 127.0.0.1. Is the app open?')
@@ -145,19 +194,16 @@ function scheduleReconnect() {
 
 function forward(tabId, msgId, bridgeType, fields) {
   const bridgeId = `b${++bridgeSeq}`
+  const kind = kindFor(bridgeType)
   if (!sendWs({ type: bridgeType, id: bridgeId, ...fields })) {
-    try {
-      chrome.tabs.sendMessage(tabId, { type: 'pc-result', kind: bridgeType === 'check' ? 'check' : bridgeType === 'check_ai' ? 'ai' : 'dictionary', id: msgId, error: 'offline' }).catch(() => {})
-    } catch {
-      // ignore
-    }
+    safeTabSend(tabId, { type: 'pc-result', kind, id: msgId, error: 'offline' })
     return
   }
   pending.set(bridgeId, { tabId, msgId, bridgeId })
   setTimeout(() => {
     if (!pending.has(bridgeId)) return
     pending.delete(bridgeId)
-    chrome.tabs.sendMessage(tabId, { type: 'pc-result', kind: bridgeType === 'check' ? 'check' : bridgeType === 'check_ai' ? 'ai' : 'dictionary', id: msgId, error: 'timeout' }).catch(() => {})
+    safeTabSend(tabId, { type: 'pc-result', kind, id: msgId, error: 'timeout' })
   }, 20000)
 }
 
@@ -174,6 +220,18 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     case 'pc-add-dictionary':
       if (tabId !== null && typeof msg.word === 'string') forward(tabId, msg.id, 'add_dictionary', { word: msg.word })
       return undefined
+    case 'pc-snippets':
+      if (tabId !== null) forward(tabId, msg.id, 'get_snippets', {})
+      return undefined
+    case 'pc-fix-accepted':
+      if (connected) {
+        sendWs({
+          type: 'fix_accepted',
+          count: typeof msg.count === 'number' && Number.isFinite(msg.count) ? msg.count : 1,
+          category: typeof msg.category === 'string' ? msg.category : undefined,
+        })
+      }
+      return undefined
     case 'active-url':
       if (typeof msg.url === 'string' && msg.url) {
         lastUrl = msg.url
@@ -181,16 +239,18 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       }
       return undefined
     case 'status':
-      sendResponse({ connected, port: config.port, token: config.token, enabled: config.enabled, lastError })
+      sendResponse({ connected, port: config.port, token: config.token, enabled: config.enabled, showTone: config.showTone, lastError })
       return true
     case 'config': {
       const nextPort = Number(msg.port)
       config.port = Number.isFinite(nextPort) && nextPort > 1023 && nextPort < 65536 ? Math.floor(nextPort) : DEFAULT_PORT
       config.token = typeof msg.token === 'string' ? msg.token.trim() : config.token
       config.enabled = msg.enabled !== false
-      chrome.storage.local.set({ port: config.port, token: config.token, enabled: config.enabled }).catch(() => {})
+      config.showTone = msg.showTone !== false
+      safeStore({ port: config.port, token: config.token, enabled: config.enabled, showTone: config.showTone })
       lastError = ''
       connect()
+      broadcastTonePref()
       sendResponse({ ok: true })
       return true
     }
@@ -213,6 +273,10 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (changes.enabled) {
     config.enabled = changes.enabled.newValue !== false
     changed = true
+  }
+  if (changes.showTone) {
+    config.showTone = changes.showTone.newValue !== false
+    broadcastTonePref()
   }
   if (changed) connect()
 })

@@ -136,6 +136,10 @@ input:focus {
   accent-color: #17694f;
 }
 
+.toggle.wide {
+  margin: 12px 0 0;
+}
+
 button {
   width: 100%;
   height: 36px;

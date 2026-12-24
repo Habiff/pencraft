@@ -300,7 +300,7 @@ export class LightAiManager {
         '-m', this.model,
         '--host', '127.0.0.1',
         '--port', String(port),
-        '-c', '2048',
+        '-c', '4096',
         '-np', '1',
         '-t', String(this.threads),
         '-ngl', '0',

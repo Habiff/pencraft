@@ -19,6 +19,7 @@ import { useEffect, useState } from 'react'
 import { formatAccelerator, isOverlayReservedAccelerator, keyFromCode } from '../../shared/accelerator'
 import type { AppState, SettingsPatch, UpdateState } from '../../shared/types'
 import { Keys } from './ui'
+import { WritingSettings } from './WritingSettings'
 
 interface Props {
   state: AppState
@@ -571,6 +572,8 @@ export function SettingsTab({ state, notify, onState, onOpenTour }: Props) {
           ) : null}
         </div>
       </section>
+
+      <WritingSettings settings={settings} update={update} />
 
       <details className="card fold">
         <summary>Shortcut, startup & tour</summary>

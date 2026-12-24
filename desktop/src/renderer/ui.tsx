@@ -1,6 +1,6 @@
 import type { ModelPresetKey, ProviderPreset } from '../../shared/types'
 
-export type TabKey = 'home' | 'languages' | 'ai' | 'settings'
+export type TabKey = 'home' | 'write' | 'languages' | 'ai' | 'settings'
 
 export const PROVIDER_PRESETS: ProviderPreset[] = [
   {
@@ -72,17 +72,38 @@ export function Keys({ label, size = 'sm' }: { label: string; size?: 'sm' | 'md'
   )
 }
 
-export function applyToText(text: string, issues: { start: number; end: number; replacement: string }[], ids?: Set<string>): string {
+export interface ApplicableIssue {
+  start: number
+  end: number
+  replacement: string
+  original: string
+}
+
+/**
+ * Apply fixes from the right so earlier offsets stay valid. A fix is applied only
+ * when the text at its range still equals the original that was flagged. This
+ * keeps stale or repeated applies from corrupting the text.
+ */
+export function applyChecked<T extends ApplicableIssue>(text: string, issues: T[], ids?: Set<string>): { text: string; applied: T[] } {
   const chosen = issues
-    .map((issue, index) => ({ ...issue, id: String(index) }))
-    .filter((issue) => !ids || ids.has(issue.id))
-    .sort((a, b) => b.start - a.start)
+    .map((issue, index) => ({ issue, id: String(index) }))
+    .filter((item) => !ids || ids.has(item.id))
+    .sort((a, b) => b.issue.start - a.issue.start)
   let next = text
   let guard = Number.POSITIVE_INFINITY
-  for (const issue of chosen) {
+  const applied: T[] = []
+  for (const { issue } of chosen) {
     if (issue.start < 0 || issue.end > next.length || issue.end > guard || issue.start > issue.end) continue
-    next = next.slice(0, issue.start) + issue.replacement + next.slice(issue.end)
+    if (next.slice(issue.start, issue.end) !== issue.original) continue
+    const changed = next.slice(0, issue.start) + issue.replacement + next.slice(issue.end)
+    if (changed === next) continue
+    next = changed
     guard = issue.start
+    applied.push(issue)
   }
-  return next
+  return { text: next, applied }
+}
+
+export function applyToText(text: string, issues: ApplicableIssue[], ids?: Set<string>): string {
+  return applyChecked(text, issues, ids).text
 }

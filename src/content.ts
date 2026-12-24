@@ -2,7 +2,7 @@ export const site = {
   name: 'Pencraft',
   tagline: 'Write your best, everywhere you type.',
   description:
-    'Pencraft is a free writing assistant for Windows and macOS. It checks the text box you type in, in any app, and fixes mistakes in place. Built-in checks work offline; AI is optional, with browser sign-in for GitHub Copilot, Claude and ChatGPT.',
+    'Pencraft is a free writing assistant for Windows and macOS. It checks the text box you type in, in any app, fixes mistakes in place, and adds a Write tab with tone, readability, snippets, a style guide and 26 AI writing tools. Built-in checks work offline; AI is optional, with browser sign-in for GitHub Copilot, Claude and ChatGPT.',
   downloadUrl: 'https://github.com/vyva360-byte/pencraft/releases/latest',
   githubUrl: 'https://github.com/vyva360-byte/pencraft',
   licenseUrl: 'https://github.com/vyva360-byte/pencraft/blob/main/LICENSE',
@@ -10,6 +10,7 @@ export const site = {
   noticesUrl: 'https://github.com/vyva360-byte/pencraft/blob/main/THIRD_PARTY_NOTICES.md',
   extensionUrl: 'https://github.com/vyva360-byte/pencraft/tree/main/extension',
   extensionDownloadUrl: 'https://github.com/vyva360-byte/pencraft/releases/latest/download/Pencraft-Extension.zip',
+  firefoxExtensionUrl: 'https://github.com/vyva360-byte/pencraft/releases/latest/download/Pencraft-Extension-Firefox.zip',
   installerName: 'Pencraft-Setup.exe',
   macArmUrl: 'https://github.com/vyva360-byte/pencraft/releases/latest/download/Pencraft-mac-arm64.zip',
   macIntelUrl: 'https://github.com/vyva360-byte/pencraft/releases/latest/download/Pencraft-mac-x64.zip',
@@ -127,7 +128,12 @@ export const useCases: UseCase[] = [
   {
     tag: 'Browser',
     title: 'Gmail, Docs and online forms',
-    body: 'The included browser extension brings the same underlines and fix card to web pages in Chrome, Edge, Brave, Arc and Opera.',
+    body: 'The included browser extension brings the same underlines and fix card to web pages in Chrome, Edge, Firefox, Brave, Arc and Opera, plus snippets and a tone chip.',
+  },
+  {
+    tag: 'Drafting',
+    title: 'Long drafts in the Write tab',
+    body: 'A focused editor inside Pencraft with live checks, tone, readability, style advice and 26 AI tools: shorten, expand, humanize, draft a reply, write an email, summarize, translate, grade and more.',
   },
   {
     tag: 'Bilingual',
@@ -190,6 +196,26 @@ export const faqs: FaqItem[] = [
   {
     question: 'Where do I get the browser extension?',
     answer:
-      'The extension is included in the installed app under resources\\extension (Windows) or Contents/Resources/extension (macOS). You can also download Pencraft-Extension.zip from the latest GitHub release and unzip it. Then open chrome://extensions or edge://extensions, turn on Developer mode, choose Load unpacked, pick the pencraft-extension folder, and paste your local bridge token from Pencraft Settings.',
+      'The extension is included in the installed app under resources\\extension (Windows) or Contents/Resources/extension (macOS). You can also download Pencraft-Extension.zip for Chrome, Edge, Brave, Arc and Opera, or Pencraft-Extension-Firefox.zip for Firefox, from the latest GitHub release and unzip it. For Chrome or Edge, open chrome://extensions or edge://extensions, turn on Developer mode, choose Load unpacked, pick the pencraft-extension folder, and paste your local bridge token from Pencraft Settings. For Firefox 121+, open about:debugging#/runtime/this-firefox, choose Load Temporary Add-on and pick manifest.json inside the Firefox folder.',
+  },
+  {
+    question: 'What is the Write tab?',
+    answer:
+      'The Write tab is a focused editor inside Pencraft. It checks text as you write, shows word counts, reading time, readability, tone and style advice for your writing goal, and gives you 26 AI writing tools: improve, shorten, expand, simplify, tone rewrites, humanize, draft, reply, email, titles, outline, brainstorm, summarize, key points, meeting notes, translate, explain, reader reactions, grade and a custom instruction. You can also chat with the AI about your draft, compare it with reference text you paste in, and track authorship locally. The draft stays on your PC.',
+  },
+  {
+    question: 'Can I use my own style guide, voice and snippets?',
+    answer:
+      'Yes. In Settings you can set preferred terms (for example utilize → use) that appear as style suggestions and guide AI rewrites, choose a writing goal, pick tones for documents and messages, describe your role and audience, paste a writing sample, and save text snippets. In the browser extension, type a backslash at the start of a word to open the snippet picker, or use a symbol shortcut such as ;addr to expand as you type. Snippets work in text areas and text inputs; contenteditable pages such as Gmail message bodies and Google Docs do not expand snippets.',
+  },
+  {
+    question: 'Does Pencraft include tone, readability and AI detection?',
+    answer:
+      'Yes, as local estimates. Tone uses an English word list and scores nine labels with a confidence value; text in other languages usually gets low confidence. Readability uses Flesch reading ease for English and sentence length for other languages. The AI-style estimate is a transparent heuristic from sentence rhythm, common AI phrases, linking words and punctuation habits; it explains its signals and is not proof of AI use. The originality check compares your text with reference text you paste in. Pencraft does not search the web for plagiarism and does not use a trained AI detector.',
+  },
+  {
+    question: 'How does Pencraft compare with Grammarly?',
+    answer:
+      'Pencraft covers the local core of Grammarly: live checking in any app, one-click fixes, a browser extension, tone, readability, writing goals, a personal dictionary, voice profile, snippets, a style guide, AI rewrites and chat, local originality and authorship views, and local progress insights. It does not build Grammarly’s cloud services: enterprise admin and SSO, mobile keyboards, connectors, an MCP layer, a web-scale plagiarism index or team analytics. The docs folder has a full 190-item scope matrix that marks each capability as built, partial or not built.',
   },
 ]

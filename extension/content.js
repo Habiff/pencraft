@@ -42,6 +42,14 @@
   let host = null
   let underlay = null
   let layer = null
+  let snippets = []
+  let tone = null
+  let showTone = true
+  let snippetPicker = null // { at } while the backslash chooser is open
+  let snippetFilter = ''
+  let snippetIndex = 0
+  let expanding = false
+  const TONE_EMOJI = { neutral: '\u{1F610}', confident: '\u{1F60E}', friendly: '\u{1F60A}', formal: '\u{1F9D0}', casual: '\u{1F604}', diplomatic: '\u{1F91D}', empathetic: '\u{1F497}', direct: '\u{1F3AF}', optimistic: '\u{1F31F}' }
 
   /* ------------------------------ Styles ------------------------------ */
 
@@ -95,6 +103,17 @@
     .err { color: #b91c1c; font-size: 11px; margin-top: 4px; }
     .empty { padding: 18px 10px; text-align: center; color: #5f6661; font-size: 12.5px; }
     .empty strong { display: block; color: #111413; font-size: 13.5px; margin-bottom: 2px; }
+    .panel-head .tone-chip { background: #f1ecfd; color: #5b21b6; margin-left: 2px; white-space: nowrap; }
+    .tone-badge { position: fixed; pointer-events: none; display: inline-flex; align-items: center; gap: 4px; background: #fff; border: 1px solid rgba(17,20,19,.15); border-radius: 999px; padding: 3px 9px; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; font-size: 11px; font-weight: 700; color: #111413; box-shadow: 0 2px 8px rgba(17,20,19,.12); white-space: nowrap; }
+    .picker { pointer-events: auto; position: fixed; width: 300px; max-width: calc(100vw - 16px); background: #fff; border: 1px solid rgba(17,20,19,.17); border-radius: 12px; box-shadow: 0 8px 24px rgba(17,20,19,.2); font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; font-size: 12px; color: #111413; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .picker input { height: 30px; border: 1px solid rgba(17,20,19,.17); border-radius: 8px; padding: 0 9px; font: inherit; font-size: 12.5px; outline: none; background: #fff; color: #111413; }
+    .picker input:focus { border-color: #17694f; }
+    .picker-list { display: flex; flex-direction: column; gap: 3px; max-height: 190px; overflow-y: auto; }
+    .picker-item { display: flex; align-items: center; gap: 8px; border: 0; background: transparent; border-radius: 7px; padding: 6px 7px; text-align: left; cursor: pointer; font: inherit; color: inherit; }
+    .picker-item.on, .picker-item:hover { background: #e7f1ec; }
+    .picker-trigger { font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; font-weight: 700; color: #0f4b39; flex-shrink: 0; }
+    .picker-preview { color: #5f6661; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .picker-empty { padding: 12px 8px; color: #5f6661; text-align: center; }
   `
 
   /* ------------------------------ Helpers ------------------------------ */
@@ -368,6 +387,56 @@
     })
   }
 
+  function safeSend(msg) {
+    try {
+      const ret = chrome.runtime.sendMessage(msg)
+      if (ret && typeof ret.catch === 'function') ret.catch(() => {})
+    } catch {
+      // Extension context invalidated.
+    }
+  }
+
+  async function fetchSnippets() {
+    if (!bridgeConnected) return
+    const result = await request('pc-snippets', {})
+    if (result && !result.error && Array.isArray(result.snippets)) {
+      snippets = result.snippets.filter(
+        (item) => item && typeof item.trigger === 'string' && item.trigger.length > 1 && typeof item.expansion === 'string' && item.expansion.length > 0,
+      )
+    }
+  }
+
+  function replaceInputRange(el, start, end, text) {
+    const before = String(el.value || '')
+    if (start < 0 || end > before.length || start > end) return false
+    el.focus({ preventScroll: true })
+    try {
+      el.setSelectionRange(start, end)
+    } catch {
+      return false
+    }
+    let ok = false
+    try {
+      ok = document.execCommand('insertText', false, text)
+    } catch {
+      ok = false
+    }
+    if (ok && String(el.value || '') !== before) return true
+    const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype
+    const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set
+    const next = before.slice(0, start) + text + before.slice(end)
+    if (setter) setter.call(el, next)
+    else el.value = next
+    try {
+      const caret = start + text.length
+      el.setSelectionRange(caret, caret)
+    } catch {
+      // Some input types have no selection.
+    }
+    el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: text }))
+    return true
+  }
+
   function signature(issue, text) {
     const ctx = `${text.slice(Math.max(0, issue.start - 10), issue.start)}|${text.slice(issue.end, issue.end + 10)}`
     let hash = 5381
@@ -431,6 +500,7 @@
       return
     }
     coreIssues = Array.isArray(result.issues) ? result.issues : []
+    tone = result.tone || null
     rebuildIssues()
     scheduleAi(text, seq)
   }
@@ -489,34 +559,7 @@
     const el = active.el
     try {
       if (active.kind === 'input') {
-        const before = String(el.value || '')
-        if (issue.end > before.length) return false
-        el.focus({ preventScroll: true })
-        try {
-          el.setSelectionRange(issue.start, issue.end)
-        } catch {
-          return false
-        }
-        let ok = false
-        try {
-          ok = document.execCommand('insertText', false, issue.replacement)
-        } catch {
-          ok = false
-        }
-        if (ok && String(el.value || '') !== before) return true
-        const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype
-        const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set
-        const next = before.slice(0, issue.start) + issue.replacement + before.slice(issue.end)
-        if (setter) setter.call(el, next)
-        else el.value = next
-        try {
-          const caret = issue.start + issue.replacement.length
-          el.setSelectionRange(caret, caret)
-        } catch {
-          // Some input types have no selection.
-        }
-        el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertReplacementText', data: issue.replacement }))
-        return true
+        return replaceInputRange(el, issue.start, issue.end, issue.replacement)
       }
       const { map } = extractEditable(el)
       const range = rangeFromMap(map, issue.start, issue.end)
@@ -552,6 +595,7 @@
   function acceptIssue(issue) {
     if (!active || !issues.some((item) => item.id === issue.id)) return false
     if (!applyIssue(issue)) return false
+    safeSend({ type: 'pc-fix-accepted', count: 1, category: issue.category })
     hoverIssueId = null
     const textAfter = readText()
     const changed = textAfter !== currentText
@@ -592,6 +636,213 @@
     aiIssues = aiIssues.filter((item) => !drop(item))
     if (hoverIssueId === issue.id) hoverIssueId = null
     rebuildIssues()
+  }
+
+  /* ------------------------------ Snippets & tone ------------------------------ */
+
+  function openSnippetPicker() {
+    if (!active || active.kind !== 'input' || snippets.length === 0) return false
+    const el = active.el
+    let caret = -1
+    try {
+      caret = typeof el.selectionStart === 'number' ? el.selectionStart : -1
+    } catch {
+      caret = -1
+    }
+    if (caret < 1) return false
+    const before = String(el.value || '').slice(0, caret)
+    if (!/[\\]$/.test(before)) return false
+    const prior = before.slice(0, -1)
+    if (prior && !/\s/.test(prior.slice(-1))) return false
+    expanding = true
+    const removed = replaceInputRange(el, caret - 1, caret, '')
+    expanding = false
+    const at = removed ? caret - 1 : caret
+    snippetPicker = { at }
+    snippetFilter = ''
+    snippetIndex = 0
+    panelOpen = false
+    currentText = readText()
+    scheduleRender()
+    return true
+  }
+
+  function closeSnippetPicker(refocus, restoreBackslash = false) {
+    const picker = snippetPicker
+    snippetPicker = null
+    snippetFilter = ''
+    snippetIndex = 0
+    if (restoreBackslash && picker && active && active.kind === 'input') {
+      // Escape cancels the picker and puts the typed backslash back.
+      expanding = true
+      try {
+        replaceInputRange(active.el, picker.at, picker.at, '\\')
+      } catch {
+        // ignore
+      }
+      expanding = false
+      currentText = readText()
+    }
+    if (refocus && active && active.kind === 'input') {
+      try {
+        active.el.focus({ preventScroll: true })
+      } catch {
+        // ignore
+      }
+    }
+    scheduleRender()
+  }
+
+  function insertSnippet(snippet) {
+    const picker = snippetPicker
+    snippetPicker = null
+    snippetFilter = ''
+    snippetIndex = 0
+    if (!active || !picker || active.kind !== 'input' || !snippet) {
+      scheduleRender()
+      return
+    }
+    const max = String(active.el.value || '').length
+    const at = Math.max(0, Math.min(picker.at, max))
+    expanding = true
+    const ok = replaceInputRange(active.el, at, at, snippet.expansion)
+    expanding = false
+    if (ok) {
+      const next = readText()
+      if (next !== currentText) textChanged(next)
+      else scheduleRender()
+    } else {
+      scheduleRender()
+    }
+  }
+
+  function maybeAutoExpand(event) {
+    if (!active || active.kind !== 'input') return
+    if (event.inputType !== 'insertText' || typeof event.data !== 'string' || event.data.length !== 1) return
+    if (!/[A-Za-z0-9]$/.test(event.data)) return
+    const el = active.el
+    let caret = -1
+    try {
+      caret = typeof el.selectionStart === 'number' ? el.selectionStart : -1
+    } catch {
+      caret = -1
+    }
+    if (caret < 1) return
+    const before = String(el.value || '').slice(0, caret)
+    const match = /(?:^|\s)([;/#.@]\S{1,31})$/.exec(before)
+    if (!match) return
+    const token = match[1]
+    const snippet = snippets.find((item) => item.trigger === token)
+    if (!snippet) return
+    expanding = true
+    const ok = replaceInputRange(el, caret - token.length, caret, snippet.expansion)
+    expanding = false
+    if (ok) {
+      const next = readText()
+      if (next !== currentText) textChanged(next)
+    }
+  }
+
+  function buildPicker() {
+    const wrap = h('div', 'picker')
+    wrap.setAttribute('role', 'dialog')
+    wrap.setAttribute('aria-label', 'Insert a snippet')
+    wrap.addEventListener('mousedown', prevent)
+    const search = document.createElement('input')
+    search.type = 'text'
+    search.placeholder = 'Find a snippet\u2026'
+    search.value = snippetFilter
+    search.setAttribute('aria-label', 'Filter snippets')
+    const list = h('div', 'picker-list')
+    const filtered = () => {
+      const q = snippetFilter.trim().toLowerCase()
+      if (!q) return snippets
+      return snippets.filter((item) => `${item.trigger} ${item.expansion}`.toLowerCase().includes(q))
+    }
+    const draw = () => {
+      list.textContent = ''
+      const items = filtered()
+      if (snippetIndex >= items.length) snippetIndex = Math.max(0, items.length - 1)
+      if (items.length === 0) {
+        list.appendChild(h('div', 'picker-empty', 'No matching snippets'))
+        return
+      }
+      items.forEach((item, index) => {
+        const row = h('button', `picker-item${index === snippetIndex ? ' on' : ''}`)
+        row.type = 'button'
+        row.appendChild(h('span', 'picker-trigger', `\\${item.trigger}`))
+        const preview = item.expansion.length > 64 ? `${item.expansion.slice(0, 64)}\u2026` : item.expansion
+        row.appendChild(h('span', 'picker-preview', preview))
+        row.addEventListener('mousedown', prevent)
+        row.addEventListener('click', (event) => {
+          event.preventDefault()
+          event.stopPropagation()
+          insertSnippet(item)
+        })
+        list.appendChild(row)
+      })
+    }
+    search.addEventListener('input', () => {
+      snippetFilter = search.value
+      snippetIndex = 0
+      draw()
+    })
+    search.addEventListener('keydown', (event) => {
+      const items = filtered()
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        event.stopPropagation()
+        closeSnippetPicker(true, true)
+      } else if (event.key === 'ArrowDown') {
+        event.preventDefault()
+        if (items.length) {
+          snippetIndex = (snippetIndex + 1) % items.length
+          draw()
+        }
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault()
+        if (items.length) {
+          snippetIndex = (snippetIndex - 1 + items.length) % items.length
+          draw()
+        }
+      } else if (event.key === 'Enter') {
+        event.preventDefault()
+        event.stopPropagation()
+        const item = items[snippetIndex]
+        if (item) insertSnippet(item)
+      }
+    })
+    wrap.append(search, list)
+    draw()
+    let tries = 0
+    const focusSearch = () => {
+      try {
+        search.focus({ preventScroll: true })
+      } catch {
+        // ignore
+      }
+      if (document.activeElement !== host && tries < 4) {
+        tries += 1
+        setTimeout(focusSearch, 40)
+      }
+    }
+    setTimeout(focusSearch, 0)
+    return wrap
+  }
+
+  function placePicker(picker, control) {
+    picker.style.left = '0px'
+    picker.style.top = '0px'
+    picker.style.visibility = 'hidden'
+    const width = picker.offsetWidth || 300
+    const height = picker.offsetHeight || 180
+    const x = clamp(control.left, 8, Math.max(8, window.innerWidth - width - 8))
+    let y = control.bottom - height - 8
+    if (y < 8) y = control.top + 8
+    y = clamp(y, 8, Math.max(8, window.innerHeight - height - 8))
+    picker.style.left = `${Math.round(x)}px`
+    picker.style.top = `${Math.round(y)}px`
+    picker.style.visibility = 'visible'
   }
 
   /* ------------------------------- UI build ------------------------------- */
@@ -662,6 +913,9 @@
     const head = h('div', 'panel-head')
     head.append(h('span', '', issues.length ? `${issues.length} fix${issues.length === 1 ? '' : 'es'}` : 'Pencraft'))
     if (aiPending) head.append(h('span', 'tag', 'AI checking\u2026'))
+    if (showTone && tone && tone.confidence >= 0.35 && tone.key !== 'neutral') {
+      head.append(h('span', 'chip tone-chip', `${TONE_EMOJI[tone.key] || ''} ${tone.label || tone.key}`))
+    }
     const close = h('button', 'x', '\u00d7')
     close.type = 'button'
     close.setAttribute('aria-label', 'Close')
@@ -806,9 +1060,27 @@
       event.stopPropagation()
       panelOpen = !panelOpen
       hoverIssueId = null
+      snippetPicker = null
+      snippetFilter = ''
+      snippetIndex = 0
       scheduleRender()
     })
     layer.appendChild(pill)
+
+    if (showTone && tone && tone.confidence >= 0.35 && tone.key !== 'neutral') {
+      const badge = h('div', 'tone-badge')
+      badge.append(h('span', '', TONE_EMOJI[tone.key] || ''), h('span', '', tone.label || tone.key))
+      badge.title = `Tone: ${tone.label || tone.key} (${Math.round(tone.confidence * 100)}% confidence)`
+      badge.style.left = `${clamp(pillPos.x - 94, 6, Math.max(6, window.innerWidth - 100))}px`
+      badge.style.top = `${pillPos.y + 7}px`
+      layer.appendChild(badge)
+    }
+
+    if (snippetPicker) {
+      const picker = buildPicker()
+      layer.appendChild(picker)
+      placePicker(picker, control)
+    }
 
     const hovered = !panelOpen && hoverIssueId ? issues.find((issue) => issue.id === hoverIssueId) : null
     if (hovered) {
@@ -879,11 +1151,7 @@
   /* --------------------------- Activation lifecycle --------------------------- */
 
   function sendUrl() {
-    try {
-      chrome.runtime.sendMessage({ type: 'active-url', url: location.href })
-    } catch {
-      // Extension was reloaded; ignore.
-    }
+    safeSend({ type: 'active-url', url: location.href })
   }
 
   function activate(hit, force) {
@@ -922,12 +1190,17 @@
     panelOpen = false
     measured.clear()
     clearHideTimer()
+    tone = null
+    snippetPicker = null
+    snippetFilter = ''
+    snippetIndex = 0
     scheduleRender()
   }
 
   function onBridge(next) {
     if (bridgeConnected === next) return
     bridgeConnected = next
+    if (next) void fetchSnippets()
     if (!next && active) {
       cancelTimers()
       checkSeq++
@@ -936,6 +1209,8 @@
       issues = []
       hoverIssueId = null
       panelOpen = false
+      tone = null
+      snippetPicker = null
     }
     if (next && active) {
       scheduleOffline(currentText, 30)
@@ -948,12 +1223,29 @@
     if (!active) return
     const target = event.target
     if (!(target === active.el || (active.kind === 'ce' && active.el.contains(target)))) return
+    if (!expanding && active.kind === 'input' && event.inputType === 'insertText' && event.data === '\\') {
+      // Refresh snippets first so edits made in Pencraft show up without a reload.
+      void (async () => {
+        try {
+          await fetchSnippets()
+        } catch {
+          // keep the last list when the bridge is offline
+        }
+        if (!active || active.kind !== 'input') return
+        if (openSnippetPicker()) return
+        const next = readText()
+        if (next !== currentText) textChanged(next)
+        else scheduleRender()
+      })()
+      return
+    }
     const text = readText()
     if (text !== currentText) {
       textChanged(text)
     } else {
       scheduleRender()
     }
+    if (!expanding && !snippetPicker) maybeAutoExpand(event)
   }
 
   /* -------------------------------- Events -------------------------------- */
@@ -972,6 +1264,7 @@
     (event) => {
       if (!(event.target instanceof Node)) return
       if (event.target === host) return
+      if (snippetPicker) closeSnippetPicker(false)
       if (!panelOpen) {
         // A click in the page closes the review panel.
         panelOpen = false
@@ -1019,6 +1312,11 @@
       onBridge(Boolean(msg.connected))
       return
     }
+    if (msg.type === 'pc-tone-pref') {
+      showTone = Boolean(msg.showTone)
+      scheduleRender()
+      return
+    }
     if (msg.type === 'pc-result') {
       const callback = pending.get(msg.id)
       if (callback) {
@@ -1031,7 +1329,10 @@
   // Connect on load: read the bridge status and watch for an already focused field.
   try {
     chrome.runtime.sendMessage({ type: 'status' }, (status) => {
-      if (status && status.connected) onBridge(true)
+      if (status) {
+        showTone = status.showTone !== false
+        if (status.connected) onBridge(true)
+      }
     })
   } catch {
     // Extension context invalidated.

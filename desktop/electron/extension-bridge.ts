@@ -7,14 +7,16 @@
 import { createHash, timingSafeEqual } from 'node:crypto'
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import type { Duplex } from 'node:stream'
-import type { Issue } from '../shared/types'
+import type { Issue, Snippet, WritingAnalysis } from '../shared/types'
 
 export interface ExtensionBridgeDeps {
   getToken: () => string
-  checkOffline: (text: string) => Promise<{ issues: Issue[]; languageName: string }>
+  checkOffline: (text: string) => Promise<{ issues: Issue[]; languageName: string; analysis?: WritingAnalysis }>
   checkAi: (text: string) => Promise<{ issues: Issue[]; engineLabel: string; error?: string } | null>
   addDictionaryWord: (word: string) => string[]
   getDictionary: () => string[]
+  getSnippets: () => Snippet[]
+  recordFix: (count: number, category?: string) => void
 }
 
 const WS_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
@@ -317,11 +319,33 @@ export class ExtensionBridge {
             const issues = result.issues.filter(
               (issue) => !(issue.category === 'Spelling' && dictionary.has(issue.original.trim().toLowerCase())),
             )
-            this.send(client, { type: 'check_result', id, issues, languageName: result.languageName })
+            const analysis = result.analysis
+            this.send(client, {
+              type: 'check_result',
+              id,
+              issues,
+              languageName: result.languageName,
+              tone: analysis ? { key: analysis.tone.key, label: analysis.tone.label, confidence: analysis.tone.confidence } : undefined,
+              stats: analysis ? { words: analysis.stats.words, characters: analysis.stats.characters, sentences: analysis.stats.sentences } : undefined,
+            })
           })
           .catch((error: unknown) => {
             this.send(client, { type: 'check_result', id, error: error instanceof Error ? error.message : 'Check failed.' })
           })
+        break
+      }
+      case 'get_snippets': {
+        this.send(client, { type: 'snippets_result', id, snippets: this.deps.getSnippets() })
+        break
+      }
+      case 'fix_accepted': {
+        const count = typeof msg.count === 'number' && Number.isFinite(msg.count) ? msg.count : 1
+        const category = typeof msg.category === 'string' ? msg.category : undefined
+        try {
+          this.deps.recordFix(count, category)
+        } catch {
+          // Insights are best effort; never break the extension flow.
+        }
         break
       }
       case 'check_ai': {

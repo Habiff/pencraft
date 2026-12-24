@@ -76,8 +76,13 @@ import {
   normalizeBaseUrl,
   proofreadWithLlm,
   testConnection,
+  type ChatTurn,
   type LlmEndpoint,
 } from './engine/llm'
+import { checkOriginality } from './engine/originality'
+import { countWords } from './engine/text-utils'
+import { chatWithAi, runWritingTask } from './engine/writing'
+import { isWritingActionKey } from '../shared/writing'
 import { Store, type KeyCrypto } from './engine/store'
 import { WindowsHelper, type HelperResult } from './helper'
 import { MacClient, MacHelper } from './mac'
@@ -216,6 +221,7 @@ function getAppState(): AppState {
     account: store.getAccountPublic(),
     auth: { pending: pendingAuth, error: authError },
     history: store.getHistory(),
+    insights: store.getInsights(),
     userDataPath: app.getPath('userData'),
     live: buildLiveInfo(),
     extension: buildExtensionInfo(),
@@ -250,6 +256,36 @@ function broadcastState() {
   const state = getAppState()
   for (const win of [dashboardWin, overlayWin]) {
     if (win && !win.isDestroyed()) win.webContents.send('app:state', state)
+  }
+}
+
+// Insights: count only new words added to checked text. A pause in typing that
+// rechecks the same draft adds nothing, and state broadcasts are throttled so
+// auto-checks do not flood the renderer.
+let lastCheckedWordsText = ''
+let lastCheckBroadcastAt = 0
+
+function recordCheckedWords(text: string): void {
+  const trimmed = text.trim()
+  if (!trimmed || trimmed === lastCheckedWordsText) return
+  const words = countWords(trimmed)
+  let added = words
+  if (lastCheckedWordsText) {
+    const previous = lastCheckedWordsText
+    let prefix = 0
+    const max = Math.min(previous.length, trimmed.length)
+    while (prefix < max && previous.charCodeAt(prefix) === trimmed.charCodeAt(prefix)) prefix += 1
+    if (prefix >= previous.length * 0.5 || trimmed.includes(previous) || previous.includes(trimmed)) {
+      added = Math.max(0, words - countWords(previous))
+    }
+  }
+  lastCheckedWordsText = trimmed
+  if (added <= 0) return
+  store.recordCheck(added)
+  const now = Date.now()
+  if (now - lastCheckBroadcastAt >= 8000) {
+    lastCheckBroadcastAt = now
+    broadcastState()
   }
 }
 
@@ -526,6 +562,8 @@ async function initServices(): Promise<void> {
       return list
     },
     getDictionary: () => store.getSettings().personalDictionary,
+    getSnippets: () => store.getSettings().snippets,
+    recordFix: (count, category) => store.recordFixes(count, category),
   })
   live = new LiveSession({
     uia,
@@ -1202,14 +1240,19 @@ function refreshOverlayBounds(session: OverlaySession) {
   positionOverlay(overlayWin, overlayHeightFor(session))
 }
 
-async function runBuiltinCheck(text: string): Promise<{ issues: Issue[]; languageName: string }> {
+async function runBuiltinCheck(text: string): Promise<{ issues: Issue[]; languageName: string; analysis: CheckResponse['analysis'] }> {
   const settings = store.getSettings()
+  const prefs = settings.writingPreferences
   const response = await checker.check(text, {
     enabledLanguages: settings.enabledLanguages,
     autoDetectLanguage: settings.autoDetectLanguage,
     defaultLanguage: settings.defaultLanguage,
+    categories: prefs.categories,
+    styleRules: settings.styleRules,
+    goal: prefs.goal,
+    longSentenceWords: prefs.longSentenceWords,
   })
-  return { issues: response.issues, languageName: response.language.name }
+  return { issues: response.issues, languageName: response.language.name, analysis: response.analysis }
 }
 
 async function resolveAiEndpoint(): Promise<LlmEndpoint | null> {
@@ -1317,11 +1360,17 @@ async function runChecksForSession(session: OverlaySession, forceAi: boolean): P
   session.canRetry = false
   await pushOverlayState(session)
 
+  const preferences = settings.writingPreferences
   const options: CheckOptions = {
     enabledLanguages: settings.enabledLanguages,
     autoDetectLanguage: settings.autoDetectLanguage,
     defaultLanguage: settings.defaultLanguage,
+    categories: preferences.categories,
+    styleRules: settings.styleRules,
+    goal: preferences.goal,
+    longSentenceWords: preferences.longSentenceWords,
   }
+  recordCheckedWords(session.original)
   let response: CheckResponse | null = null
   try {
     response = await checker.check(session.original, options)
@@ -1439,6 +1488,12 @@ async function applySelected(selectedIds: string[]): Promise<OverlayApplyResult>
         engineLabel: session.aiState === 'done' ? 'Built-in + AI' : 'Built-in checks',
       }
       store.addHistory(item)
+      const byCategory = new Map<string, number>()
+      for (const issue of session.issues) {
+        if (ids.has(issue.id)) byCategory.set(issue.category, (byCategory.get(issue.category) ?? 0) + 1)
+      }
+      if (byCategory.size === 0) store.recordFixes(ids.size)
+      else for (const [category, count] of byCategory) store.recordFixes(count, category)
       endSession(false)
       broadcastState()
       return { ok: true }
@@ -1531,6 +1586,10 @@ async function handleUpdateSettings(raw: SettingsPatch): Promise<{ state: AppSta
   if (Array.isArray(raw.personalDictionary)) {
     patch.personalDictionary = raw.personalDictionary.filter((item): item is string => typeof item === 'string')
   }
+  if (raw.writingPreferences && typeof raw.writingPreferences === 'object') patch.writingPreferences = raw.writingPreferences
+  if (Array.isArray(raw.styleRules)) patch.styleRules = raw.styleRules
+  if (Array.isArray(raw.snippets)) patch.snippets = raw.snippets
+  if (raw.voice && typeof raw.voice === 'object') patch.voice = raw.voice
   if (typeof raw.defaultLanguage === 'string') {
     if (raw.defaultLanguage === 'auto' || CATALOG_BY_ID.has(raw.defaultLanguage)) patch.defaultLanguage = raw.defaultLanguage
   }
@@ -1577,7 +1636,11 @@ async function handleUpdateSettings(raw: SettingsPatch): Promise<{ state: AppSta
     patch.showFloatingPill !== undefined ||
     patch.showInlineUnderlines !== undefined ||
     patch.pausedApps !== undefined ||
-    patch.personalDictionary !== undefined
+    patch.personalDictionary !== undefined ||
+    patch.writingPreferences !== undefined ||
+    patch.styleRules !== undefined ||
+    patch.snippets !== undefined ||
+    patch.voice !== undefined
   if (liveChanged) live?.refreshSettings()
   broadcastState()
   return { state: getAppState() }
@@ -1756,6 +1819,7 @@ function setupIpc() {
         engineLabel: issue?.source === 'ai' ? 'Built-in + AI' : 'Built-in checks',
       }
       store.addHistory(item)
+      store.recordFixes(1, issue?.category)
       broadcastState()
     }
     return result
@@ -1888,12 +1952,18 @@ function setupIpc() {
   ipcMain.handle('check:run', async (_event, input: { text?: unknown; language?: unknown; allowAi?: unknown }) => {
     const text = typeof input?.text === 'string' ? input.text.slice(0, 20_000) : ''
     const settings = store.getSettings()
+    const prefs = settings.writingPreferences
     const offline = await checker.check(text, {
       enabledLanguages: settings.enabledLanguages,
       autoDetectLanguage: settings.autoDetectLanguage,
       defaultLanguage: settings.defaultLanguage,
       language: typeof input?.language === 'string' && input.language ? input.language : undefined,
+      categories: prefs.categories,
+      styleRules: settings.styleRules,
+      goal: prefs.goal,
+      longSentenceWords: prefs.longSentenceWords,
     })
+    recordCheckedWords(text)
     if (input?.allowAi !== true || settings.engineMode === 'offline' || !text.trim()) {
       return { offline, issues: offline.issues }
     }
@@ -1925,6 +1995,72 @@ function setupIpc() {
         },
       }
     }
+  })
+
+  ipcMain.handle('writing:run', async (_event, input: { action?: unknown; text?: unknown; instruction?: unknown; context?: unknown }) => {
+    try {
+      if (!isWritingActionKey(input?.action)) return { ok: false, error: 'Unknown writing tool.' }
+      const endpoint = await resolveAiEndpoint()
+      if (!endpoint) return { ok: false, error: 'Turn on Light AI or connect a model in AI settings first.' }
+      const settings = store.getSettings()
+      const result = await runWritingTask(endpoint, {
+        action: input.action,
+        text: typeof input.text === 'string' ? input.text.slice(0, 20_000) : '',
+        instruction: typeof input.instruction === 'string' ? input.instruction.slice(0, 600) : undefined,
+        context: input.context === 'message' ? 'message' : 'document',
+        voice: settings.voice,
+        styleRules: settings.styleRules,
+        goal: settings.writingPreferences.goal,
+        compact: endpoint.model === 'pencraft-light',
+      })
+      store.recordAiAction()
+      broadcastState()
+      return { ok: true, text: result.text, truncated: result.truncated, durationMs: result.durationMs }
+    } catch (error) {
+      return { ok: false, error: error instanceof Error ? error.message : 'The AI request did not finish.' }
+    }
+  })
+  ipcMain.handle('writing:chat', async (_event, input: { messages?: unknown; text?: unknown; context?: unknown }) => {
+    try {
+      const endpoint = await resolveAiEndpoint()
+      if (!endpoint) return { ok: false, error: 'Turn on Light AI or connect a model in AI settings first.' }
+      const rawMessages = Array.isArray(input?.messages) ? input.messages : []
+      const messages: ChatTurn[] = []
+      for (const item of rawMessages.slice(-20)) {
+        if (!item || typeof item !== 'object') continue
+        const record = item as { role?: unknown; content?: unknown }
+        if ((record.role === 'user' || record.role === 'assistant') && typeof record.content === 'string') {
+          messages.push({ role: record.role, content: record.content.slice(0, 6000) })
+        }
+      }
+      const settings = store.getSettings()
+      const result = await chatWithAi(endpoint, {
+        messages,
+        text: typeof input?.text === 'string' ? input.text.slice(0, 20_000) : '',
+        context: input?.context === 'message' ? 'message' : 'document',
+        voice: settings.voice,
+        styleRules: settings.styleRules,
+        goal: settings.writingPreferences.goal,
+        compact: endpoint.model === 'pencraft-light',
+      })
+      store.recordAiAction()
+      broadcastState()
+      return { ok: true, reply: result.reply, durationMs: result.durationMs }
+    } catch (error) {
+      return { ok: false, error: error instanceof Error ? error.message : 'The AI request did not finish.' }
+    }
+  })
+  ipcMain.handle('writing:originality', (_event, input: { text?: unknown; references?: unknown }) =>
+    checkOriginality(
+      typeof input?.text === 'string' ? input.text.slice(0, 100_000) : '',
+      typeof input?.references === 'string' ? input.references.slice(0, 200_000) : '',
+    ),
+  )
+  ipcMain.handle('writing:record-fixes', (_event, count: unknown, category: unknown) => {
+    const n = typeof count === 'number' && Number.isFinite(count) ? count : 0
+    if (n <= 0) return { ok: false }
+    store.recordFixes(n, typeof category === 'string' ? category : undefined)
+    return { ok: true }
   })
 
   ipcMain.handle('overlay:get-state', () => (overlaySession ? buildOverlayState(overlaySession) : null))
@@ -2012,5 +2148,10 @@ if (!gotLock) {
   })
   app.on('will-quit', () => {
     globalShortcut.unregisterAll()
+    try {
+      store?.flushInsights()
+    } catch {
+      // ignore
+    }
   })
 }

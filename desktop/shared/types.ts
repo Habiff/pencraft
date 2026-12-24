@@ -3,6 +3,148 @@
 export type IssueCategory = 'Spelling' | 'Grammar' | 'Clarity' | 'Style' | 'Tone'
 export type IssueSource = 'builtin' | 'ai'
 
+export type ToneKey = 'neutral' | 'confident' | 'friendly' | 'formal' | 'casual' | 'diplomatic' | 'empathetic' | 'direct' | 'optimistic'
+
+export interface ToneScores {
+  confident: number
+  friendly: number
+  formal: number
+  casual: number
+  diplomatic: number
+  empathetic: number
+  direct: number
+  optimistic: number
+}
+
+export interface WritingStats {
+  words: number
+  characters: number
+  charactersNoSpaces: number
+  sentences: number
+  paragraphs: number
+  readingSeconds: number
+  speakingSeconds: number
+  avgSentenceWords: number
+  longSentences: number
+  veryLongSentences: number
+  passiveVoice: number
+  adverbs: number
+  cliches: number
+  uniqueWords: number
+  lexicalDiversity: number
+}
+
+export interface WritingAdvisory {
+  key: string
+  label: string
+  detail: string
+  count: number
+  level: 'good' | 'info' | 'warn'
+}
+
+export interface AiStyleSignal {
+  label: string
+  detail: string
+  /** Positive values point toward AI-style text, negative values toward human writing. */
+  impact: number
+}
+
+export interface AiStyleResult {
+  score: number
+  label: string
+  signals: AiStyleSignal[]
+  caveat: string
+}
+
+export interface WritingAnalysis {
+  stats: WritingStats
+  readability: {
+    ease: number | null
+    grade: number | null
+    label: string
+  }
+  tone: {
+    key: ToneKey
+    label: string
+    confidence: number
+    scores: ToneScores
+  }
+  advisories: WritingAdvisory[]
+  aiStyle: AiStyleResult
+}
+
+export interface OriginalityMatch {
+  start: number
+  end: number
+  text: string
+  words: number
+}
+
+export interface OriginalityResult {
+  coverage: number
+  matches: OriginalityMatch[]
+  checkedWords: number
+  referenceWords: number
+  note: string
+}
+
+export type WritingGoal = 'general' | 'academic' | 'business' | 'email' | 'casual' | 'creative'
+
+export interface WritingPreferences {
+  categories: IssueCategory[]
+  longSentenceWords: number
+  goal: WritingGoal
+}
+
+export interface StyleRule {
+  id: string
+  from: string
+  to: string
+  note: string
+}
+
+export interface Snippet {
+  id: string
+  trigger: string
+  expansion: string
+  note: string
+}
+
+export type VoiceTone =
+  | 'match'
+  | 'neutral'
+  | 'professional'
+  | 'friendly'
+  | 'confident'
+  | 'diplomatic'
+  | 'casual'
+  | 'direct'
+  | 'empathetic'
+
+export interface VoiceProfile {
+  documentTone: VoiceTone
+  messageTone: VoiceTone
+  role: string
+  audience: string
+  traits: string
+  sample: string
+}
+
+export interface InsightDay {
+  date: string
+  checks: number
+  fixes: number
+  words: number
+  aiActions: number
+  byCategory: Record<string, number>
+}
+
+export interface InsightsSummary {
+  days: InsightDay[]
+  totals: { checks: number; fixes: number; words: number; aiActions: number }
+  streakDays: number
+}
+
 export interface Issue {
   id: string
   start: number
@@ -48,6 +190,10 @@ export interface Settings {
   showFloatingPill: boolean
   showInlineUnderlines: boolean
   tourCompleted: boolean
+  writingPreferences: WritingPreferences
+  styleRules: StyleRule[]
+  snippets: Snippet[]
+  voice: VoiceProfile
 }
 
 export interface SettingsPatch {
@@ -66,6 +212,10 @@ export interface SettingsPatch {
   showFloatingPill?: boolean
   showInlineUnderlines?: boolean
   tourCompleted?: boolean
+  writingPreferences?: WritingPreferences
+  styleRules?: StyleRule[]
+  snippets?: Snippet[]
+  voice?: VoiceProfile
 }
 
 export type LightState = 'unavailable' | 'not-installed' | 'downloading' | 'installing' | 'stopped' | 'starting' | 'ready' | 'error'
@@ -221,6 +371,7 @@ export interface AppState {
   account: AccountInfo | null
   auth: AuthUiState
   history: HistoryItem[]
+  insights: InsightsSummary
   userDataPath: string
   live: LiveInfo
   extension: ExtensionInfo
@@ -272,6 +423,7 @@ export interface CheckResponse {
   language: DetectionResult
   issues: Issue[]
   notes: string[]
+  analysis?: WritingAnalysis
 }
 
 export interface AiCheckResponse {

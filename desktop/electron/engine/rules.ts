@@ -28,7 +28,7 @@ export function issueId(source: IssueSource, issue: RawIssue): string {
   return `${source}-${issue.start}-${issue.end}-${hashText(issue.replacement)}`
 }
 
-function matchCase(original: string, replacement: string): string {
+export function matchCase(original: string, replacement: string): string {
   if (!original || !replacement) return replacement
   if (original.length > 1 && original === original.toUpperCase() && /[A-ZÀ-Ý]/i.test(original)) {
     return replacement.toUpperCase()

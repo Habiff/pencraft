@@ -34,9 +34,9 @@ export function UseCases() {
               The same underlines on <span className="serif-accent text-accent">web pages.</span>
             </h3>
             <p className="prose-p mt-2.5 text-[14.5px]">
-              The companion extension ships with the app and as a ready zip on the release page. It adds underlines, the count
-              pill and the fix card to text fields on sites like Gmail, Google Docs and online forms in Chrome, Edge, Brave,
-              Arc and Opera.
+              The companion extension ships with the app and as ready zips on the release page. It adds underlines, the count
+              pill, the fix card and a tone chip to web text boxes in Chrome, Edge, Firefox, Brave, Arc and Opera, plus
+              snippet expansion in standard text areas and inputs.
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
               <a
@@ -45,7 +45,16 @@ export function UseCases() {
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-accent hover:underline"
               >
-                Download extension (.zip)
+                Chrome / Edge (.zip)
+                <ExternalIcon className="size-3.5" />
+              </a>
+              <a
+                href={site.firefoxExtensionUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-accent hover:underline"
+              >
+                Firefox (.zip)
                 <ExternalIcon className="size-3.5" />
               </a>
               <a
@@ -61,8 +70,8 @@ export function UseCases() {
           </div>
           <ol className="space-y-3 rounded-2xl border border-line bg-paper p-4">
             {[
-              'Open chrome://extensions (or edge://extensions) and turn on Developer mode.',
-              'Download Pencraft-Extension.zip, unzip it, then choose “Load unpacked” and pick the pencraft-extension folder. The same folder ships inside Pencraft under resources\\extension.',
+              'Chrome / Edge: open chrome://extensions (or edge://extensions), turn on Developer mode and choose “Load unpacked”. Firefox 121+: open about:debugging#/runtime/this-firefox and choose “Load Temporary Add-on”.',
+              'Download the zip for your browser, unzip it, and pick the pencraft-extension folder (Chrome/Edge) or its manifest.json (Firefox). The same folder ships inside Pencraft under resources\\extension.',
               'Keep Pencraft running in the tray. Open the extension popup and paste your local bridge token from Pencraft Settings.',
               'Reload your web page and type. Hover an underline for the fix card, or click the corner badge to review all fixes.',
             ].map((line, index) => (
