@@ -2003,7 +2003,7 @@ async function copyOverlaySelection(selectedIds: string[]): Promise<{ ok: boolea
   if (!session || session.phase !== 'results') return { ok: false, error: 'There is nothing to copy yet.' }
   const ids = validSelectedIds(session, selectedIds)
   const finalText = applyIssues(session.original, session.issues, ids)
-  clipboard.writeText(finalText)
+  await clipboard.writeText(finalText)
   return { ok: true }
 }
 

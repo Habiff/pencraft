@@ -1,6 +1,10 @@
 # Changelog
 
-## 2.1.0 (unreleased)
+## 2.1.1 (unreleased)
+
+- Show the leaf pen in supported empty fields and reveal settings on hover.
+- Move the bubble away from short fields and remember its position per app or site.
+- Preview drafts before insertion and check the focused Windows field before pasting.
 
 - License the desktop app, browser extension and site under MIT, including commercial use.
 - Document planned Pencraft Cloud credits and the commercial license for Pencraft Teams.
