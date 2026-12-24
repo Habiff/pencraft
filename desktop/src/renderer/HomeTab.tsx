@@ -182,7 +182,7 @@ export function HomeTab({ state, langs, onNavigate }: Props) {
         <div className="notice warn">
           <AlertTriangle aria-hidden />
           <span>
-            <strong>Allow Accessibility access.</strong> macOS needs your permission before Pencraft can read the text box you type in.{' '}
+            <strong>Allow Accessibility access.</strong> macOS needs your permission before Pencraft can read the text box you type in. If macOS also asks to let Pencraft control System Events, allow it too.{' '}
             <button
               type="button"
               className="link-btn"

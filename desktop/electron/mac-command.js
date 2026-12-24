@@ -159,8 +159,7 @@ function run(argv) {
       if (after !== newText && after.length !== expectedLength) {
         return JSON.stringify({ ok: false, code: 'verify_failed', error: 'The text did not change as expected. Pencraft will check it again.' });
       }
-      // Leave the caret just after the fix when the app supports a selection range.
-      try { el.selectedTextRange = [start + replacement.length, 0]; } catch (e4) { /* keep the app default */ }
+      // Caret position is left to the app; setting AXSelectedTextRange from JXA is not reliable.
       return JSON.stringify({ ok: true, via: 'value', text: after.length > 20000 ? after.slice(0, 20000) : after });
     }
 

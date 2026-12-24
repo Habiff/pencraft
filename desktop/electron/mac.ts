@@ -35,6 +35,7 @@ export class MacClient implements LiveFieldClient {
   private restartAttempts = 0
   private lastPid = 0
   private trusted = false
+  private readyFinish: ((value: boolean) => void) | null = null
   private config: MacConfig = { ownPids: [], ignoredProcesses: ['Pencraft'], maxTextChars: 20_000 }
 
   constructor(
@@ -83,14 +84,17 @@ export class MacClient implements LiveFieldClient {
   }
 
   private startProcess(): Promise<boolean> {
+    this.trusted = false
     this.ready = new Promise<boolean>((resolve) => {
       let settled = false
       const finish = (value: boolean) => {
         if (settled) return
         settled = true
         clearTimeout(timer)
+        if (this.readyFinish === finish) this.readyFinish = null
         resolve(value)
       }
+      this.readyFinish = finish
       const timer = setTimeout(() => finish(this.running), START_TIMEOUT_MS)
       try {
         const child = spawn(OSASCRIPT, ['-l', 'JavaScript', this.watchScriptPath, JSON.stringify(this.config)], {
@@ -158,16 +162,17 @@ export class MacClient implements LiveFieldClient {
     const type = typeof msg.type === 'string' ? msg.type : ''
     if (!type) return
     if (type === 'ready') {
+      // The watcher is alive. It is only usable after a permission event says yes.
       this.restartAttempts = 0
-      this.trusted = true
+      this.readyFinish?.(true)
     }
     if (type === 'permission') {
       this.trusted = msg.trusted === true
+      if (this.trusted) this.readyFinish?.(true)
     }
     if ((type === 'focus_changed' || type === 'text_changed' || type === 'rect_changed') && typeof msg.pid === 'number') {
       this.lastPid = msg.pid
     }
-    if (type === 'focus_changed' && typeof msg.pid === 'number') this.lastPid = msg.pid
     this.emit(type, msg)
   }
 
@@ -250,6 +255,8 @@ export class MacClient implements LiveFieldClient {
 
   dispose() {
     this.stopped = true
+    this.readyFinish?.(false)
+    this.readyFinish = null
     if (this.restartTimer) clearTimeout(this.restartTimer)
     this.restartTimer = null
     const child = this.child

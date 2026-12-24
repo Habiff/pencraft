@@ -753,6 +753,7 @@ function ensureOverlayWindow(): Promise<BrowserWindow> {
     fullscreenable: false,
     skipTaskbar: true,
     focusable: false,
+    acceptFirstMouse: true,
     alwaysOnTop: true,
     hasShadow: false,
     roundedCorners: false,
@@ -1982,7 +1983,15 @@ if (!gotLock) {
     setupApplicationMenu()
     setupIpc()
     createTray()
-    const startHidden = process.argv.includes('--hidden') || process.argv.includes('--autostart')
+    let openedAtLogin = false
+    if (process.platform === 'darwin') {
+      try {
+        openedAtLogin = app.getLoginItemSettings().wasOpenedAtLogin === true
+      } catch {
+        openedAtLogin = false
+      }
+    }
+    const startHidden = process.argv.includes('--hidden') || process.argv.includes('--autostart') || openedAtLogin
     if (!startHidden) createDashboardWindow(true)
   })
   app.on('window-all-closed', () => {

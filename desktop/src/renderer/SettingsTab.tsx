@@ -352,7 +352,7 @@ export function SettingsTab({ state, notify, onState, onOpenTour }: Props) {
           <div className="notice warn" style={{ marginTop: 10 }}>
             <AlertTriangle aria-hidden />
             <span>
-              Pencraft needs Accessibility access to read the text box you type in.{' '}
+              Pencraft needs Accessibility access to read the text box you type in. If macOS asks to let Pencraft control System Events, allow that too.{' '}
               <button type="button" className="link-btn" onClick={() => void window.pencraft.openAccessibilitySettings()}>
                 Open Accessibility settings
               </button>

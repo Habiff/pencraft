@@ -101,8 +101,16 @@ function run(argv) {
 
   emit('ready', { version: VERSION, maxTextChars: maxChars });
 
+  function isAutomationDenied(e) {
+    if (!e) return false;
+    var num = Number(e.errorNumber);
+    if (num === -1743 || num === -25211) return true;
+    return String(e).indexOf('-1743') !== -1 || /not authori[sz]ed to send apple events/i.test(String(e));
+  }
+
   var last = reset();
   var lastTrusted = null;
+  var automationOk = true;
 
   for (;;) {
     var trusted = safe(function () { return !!$.AXIsProcessTrusted(); }, true);
@@ -110,12 +118,24 @@ function run(argv) {
       lastTrusted = trusted;
       emit('permission', { trusted: trusted });
     }
-    if (!trusted || !se) {
+    if (!trusted) {
       if (last.key) {
-        emit('blur', { hwnd: last.hwnd, processName: last.procName, reason: trusted ? 'noservice' : 'permission' });
+        emit('blur', { hwnd: last.hwnd, processName: last.procName, reason: 'permission' });
         last = reset();
       }
       spin(0.7);
+      continue;
+    }
+    if (!se) {
+      if (automationOk) {
+        automationOk = false;
+        emit('permission', { trusted: false, automation: false });
+      }
+      if (last.key) {
+        emit('blur', { hwnd: last.hwnd, processName: last.procName, reason: 'automation' });
+        last = reset();
+      }
+      spin(0.8);
       continue;
     }
 
@@ -126,9 +146,25 @@ function run(argv) {
       proc = se.applicationProcesses.whose({ frontmost: true })[0];
       pid = Number(proc.unixId());
       name = String(proc.name());
+      if (!automationOk) {
+        automationOk = true;
+        emit('permission', { trusted: true, automation: true });
+      }
     } catch (e) {
       proc = null;
       pid = 0;
+      if (isAutomationDenied(e)) {
+        if (automationOk) {
+          automationOk = false;
+          emit('permission', { trusted: false, automation: false });
+        }
+        if (last.key) {
+          emit('blur', { hwnd: last.hwnd, processName: last.procName, reason: 'automation' });
+          last = reset();
+        }
+        spin(0.8);
+        continue;
+      }
     }
 
     var skip = !proc || !pid || own[pid] === true || ignored[String(name).toLowerCase()] === true || /pencraft/i.test(name);
