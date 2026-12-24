@@ -1,5 +1,6 @@
 import { useState } from 'react'
 
+import { track } from '../lib/analytics'
 import { formatDuration, type VideoEntry } from '../lib/videos'
 import { PlayIcon } from './Icons'
 
@@ -63,7 +64,7 @@ export function VideoCard({ video }: { video: VideoEntry }) {
             <button
               type="button"
               className="video-play"
-              onClick={() => setPlaying(true)}
+              onClick={() => { track('video_play', { video_id: video.id, video_title: video.title }); setPlaying(true) }}
               aria-label={`Play video: ${video.title}${duration ? ` (${duration})` : ''}`}
             >
               <span className="video-play-badge" aria-hidden>

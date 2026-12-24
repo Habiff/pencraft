@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { SectionHead } from '../components/SectionHead'
+import { track } from '../lib/analytics'
 
 const CLOUD = 'https://pencraft-cloud.habiff.si'
 const TOKEN_KEY = 'pencraft.cloud.token'
@@ -31,6 +32,7 @@ export function Cloud() {
   }, [token])
 
   async function signIn() {
+    track('cloud_signin_click')
     setBusy(true)
     setError('')
     try {
@@ -65,6 +67,13 @@ export function Cloud() {
   }
 
   async function buy(packId: string) {
+    const pack = acct?.packs.find((p) => p.id === packId)
+    track('buy_credits_click', {
+      pack: packId,
+      credits: pack?.credits,
+      value: pack ? pack.amountCents / 100 : undefined,
+      currency: 'USD',
+    })
     setBusy(true)
     setError('')
     try {
