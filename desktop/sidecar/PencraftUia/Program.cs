@@ -431,6 +431,10 @@ internal static class Program
             }
             if (OwnPids.Contains((int)fgPid))
             {
+                // Accessibility clients can activate a non-focusable overlay before
+                // delivering its click. Keep only our own field overlays attached.
+                if (_active != null && WindowTitle(fg) is "Pencraft status" or "Pencraft writer" or "Pencraft suggestion")
+                    return;
                 ClearActiveLocked("blur");
                 return;
             }
