@@ -14,7 +14,7 @@
     <DebugType>none</DebugType>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <InvariantGlobalization>true</InvariantGlobalization>
-    <Version>2.1.0</Version>
+    <Version>2.1.1</Version>
     <!-- UI Automation needs the WindowsDesktop framework at runtime. Referencing
          only the managed UIAutomationClient assemblies made the type initializer
          of AutomationElement throw in the published exe, so no desktop app was

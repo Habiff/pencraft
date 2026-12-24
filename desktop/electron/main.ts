@@ -7,6 +7,7 @@ import {
   app,
   BrowserWindow,
   clipboard,
+  ClipboardItem,
   globalShortcut,
   ipcMain,
   Menu,
@@ -1451,17 +1452,18 @@ async function insertFromAssist(input: { text?: unknown; mode?: unknown }) {
       if (!(uia instanceof UiaClient) || !target.fieldId || !(await returnFocusToTarget()) || target !== assistTarget) {
         return { ok: false, error: 'Click the original text field and try again, or copy your draft.' }
       }
-      const before = clipboard.readText()
-      const html = clipboard.readHTML()
-      const rtf = clipboard.readRTF()
-      const image = clipboard.readImage()
-      clipboard.writeText(text)
+      // Materialize lazy clipboard data before replacing the system contents.
+      const before = await Promise.all((await clipboard.read()).map(async item => {
+        const entries = await Promise.all(item.types.map(async type => [type, await item.getType(type)]))
+        return new ClipboardItem(Object.fromEntries(entries))
+      }))
+      await clipboard.writeText(text)
       try {
         const result = await uia.pasteAtField({ fieldId: target.fieldId, replace: mode === 'replace' })
         if (!result.ok) return { ok: false, error: result.error || 'The original field is no longer focused.' }
       } finally {
-        if (clipboard.readText() === text) {
-          clipboard.write({ text: before, html: html || undefined, rtf: rtf || undefined, image: image.isEmpty() ? undefined : image })
+        if (await clipboard.readText() === text) {
+          await (before.length ? clipboard.write(before) : clipboard.writeText(''))
         }
       }
     } else {

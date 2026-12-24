@@ -92,7 +92,7 @@
     .ul.Clarity { background: #2563eb; }
     .ul.Style, .ul.Tone { background: #7c3aed; }
     .bwrap { position: fixed; display: flex; pointer-events: auto; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    .btile { position: relative; width: 32px; height: 32px; border-radius: 10px; border: 0; background: #c8f169; color: #111413; display: grid; place-items: center; padding: 0; margin: 0; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(17,20,19,.12), 0 2px 8px rgba(17,20,19,.22); transition: transform .12s ease; touch-action: none; }
+    .btile { position: relative; width: 32px; height: 32px; border-radius: 10px; border: 0; background: #c8f169; color: #111413; display: grid; place-items: center; padding: 0; margin: 0; cursor: pointer; transition: transform .12s ease; touch-action: none; }
     .btile:hover { transform: scale(1.06); }
     .btile.dragging { cursor: grabbing; transform: scale(1.08); }
     .btile svg { width: 18px; height: 18px; display: block; }
@@ -103,7 +103,7 @@
     .bctls { position: absolute; top: 100%; right: 0; display: flex; align-items: center; gap: 2px; height: 30px; padding: 0 4px; border-radius: 999px; background: #fff; border: 1px solid rgba(17,20,19,.14); box-shadow: 0 2px 8px rgba(17,20,19,.16); visibility: hidden; opacity: 0; pointer-events: none; transition: opacity .12s ease; }
     .bwrap.ctls-above .bctls { top: auto; bottom: 100%; }
     .bwrap.ctls-right .bctls { right: auto; left: 0; }
-    .bwrap:hover .bctls, .bwrap:focus-within .bctls { visibility: visible; opacity: 1; pointer-events: auto; }
+    .bwrap:hover .bctls, .bwrap:has(:focus-visible) .bctls { visibility: visible; opacity: 1; pointer-events: auto; }
     .bctl { width: 24px; height: 24px; border: 0; border-radius: 50%; background: transparent; color: #3d4440; display: grid; place-items: center; padding: 0; margin: 0; cursor: pointer; }
     .bctl:hover { background: #eef1ea; color: #111413; }
     .bctl svg { width: 14px; height: 14px; display: block; }
