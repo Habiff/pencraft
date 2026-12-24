@@ -39,3 +39,5 @@ A request reserves credits before it reaches the proxy. The reservation uses UTF
 4. Confirm that a request exceeding the available balance returns 402 and a burst exceeding the per-account rate returns 429.
 
 [Cloudflare Worker configuration](https://developers.cloudflare.com/cf/projects/cloudflare-config/) · [GitHub OAuth](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps) · [Stripe Checkout fulfillment](https://docs.stripe.com/checkout/fulfillment)
+
+Desktop configuration: set PENCRAFT_CLOUD_ORIGIN to the Worker HTTPS origin without a trailing slash before starting Pencraft. Sign-in uses the encrypted custom provider slot. Clear an existing custom API key before switching.

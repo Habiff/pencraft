@@ -1169,7 +1169,7 @@ SCENES.liveIntro = (ctx, t) => {
   ctx.arc(88, 492, 4.5, 0, Math.PI * 2)
   ctx.fillStyle = C.accent
   ctx.fill()
-  txt(ctx, 'Free on Windows  ·  Public source, free for non-commercial use', 100, 497, { size: 13, weight: 600, color: C.muted })
+  txt(ctx, 'Free on Windows  ·  MIT-licensed core', 100, 497, { size: 13, weight: 600, color: C.muted })
   ctx.restore()
 
   const minis = [
@@ -1446,11 +1446,11 @@ SCENES.livePrivate = (ctx, t) => {
   ctx.save()
   ctx.globalAlpha *= ca
   panel(ctx, cx, cy, cw, ch, 18)
-  chip(ctx, cx + 30, cy + 28, 'PUBLIC SOURCE', { size: 11, weight: 800, h: 24, padX: 10 })
-  txt(ctx, 'PolyForm Noncommercial', cx + 30, cy + 92, { size: 23, weight: 800, color: C.ink })
+  chip(ctx, cx + 30, cy + 28, 'OPEN SOURCE', { size: 11, weight: 800, h: 24, padX: 10 })
+  txt(ctx, 'MIT License', cx + 30, cy + 92, { size: 23, weight: 800, color: C.ink })
   txt(ctx, 'License 1.0.0', cx + 30, cy + 120, { size: 23, weight: 800, color: C.ink })
-  txt(ctx, 'Free for non-commercial use.', cx + 30, cy + 154, { size: 14.5, weight: 550, color: C.muted })
-  txt(ctx, 'Commercial license for business.', cx + 30, cy + 176, { size: 14.5, weight: 550, color: C.muted })
+  txt(ctx, 'Free for everyone.', cx + 30, cy + 154, { size: 14.5, weight: 550, color: C.muted })
+  txt(ctx, 'Business use included.', cx + 30, cy + 176, { size: 14.5, weight: 550, color: C.muted })
   ctx.fillStyle = 'rgba(17,20,19,0.08)'
   ctx.fillRect(cx + 30, cy + 198, cw - 60, 1)
   bulletRow(ctx, cx + 30, cy + 234, 'Use it at home, school, or research', { size: 13.5 })
@@ -1481,8 +1481,8 @@ SCENES.installDownload = (ctx, t) => {
   const clicking = t >= 1.25 && t < 1.45
   drawBtn(ctx, btn.x, btn.y, btn.w, btn.h, 'Download for Windows', { icon: 'download', hover: t > 0.75 && t < 1.25, press: clicking, r: 11, size: 14 })
   txt(ctx, 'Pencraft-Setup.exe  ·  small installer  ·  AI model not bundled', gx + 56, gy + 262, { size: 12, weight: 550, color: C.muted })
-  chip(ctx, gx + 56, gy + 282, 'Free for non-commercial use', { size: 11.5, weight: 700, h: 26, padX: 11, bg: C.accentSoft, color: C.accent })
-  chip(ctx, gx + 262, gy + 282, 'Public source', { size: 11.5, weight: 700, h: 26, padX: 11, bg: '#f0f2ee', color: C.muted })
+  chip(ctx, gx + 56, gy + 282, 'Free for everyone', { size: 11.5, weight: 700, h: 26, padX: 11, bg: C.accentSoft, color: C.accent })
+  chip(ctx, gx + 262, gy + 282, 'Open source', { size: 11.5, weight: 700, h: 26, padX: 11, bg: '#f0f2ee', color: C.muted })
   // mini live demo card
   const mx = gx + 512
   const my = gy + 38
@@ -2971,7 +2971,7 @@ SCENES.uninstallEnd = (ctx, t) => {
   ctx.restore()
   ctx.save()
   ctx.globalAlpha *= a4
-  const chips = ['Free on Windows', 'Public source', 'Non-commercial use']
+  const chips = ['Free on Windows', 'Open source', 'MIT License']
   let total = 0
   const widths = chips.map((c) => {
     const w = txW(ctx, c, { size: 12, weight: 700 }) + 24

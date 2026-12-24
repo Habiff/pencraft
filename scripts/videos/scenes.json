@@ -46,9 +46,9 @@
         },
         {
           "id": "private",
-          "chapter": "Private and public source",
+          "chapter": "Private and open source",
           "visual": "livePrivate",
-          "narration": "Your words stay on your PC. No account, no telemetry. Pencraft is public source, free for non-commercial use, with a commercial license for business. Free on Windows."
+          "narration": "Your words stay on your PC. No account, no telemetry. Pencraft is open source under MIT, including business use. Free on Windows."
         }
       ]
     },

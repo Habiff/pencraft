@@ -724,7 +724,7 @@ export function SettingsTab({ state, notify, onState, onOpenTour }: Props) {
             <div className="fold-head">
               <div>
                 <h4>About Pencraft</h4>
-                <p className="lead">Public source, free for non-commercial use. A commercial license is available for business use.</p>
+                <p className="lead">Pencraft Core is MIT licensed and free for personal and business use. Teams requires a separate license.</p>
               </div>
               <span className="pill">Version {state.version}</span>
             </div>
