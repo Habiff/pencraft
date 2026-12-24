@@ -51,6 +51,7 @@ function kindFor(bridgeType) {
   if (bridgeType === 'check_ai') return 'ai'
   if (bridgeType === 'add_dictionary') return 'dictionary'
   if (bridgeType === 'get_snippets') return 'snippets'
+  if (bridgeType === 'write') return 'write'
   return ''
 }
 
@@ -156,7 +157,7 @@ function connect() {
     const entry = pending.get(bridgeId)
     if (!entry) return
     pending.delete(bridgeId)
-    const kind = msg.type === 'check_result' ? 'check' : msg.type === 'ai_result' ? 'ai' : msg.type === 'dictionary_result' ? 'dictionary' : msg.type === 'snippets_result' ? 'snippets' : ''
+    const kind = msg.type === 'check_result' ? 'check' : msg.type === 'ai_result' ? 'ai' : msg.type === 'dictionary_result' ? 'dictionary' : msg.type === 'snippets_result' ? 'snippets' : msg.type === 'write_result' ? 'write' : ''
     const result = {
       type: 'pc-result',
       kind,
@@ -169,6 +170,7 @@ function connect() {
       tone: msg.tone,
       stats: msg.stats,
       snippets: msg.snippets,
+      text: msg.text,
     }
     safeTabSend(entry.tabId, result, entry.frameId)
   }
@@ -204,7 +206,7 @@ function forward(tabId, frameId, msgId, bridgeType, fields) {
     if (!pending.has(bridgeId)) return
     pending.delete(bridgeId)
     safeTabSend(tabId, { type: 'pc-result', kind, id: msgId, error: 'timeout' }, frameId)
-  }, 20000)
+  }, bridgeType === 'write' ? 90000 : 20000)
 }
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
@@ -219,6 +221,11 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       return undefined
     case 'pc-add-dictionary':
       if (tabId !== null && typeof msg.word === 'string') forward(tabId, sender.frameId, msg.id, 'add_dictionary', { word: msg.word })
+      return undefined
+    case 'pc-write':
+      if (tabId !== null && typeof msg.instruction === 'string') {
+        forward(tabId, sender.frameId, msg.id, 'write', { instruction: msg.instruction, text: typeof msg.text === 'string' ? msg.text : '' })
+      }
       return undefined
     case 'pc-snippets':
       if (tabId !== null) forward(tabId, sender.frameId, msg.id, 'get_snippets', {})

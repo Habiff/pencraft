@@ -60,4 +60,29 @@ $('save').addEventListener('click', async () => {
   }
 })
 
+function renderOffSites(list) {
+  const box = $('offSites')
+  const ul = $('offList')
+  ul.textContent = ''
+  box.hidden = list.length === 0
+  for (const site of list) {
+    const li = document.createElement('li')
+    const name = document.createElement('span')
+    name.textContent = site
+    const on = document.createElement('button')
+    on.type = 'button'
+    on.textContent = 'Turn on'
+    on.addEventListener('click', () => {
+      chrome.storage.local.get(['pcOffSites'], (data) => {
+        const next = (Array.isArray(data.pcOffSites) ? data.pcOffSites : []).filter((item) => item !== site)
+        chrome.storage.local.set({ pcOffSites: next }, () => renderOffSites(next))
+      })
+    })
+    li.append(name, on)
+    ul.append(li)
+  }
+}
+
+chrome.storage.local.get(['pcOffSites'], (data) => renderOffSites(Array.isArray(data.pcOffSites) ? data.pcOffSites : []))
+
 void init()

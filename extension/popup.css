@@ -183,3 +183,32 @@ footer code {
   font-family: ui-monospace, Consolas, monospace;
   color: #5f6661;
 }
+
+.off-sites {
+  margin-top: 12px;
+}
+
+.off-sites ul {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.off-sites li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.off-sites li button {
+  width: auto;
+  height: 26px;
+  padding: 0 10px;
+  margin: 0;
+  font-size: 12px;
+}

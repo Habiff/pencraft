@@ -50,6 +50,29 @@
   let snippetFilter = ''
   let snippetIndex = 0
   let expanding = false
+  // Bubble state: per-site position, per-site off switch, drag and the assist card.
+  const SITE = location.hostname || location.origin
+  let bubbleOffsets = {}
+  let offSites = []
+  let siteOff = false
+  let drag = null
+  let menuOpen = false
+  let assistEl = null
+  let assistParts = null
+  let savedSel = null
+  let draftText = ''
+  let writeBusy = false
+  let writeError = ''
+  let lastAsk = ''
+  const PEN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.2 18.8c.9-4.6 3.8-8.3 8.9-10.5l5-2.6-2.4 4.5c-2.1 5.1-5.7 8-10.6 9.1z"/><path d="M5.6 18.4 11.8 12"/></svg>'
+  const POWER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.4 6.4a8 8 0 1 0 11.2 0"/></svg>'
+  const GEAR_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>'
+  const QUICK = [
+    ['Improve', 'Fix mistakes and make it read better. Keep my meaning and tone.'],
+    ['Shorter', 'Make it shorter. Keep the meaning.'],
+    ['More formal', 'Rewrite it in a polite, professional tone.'],
+    ['Friendlier', 'Rewrite it in a warm, friendly tone.'],
+  ]
   const TONE_EMOJI = { neutral: '\u{1F610}', confident: '\u{1F60E}', friendly: '\u{1F60A}', formal: '\u{1F9D0}', casual: '\u{1F604}', diplomatic: '\u{1F91D}', empathetic: '\u{1F497}', direct: '\u{1F3AF}', optimistic: '\u{1F31F}' }
 
   /* ------------------------------ Styles ------------------------------ */
@@ -64,13 +87,52 @@
     .ul.Grammar { background: #e05a2b; }
     .ul.Clarity { background: #2563eb; }
     .ul.Style, .ul.Tone { background: #7c3aed; }
-    .pill { position: fixed; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid rgba(17,20,19,.2); background: #fff; color: #111413; display: grid; place-items: center; pointer-events: auto; cursor: pointer; padding: 0; margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; font-size: 13px; font-weight: 800; line-height: 1; box-shadow: 0 2px 8px rgba(17,20,19,.2); transition: transform .12s ease; }
-    .pill:hover { transform: scale(1.06); }
-    .pill.has { border-color: #e04646; color: #9f1c1c; }
-    .pill.grammar { border-color: #e05a2b; color: #9a3a1d; }
-    .pill.other { border-color: #2563eb; color: #1e40af; }
-    .pill.clean { border-color: #17694f; color: #17694f; }
-    .pill.checking { color: #17694f; }
+    .bwrap { position: fixed; display: flex; align-items: center; gap: 4px; pointer-events: auto; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    .btile { position: relative; width: 32px; height: 32px; border-radius: 10px; border: 0; background: #c8f169; color: #111413; display: grid; place-items: center; padding: 0; margin: 0; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(17,20,19,.12), 0 2px 8px rgba(17,20,19,.22); transition: transform .12s ease; touch-action: none; }
+    .btile:hover { transform: scale(1.06); }
+    .btile.dragging { cursor: grabbing; transform: scale(1.08); }
+    .btile svg { width: 18px; height: 18px; display: block; }
+    .bcount { position: absolute; top: -6px; right: -6px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: #dc3d3d; color: #fff; font: 800 10.5px/17px 'Segoe UI', system-ui, sans-serif; text-align: center; box-shadow: 0 0 0 2px #fff; }
+    .bdot { position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; border-radius: 50%; background: #8b918b; box-shadow: 0 0 0 2px #fff; }
+    .bdot.warn { background: #b45309; }
+    .btile.checking::after { content: ''; position: absolute; inset: -3px; border-radius: 12px; border: 2px solid transparent; border-top-color: #17694f; animation: pc-spin .9s linear infinite; }
+    .bctls { display: flex; align-items: center; gap: 2px; height: 30px; padding: 0 4px; border-radius: 999px; background: #fff; border: 1px solid rgba(17,20,19,.14); box-shadow: 0 2px 8px rgba(17,20,19,.16); opacity: 0; transform: translateX(6px); pointer-events: none; transition: opacity .12s ease, transform .12s ease; }
+    .bwrap:hover .bctls, .bwrap.menu-open .bctls { opacity: 1; transform: none; pointer-events: auto; }
+    .bctl { width: 24px; height: 24px; border: 0; border-radius: 50%; background: transparent; color: #3d4440; display: grid; place-items: center; padding: 0; margin: 0; cursor: pointer; }
+    .bctl:hover { background: #eef1ea; color: #111413; }
+    .bctl svg { width: 14px; height: 14px; display: block; }
+    .bmenu { position: fixed; pointer-events: auto; min-width: 210px; background: #fff; border: 1px solid rgba(17,20,19,.15); border-radius: 10px; box-shadow: 0 8px 24px rgba(17,20,19,.2); padding: 4px; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; font-size: 12.5px; color: #111413; }
+    .bmenu button { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 7px 10px; border-radius: 7px; font: inherit; color: inherit; cursor: pointer; }
+    .bmenu button:hover { background: #f2f4f0; }
+    .assist { position: fixed; width: 360px; max-width: calc(100vw - 16px); max-height: min(560px, calc(100vh - 16px)); display: none; flex-direction: column; pointer-events: auto; background: #fff; color: #111413; border: 1px solid rgba(17,20,19,.15); border-radius: 14px; box-shadow: 0 12px 32px rgba(17,20,19,.22); overflow: hidden; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; font-size: 12.5px; text-align: left; }
+    .assist.open { display: flex; }
+    .a-head { display: flex; align-items: center; gap: 8px; padding: 10px 10px 9px 12px; border-bottom: 1px solid rgba(17,20,19,.1); flex-shrink: 0; }
+    .a-logo { width: 24px; height: 24px; border-radius: 7px; background: #c8f169; color: #111413; display: grid; place-items: center; box-shadow: inset 0 0 0 1px rgba(17,20,19,.12); }
+    .a-logo svg { width: 14px; height: 14px; display: block; }
+    .a-title { font-weight: 800; font-size: 13px; }
+    .a-head .x { margin-left: auto; border: 0; background: transparent; cursor: pointer; color: #5f6661; font-size: 17px; line-height: 1; padding: 3px 7px; border-radius: 6px; }
+    .a-head .x:hover { background: #f2f4f0; }
+    .a-body { overflow-y: auto; }
+    .a-sec { padding: 10px 12px; }
+    .a-sec + .a-sec { border-top: 1px solid rgba(17,20,19,.1); }
+    .a-sec-head { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; font-weight: 800; font-size: 13px; }
+    .a-count { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #f2f4f0; color: #5f6661; font-size: 11px; font-weight: 800; display: inline-grid; place-items: center; }
+    .a-count.on { background: #111413; color: #fff; }
+    .a-list { display: flex; flex-direction: column; gap: 7px; }
+    .a-list .row { border: 1px solid rgba(17,20,19,.1); border-radius: 10px; padding: 8px 9px; }
+    .a-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .a-chip { height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid rgba(17,20,19,.17); background: #fff; color: #111413; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; margin: 0; }
+    .a-chip:hover { background: #e7f1ec; }
+    .a-ask { display: flex; align-items: flex-end; gap: 6px; border: 1px solid rgba(17,20,19,.17); border-radius: 11px; padding: 6px 6px 6px 10px; }
+    .a-ask:focus-within { border-color: #17694f; box-shadow: 0 0 0 3px rgba(23,105,79,.14); }
+    .a-ask textarea { flex: 1; border: 0; outline: none; resize: none; font: inherit; font-size: 13px; line-height: 1.4; color: #111413; background: transparent; min-height: 38px; max-height: 110px; padding: 2px 0; margin: 0; }
+    .a-send { width: 30px; height: 30px; border-radius: 8px; border: 0; background: #111413; color: #fff; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; margin: 0; padding: 0; font-size: 15px; font-weight: 800; }
+    .a-send:disabled { background: #f2f4f0; color: #8b918b; cursor: default; }
+    .a-draft { margin-top: 9px; border: 1px solid rgba(23,105,79,.3); background: #f6faf4; border-radius: 11px; padding: 8px 10px 10px; }
+    .a-draft-label { font-size: 10.5px; font-weight: 800; color: #0f4b39; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+    .a-draft-text { white-space: pre-wrap; font-size: 13px; line-height: 1.5; max-height: 160px; overflow-y: auto; margin-bottom: 8px; }
+    .a-status { margin-top: 7px; color: #5f6661; font-size: 12px; }
+    .a-err { margin-top: 7px; color: #b91c1c; font-size: 12px; }
     .spin { width: 15px; height: 15px; border-radius: 50%; border: 2px solid rgba(23,105,79,.22); border-top-color: #17694f; animation: pc-spin .8s linear infinite; }
     @keyframes pc-spin { to { transform: rotate(360deg); } }
     .card, .panel { pointer-events: auto; background: #fff; color: #111413; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; font-size: 12px; text-align: left; }
@@ -149,6 +211,7 @@
     underlay = h('div', 'underlay')
     layer = h('div', 'layer')
     shadow.append(style, underlay, layer)
+    shadow.append(buildAssist())
     document.documentElement.appendChild(host)
     ui = { host, shadow, underlay, layer }
     return ui
@@ -371,12 +434,12 @@
 
   /* ------------------------------ Checks ------------------------------ */
 
-  function request(type, fields) {
+  function request(type, fields, timeoutMs = 15000) {
     return new Promise((resolve) => {
       const id = `q${++reqSeq}`
       const timer = setTimeout(() => {
         if (pending.delete(id)) resolve({ error: 'timeout' })
-      }, 15000)
+      }, timeoutMs)
       pending.set(id, (msg) => {
         clearTimeout(timer)
         resolve(msg)
@@ -995,10 +1058,471 @@
   }
 
   function pillPosition(control) {
+    const off = bubbleOffsets[SITE] || { dx: 0, dy: 0 }
     return {
-      x: clamp(control.right - 34 - 10, 6, Math.max(6, window.innerWidth - 40)),
-      y: clamp(control.bottom - 34 - 10, 6, Math.max(6, window.innerHeight - 40)),
+      x: clamp(control.right - 32 - 10 + off.dx, 6, Math.max(6, window.innerWidth - 40)),
+      y: clamp(control.bottom - 32 - 8 + off.dy, 6, Math.max(6, window.innerHeight - 40)),
     }
+  }
+
+  function saveBubblePrefs() {
+    try {
+      chrome.storage.local.set({ pcBubble: bubbleOffsets, pcOffSites: offSites })
+    } catch {
+      // Extension context invalidated.
+    }
+  }
+
+  function loadBubblePrefs() {
+    try {
+      chrome.storage.local.get(['pcBubble', 'pcOffSites'], (data) => {
+        if (chrome.runtime.lastError || !data) return
+        if (data.pcBubble && typeof data.pcBubble === 'object') bubbleOffsets = data.pcBubble
+        if (Array.isArray(data.pcOffSites)) offSites = data.pcOffSites.filter((item) => typeof item === 'string')
+        siteOff = offSites.includes(SITE)
+        scheduleRender()
+      })
+      chrome.storage.onChanged.addListener((changes, area) => {
+        if (area !== 'local') return
+        if (changes.pcOffSites) {
+          offSites = Array.isArray(changes.pcOffSites.newValue) ? changes.pcOffSites.newValue : []
+          siteOff = offSites.includes(SITE)
+          if (siteOff) closeAssist()
+          scheduleRender()
+        }
+        if (changes.pcBubble && changes.pcBubble.newValue && !drag) {
+          bubbleOffsets = changes.pcBubble.newValue
+          scheduleRender()
+        }
+      })
+    } catch {
+      // Storage is optional.
+    }
+  }
+
+  function turnOffSite() {
+    if (!offSites.includes(SITE)) offSites = [...offSites, SITE]
+    siteOff = true
+    menuOpen = false
+    closeAssist()
+    saveBubblePrefs()
+    scheduleRender()
+  }
+
+  function saveSelection() {
+    savedSel = null
+    if (!active) return
+    const el = active.el
+    try {
+      if (active.kind === 'input') {
+        savedSel = { kind: 'input', start: el.selectionStart ?? String(el.value || '').length, end: el.selectionEnd ?? String(el.value || '').length }
+      } else {
+        const sel = window.getSelection()
+        if (sel && sel.rangeCount && el.contains(sel.getRangeAt(0).commonAncestorContainer)) savedSel = { kind: 'ce', range: sel.getRangeAt(0).cloneRange() }
+      }
+    } catch {
+      savedSel = null
+    }
+  }
+
+  function insertDraft(text, mode) {
+    if (!active || !text) return false
+    const el = active.el
+    try {
+      if (active.kind === 'input') {
+        const len = String(el.value || '').length
+        if (mode === 'replace') return replaceInputRange(el, 0, len, text)
+        const start = savedSel && savedSel.kind === 'input' ? Math.min(savedSel.start, len) : len
+        const end = savedSel && savedSel.kind === 'input' ? Math.min(savedSel.end, len) : len
+        return replaceInputRange(el, start, end, text)
+      }
+      el.focus({ preventScroll: true })
+      const selection = window.getSelection()
+      if (!selection) return false
+      let range
+      if (mode === 'replace') {
+        range = document.createRange()
+        range.selectNodeContents(el)
+      } else if (savedSel && savedSel.kind === 'ce' && el.contains(savedSel.range.commonAncestorContainer)) {
+        range = savedSel.range
+      } else {
+        range = document.createRange()
+        range.selectNodeContents(el)
+        range.collapse(false)
+      }
+      selection.removeAllRanges()
+      selection.addRange(range)
+      let ok = false
+      try {
+        ok = document.execCommand('insertText', false, text)
+      } catch {
+        ok = false
+      }
+      if (!ok) {
+        const working = selection.getRangeAt(0)
+        working.deleteContents()
+        working.insertNode(document.createTextNode(text))
+        el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: text }))
+      }
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  /* ------------------------------ Assist card ------------------------------ */
+
+  function buildAssist() {
+    const card = h('div', 'assist')
+    card.setAttribute('role', 'dialog')
+    card.setAttribute('aria-label', 'Pencraft')
+    card.addEventListener('mousedown', (event) => {
+      const t = event.composedPath()[0]
+      if (t instanceof Element && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT')) return
+      prevent(event)
+    })
+    const head = h('div', 'a-head')
+    const logo = h('span', 'a-logo')
+    logo.innerHTML = PEN_SVG
+    const close = h('button', 'x', '\u00d7')
+    close.type = 'button'
+    close.setAttribute('aria-label', 'Close')
+    close.addEventListener('click', (event) => {
+      prevent(event)
+      closeAssist()
+    })
+    head.append(logo, h('span', 'a-title', 'Pencraft'), close)
+    const body = h('div', 'a-body')
+    const review = h('div', 'a-sec')
+    const reviewHead = h('div', 'a-sec-head')
+    const reviewCount = h('span', 'a-count', '0')
+    reviewHead.append(h('span', '', 'Review suggestions'), reviewCount)
+    const list = h('div', 'a-list')
+    review.append(reviewHead, list)
+    const write = h('div', 'a-sec')
+    const writeHead = h('div', 'a-sec-head', 'Write with AI')
+    const chips = h('div', 'a-chips')
+    for (const [label, ask] of QUICK) {
+      const chip = h('button', 'a-chip', label)
+      chip.type = 'button'
+      chip.addEventListener('click', (event) => {
+        prevent(event)
+        void runWrite(ask)
+      })
+      chips.append(chip)
+    }
+    const askBox = h('div', 'a-ask')
+    const input = document.createElement('textarea')
+    input.rows = 2
+    input.addEventListener('keydown', (event) => {
+      event.stopPropagation()
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault()
+        void runWrite(input.value)
+      } else if (event.key === 'Escape') {
+        event.preventDefault()
+        closeAssist(true)
+      }
+    })
+    input.addEventListener('keyup', (event) => event.stopPropagation())
+    input.addEventListener('input', (event) => {
+      event.stopPropagation()
+      send.disabled = !input.value.trim() || writeBusy
+    })
+    const send = h('button', 'a-send', '\u2191')
+    send.type = 'button'
+    send.disabled = true
+    send.setAttribute('aria-label', 'Write')
+    send.addEventListener('click', (event) => {
+      prevent(event)
+      void runWrite(input.value)
+    })
+    askBox.append(input, send)
+    const status = h('div', 'a-status')
+    const draft = h('div', 'a-draft')
+    const draftTextEl = h('div', 'a-draft-text')
+    const draftActions = h('div', 'actions')
+    draft.append(h('div', 'a-draft-label', 'Preview'), draftTextEl, draftActions)
+    const err = h('div', 'a-err')
+    write.append(writeHead, chips, askBox, status, draft, err)
+    body.append(review, write)
+    card.append(head, body)
+    assistEl = card
+    assistParts = { reviewCount, list, writeHead, chips, input, send, status, draft, draftTextEl, draftActions, err }
+    return card
+  }
+
+  function openAssist() {
+    if (!assistEl) return
+    draftText = ''
+    writeError = ''
+    assistParts.input.value = ''
+    assistParts.send.disabled = true
+    panelOpen = true
+    updateAssist()
+    scheduleRender()
+  }
+
+  function closeAssist(refocus) {
+    panelOpen = false
+    if (assistEl) assistEl.classList.remove('open')
+    if (refocus && active && active.el.isConnected) {
+      try {
+        active.el.focus({ preventScroll: true })
+      } catch {
+        // ignore
+      }
+    }
+    scheduleRender()
+  }
+
+  function updateAssist() {
+    if (!assistEl || !assistParts) return
+    const p = assistParts
+    const hasText = Boolean(currentText.trim())
+    p.reviewCount.textContent = String(issues.length)
+    p.reviewCount.className = `a-count${issues.length ? ' on' : ''}`
+    p.list.textContent = ''
+    if (!bridgeConnected) {
+      p.list.append(h('div', 'empty', 'Open the Pencraft app on this PC to check and write here.'))
+    } else if (issues.length === 0) {
+      const checking = offlinePending || aiPending
+      p.list.append(h('div', 'empty', checking ? 'Checking your text\u2026' : hasText ? 'No suggestions right now.' : 'Start typing and suggestions show up here.'))
+    } else {
+      for (const issue of issues) {
+        const row = h('div', 'row')
+        const err = h('div', 'err')
+        err.style.display = 'none'
+        row.append(...buildIssueContent(issue, err), err)
+        p.list.append(row)
+      }
+    }
+    p.writeHead.textContent = hasText ? 'Rewrite with AI' : 'Write with AI'
+    p.chips.style.display = hasText ? 'flex' : 'none'
+    p.input.placeholder = hasText ? 'Tell Pencraft what to change, e.g. "make it shorter"' : 'Tell Pencraft what to write, e.g. "a polite reply declining the meeting"'
+    p.input.disabled = !bridgeConnected
+    p.status.textContent = writeBusy ? 'Writing\u2026' : ''
+    p.status.style.display = writeBusy ? 'block' : 'none'
+    p.err.textContent = writeError
+    p.err.style.display = writeError ? 'block' : 'none'
+    p.draft.style.display = draftText ? 'block' : 'none'
+    p.draftTextEl.textContent = draftText
+    p.draftActions.textContent = ''
+    if (draftText) {
+      const mk = (label, cls, fn) => {
+        const b = h('button', `btn${cls ? ' ' + cls : ''}`, label)
+        b.type = 'button'
+        b.disabled = writeBusy
+        b.addEventListener('mousedown', prevent)
+        b.addEventListener('click', (event) => {
+          prevent(event)
+          fn()
+        })
+        p.draftActions.append(b)
+      }
+      const finish = (mode) => {
+        if (insertDraft(draftText, mode)) {
+          draftText = ''
+          closeAssist()
+          const next = readText()
+          if (next !== currentText) textChanged(next)
+        } else {
+          writeError = 'Could not insert the text in this field. Use Copy and paste it.'
+          updateAssist()
+        }
+      }
+      if (hasText) {
+        mk('Replace text', 'primary', () => finish('replace'))
+        mk('Insert at cursor', '', () => finish('insert'))
+      } else {
+        mk('Insert', 'primary', () => finish('insert'))
+      }
+      mk('Copy', '', () => {
+        try {
+          void navigator.clipboard.writeText(draftText)
+        } catch {
+          // ignore
+        }
+      })
+      mk('Try again', '', () => void runWrite(lastAsk))
+    }
+  }
+
+  async function runWrite(rawAsk) {
+    const ask = String(rawAsk || '').trim()
+    if (!ask || writeBusy || !active) return
+    if (!bridgeConnected) {
+      writeError = 'Open the Pencraft app on this PC first.'
+      updateAssist()
+      return
+    }
+    writeBusy = true
+    writeError = ''
+    lastAsk = ask
+    updateAssist()
+    const text = currentText
+    const instruction = text.trim()
+      ? `${ask}\n\nReturn only the finished text that should go in the text box, with no notes or quotes.`
+      : `${ask}\n\nThe text box is empty. Write the text that should go in it. Return only that text, with no notes or quotes.`
+    const result = await request('pc-write', { instruction, text }, 90000)
+    writeBusy = false
+    if (result && !result.error && typeof result.text === 'string' && result.text.trim()) {
+      draftText = result.text.trim()
+    } else {
+      writeError = result && result.error === 'timeout' ? 'The AI took too long. Try again.' : (result && result.error) || 'The AI did not answer.'
+    }
+    updateAssist()
+  }
+
+  function placeAssist(control, pillX, pillY) {
+    if (!assistEl) return
+    if (!panelOpen) {
+      assistEl.classList.remove('open')
+      return
+    }
+    assistEl.classList.add('open')
+    const width = assistEl.offsetWidth || 360
+    const height = assistEl.offsetHeight || 300
+    const x = clamp(pillX + 32 - width, 8, Math.max(8, window.innerWidth - width - 8))
+    let y = pillY - height - 8
+    if (y < 8) y = Math.min(pillY + 40, Math.max(8, window.innerHeight - height - 8))
+    y = clamp(y, 8, Math.max(8, window.innerHeight - height - 8))
+    assistEl.style.left = `${Math.round(x)}px`
+    assistEl.style.top = `${Math.round(y)}px`
+  }
+
+  function buildBubble(control) {
+    const pos = pillPosition(control)
+    const wrap = h('div', `bwrap${menuOpen ? ' menu-open' : ''}`)
+    const ctls = h('div', 'bctls')
+    const power = h('button', 'bctl')
+    power.type = 'button'
+    power.innerHTML = POWER_SVG
+    power.title = `Turn off on ${SITE}`
+    power.setAttribute('aria-label', power.title)
+    power.addEventListener('mousedown', prevent)
+    power.addEventListener('click', (event) => {
+      prevent(event)
+      turnOffSite()
+    })
+    const gear = h('button', 'bctl')
+    gear.type = 'button'
+    gear.innerHTML = GEAR_SVG
+    gear.title = 'Options'
+    gear.setAttribute('aria-label', 'Pencraft options')
+    gear.addEventListener('mousedown', prevent)
+    gear.addEventListener('click', (event) => {
+      prevent(event)
+      menuOpen = !menuOpen
+      scheduleRender()
+    })
+    ctls.append(power, gear)
+    const tile = h('button', 'btile')
+    tile.type = 'button'
+    tile.innerHTML = PEN_SVG
+    const checking = issues.length === 0 && (offlinePending || aiPending)
+    let label
+    if (!bridgeConnected) {
+      tile.append(h('span', 'bdot'))
+      label = 'Pencraft is not connected. Open the Pencraft app.'
+    } else if (checkError) {
+      tile.append(h('span', 'bdot warn'))
+      label = checkError
+    } else if (issues.length > 0) {
+      tile.append(h('span', 'bcount', issues.length > 99 ? '99+' : String(issues.length)))
+      label = `${issues.length} suggestion${issues.length === 1 ? '' : 's'}. Click to review or write with AI.`
+    } else {
+      if (checking) tile.classList.add('checking')
+      label = 'Pencraft. Click to write or rewrite with AI. Drag to move.'
+    }
+    tile.title = label
+    tile.setAttribute('aria-label', label)
+    tile.addEventListener('mousedown', prevent)
+    tile.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0) return
+      prevent(event)
+      saveSelection()
+      const start = bubbleOffsets[SITE] || { dx: 0, dy: 0 }
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, dx: start.dx, dy: start.dy, moved: false, wrap, baseX: pos.x, baseY: pos.y }
+      try {
+        tile.setPointerCapture(event.pointerId)
+      } catch {
+        // ignore
+      }
+    })
+    tile.addEventListener('pointermove', (event) => {
+      if (!drag || drag.id !== event.pointerId) return
+      const mx = event.clientX - drag.x
+      const my = event.clientY - drag.y
+      if (!drag.moved && Math.abs(mx) + Math.abs(my) < 4) return
+      drag.moved = true
+      tile.classList.add('dragging')
+      const nx = clamp(drag.baseX + mx, 6, Math.max(6, window.innerWidth - 40))
+      const ny = clamp(drag.baseY + my, 6, Math.max(6, window.innerHeight - 40))
+      wrap.style.left = `${Math.round(nx - (wrap.offsetWidth - 32))}px`
+      wrap.style.top = `${Math.round(ny)}px`
+      drag.nx = nx
+      drag.ny = ny
+    })
+    const endDrag = (event) => {
+      if (!drag || drag.id !== event.pointerId) return
+      const d = drag
+      drag = null
+      tile.classList.remove('dragging')
+      if (d.moved && typeof d.nx === 'number') {
+        bubbleOffsets = { ...bubbleOffsets, [SITE]: { dx: Math.round(d.dx + (d.nx - d.baseX)), dy: Math.round(d.dy + (d.ny - d.baseY)) } }
+        saveBubblePrefs()
+        scheduleRender()
+        return
+      }
+      menuOpen = false
+      if (panelOpen) closeAssist(true)
+      else openAssist()
+    }
+    tile.addEventListener('pointerup', endDrag)
+    tile.addEventListener('pointercancel', (event) => {
+      if (drag && drag.id === event.pointerId) drag = null
+    })
+    wrap.append(ctls, tile)
+    layer.appendChild(wrap)
+    wrap.style.left = `${Math.round(pos.x - (wrap.offsetWidth - 32))}px`
+    wrap.style.top = `${Math.round(pos.y)}px`
+    if (menuOpen) {
+      const menu = h('div', 'bmenu')
+      const item = (label, fn) => {
+        const b = h('button', '', label)
+        b.type = 'button'
+        b.addEventListener('mousedown', prevent)
+        b.addEventListener('click', (event) => {
+          prevent(event)
+          fn()
+        })
+        menu.append(b)
+      }
+      item(`Turn off on ${SITE}`, turnOffSite)
+      if (bubbleOffsets[SITE]) {
+        item('Reset bubble position', () => {
+          const next = { ...bubbleOffsets }
+          delete next[SITE]
+          bubbleOffsets = next
+          menuOpen = false
+          saveBubblePrefs()
+          scheduleRender()
+        })
+      }
+      item('Close menu', () => {
+        menuOpen = false
+        scheduleRender()
+      })
+      layer.appendChild(menu)
+      const mw = menu.offsetWidth || 210
+      const mh = menu.offsetHeight || 90
+      menu.style.left = `${Math.round(clamp(pos.x + 32 - mw, 6, window.innerWidth - mw - 6))}px`
+      let my = pos.y - mh - 8
+      if (my < 6) my = pos.y + 40
+      menu.style.top = `${Math.round(my)}px`
+    }
+    return pos
   }
 
   function scheduleRender() {
@@ -1012,10 +1536,15 @@
 
   function render() {
     if (!ui) return
+    // Keep the bubble node alive while it is being dragged.
+    if (drag) return
     underlay.textContent = ''
     layer.textContent = ''
     measured.clear()
-    if (!active || !active.el || !active.el.isConnected || !bridgeConnected) return
+    if (!active || !active.el || !active.el.isConnected || siteOff) {
+      if (assistEl) assistEl.classList.remove('open')
+      return
+    }
     const el = active.el
     const control = el.getBoundingClientRect()
     if (control.width < 4 || control.height < 4) return
@@ -1028,7 +1557,7 @@
       if (fresh !== currentText && !offlinePending && !offlineTimer) textChanged(fresh)
     }
 
-    for (const issue of issues) {
+    for (const issue of bridgeConnected ? issues : []) {
       const rects =
         active.kind === 'input'
           ? inputRects(el, currentText, issue.start, issue.end)
@@ -1043,48 +1572,7 @@
       }
     }
 
-    const checking = issues.length === 0 && (offlinePending || aiPending)
-    const pill = h('button', 'pill')
-    pill.type = 'button'
-    if (checkError) {
-      pill.classList.add('grammar')
-      pill.textContent = '!'
-      pill.title = checkError
-    } else if (checking) {
-      pill.classList.add('checking')
-      pill.appendChild(h('span', 'spin'))
-      pill.title = 'Checking\u2026'
-    } else if (issues.length > 0) {
-      pill.classList.add(
-        issues.some((issue) => issue.category === 'Spelling')
-          ? 'has'
-          : issues.some((issue) => issue.category === 'Grammar')
-            ? 'grammar'
-            : 'other',
-      )
-      pill.textContent = issues.length > 99 ? '99+' : String(issues.length)
-      pill.title = `${issues.length} fix${issues.length === 1 ? '' : 'es'} ready`
-    } else {
-      pill.classList.add('clean')
-      pill.textContent = '\u2713'
-      pill.title = 'No fixes needed'
-    }
-    pill.setAttribute('aria-label', pill.title)
-    const pillPos = pillPosition(control)
-    pill.style.left = `${pillPos.x}px`
-    pill.style.top = `${pillPos.y}px`
-    pill.addEventListener('mousedown', prevent)
-    pill.addEventListener('click', (event) => {
-      event.preventDefault()
-      event.stopPropagation()
-      panelOpen = !panelOpen
-      hoverIssueId = null
-      snippetPicker = null
-      snippetFilter = ''
-      snippetIndex = 0
-      scheduleRender()
-    })
-    layer.appendChild(pill)
+    const pillPos = buildBubble(control)
 
     if (showTone && tone && tone.confidence >= 0.35 && tone.key !== 'neutral') {
       const badge = h('div', 'tone-badge')
@@ -1114,11 +1602,8 @@
       placePopup(card, anchor)
     }
 
-    if (panelOpen) {
-      const panel = buildPanel()
-      layer.appendChild(panel)
-      placePanel(panel, control, pillPos.x, pillPos.y)
-    }
+    if (panelOpen) updateAssist()
+    placeAssist(control, pillPos.x, pillPos.y)
   }
 
   /* ------------------------------ Hover logic ------------------------------ */
@@ -1185,6 +1670,9 @@
     dismissed = new Set()
     hoverIssueId = null
     panelOpen = false
+    menuOpen = false
+    draftText = ''
+    writeError = ''
     currentText = readText()
     ensureUi()
     sendUrl()
@@ -1288,11 +1776,13 @@
       if (!(event.target instanceof Node)) return
       if (event.target === host) return
       if (snippetPicker) closeSnippetPicker(false)
-      if (!panelOpen) {
-        // A click in the page closes the review panel.
-        panelOpen = false
-        if (hoverIssueId) hoverIssueId = null
+      // A click in the page closes the assist card and the bubble menu.
+      if (panelOpen) closeAssist()
+      if (menuOpen) {
+        menuOpen = false
+        scheduleRender()
       }
+      if (hoverIssueId) hoverIssueId = null
       const hit = editableFromTarget(event.composedPath()[0])
       if (hit) {
         setTimeout(() => {
@@ -1311,7 +1801,7 @@
         const focused = focusedElement()
         if (focused === active.el) return
         if (active.kind === 'ce' && focused instanceof Node && active.el.contains(focused)) return
-        if (focused === host) return
+        if (focused === host || (host && host.shadowRoot && focused instanceof Node && host.shadowRoot.contains(focused))) return
         deactivate()
       }, 0)
     },
@@ -1360,6 +1850,8 @@
   } catch {
     // Extension context invalidated.
   }
+
+  loadBubblePrefs()
 
   setTimeout(() => {
     const initial = isEditableElement(focusedElement())
