@@ -1,20 +1,27 @@
-import { epoch, HttpError, json, packs, publicOrigin, readJson, statement } from "./worker.mjs";
+import { epoch, fetchNoRedirect, HttpError, json, packs, publicOrigin, readJson, statement } from "./worker.mjs";
+
+export function stripeMode(env) {
+  if (env.STRIPE_MODE !== "test" && env.STRIPE_MODE !== "live") {
+    throw new HttpError(503, "Cloud checkout is not configured");
+  }
+  return env.STRIPE_MODE;
+}
 
 export async function checkout(request, env, account) {
   const { packId } = await readJson(request);
   const pack = packs(env).find((entry) => entry.id === packId);
   if (!pack) throw new HttpError(400, "Unknown credit pack");
-  if (!/^(sk|rk)_test_/.test(env.STRIPE_SECRET_KEY ?? "")) {
-    throw new Error("A Stripe test secret is required");
+  const mode = stripeMode(env);
+  if (!new RegExp("^(sk|rk)_" + mode + "_").test(env.STRIPE_SECRET_KEY ?? "")) {
+    throw new Error("A Stripe " + mode + " secret is required");
   }
-  // A test key from a different Stripe workspace must never route a purchase.
+  // A key from a different Stripe workspace must never route a purchase.
   if (!/^acct_[a-zA-Z0-9]+$/.test(env.STRIPE_ACCOUNT_ID ?? "")) {
     throw new HttpError(503, "Cloud checkout is not configured");
   }
-  const identity = await fetch("https://api.stripe.com/v1/account", {
+  const identity = await fetchNoRedirect("https://api.stripe.com/v1/account", {
     headers: { Authorization: "Bearer " + env.STRIPE_SECRET_KEY },
     signal: AbortSignal.timeout(8000),
-    redirect: "error",
   });
   if (!identity.ok || (await identity.json()).id !== env.STRIPE_ACCOUNT_ID) {
     throw new HttpError(503, "Cloud checkout account could not be verified");
@@ -23,7 +30,9 @@ export async function checkout(request, env, account) {
   const origin = publicOrigin(env);
   await statement(env, "INSERT INTO purchases (id, account_id, credits, amount_cents) VALUES (?, ?, ?, ?)",
     purchase, account, pack.credits, pack.amountCents).run();
-  const stripe = await fetch("https://api.stripe.com/v1/checkout/sessions", {
+  let stripe;
+  try {
+    stripe = await fetchNoRedirect("https://api.stripe.com/v1/checkout/sessions", {
     method: "POST",
     headers: {
       Authorization: "Bearer " + env.STRIPE_SECRET_KEY,
@@ -38,7 +47,6 @@ export async function checkout(request, env, account) {
       "metadata[purchase]": purchase,
       "payment_intent_data[metadata][application]": "pencraft-cloud",
       "payment_intent_data[metadata][purchase]": purchase,
-      "payment_method_types[0]": "card",
       "line_items[0][price_data][currency]": "usd",
       "line_items[0][price_data][unit_amount]": String(pack.amountCents),
       "line_items[0][price_data][product_data][name]": "Pencraft Cloud — " + pack.credits + " credits",
@@ -46,15 +54,28 @@ export async function checkout(request, env, account) {
       success_url: origin + "/checkout/success",
       cancel_url: origin + "/checkout/cancel",
     }),
-    redirect: "error",
-  });
-  const session = await stripe.json();
-  if (!stripe.ok || session.livemode !== false || typeof session.url !== "string" ||
-      typeof session.id !== "string" || !session.id.startsWith("cs_test_")) {
+    });
+  } catch {
+    await statement(env, "DELETE FROM purchases WHERE id = ? AND stripe_session IS NULL AND paid_at IS NULL", purchase).run();
+    throw new HttpError(502, "Could not start Stripe Checkout");
+  }
+  const session = await stripe.json().catch(() => null);
+  if (!stripe.ok) {
+    console.error("Stripe Checkout create failed", stripe.status,
+      session?.error?.type, session?.error?.code, session?.error?.param,
+      session?.error?.message);
+  }
+  if (!stripe.ok || session?.livemode !== (mode === "live") || typeof session.url !== "string" ||
+      typeof session.id !== "string" || !session.id.startsWith("cs_" + mode + "_")) {
+    // No Checkout session exists for this row, so it can never be paid or granted.
+    await statement(env, "DELETE FROM purchases WHERE id = ? AND stripe_session IS NULL AND paid_at IS NULL", purchase).run();
     throw new HttpError(502, "Could not start Stripe Checkout");
   }
   const url = new URL(session.url);
-  if (url.origin !== "https://checkout.stripe.com") throw new HttpError(502, "Invalid Stripe Checkout URL");
+  if (url.origin !== "https://checkout.stripe.com") {
+    await statement(env, "DELETE FROM purchases WHERE id = ? AND stripe_session IS NULL AND paid_at IS NULL", purchase).run();
+    throw new HttpError(502, "Invalid Stripe Checkout URL");
+  }
   await statement(env, "UPDATE purchases SET stripe_session = ? WHERE id = ?", session.id, purchase).run();
   return json({ url: url.href });
 }
@@ -87,16 +108,17 @@ export async function webhook(request, env) {
   } catch {
     throw new HttpError(400, "Invalid Stripe event");
   }
-  if (event?.livemode !== false || !["checkout.session.completed", "checkout.session.async_payment_succeeded"].includes(event.type)) {
+  const mode = stripeMode(env);
+  if (event?.livemode !== (mode === "live") || !["checkout.session.completed", "checkout.session.async_payment_succeeded"].includes(event.type)) {
     return json({ received: true });
   }
   if (event.account && event.account !== env.STRIPE_ACCOUNT_ID) return json({ received: true });
   const session = event.data?.object;
-  if (session?.object !== "checkout.session" || session.livemode !== false ||
+  if (session?.object !== "checkout.session" || session.livemode !== (mode === "live") ||
       session.metadata?.application !== "pencraft-cloud" ||
       session.metadata?.purchase !== session.client_reference_id ||
       session.mode !== "payment" || session.payment_status !== "paid" || session.currency !== "usd" ||
-      typeof session.id !== "string" || !session.id.startsWith("cs_test_") ||
+      typeof session.id !== "string" || !session.id.startsWith("cs_" + mode + "_") ||
       typeof session.client_reference_id !== "string" || !Number.isSafeInteger(session.amount_total)) {
     return json({ received: true });
   }
