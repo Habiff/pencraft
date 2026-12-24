@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Pencraft \u2014 writing assistant",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Live underlines, one-click fixes and tone for Gmail, Google Docs, Notion and web text boxes, plus snippet expansion in text fields. Uses Pencraft on your PC; no cloud calls.",
   "permissions": [
     "storage"

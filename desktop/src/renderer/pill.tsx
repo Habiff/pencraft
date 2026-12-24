@@ -122,6 +122,9 @@ function Bubble() {
           className={`bubble-tile${checking ? ' checking' : ''}${hasError ? ' error' : ''}`}
           title={label}
           aria-label={label}
+          tabIndex={-1}
+          // Keep DOM focus out of the bubble so the app below keeps its focus.
+          onMouseDown={(event) => event.preventDefault()}
           onPointerDown={(event) => void onPointerDown(event)}
           onPointerUp={(event) => void onPointerUp(event)}
           onContextMenu={(event) => {

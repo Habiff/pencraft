@@ -18,7 +18,7 @@ namespace PencraftUia;
 
 internal static class Program
 {
-    internal const string Version = "1.4.0";
+    internal const string Version = "1.4.1";
     internal const int MaxTextChars = 20_000;
 
     private static readonly object Gate = new();
@@ -284,7 +284,7 @@ internal static class Program
             {
                 var el = act.Element;
                 if (el == null) return;
-                if (el.Current.IsPassword || !el.Current.HasKeyboardFocus)
+                if (el.Current.IsPassword || (!el.Current.HasKeyboardFocus && !OwnOverlayHasFocus(act)))
                 {
                     RefreshFocusLocked(true);
                     return;
@@ -444,8 +444,13 @@ internal static class Program
             }
             int pid;
             try { pid = focused.Current.ProcessId; } catch { pid = (int)fgPid; }
-            if (OwnPids.Contains(pid) || IsIgnoredProcess(pid))
+            if (OwnPids.Contains(pid) || IsIgnoredProcess(pid) || IsIgnored(ProcessName(pid)))
             {
+                // Pencraft's own non-activating windows (the bubble, the fix card) can take
+                // UI Automation focus when clicked while the app stays in the foreground.
+                // Keep tracking the app's field then, or a click on the bubble would end
+                // the session before the card opens.
+                if (_active != null && _active.TopHwndKey == fgKey) return;
                 ClearActiveLocked("blur");
                 return;
             }
@@ -690,6 +695,10 @@ internal static class Program
                 {
                     var ro = tp.DocumentRange.GetAttributeValue(TextPattern.IsReadOnlyAttribute);
                     if (ro is bool isReadOnly) return !isReadOnly;
+                    // A mixed answer means a page or viewer with only some editable parts.
+                    // Browsers report the whole web page this way when a form on it has a
+                    // text box; the text box itself is the field, never the page.
+                    if (IsBrowserProcess(element)) return false;
                 }
                 catch
                 {
@@ -711,6 +720,19 @@ internal static class Program
                 return false;
             }
             return false;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static bool IsBrowserProcess(AutomationElement element)
+    {
+        try
+        {
+            var proc = ProcessName(element.Current.ProcessId);
+            return proc is "chrome.exe" or "msedge.exe" or "brave.exe" or "firefox.exe" or "opera.exe" or "vivaldi.exe" or "arc.exe";
         }
         catch
         {
@@ -833,6 +855,24 @@ internal static class Program
         catch
         {
             return "";
+        }
+    }
+
+    /// <summary>True when a Pencraft overlay holds UIA focus while the tracked app is still the foreground window.</summary>
+    private static bool OwnOverlayHasFocus(ActiveControl act)
+    {
+        try
+        {
+            var fg = GetForegroundWindow();
+            if (fg.ToInt64().ToString() != act.TopHwndKey) return false;
+            var focused = AutomationElement.FocusedElement;
+            if (focused == null) return false;
+            var pid = focused.Current.ProcessId;
+            return OwnPids.Contains(pid) || IsIgnored(ProcessName(pid));
+        }
+        catch
+        {
+            return false;
         }
     }
 
