@@ -130,7 +130,7 @@ export function Community() {
             <LogoMark />
           </span>
           <p>
-            <strong>Pencraft is made by Habiff.</strong> We build small, local-first tools: Pencraft for writing, and{' '}
+            <strong>Pencraft is made by habiff.si.</strong> We build small, local-first tools: Pencraft for writing, and{' '}
             <a href={site.rumeUrl} target="_blank" rel="noreferrer">
               Rume <ExternalIcon />
             </a>{' '}

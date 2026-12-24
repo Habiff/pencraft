@@ -1,7 +1,7 @@
 export const site = {
   name: 'Pencraft',
   company: 'Habiff',
-  brandLine: 'by Habiff',
+  brandLine: 'by habiff.si',
   title: 'Pencraft: open-source, private writing assistant',
   description:
     'Pencraft is an open-source, private, local-first writing assistant for Windows and macOS. Built-in spelling, grammar and clarity checks run on your computer. Optional AI uses the engine you choose.',
