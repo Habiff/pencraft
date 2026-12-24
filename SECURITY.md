@@ -2,15 +2,15 @@
 
 ## Supported versions
 
-Security fixes go into the latest published release. At this time that is **1.2.x**.
+Security fixes go into the latest published release. At this time that is **2.0.x**.
 
 ## Report a vulnerability privately
 
 Please do **not** open a public issue for a security problem.
 
-Use GitHub's private vulnerability reporting: open the [Security tab](https://github.com/vyva360-byte/pencraft/security) and choose **Report a vulnerability**. Include:
+Use GitHub's private vulnerability reporting: open the [Security tab](https://github.com/Habiff/pencraft/security) and choose **Report a vulnerability**. Include:
 
-- the affected version and Windows version;
+- the affected version and your operating system (Windows or macOS);
 - steps to reproduce, or a small proof of concept;
 - what an attacker could do;
 - any suggested fix.
@@ -32,12 +32,12 @@ Out of scope for this policy:
 
 - text that you send to a third-party AI provider after you connect it yourself;
 - model files or runtimes that you download yourself outside Pencraft's pinned Light AI download;
-- issues that need an attacker to already control your Windows account or browser profile.
+- issues that need an attacker to already control your computer account or browser profile.
 
 ## What Pencraft does to reduce risk
 
 - Renderer windows run with `contextIsolation` on, `nodeIntegration` off and a narrow typed preload API.
 - The extension bridge binds only to `127.0.0.1`, requires a per-install token and closes the live socket when the token is changed.
-- API keys are encrypted with Electron `safeStorage` (Windows DPAPI) when available.
+- API keys are encrypted with Electron `safeStorage` (Windows DPAPI, macOS Keychain) when available.
 - The updater accepts downloads only from GitHub hosts, requires the release checksum asset and deletes the file if its SHA-256 does not match.
 - No telemetry, no account and no Pencraft server exist.

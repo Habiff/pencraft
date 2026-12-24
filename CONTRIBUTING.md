@@ -1,6 +1,6 @@
 # Contributing to Pencraft
 
-Thanks for your interest. Pencraft is a Windows writing assistant with a light UI, a native UI Automation sidecar, an optional local AI layer and a Manifest V3 browser extension.
+Thanks for your interest. Pencraft is a writing assistant for Windows and macOS with a light UI, a native Windows UI Automation sidecar, an optional local AI layer and a Manifest V3 browser extension.
 
 ## Ground rules
 
@@ -29,12 +29,13 @@ npm run typecheck
 npm run build
 ```
 
-Building or running the desktop app needs Windows 10/11. Building the NSIS installer on Linux or macOS also needs Wine. Run the app with `npm run build && npm start` from `desktop/`.
+Running the desktop app needs Windows 10/11 (the macOS live helper runs on macOS 13+). Building the NSIS installer on Linux or macOS also needs Wine. Run the app with `npm run build && npm start` from `desktop/`.
 
 ## Tests and checks
 
 - `cd desktop && npm run typecheck && npm run build` must pass.
-- `npm run typecheck && npm run build` at the root must pass for website changes.
+- `npm run typecheck && npm run build` at the root must pass for website changes. The site is a static React + Vite build (`dist/`, base path `/pencraft/`) for GitHub Pages; there is no backend or worker.
+- Preview the production build locally with `npm run preview` and open `http://localhost:4173/pencraft/`.
 - The engine smoke test in `desktop/scripts/smoke.ts` runs the offline checker, language detection and the LLM client. See the README for the esbuild command and the optional local mock server.
 - Most live UI Automation behavior needs a real Windows machine. Say clearly in your pull request what you tested and what you could not test.
 
@@ -49,7 +50,7 @@ Building or running the desktop app needs Windows 10/11. Building the NSIS insta
 - `desktop/src/renderer/`: light dashboard, tour, overlay, underline, pill and fix card windows.
 - `desktop/scripts/pack-extension.mjs`: packs `extension/` into `release/Pencraft-Extension.zip`.
 - `extension/`: Manifest V3 browser extension.
-- `src/` and `public/`: website and demo videos.
+- `src/` and `public/`: static website (React + Vite) and demo videos.
 
 ## Style
 

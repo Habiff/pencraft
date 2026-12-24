@@ -102,20 +102,66 @@ export function SparkIcon(props: IconProps) {
   )
 }
 
-export function MinimizeIcon(props: IconProps) {
-  return (
-    <svg {...base} {...props}>
-      <path d="M4 5.5h16v13H4z" />
-      <path d="M8 12h8" />
-    </svg>
-  )
-}
-
 export function PlusIcon(props: IconProps) {
   return (
     <svg {...base} {...props}>
       <path d="M12 5v14" />
       <path d="M5 12h14" />
+    </svg>
+  )
+}
+
+export function StarIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden {...props}>
+      <path d="M12 2.6l2.86 5.8 6.4.93-4.63 4.51 1.1 6.37L12 17.2l-5.73 3.01 1.1-6.37L2.74 9.33l6.4-.93L12 2.6Z" />
+    </svg>
+  )
+}
+
+export function GlobeIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M3.5 12h17" />
+      <path d="M12 3.5c2.3 2.4 3.5 5.2 3.5 8.5s-1.2 6.1-3.5 8.5c-2.3-2.4-3.5-5.2-3.5-8.5s1.2-6.1 3.5-8.5Z" />
+    </svg>
+  )
+}
+
+export function BookIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M12 6.5C10.3 5.3 8.2 4.8 5 5v13c3.2-.2 5.3.3 7 1.5 1.7-1.2 3.8-1.7 7-1.5V5c-3.2-.2-5.3.3-7 1.5Z" />
+      <path d="M12 6.5V19.5" />
+    </svg>
+  )
+}
+
+export function ShieldIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M12 3.2 19 6v5.6c0 4.2-2.8 7.3-7 9.2-4.2-1.9-7-5-7-9.2V6l7-2.8Z" />
+      <path d="m9 12 2.2 2.2L15.2 10" />
+    </svg>
+  )
+}
+
+export function MonitorIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <rect x="3.5" y="4.5" width="17" height="11.5" rx="2" />
+      <path d="M9 20h6M12 16v4" />
+    </svg>
+  )
+}
+
+export function CloudOffIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M4 13.5A4.5 4.5 0 0 1 8.2 9a5.5 5.5 0 0 1 9.3-1.6" />
+      <path d="M20 13.5a4.4 4.4 0 0 1-2.6 4H8" />
+      <path d="m3.5 3.5 17 17" />
     </svg>
   )
 }

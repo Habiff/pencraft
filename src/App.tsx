@@ -1,11 +1,13 @@
-import { Ai } from './sections/Ai'
+import { Community } from './sections/Community'
+import { Compare } from './sections/Compare'
 import { Faq } from './sections/Faq'
+import { Features } from './sections/Features'
+import { FinalCta } from './sections/FinalCta'
 import { Footer } from './sections/Footer'
 import { Hero } from './sections/Hero'
-import { HowItWorks } from './sections/HowItWorks'
 import { Install } from './sections/Install'
-import { LicenseSection } from './sections/LicenseSection'
 import { Nav } from './sections/Nav'
+import { Privacy } from './sections/Privacy'
 import { Uninstall } from './sections/Uninstall'
 import { UseCases } from './sections/UseCases'
 import { Videos } from './sections/Videos'
@@ -13,17 +15,22 @@ import { Videos } from './sections/Videos'
 export function App() {
   return (
     <>
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
       <Nav />
-      <main>
+      <main id="main">
         <Hero />
-        <HowItWorks />
+        <Compare />
+        <Features />
         <Videos />
-        <Install />
-        <Ai />
+        <Privacy />
         <UseCases />
+        <Install />
         <Uninstall />
-        <LicenseSection />
+        <Community />
         <Faq />
+        <FinalCta />
       </main>
       <Footer />
     </>

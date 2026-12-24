@@ -205,7 +205,7 @@ function DashboardApp() {
 
         <div className="side-foot">
           <span>v{state.version}</span>
-          <button type="button" onClick={() => void window.pencraft.openExternal('https://github.com/vyva360-byte/pencraft')}>
+          <button type="button" onClick={() => void window.pencraft.openExternal('https://github.com/Habiff/pencraft')}>
             GitHub <ExternalLink aria-hidden />
           </button>
         </div>

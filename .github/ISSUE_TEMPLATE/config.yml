@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Report a security issue
-    url: https://github.com/vyva360-byte/pencraft/security/advisories/new
+    url: https://github.com/Habiff/pencraft/security/advisories/new
     about: Please report vulnerabilities privately, not in a public issue.
   - name: Commercial license question
-    url: https://github.com/vyva360-byte/pencraft/blob/main/COMMERCIAL-LICENSE.md
+    url: https://github.com/Habiff/pencraft/blob/main/COMMERCIAL-LICENSE.md
     about: Read the commercial license notes before contacting the maintainers.

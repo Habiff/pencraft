@@ -20,7 +20,7 @@ Noncommercial organizations listed in the license do not need a commercial licen
 
 ## How to request a commercial license
 
-Open an issue at https://github.com/vyva360-byte/pencraft/issues/new with the title **Commercial license request**. Say who you are, what organization will use Pencraft, how many people will use it, and what you will use it for. A separate written agreement is needed before any commercial use starts.
+Open an issue at https://github.com/Habiff/pencraft/issues/new with the title **Commercial license request**, or email victor@habiff.si. Say who you are, what organization will use Pencraft, how many people will use it, and what you will use it for. A separate written agreement is needed before any commercial use starts.
 
 ## Questions
 

@@ -101,23 +101,17 @@ Licenses differ by language (for example MPL-2.0, LGPL-2.1/3.0, GPL-2.0/3.0, BSD
 
 ## Website (`src/`)
 
-The website is a static React site built with Vite (it has no Pencraft backend). Its dependencies use these licenses, read from the installed packages' `package.json`:
+The website is a static React site built with Vite and hosted on GitHub Pages (it has no backend, no analytics and no cookies). Its dependencies use these licenses, read from the installed packages' `package.json`:
 
 | Package | License |
 | --- | --- |
 | React, React DOM | MIT |
 | Vite, `@vitejs/plugin-react` | MIT |
 | Tailwind CSS, `@tailwindcss/vite` | MIT |
-| Motion (`motion`) | MIT |
-| Lucide icons (`lucide-react`) | ISC |
-| Hono | MIT |
-| `@cloudflare/vite-plugin` | MIT |
-| `@cloudflare/workers-types` | MIT OR Apache-2.0 |
-| Wrangler | MIT OR Apache-2.0 |
 | TypeScript | Apache-2.0 |
 | Manrope, Instrument Serif (web fonts in `public/fonts/`) | SIL Open Font License 1.1 |
 
-The site's demo images and videos are produced by Pencraft's own build scripts (`scripts/videos/`). The voiceover in the demo videos is synthesized speech generated with a text-to-speech tool at build time; no third-party music, footage or stock art is included.
+The site's screenshots and demo videos are produced by Pencraft's own build scripts (`scripts/videos/`). The voiceover in the demo videos is synthesized speech generated with a text-to-speech tool at build time; no third-party music, footage or stock art is included.
 
 ## Build and packaging tools
 
@@ -131,7 +125,7 @@ These are used at build time only and are not part of Pencraft's source license:
 
 ## Notes
 
-- License fields were verified from the metadata of the versions installed in this repository: `harper.js` 3.2.0 (Apache-2.0), `hunspell-asm` 4.0.2 (MIT), `diff` 8.0.4 (BSD-3-Clause), `fflate` 0.8.4 (MIT), `electron` 45.8.2 (MIT), `electron-builder` 26.18.0 (MIT), `lucide-react` 1.96.0 (ISC), `react`/`react-dom` 19.3.1 (MIT), `vite` 8.4.5 (MIT), `tailwindcss` 4.3.5 (MIT), `hono` 4.13.28 (MIT), `motion` 14.14.0 (MIT), `esbuild` 0.27.7 (MIT), `@cloudflare/vite-plugin` 1.72.3 (MIT), `wrangler` 4.177.0 (MIT OR Apache-2.0), `typescript` 5.9.3 (Apache-2.0).
+- License fields were verified from the metadata of the versions installed in this repository: `harper.js` 3.2.0 (Apache-2.0), `hunspell-asm` 4.0.2 (MIT), `diff` 8.0.4 (BSD-3-Clause), `fflate` 0.8.4 (MIT), `electron` 45.8.2 (MIT), `electron-builder` 26.18.0 (MIT), `lucide-react` 1.96.0 (ISC), `react`/`react-dom` 19.3.1 (MIT), `vite` 8.4.5 (MIT), `@vitejs/plugin-react` 6.4.0 (MIT), `tailwindcss`/`@tailwindcss/vite` 4.3.5 (MIT), `esbuild` 0.27.7 (MIT), `typescript` 5.9.3 (Apache-2.0).
 - The Hunspell library's tri-license and the dictionary licenses were taken from the upstream projects and from the strings recorded in `desktop/electron/engine/catalog.ts`; the corresponding license files are not copied into `desktop/resources/language-packs`.
 - What a license permits for the third-party components is governed by their own texts, which control over this summary.
-- If you believe a component is missing or misattributed, open an issue at https://github.com/vyva360-byte/pencraft/issues.
+- If you believe a component is missing or misattributed, open an issue at https://github.com/Habiff/pencraft/issues.

@@ -46,6 +46,13 @@ function asChapters(value: unknown): VideoChapter[] {
   return chapters
 }
 
+/** Files in videos.json use site-root paths like /videos/x.mp4. Prefix the deployment base. */
+function withBase(path: string): string {
+  if (/^https?:\/\//i.test(path)) return path
+  const base = import.meta.env.BASE_URL || '/'
+  return `${base.replace(/\/$/, '')}/${path.replace(/^\//, '')}`
+}
+
 const rawVideos = (raw as { videos?: unknown }).videos
 
 export const videos: VideoEntry[] = Array.isArray(rawVideos)
@@ -56,8 +63,8 @@ export const videos: VideoEntry[] = Array.isArray(rawVideos)
           id,
           title: asString(item.title, 'Pencraft video'),
           summary: asString(item.summary),
-          file: asString(item.file, id ? `/videos/${id}.mp4` : ''),
-          poster: asString(item.poster, id ? `/videos/posters/${id}.jpg` : ''),
+          file: withBase(asString(item.file, id ? `/videos/${id}.mp4` : '')),
+          poster: withBase(asString(item.poster, id ? `/videos/posters/${id}.jpg` : '')),
           duration: asNumber(item.duration),
           chapters: asChapters(item.chapters),
         }

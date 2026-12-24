@@ -12,7 +12,7 @@ export function VideoCard({ video }: { video: VideoEntry }) {
   const chapters = video.chapters.filter((chapter) => chapter.title)
 
   return (
-    <article className="card card-hover flex flex-col overflow-hidden p-3 sm:p-4">
+    <article className="video-card">
       <div className="video-frame">
         {playing && !videoFailed ? (
           <video
@@ -31,7 +31,14 @@ export function VideoCard({ video }: { video: VideoEntry }) {
             <p>
               This video could not be loaded right now.
               <br />
-              <button type="button" className="mt-3 underline underline-offset-4" onClick={() => { setVideoFailed(false); setPlaying(false) }}>
+              <button
+                type="button"
+                className="video-retry"
+                onClick={() => {
+                  setVideoFailed(false)
+                  setPlaying(false)
+                }}
+              >
                 Back to poster
               </button>
             </p>
@@ -46,6 +53,8 @@ export function VideoCard({ video }: { video: VideoEntry }) {
               <img
                 src={video.poster}
                 alt=""
+                width={1280}
+                height={720}
                 loading="lazy"
                 decoding="async"
                 onError={() => setPosterFailed(true)}
@@ -66,22 +75,26 @@ export function VideoCard({ video }: { video: VideoEntry }) {
         )}
       </div>
 
-      <div className="flex flex-1 flex-col px-1.5 pt-4 pb-1 sm:px-2">
-        <h3 className="text-[16.5px] leading-snug font-semibold tracking-[-0.02em] text-ink">{video.title}</h3>
-        <p className="prose-p mt-1.5 text-[14px]">{video.summary}</p>
-
+      <div className="video-copy">
+        <h3>{video.title}</h3>
+        <p>{video.summary}</p>
         {chapters.length > 0 ? (
-          <ul className="mt-4 space-y-1.5 border-t border-line pt-3.5 text-[12.5px] text-muted">
-            {chapters.map((chapter, index) => {
-              const time = formatChapterTime(chapter.at)
-              return (
-                <li key={`${chapter.at}-${index}`} className="flex items-baseline gap-2.5">
-                  {time ? <span className="w-9 shrink-0 text-right font-semibold tabular-nums text-faint">{time}</span> : null}
-                  <span>{chapter.title}</span>
-                </li>
-              )
-            })}
-          </ul>
+          <details className="video-chapters">
+            <summary>
+              Chapters <span>{chapters.length}</span>
+            </summary>
+            <ol>
+              {chapters.map((chapter, index) => {
+                const time = formatChapterTime(chapter.at)
+                return (
+                  <li key={`${chapter.at}-${index}`}>
+                    {time ? <span>{time}</span> : null}
+                    <span>{chapter.title}</span>
+                  </li>
+                )
+              })}
+            </ol>
+          </details>
         ) : null}
       </div>
     </article>

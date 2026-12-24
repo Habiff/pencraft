@@ -1,90 +1,107 @@
-import { Container } from '../components/Container'
-import { ExternalIcon } from '../components/Icons'
-import { SectionHeading } from '../components/SectionHeading'
+import { DownloadIcon, ExternalIcon, GlobeIcon, PlusIcon } from '../components/Icons'
+import { SectionHead } from '../components/SectionHead'
 import { site, useCases } from '../content'
+import { outboundUrl } from '../lib/campaign'
+
+const extensionSteps = [
+  {
+    title: 'Get the extension',
+    body: 'It ships inside the installed app under resources\\extension (Windows) or Contents/Resources/extension (macOS). Or download a ready zip from the latest GitHub release.',
+  },
+  {
+    title: 'Load it in your browser',
+    body: 'Chrome, Edge, Brave, Arc and Opera: open chrome://extensions or edge://extensions, turn on Developer mode, choose Load unpacked and pick the pencraft-extension folder. Firefox 121+: open about:debugging#/runtime/this-firefox, choose Load Temporary Add-on and pick manifest.json in the Firefox folder.',
+  },
+  {
+    title: 'Paste your local bridge token',
+    body: 'Copy the token from Pencraft Settings and paste it into the extension. It only talks to Pencraft on 127.0.0.1.',
+  },
+  {
+    title: 'Use it on web pages',
+    body: 'Gmail, Google Docs, social posts and forms get the same underlines and fix card, plus a tone chip and snippet expansion. Type a backslash at the start of a word for the snippet picker, or a shortcut such as ;addr to expand as you type. Snippets work in text areas and inputs; contenteditable pages do not take snippet expansion.',
+  },
+]
 
 export function UseCases() {
   return (
-    <section id="use-cases" className="py-20 sm:py-28">
-      <Container>
-        <SectionHeading
+    <section id="use-cases" className="section section-usecases">
+      <div className="container">
+        <SectionHead
+          index="05"
           kicker="Use cases"
           title={
             <>
-              Wherever words <span className="serif-accent text-accent">matter.</span>
+              Wherever words <em>matter.</em>
             </>
           }
-          lead="If you type it on Windows, Pencraft can help you clean it up before you send, submit or save."
+          lead="If you type it on Windows or macOS, Pencraft can help you clean it up before you send, submit or save."
         />
 
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {useCases.map((item) => (
-            <article key={item.title} className="card card-hover flex flex-col p-6">
-              <span className="text-[11px] font-bold tracking-[0.13em] text-accent uppercase">{item.tag}</span>
-              <h3 className="mt-3 text-[17.5px] font-semibold tracking-[-0.02em] text-ink">{item.title}</h3>
-              <p className="prose-p mt-2 text-[14px]">{item.body}</p>
-            </article>
+        <ul className="usecase-grid">
+          {useCases.map((item, index) => (
+            <li key={item.title} className={index === useCases.length - 1 ? 'is-wide' : undefined}>
+              <span className="usecase-tag">{item.tag}</span>
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+            </li>
           ))}
-        </div>
+        </ul>
 
-        <div className="mt-6 grid gap-6 rounded-3xl border border-line bg-surface p-6 sm:p-8 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-12">
-          <div>
-            <p className="eyebrow">Browser extension</p>
-            <h3 className="mt-3 text-[22px] font-semibold tracking-[-0.03em] text-ink">
-              The same underlines on <span className="serif-accent text-accent">web pages.</span>
+        <div className="ext-panel">
+          <div className="ext-copy">
+            <p className="kicker">Browser extension</p>
+            <h3>
+              The same underlines on <em>web pages.</em>
             </h3>
-            <p className="prose-p mt-2.5 text-[14.5px]">
-              The companion extension ships with the app and as ready zips on the release page. It adds underlines, the count
-              pill, the fix card and a tone chip to web text boxes in Chrome, Edge, Firefox, Brave, Arc and Opera, plus
-              snippet expansion in standard text areas and inputs.
+            <p>
+              Bring Pencraft to Gmail, Google Docs and online forms. The extension is included — no store account, no
+              extra sign-up. It connects only to the Pencraft app on your own computer.
             </p>
-            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
-              <a
-                href={site.extensionDownloadUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-accent hover:underline"
-              >
-                Chrome / Edge (.zip)
-                <ExternalIcon className="size-3.5" />
+            <div className="ext-links">
+              <a href={outboundUrl(site.extensionDownloadUrl)} target="_blank" rel="noreferrer" className="ext-link">
+                <DownloadIcon />
+                Chrome, Edge, Brave, Arc &amp; Opera zip
               </a>
-              <a
-                href={site.firefoxExtensionUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-accent hover:underline"
-              >
-                Firefox (.zip)
-                <ExternalIcon className="size-3.5" />
+              <a href={outboundUrl(site.firefoxExtensionUrl)} target="_blank" rel="noreferrer" className="ext-link">
+                <DownloadIcon />
+                Firefox zip
               </a>
-              <a
-                href={site.extensionUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-muted hover:underline"
-              >
-                View source folder
-                <ExternalIcon className="size-3.5" />
+              <a href={outboundUrl(site.extensionUrl)} target="_blank" rel="noreferrer" className="ext-link">
+                <ExternalIcon />
+                Extension source
               </a>
             </div>
           </div>
-          <ol className="space-y-3 rounded-2xl border border-line bg-paper p-4">
-            {[
-              'Chrome / Edge: open chrome://extensions (or edge://extensions), turn on Developer mode and choose “Load unpacked”. Firefox 121+: open about:debugging#/runtime/this-firefox and choose “Load Temporary Add-on”.',
-              'Download the zip for your browser, unzip it, and pick the pencraft-extension folder (Chrome/Edge) or its manifest.json (Firefox). The same folder ships inside Pencraft under resources\\extension.',
-              'Keep Pencraft running in the tray. Open the extension popup and paste your local bridge token from Pencraft Settings.',
-              'Reload your web page and type. Hover an underline for the fix card, or click the corner badge to review all fixes.',
-            ].map((line, index) => (
-              <li key={line} className="flex items-start gap-3 text-[13.5px] text-ink">
-                <span className="step-num !size-7 !text-[12px]" aria-hidden>
-                  {index + 1}
+          <ol className="ext-steps">
+            {extensionSteps.map((step) => (
+              <li key={step.title}>
+                <span className="ext-step-mark" aria-hidden>
+                  <PlusIcon />
                 </span>
-                <span className="pt-1">{line}</span>
+                <div>
+                  <h4>{step.title}</h4>
+                  <p>{step.body}</p>
+                </div>
               </li>
             ))}
           </ol>
         </div>
-      </Container>
+
+        <div className="lang-strip">
+          <span className="lang-icon" aria-hidden>
+            <GlobeIcon />
+          </span>
+          <div>
+            <h3>English in full, 45 more languages for spelling.</h3>
+            <p>
+              English (US and UK) gets full offline grammar, spelling and style checks. Spanish, French, German,
+              Portuguese (Brazil), Italian and Dutch are bundled with Hunspell spelling packs and safe rules; 39 more
+              languages download in one click from the <strong>Languages</strong> tab. For other languages, the app
+              falls back to English rules where safe.
+            </p>
+          </div>
+        </div>
+      </div>
     </section>
   )
 }

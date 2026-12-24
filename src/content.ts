@@ -1,29 +1,171 @@
 export const site = {
   name: 'Pencraft',
+  company: 'Habiff',
+  brandLine: 'by Habiff',
   tagline: 'Write your best, everywhere you type.',
+  positioning: 'The free, source-available Grammarly alternative.',
+  title: 'Pencraft: free and source-available Grammarly alternative',
   description:
-    'Pencraft is a free writing assistant for Windows and macOS. It checks the text box you type in, in any app, fixes mistakes in place, and adds a Write tab with tone, readability, snippets, a style guide and 26 AI writing tools. Built-in checks work offline; AI is optional, with browser sign-in for GitHub Copilot, Claude and ChatGPT.',
-  downloadUrl: 'https://github.com/vyva360-byte/pencraft/releases/latest',
-  githubUrl: 'https://github.com/vyva360-byte/pencraft',
-  licenseUrl: 'https://github.com/vyva360-byte/pencraft/blob/main/LICENSE',
-  commercialLicenseUrl: 'https://github.com/vyva360-byte/pencraft/blob/main/COMMERCIAL-LICENSE.md',
-  noticesUrl: 'https://github.com/vyva360-byte/pencraft/blob/main/THIRD_PARTY_NOTICES.md',
-  extensionUrl: 'https://github.com/vyva360-byte/pencraft/tree/main/extension',
-  extensionDownloadUrl: 'https://github.com/vyva360-byte/pencraft/releases/latest/download/Pencraft-Extension.zip',
-  firefoxExtensionUrl: 'https://github.com/vyva360-byte/pencraft/releases/latest/download/Pencraft-Extension-Firefox.zip',
+    'Pencraft is a free, source-available Grammarly alternative for Windows and macOS. Live spelling, grammar and clarity checks run on your PC, so your writing stays on your laptop.',
+  siteUrl: 'https://habiff.github.io/pencraft/',
+  version: '2.0.0',
+  releaseTag: 'v2.0.0',
+  repoSlug: 'Habiff/pencraft',
+  githubUrl: 'https://github.com/Habiff/pencraft',
+  releasesUrl: 'https://github.com/Habiff/pencraft/releases',
+  downloadUrl: 'https://github.com/Habiff/pencraft/releases/latest',
+  windowsUrl: 'https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Setup.exe',
   installerName: 'Pencraft-Setup.exe',
-  macArmUrl: 'https://github.com/vyva360-byte/pencraft/releases/latest/download/Pencraft-mac-arm64.zip',
-  macIntelUrl: 'https://github.com/vyva360-byte/pencraft/releases/latest/download/Pencraft-mac-x64.zip',
+  macArmUrl: 'https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-arm64.zip',
+  macIntelUrl: 'https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-x64.zip',
+  extensionUrl: 'https://github.com/Habiff/pencraft/tree/main/extension',
+  extensionDownloadUrl: 'https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Extension.zip',
+  firefoxExtensionUrl: 'https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Extension-Firefox.zip',
+  licenseUrl: 'https://github.com/Habiff/pencraft/blob/main/LICENSE',
+  commercialLicenseUrl: 'https://github.com/Habiff/pencraft/blob/main/COMMERCIAL-LICENSE.md',
+  noticesUrl: 'https://github.com/Habiff/pencraft/blob/main/THIRD_PARTY_NOTICES.md',
+  contributingUrl: 'https://github.com/Habiff/pencraft/blob/main/CONTRIBUTING.md',
+  issuesUrl: 'https://github.com/Habiff/pencraft/issues',
+  securityUrl: 'https://github.com/Habiff/pencraft/security',
+  scopeMatrixUrl: 'https://github.com/Habiff/pencraft/blob/main/docs/grammarly-scope-matrix.md',
+  orgUrl: 'https://habiff.si',
+  rumeUrl: 'https://github.com/Habiff/rume',
+  supportEmail: 'support@habiff.si',
+  commercialEmail: 'victor@habiff.si',
 } as const
 
+/**
+ * Product Hunt launch switch.
+ * Launch day: set `live` to true, paste the numeric `postId` from your Product Hunt launch URL,
+ * and check `postUrl`. Set `offer` to a short line if you run a launch-day offer.
+ */
+export const productHunt = {
+  live: false, // ← flip to true on launch day
+  postId: '',
+  postUrl: 'https://www.producthunt.com/products/pencraft',
+  offer: null as string | null,
+}
+
 export const navLinks = [
-  { label: 'How it works', href: '#how' },
+  { label: 'Compare', href: '#compare' },
+  { label: 'Features', href: '#features' },
+  { label: 'Privacy', href: '#privacy' },
   { label: 'Videos', href: '#videos' },
   { label: 'Install', href: '#install' },
-  { label: 'AI', href: '#ai' },
-  { label: 'Use cases', href: '#use-cases' },
-  { label: 'License', href: '#license' },
+  { label: 'FAQ', href: '#faq' },
 ] as const
+
+export interface CompareRow {
+  label: string
+  pencraft: string
+  grammarly: string
+}
+
+export const compareRows: CompareRow[] = [
+  {
+    label: 'Price',
+    pencraft:
+      'Free for personal, educational and other noncommercial use under the PolyForm Noncommercial 1.0.0 license. Business use needs a commercial license.',
+    grammarly:
+      'Free plan with limits. Pro is a subscription: $12 per member per month billed annually, or $30 billed monthly (US pricing, December 2026).',
+  },
+  {
+    label: 'Where text is processed',
+    pencraft:
+      'On your PC. Built-in checks use Harper and Hunspell locally, and optional Light AI runs locally on your CPU. Text goes only to an AI provider you choose.',
+    grammarly:
+      'In the cloud. Grammarly states that all components that process your data run in its private cloud platform; it is a cloud-based service.',
+  },
+  {
+    label: 'Account required',
+    pencraft:
+      'No Pencraft account. Browser sign-in is optional and only for your own AI provider (GitHub Copilot, Claude or ChatGPT).',
+    grammarly: 'Yes. You create a Grammarly account to use it, including the Free plan.',
+  },
+  {
+    label: 'Model choice',
+    pencraft:
+      'Bring your own: a local model (Ollama, LM Studio and more), an API key, a Copilot, Claude or ChatGPT account, optional local Light AI, or built-in checks only.',
+    grammarly:
+      'Grammarly’s own models. No bring-your-own model is listed; Enterprise adds BYOK encryption, not a choice of model.',
+  },
+  {
+    label: 'Offline',
+    pencraft:
+      'Yes. Spelling, grammar and clarity checks work with no internet connection, and optional Light AI runs offline on your CPU.',
+    grammarly: 'No. Grammarly says it is an online application that needs a stable internet connection.',
+  },
+  {
+    label: 'Source access',
+    pencraft:
+      'Public source on GitHub under the PolyForm Noncommercial 1.0.0 license. Read it, fork it, build it yourself.',
+    grammarly: 'Proprietary, closed source.',
+  },
+]
+
+export const compareNote =
+  'Grammarly details come from grammarly.com/plans and Grammarly Support articles on offline use, cloud processing and Pro pricing, checked 24 December 2026. Pencraft details come from this repository and its README. Grammarly is a trademark of its owner; Pencraft is not affiliated with Grammarly.'
+
+export const grammarlySources = [
+  { label: 'Grammarly plans', href: 'https://www.grammarly.com/plans' },
+  {
+    label: 'Offline use',
+    href: 'https://support.grammarly.com/hc/en-us/articles/115000091011-Can-I-use-Grammarly-offline',
+  },
+  {
+    label: 'Cloud processing FAQ',
+    href: 'https://support.grammarly.com/hc/en-us/articles/20916119474829-Privacy-and-security-FAQs',
+  },
+  {
+    label: 'Pro pricing',
+    href: 'https://support.grammarly.com/hc/en-us/articles/115000090011-How-much-does-Grammarly-Pro-cost',
+  },
+]
+
+export const writingToolGroups: Array<{ group: string; note: string; tools: string[] }> = [
+  {
+    group: 'Rewrite',
+    note: '11 tools',
+    tools: ['Improve', 'Shorten', 'Expand', 'Simplify', 'Professional', 'Casual', 'Confident', 'Friendly', 'Persuasive', 'Academic', 'Humanize'],
+  },
+  {
+    group: 'Write',
+    note: '7 tools',
+    tools: ['Draft', 'Reply', 'Email', 'Continue', 'Titles', 'Outline', 'Brainstorm'],
+  },
+  {
+    group: 'Understand',
+    note: '5 tools',
+    tools: ['Summarize', 'Key points', 'Meeting notes', 'Translate', 'Explain'],
+  },
+  {
+    group: 'Specialist',
+    note: '3 tools',
+    tools: ['Reader reactions', 'Grade', 'Custom instruction'],
+  },
+]
+
+export const aiConnectors = [
+  'GitHub Copilot',
+  'Claude',
+  'ChatGPT',
+  'Ollama',
+  'LM Studio',
+  'OpenAI-compatible API',
+  'Google Gemini',
+  'xAI Grok',
+  'Groq',
+  'OpenRouter',
+  'DeepSeek',
+  'Mistral',
+]
+
+export const lightAiPoints = [
+  'One-click download inside the app; about 1 GB',
+  'llama.cpp runtime plus Qwen2.5 1.5B Instruct',
+  'Runs on your CPU; no graphics card needed',
+  'Cancel the download or remove it at any time',
+]
 
 export interface Step {
   title: string
@@ -39,7 +181,7 @@ export const howSteps: Step[] = [
   },
   {
     title: 'Hover to review',
-    body: 'Point at an underlined word. A small card opens beside it with the problem, the suggested fix and three choices: Accept, Dismiss, or Add to dictionary. Your cursor stays where it is; the card never takes focus.',
+    body: 'Point at an underlined word. A small card opens beside it with the problem, the suggested fix and three choices: Accept, Dismiss or Add to dictionary. Your cursor stays where it is; the card never takes focus.',
     hint: 'No selecting, no copying, no switching tabs.',
   },
   {
@@ -49,7 +191,7 @@ export const howSteps: Step[] = [
   },
   {
     title: 'Stay in control',
-    body: 'Click the pill to open the full review panel for the current field. Pause live checking from the tray, or pause just for the app in front of you. The tray menu and a clear shortcut fallback are always there.',
+    body: 'Click the pill to open the full review panel for the current field. Pause live checking from the tray or menu bar, or pause just for the app in front of you. A clear shortcut fallback is always there.',
     hint: 'Optional fallback: select text and press Ctrl + Shift + Space.',
   },
 ]
@@ -57,7 +199,7 @@ export const howSteps: Step[] = [
 export const installSteps: Step[] = [
   {
     title: 'Download the app',
-    body: 'For Windows, get Pencraft-Setup.exe. For macOS, choose Pencraft-mac-arm64.zip on Apple Silicon (M1 or newer) or Pencraft-mac-x64.zip on an Intel Mac. Both are on the latest GitHub release. The download is small: the AI model is not bundled.',
+    body: 'On Windows, get Pencraft-Setup.exe. On macOS, choose Pencraft-mac-arm64.zip on Apple Silicon (M1 or newer) or Pencraft-mac-x64.zip on an Intel Mac. Both are on the latest GitHub release. The download is small: the AI model is not bundled.',
     hint: 'Windows 10 or 11, 64-bit · macOS 13 or newer.',
   },
   {
@@ -149,9 +291,29 @@ export interface FaqItem {
 
 export const faqs: FaqItem[] = [
   {
-    question: 'Is Pencraft really free?',
+    question: 'Is Pencraft free?',
     answer:
-      'Yes. Pencraft is free to download and free for personal, educational and other non-commercial use under the PolyForm Noncommercial License 1.0.0. Business or commercial use needs a commercial license.',
+      'Yes. Pencraft is free to download and free for personal, educational and other noncommercial use under the PolyForm Noncommercial License 1.0.0. Business or commercial use needs a commercial license. There is no subscription.',
+  },
+  {
+    question: 'Is my writing private?',
+    answer:
+      'Built-in checks and Light AI run on your PC. There is no Pencraft account and no telemetry, and Pencraft has no server. Text is sent to an external AI provider only when you connect one yourself; with built-in checks only, or Offline mode, nothing leaves your computer. Settings, your dictionary and progress data stay in your local data folder.',
+  },
+  {
+    question: 'How is Pencraft different from Grammarly?',
+    answer:
+      'Pencraft covers the local core of Grammarly: live checking in any app, one-click fixes, a browser extension, tone, readability, writing goals, a personal dictionary, voice profile, snippets, a style guide, AI rewrites and chat, local originality and authorship views, and local progress insights. The bigger differences are that built-in checks run on your PC, there is no subscription, you can bring your own AI model or account, and the source is public. Pencraft does not build Grammarly’s cloud services: enterprise admin and SSO, mobile keyboards, connectors, an MCP layer, a web-scale plagiarism index or team analytics. The docs folder has a full 190-item scope matrix that marks each capability as built, partial or not built.',
+  },
+  {
+    question: 'Which AI models can I use?',
+    answer:
+      'You choose one engine at a time in the AI tab: built-in checks only (the default), Light AI on your CPU (llama.cpp with Qwen2.5 1.5B Instruct, about 1 GB, downloaded only when you ask), a browser sign-in to your own GitHub Copilot, Claude or ChatGPT account with no API key, a local server such as Ollama or LM Studio, or any OpenAI-compatible endpoint with your own API key. Pencraft also finds API keys already in your environment and lists installed AI apps.',
+  },
+  {
+    question: 'Does Pencraft work on macOS and Linux?',
+    answer:
+      'Pencraft ships for Windows 10/11 (64-bit) and macOS 13 or newer, on Apple Silicon and Intel Macs. Live checking works through Windows UI Automation on Windows and the Accessibility API on macOS; macOS shows a badge and fix list beside the text box instead of inline underlines. There is no Linux build. The source is public, so you can read or build it yourself.',
   },
   {
     question: 'Do I have to select text or copy and paste?',
@@ -161,32 +323,22 @@ export const faqs: FaqItem[] = [
   {
     question: 'Which apps does it work in?',
     answer:
-      'Live checking works in apps that expose their text to the system accessibility layer, such as Notepad, Word, Outlook, Teams, Pages, Mail and many others. On Windows, mistakes get coloured underlines in place. On macOS, a small badge and a fix list appear beside the text box. For web pages, load the included browser extension in Chrome, Edge, Brave, Arc or Opera.',
+      'Live checking works in apps that expose their text to the system accessibility layer, such as Notepad, Word, Outlook, Teams, Pages, Mail and many others. On Windows, mistakes get coloured underlines in place. On macOS, a small badge and a fix list appear beside the text box. For web pages, load the included browser extension in Chrome, Edge, Brave, Arc, Opera or Firefox.',
   },
   {
     question: 'Does it work offline?',
     answer:
-      'Yes. Built-in spelling, grammar and clarity checks run on your PC with Harper and Hunspell. No AI is needed for them, and there is an offline mode in Settings that keeps AI off entirely.',
+      'Yes. Built-in spelling, grammar and clarity checks run on your PC with Harper and Hunspell. No AI is needed for them, and there is an offline mode in Settings that keeps AI off entirely. Light AI also runs offline after its one-time download.',
   },
   {
     question: 'Is the AI model included in the installer?',
     answer:
-      'No, the installer stays small. Light AI is a one-click download inside the app: the llama.cpp runtime and a Qwen2.5 1.5B model, about 1 GB, running on your CPU with no graphics card needed. You can cancel or remove it at any time.',
+      'No, the installer stays small. Light AI is a one-click download inside the app: the llama.cpp runtime and a Qwen2.5 1.5B Instruct model, about 1 GB, running on your CPU with no graphics card needed. You can cancel or remove it at any time.',
   },
   {
-    question: 'Can Pencraft use AI I already have?',
+    question: 'Is Pencraft open source?',
     answer:
-      'Yes. Sign in through your browser with a GitHub Copilot, Claude or ChatGPT account, with no API key to copy. You can also download Light AI once and run it offline on your CPU, or point Pencraft at a local server such as Ollama or LM Studio. Pencraft also finds API keys already in your environment and lets you connect any OpenAI-compatible endpoint by hand.',
-  },
-  {
-    question: 'Does my writing leave my PC?',
-    answer:
-      'Built-in checks and Light AI run locally. There is no Pencraft account and no telemetry. Text is only sent to an external AI provider if you connect one yourself; with built-in checks only, nothing leaves your computer.',
-  },
-  {
-    question: 'How do I uninstall Pencraft?',
-    answer:
-      'On Windows, open Settings → Apps → Installed apps, find Pencraft and choose Uninstall. On macOS, drag Pencraft from Applications to the Trash. To remove settings, your dictionary and any downloaded Light AI files too, delete %APPDATA%\\Pencraft on Windows or ~/Library/Application Support/Pencraft on macOS.',
+      'Pencraft is source-available, not OSI-approved open source. The source code is public on GitHub under the PolyForm Noncommercial License 1.0.0: you can read it, modify it and share it for noncommercial purposes. Commercial use needs a separate commercial license. Third-party components keep their own licenses, listed in THIRD_PARTY_NOTICES.md.',
   },
   {
     question: 'Does Pencraft update itself?',
@@ -214,8 +366,8 @@ export const faqs: FaqItem[] = [
       'Yes, as local estimates. Tone uses an English word list and scores nine labels with a confidence value; text in other languages usually gets low confidence. Readability uses Flesch reading ease for English and sentence length for other languages. The AI-style estimate is a transparent heuristic from sentence rhythm, common AI phrases, linking words and punctuation habits; it explains its signals and is not proof of AI use. The originality check compares your text with reference text you paste in. Pencraft does not search the web for plagiarism and does not use a trained AI detector.',
   },
   {
-    question: 'How does Pencraft compare with Grammarly?',
+    question: 'How do I uninstall Pencraft?',
     answer:
-      'Pencraft covers the local core of Grammarly: live checking in any app, one-click fixes, a browser extension, tone, readability, writing goals, a personal dictionary, voice profile, snippets, a style guide, AI rewrites and chat, local originality and authorship views, and local progress insights. It does not build Grammarly’s cloud services: enterprise admin and SSO, mobile keyboards, connectors, an MCP layer, a web-scale plagiarism index or team analytics. The docs folder has a full 190-item scope matrix that marks each capability as built, partial or not built.',
+      'On Windows, open Settings → Apps → Installed apps, find Pencraft and choose Uninstall. On macOS, drag Pencraft from Applications to the Trash. To remove settings, your dictionary and any downloaded Light AI files too, delete %APPDATA%\\Pencraft on Windows or ~/Library/Application Support/Pencraft on macOS.',
   },
 ]

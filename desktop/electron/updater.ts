@@ -9,7 +9,7 @@ import { closeSync, existsSync, mkdirSync, openSync, rmSync, statSync, writeSync
 import { join } from 'node:path'
 import type { UpdateState } from '../shared/types'
 
-const REPO = 'vyva360-byte/pencraft'
+const REPO = 'Habiff/pencraft'
 const API_LATEST = `https://api.github.com/repos/${REPO}/releases/latest`
 const INSTALLER_NAME = 'Pencraft-Setup.exe'
 const CHECKSUM_SUFFIX = '.sha256'

@@ -1,32 +1,31 @@
-import { Container } from '../components/Container'
-import { SectionHeading } from '../components/SectionHeading'
+import { SectionHead } from '../components/SectionHead'
 import { VideoCard } from '../components/VideoCard'
 import { videos } from '../lib/videos'
 
 export function Videos() {
+  if (videos.length === 0) return null
   return (
-    <section id="videos" className="border-y border-line bg-surface py-20 sm:py-28">
-      <Container>
-        <SectionHeading
+    <section id="videos" className="section section-videos">
+      <div className="container">
+        <SectionHead
+          index="03"
           kicker="Videos"
           title={
             <>
-              See it <span className="serif-accent text-accent">in motion.</span>
+              See it <em>in motion.</em>
             </>
           }
-          lead="Short demos of the real flow: writing with live underlines, installing, choosing AI, everyday use cases and removing Pencraft cleanly."
+          lead="Short demos of the real flow: live checking while you type, installing on Windows, choosing an AI engine, everyday use cases and removing Pencraft cleanly."
         />
-
-        {videos.length > 0 ? (
-          <div className="mt-12 grid gap-6 md:grid-cols-2">
-            {videos.map((video) => (
-              <VideoCard key={video.id} video={video} />
-            ))}
-          </div>
-        ) : (
-          <p className="prose-p mt-12">Videos are on their way. Check back soon.</p>
-        )}
-      </Container>
+        <div className="video-grid">
+          {videos.map((video) => (
+            <VideoCard key={video.id} video={video} />
+          ))}
+        </div>
+        <p className="videos-note">
+          Every clip is rendered from the real interface at 1280×720. Play with sound for the narration and captions.
+        </p>
+      </div>
     </section>
   )
 }

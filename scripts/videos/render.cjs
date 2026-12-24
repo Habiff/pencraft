@@ -364,12 +364,27 @@ function logoMark(ctx, x, y, s = 34, o = {}) {
   if (alpha <= 0.01) return
   ctx.save()
   ctx.globalAlpha *= alpha
-  shadowed(ctx, 8, 2, 'rgba(17,20,19,0.18)', () => fillRR(ctx, x, y, s, s, s * 0.28, C.accent))
-  txt(ctx, 'P', x + s / 2 - s * 0.02, y + s / 2 + 1, { size: s * 0.62, weight: 800, color: '#ffffff', align: 'center', baseline: 'middle' })
+  shadowed(ctx, 8, 2, 'rgba(17,20,19,0.18)', () => fillRR(ctx, x, y, s, s, s * 0.3, C.ink))
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.scale(s / 24, s / 24)
+  ctx.strokeStyle = C.lime
+  ctx.lineWidth = 2.3
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
   ctx.beginPath()
-  ctx.arc(x + s * 0.8, y + s * 0.8, s * 0.15, 0, Math.PI * 2)
-  ctx.fillStyle = C.lime
-  ctx.fill()
+  ctx.moveTo(5.2, 18.8)
+  ctx.bezierCurveTo(6.1, 14.2, 9, 10.5, 14.1, 8.3)
+  ctx.lineTo(19.1, 5.7)
+  ctx.lineTo(16.7, 10.2)
+  ctx.bezierCurveTo(14.6, 15.3, 11, 18.2, 6.1, 19.3)
+  ctx.closePath()
+  ctx.stroke()
+  ctx.beginPath()
+  ctx.moveTo(5.6, 18.4)
+  ctx.lineTo(11.8, 12)
+  ctx.stroke()
+  ctx.restore()
   ctx.restore()
 }
 function appIcon(ctx, x, y, s, color, label, o = {}) {
@@ -428,7 +443,7 @@ function drawTopBar(ctx, chapter) {
   logoMark(ctx, 52, 28, 34)
   txt(ctx, 'Pencraft', 98, 52, { size: 20, weight: 800, color: C.ink })
   const w = txW(ctx, 'Pencraft', { weight: 800, size: 20 })
-  txt(ctx, 'writing assistant for Windows', 98 + w + 10, 52, { size: 12.5, weight: 600, color: C.faint })
+  txt(ctx, 'writing assistant for Windows & macOS', 98 + w + 10, 52, { size: 12.5, weight: 600, color: C.faint })
   if (chapter) {
     chipRight(ctx, W - 48, 31, chapter.toUpperCase(), { size: 11.5, weight: 800, h: 28, padX: 12, bg: 'rgba(23,105,79,0.10)', color: C.accent })
   }
@@ -785,7 +800,8 @@ function windowFrame(ctx, x, y, w, h, o = {}) {
   ctx.fillStyle = 'rgba(17,20,19,0.08)'
   ctx.fillRect(x, y + titleH - 1, w, 1)
   ctx.restore()
-  if (o.icon) appIcon(ctx, x + 16, y + (titleH - 24) / 2, 24, o.iconColor || C.accent, o.icon)
+  if (o.icon === 'P') logoMark(ctx, x + 16, y + (titleH - 24) / 2, 24)
+  else if (o.icon) appIcon(ctx, x + 16, y + (titleH - 24) / 2, 24, o.iconColor || C.accent, o.icon)
   const tx = o.icon ? x + 48 : x + 20
   txt(ctx, o.title || '', tx, y + titleH / 2 + 1, { size: 13.5, weight: 700, color: o.titleColor || C.muted, baseline: 'middle' })
   if (o.controls !== false) {
@@ -827,7 +843,7 @@ function browserChrome(ctx, x, y, w, h, o = {}) {
   ctx.fillRect(x, y, w, tabH)
   // active tab
   fillRR(ctx, x + 14, y + 7, 236, tabH - 7, 9, '#ffffff')
-  appIcon(ctx, x + 26, y + 14, 17, C.accent, 'P')
+  logoMark(ctx, x + 25, y + 14, 17)
   txt(ctx, o.tab || 'Pencraft', x + 50, y + 27, { size: 11.5, weight: 700, color: C.ink })
   iconX(ctx, x + 232, y + 20, 8, C.faint, 1.5)
   txt(ctx, '+', x + 264, y + 28, { size: 17, weight: 500, color: C.muted })
@@ -844,7 +860,7 @@ function browserChrome(ctx, x, y, w, h, o = {}) {
   const iconY = y + tabH + 9
   const px = o.showExt === false ? -999 : x + w - 198
   if (o.showExt !== false) {
-    appIcon(ctx, px, iconY, 28, C.accent, 'P')
+    logoMark(ctx, px, iconY, 28)
     if (o.extGlow) {
       strokeRR(ctx, px - 3, iconY - 3, 34, 34, 8, 'rgba(23,105,79,0.35)', 1.5)
     }
@@ -895,6 +911,18 @@ function navIcon(ctx, kind, cx, cy, color) {
     ctx.moveTo(cx, cy - 7.5)
     ctx.quadraticCurveTo(cx - 4.5, cy, cx, cy + 7.5)
     ctx.stroke()
+  } else if (kind === 'write') {
+    ctx.beginPath()
+    ctx.moveTo(cx, cy - 5.5)
+    ctx.quadraticCurveTo(cx - 4, cy - 8, cx - 8, cy - 6.5)
+    ctx.lineTo(cx - 8, cy + 6)
+    ctx.quadraticCurveTo(cx - 4, cy + 4.5, cx, cy + 7)
+    ctx.quadraticCurveTo(cx + 4, cy + 4.5, cx + 8, cy + 6)
+    ctx.lineTo(cx + 8, cy - 6.5)
+    ctx.quadraticCurveTo(cx + 4, cy - 8, cx, cy - 5.5)
+    ctx.moveTo(cx, cy - 5.5)
+    ctx.lineTo(cx, cy + 7)
+    ctx.stroke()
   } else if (kind === 'ai') {
     ctx.beginPath()
     ctx.moveTo(cx, cy - 8)
@@ -935,19 +963,17 @@ function dashboard(ctx, activeTab, heading, subheading) {
   txt(ctx, 'Pencraft', sx + 54, sy + 36, { size: 16.5, weight: 800, color: C.ink })
   const items = [
     { label: 'Home', icon: 'home' },
+    { label: 'Write', icon: 'write' },
     { label: 'Languages', icon: 'lang' },
-    { label: 'AI model', icon: 'ai' },
+    { label: 'AI', icon: 'ai' },
     { label: 'Settings', icon: 'settings' },
   ]
   items.forEach((item, i) => {
-    const y = sy + 68 + i * 42
+    const y = sy + 66 + i * 42
     const active = item.label === activeTab
-    if (active) {
-      fillRR(ctx, sx + 12, y, 166, 36, 9, 'rgba(23,105,79,0.11)')
-      fillRR(ctx, sx + 12, y + 8, 3, 20, 2, C.accent)
-    }
-    navIcon(ctx, item.icon, sx + 34, y + 18, active ? C.accent : C.muted)
-    txt(ctx, item.label, sx + 52, y + 23, { size: 13, weight: active ? 800 : 600, color: active ? C.accent : C.muted })
+    if (active) fillRR(ctx, sx + 12, y, 166, 36, 9, C.ink)
+    navIcon(ctx, item.icon, sx + 34, y + 18, active ? '#ffffff' : C.muted)
+    txt(ctx, item.label, sx + 52, y + 23, { size: 13, weight: active ? 800 : 600, color: active ? '#ffffff' : C.muted })
   })
   // sidebar live status card
   const cyy = sy + sh - 82
@@ -1307,7 +1333,7 @@ SCENES.liveAccept = (ctx, t) => {
 }
 
 SCENES.liveAi = (ctx, t) => {
-  dashboard(ctx, 'AI model', 'AI model', 'Optional help for grammar, clarity, and tone.')
+  dashboard(ctx, 'AI', 'AI', 'Optional help for grammar, clarity, and tone.')
   const lx = 338
   const ly = 224
   const lw = 360
@@ -1432,14 +1458,14 @@ SCENES.livePrivate = (ctx, t) => {
   logoMark(ctx, cx + 30, cy + 300, 36)
   txt(ctx, 'Pencraft', cx + 78, cy + 314, { size: 22, weight: 800, color: C.ink })
   chip(ctx, cx + 80, cy + 322, 'Free on Windows', { size: 11.5, weight: 800, h: 24, padX: 10, bg: C.lime, color: '#1f3a12' })
-  txt(ctx, 'github.com/vyva360-byte/pencraft', cx + 30, cy + 364, { size: 11.5, weight: 500, color: C.faint, family: 'JetBrains Mono' })
+  txt(ctx, 'github.com/Habiff/pencraft', cx + 30, cy + 364, { size: 11.5, weight: 500, color: C.faint, family: 'JetBrains Mono' })
   ctx.restore()
 }
 
 /* ------------------------------ install ------------------------------ */
 
 SCENES.installDownload = (ctx, t) => {
-  const b = browserChrome(ctx, 130, 88, 1020, 520, { tab: 'Pencraft - Download', url: 'github.com/vyva360-byte/pencraft/releases/latest', urlW: 430 })
+  const b = browserChrome(ctx, 130, 88, 1020, 520, { tab: 'Pencraft - Download', url: 'github.com/Habiff/pencraft/releases/latest', urlW: 430 })
   ctx.save()
   rrPath(ctx, b.contentX, b.contentY, b.contentW, b.contentH, 14)
   ctx.clip()
@@ -1704,7 +1730,7 @@ SCENES.installTray = (ctx, t) => {
     {
       title: 'Pencraft checks as you type',
       sub: 'Built-in spelling and grammar work in every app, offline.',
-      bullets: ['Red and amber underlines mark fixes under your words', 'Hover a fix to see the card, then click Accept', 'Optional AI lives in the AI model tab'],
+      bullets: ['Red and amber underlines mark fixes under your words', 'Hover a fix to see the card, then click Accept', 'Optional AI lives in the AI tab'],
     },
     {
       title: 'Review fixes without losing focus',
@@ -1874,7 +1900,7 @@ SCENES.langPacks = (ctx, t) => {
 }
 
 SCENES.aiLight = (ctx, t) => {
-  dashboard(ctx, 'AI model', 'AI model', 'AI is optional. Pencraft works without it.')
+  dashboard(ctx, 'AI', 'AI', 'AI is optional. Pencraft works without it.')
   const lx = 338
   const ly = 228
   const lw = 380
@@ -1926,7 +1952,7 @@ SCENES.aiLight = (ctx, t) => {
 }
 
 SCENES.aiScan = (ctx, t) => {
-  dashboard(ctx, 'AI model', 'AI model', 'Use AI you already have, or download Light AI.')
+  dashboard(ctx, 'AI', 'AI', 'Use AI you already have, or download Light AI.')
   const cx = 338
   const cy = 228
   const cw = 794
@@ -1978,7 +2004,7 @@ SCENES.aiScan = (ctx, t) => {
 }
 
 SCENES.offlineMode = (ctx, t) => {
-  dashboard(ctx, 'AI model', 'AI model', 'Turn AI off and keep every word on this PC.')
+  dashboard(ctx, 'AI', 'AI', 'Turn AI off and keep every word on this PC.')
   const cx = 370
   const cy = 224
   const cw = 730
@@ -2957,7 +2983,7 @@ SCENES.uninstallEnd = (ctx, t) => {
     chip(ctx, cxp, 424, c, { size: 12, weight: 700, h: 30, padX: 12, bg: '#ffffff', color: C.ink, border: 'rgba(17,20,19,0.14)' })
     cxp += widths[i] + 10
   })
-  txt(ctx, 'github.com/vyva360-byte/pencraft', W / 2, 494, { size: 12, weight: 500, color: C.faint, family: 'JetBrains Mono', align: 'center' })
+  txt(ctx, 'github.com/Habiff/pencraft', W / 2, 494, { size: 12, weight: 500, color: C.faint, family: 'JetBrains Mono', align: 'center' })
   ctx.restore()
 }
 

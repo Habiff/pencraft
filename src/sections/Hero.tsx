@@ -1,43 +1,77 @@
 import { Button } from '../components/Button'
-import { Container } from '../components/Container'
-import { HeroPreview } from '../components/HeroPreview'
 import { DownloadIcon } from '../components/Icons'
+import { LiveFixDemo } from '../components/LiveFixDemo'
+import { ProductHuntBadge, ProductHuntOffer } from '../components/ProductHuntBadge'
+import { StarButton } from '../components/StarButton'
 import { site } from '../content'
+import { outboundUrl } from '../lib/campaign'
 
 export function Hero() {
   return (
-    <section id="top" className="relative overflow-hidden pt-14 pb-14 sm:pt-20 sm:pb-20">
-      <Container>
-        <div className="mx-auto max-w-[790px] text-center">
-          <p className="chip mx-auto">
-            <span className="chip-dot text-accent" aria-hidden />
-            New in 2.0 · Write tab, 26 AI writing tools, tone, snippets · Free
+    <section id="top" className="hero">
+      <div className="hero-bg" aria-hidden />
+      <div className="container hero-grid">
+        <div className="hero-copy">
+          <p className="kicker hero-kicker">
+            <span className="kicker-dot" aria-hidden />
+            <span className="hero-kicker-item">Free &amp; source-available</span>
+            <span className="hero-kicker-item" aria-hidden>
+              ·
+            </span>
+            <span className="hero-kicker-item">Windows &amp; macOS</span>
           </p>
-          <h1 className="mt-6 text-[clamp(2.55rem,6vw,4.35rem)] leading-[1.02] font-semibold tracking-[-0.045em] text-ink">
-            Write your best, <span className="serif-accent text-accent">everywhere</span> you type.
+          <h1>
+            The <span className="hl">free</span>,
+            <br />
+            source-available
+            <br />
+            <em>Grammarly alternative.</em>
           </h1>
-          <p className="prose-p mx-auto mt-6 max-w-[610px] text-[17px] sm:text-[18.5px]">
-            Pencraft checks the text box you type in, in any app on Windows or macOS. Review a fix, click Accept, keep writing.
-            The new Write tab adds tone, readability, snippets and 26 AI writing tools. Built-in checks work offline, and AI is your choice.
+          <p className="hero-lead">
+            Pencraft fixes spelling, grammar and clarity inside the apps you already type in. Checks run on your PC, so{' '}
+            <strong>your writing never leaves your laptop</strong> — and there is no subscription.
           </p>
-          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Button href={site.downloadUrl} target="_blank" rel="noreferrer" size="lg" className="w-full sm:w-auto">
+
+          <div className="hero-ctas">
+            <Button href={outboundUrl(site.windowsUrl)} size="lg">
               <DownloadIcon />
-              Download for Windows &amp; macOS
+              Download for Windows
             </Button>
-            <Button href="#videos" variant="secondary" size="lg" className="w-full sm:w-auto">
-              Watch the 80-second tour
-            </Button>
+            <StarButton size="lg" variant="secondary" />
           </div>
-          <p className="mt-5 text-[12.5px] font-medium text-faint">
-            Free on Windows 10 &amp; 11 and macOS 13+ · No Pencraft account · No GPU needed · Clipboard stays untouched
+
+          <p className="hero-alt">
+            Also for macOS 13+:{' '}
+            <a href={outboundUrl(site.macArmUrl)} target="_blank" rel="noreferrer">
+              Apple Silicon
+            </a>{' '}
+            ·{' '}
+            <a href={outboundUrl(site.macIntelUrl)} target="_blank" rel="noreferrer">
+              Intel
+            </a>{' '}
+            ·{' '}
+            <a href={outboundUrl(site.releasesUrl)} target="_blank" rel="noreferrer">
+              All releases
+            </a>
           </p>
+
+          <ul className="hero-trust">
+            <li>No account</li>
+            <li>No telemetry</li>
+            <li>Works offline</li>
+            <li>No subscription</li>
+          </ul>
+
+          <div className="hero-launch">
+            <ProductHuntBadge />
+            <ProductHuntOffer />
+          </div>
         </div>
 
-        <div className="mx-auto mt-12 max-w-[860px] sm:mt-16">
-          <HeroPreview />
+        <div className="hero-visual">
+          <LiveFixDemo />
         </div>
-      </Container>
+      </div>
     </section>
   )
 }

@@ -459,7 +459,7 @@ export function SettingsTab({ state, notify, onState, onOpenTour }: Props) {
             type="button"
             className="btn btn-secondary btn-sm"
             onClick={() =>
-              void window.pencraft.openExternal('https://github.com/vyva360-byte/pencraft/releases/latest/download/Pencraft-Extension.zip')
+              void window.pencraft.openExternal('https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Extension.zip')
             }
           >
             <Download /> Download .zip
@@ -519,7 +519,7 @@ export function SettingsTab({ state, notify, onState, onOpenTour }: Props) {
             </div>
           ) : (
             <p className="test-meta" style={{ margin: 0 }}>
-              Pencraft {state.version} is installed. Updates come only from github.com/vyva360-byte/pencraft and are checked against their published SHA-256.
+              Pencraft {state.version} is installed. Updates come only from github.com/Habiff/pencraft and are checked against their published SHA-256.
             </p>
           )}
 
@@ -715,21 +715,21 @@ export function SettingsTab({ state, notify, onState, onOpenTour }: Props) {
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
-                onClick={() => void window.pencraft.openExternal('https://github.com/vyva360-byte/pencraft')}
+                onClick={() => void window.pencraft.openExternal('https://github.com/Habiff/pencraft')}
               >
                 <ExternalLink /> GitHub repository
               </button>
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
-                onClick={() => void window.pencraft.openExternal('https://github.com/vyva360-byte/pencraft/releases/latest')}
+                onClick={() => void window.pencraft.openExternal('https://github.com/Habiff/pencraft/releases/latest')}
               >
                 <Download /> Releases
               </button>
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
-                onClick={() => void window.pencraft.openExternal('https://github.com/vyva360-byte/pencraft/blob/main/LICENSE')}
+                onClick={() => void window.pencraft.openExternal('https://github.com/Habiff/pencraft/blob/main/LICENSE')}
               >
                 <BookOpen /> License
               </button>
