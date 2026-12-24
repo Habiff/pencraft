@@ -12,10 +12,10 @@ export function Faq() {
             kicker="FAQ"
             title={
               <>
-                Questions, <em>answered.</em>
+                Before you <em>download.</em>
               </>
             }
-            lead="Still unsure about something? Send a note and we will add the answer here."
+            lead="Ask us about compatibility, privacy or setup."
           />
           <div className="faq-contact">
             <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a>

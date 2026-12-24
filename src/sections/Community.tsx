@@ -31,7 +31,7 @@ export function Community() {
           kicker="Open source & community"
           title={
             <>
-              Open source. <em>Free for everyone.</em>
+              What’s <em>free?</em>
             </>
           }
           lead="Read the code, build Pencraft yourself or contribute a fix."
@@ -56,12 +56,12 @@ export function Community() {
               <tr>
                 <th scope="row">Pencraft Cloud</th>
                 <td data-label="What it includes">Optional hosted AI credits</td>
-                <td data-label="Availability">Planned</td>
+                <td data-label="Availability">Paid credits in Cloud-enabled builds</td>
               </tr>
               <tr>
                 <th scope="row">Pencraft Teams</th>
                 <td data-label="What it includes">Company features under a commercial license</td>
-                <td data-label="Availability">Planned</td>
+                <td data-label="Availability">Separate commercial license</td>
               </tr>
             </tbody>
           </table>

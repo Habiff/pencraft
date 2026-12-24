@@ -1,6 +1,6 @@
 import { DownloadIcon, ExternalIcon, GlobeIcon, PlusIcon } from '../components/Icons'
 import { SectionHead } from '../components/SectionHead'
-import { site, useCases } from '../content'
+import { site } from '../content'
 import { outboundUrl } from '../lib/campaign'
 
 const extensionSteps = [
@@ -18,7 +18,7 @@ const extensionSteps = [
   },
   {
     title: 'Use it on web pages',
-    body: 'Gmail, Google Docs, social posts and forms get underlines, the fix card and the bubble, plus a tone chip and snippet expansion. Click the bubble to review fixes or draft with your AI, drag it aside, or turn it off for that site. Type a backslash at the start of a word for the snippet picker, or a shortcut such as ;addr to expand as you type. Snippets work in text areas and inputs; contenteditable pages do not take snippet expansion.',
+    body: 'Focus a supported field to see suggestions. Some sites use custom editors that cannot display underlines.',
   },
 ]
 
@@ -28,33 +28,25 @@ export function UseCases() {
       <div className="container">
         <SectionHead
           index="05"
-          kicker="Use cases"
+          kicker="Browser extension"
           title={
             <>
-              Wherever words <em>matter.</em>
+              Check your writing <em>in the browser.</em>
             </>
           }
-          lead="If you type it on Windows or macOS, Pencraft can help you clean it up before you send, submit or save."
+
         />
 
-        <ul className="usecase-grid">
-          {useCases.map((item, index) => (
-            <li key={item.title} className={index === useCases.length - 1 ? 'is-wide' : undefined}>
-              <span className="usecase-tag">{item.tag}</span>
-              <h3>{item.title}</h3>
-              <p>{item.body}</p>
-            </li>
-          ))}
-        </ul>
+
 
         <div className="ext-panel">
           <div className="ext-copy">
-            <p className="kicker">Browser extension</p>
+
             <h3>
               The same underlines on <em>web pages.</em>
             </h3>
             <p>
-              Bring Pencraft to Gmail, Google Docs and online forms. The extension is included: no store account, no
+              Check email drafts and online forms. The extension is included: no store account, no
               extra sign-up. It connects only to the Pencraft app on your own computer.
             </p>
             <div className="ext-links">

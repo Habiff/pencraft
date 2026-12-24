@@ -12,10 +12,10 @@ export function Privacy() {
           kicker="Privacy & how it works"
           title={
             <>
-              Your words stay <em>on your PC.</em>
+              What stays <em>on your device?</em>
             </>
           }
-          lead="Pencraft has no account, no telemetry and no server. Here is how live checking works and where your text goes."
+          lead="Built-in checks run on your computer. If you choose a hosted AI model, the text it processes goes to that service."
           className="section-head-light"
         />
 
@@ -115,7 +115,7 @@ export function Privacy() {
               <div className="flow-foot-row">
                 <ShieldIcon />
                 <p>
-                  <strong>No Pencraft account. No telemetry. No Habiff server.</strong> The browser extension talks only to
+                  <strong>Local browser connection.</strong> The browser extension talks only to
                   Pencraft on 127.0.0.1 with a local token. API keys are stored encrypted with your system keystore.
                 </p>
               </div>

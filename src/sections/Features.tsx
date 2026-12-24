@@ -12,14 +12,14 @@ export function Features() {
     <section id="features" className="section section-features">
       <div className="container">
         <SectionHead
-          index="02"
+          index="01"
           kicker="What Pencraft does"
           title={
             <>
-              Fix as you type. <em>Then go further.</em>
+              From a typo to <em>a finished draft.</em>
             </>
           }
-          lead="Three parts of the app do the work: live checking in the apps you use, a Write tab for longer drafts, and AI you choose, or none at all."
+          lead="Check a message in place or open Write to review a longer document."
         />
 
         <article className="feature-block">
@@ -193,7 +193,7 @@ export function Features() {
           <div className="inside-head">
             <p className="kicker">Also inside</p>
             <h3>
-              More of the app, <em>as it looks today.</em>
+              Your progress, rules and <em>languages.</em>
             </h3>
           </div>
           <div className="inside-grid">

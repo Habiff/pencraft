@@ -10,7 +10,7 @@ const productLinks = [
   { label: 'Videos', href: '#videos' },
   { label: 'Privacy & data flow', href: '#privacy' },
   { label: 'Privacy policy', href: site.privacyUrl },
-  { label: 'Use cases', href: '#use-cases' },
+  { label: 'Browser extension', href: '#use-cases' },
   { label: 'Install', href: '#install' },
   { label: 'Uninstall', href: '#uninstall' },
   { label: 'FAQ', href: '#faq' },

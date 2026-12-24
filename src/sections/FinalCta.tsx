@@ -13,7 +13,7 @@ export function FinalCta() {
         <div className="cta-copy">
           <p className="kicker kicker-lime">Pencraft {site.version} · Windows &amp; macOS</p>
           <h2>
-            Write your best, <em>everywhere you type.</em>
+            Ready to <em>check a draft?</em>
           </h2>
           <p className="cta-lead">
             The MIT-licensed core is free for personal and business use. Built-in checks work offline without an account.

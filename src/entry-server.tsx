@@ -1,3 +1,4 @@
+import { faqs } from './content'
 import { StrictMode } from 'react'
 import { renderToString } from 'react-dom/server'
 
@@ -10,4 +11,12 @@ export function render(): string {
       <App />
     </StrictMode>,
   )
+}
+
+export const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(({ question, answer }) => ({
+    '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer },
+  })),
 }

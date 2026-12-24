@@ -21,9 +21,9 @@ export function App() {
       <Nav />
       <main id="main">
         <Hero />
-        <Compare />
         <Features />
         <Videos />
+        <Compare />
         <Privacy />
         <UseCases />
         <Install />

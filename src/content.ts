@@ -46,10 +46,10 @@ export const productHunt = {
 }
 
 export const navLinks = [
-  { label: 'Compare', href: '#compare' },
   { label: 'Features', href: '#features' },
+  { label: 'Compare', href: '#compare' },
   { label: 'Privacy', href: '#privacy' },
-  { label: 'Videos', href: '#videos' },
+  { label: 'Extension', href: '#use-cases' },
   { label: 'Install', href: '#install' },
   { label: 'FAQ', href: '#faq' },
 ] as const
@@ -66,7 +66,7 @@ export const compareRows: CompareRow[] = [
     pencraft:
       'The MIT-licensed core is free for everyone, including companies.',
     grammarly:
-      'Free plan with limits. Pro is a subscription: $12 per member per month billed annually, or $30 billed monthly (US pricing, December 2026).',
+      'Free plan with limits. Pro requires a subscription.',
   },
   {
     label: 'Where text is processed',
@@ -78,7 +78,7 @@ export const compareRows: CompareRow[] = [
   {
     label: 'Account required',
     pencraft:
-      'No Pencraft account. Browser sign-in is optional and only for your own AI provider (GitHub Copilot, Claude or ChatGPT).',
+      'No account for offline checks. Cloud and third-party AI services may require sign-in.',
     grammarly: 'Yes. You create a Grammarly account to use it, including the Free plan.',
   },
   {
@@ -293,17 +293,17 @@ export const faqs: FaqItem[] = [
   {
     question: 'Is Pencraft free?',
     answer:
-      'Yes. The MIT-licensed core is free to download and use, including at work. Pencraft Cloud and Pencraft Teams are planned paid offerings.',
+      'Yes. The MIT-licensed core is free to download and use, including at work. Optional Cloud credits and Teams licensing are separate.',
   },
   {
     question: 'Is my writing private?',
     answer:
-      'Built-in checks and Light AI run on your PC. There is no Pencraft account and no telemetry, and Pencraft has no server. Text is sent to an external AI provider only when you connect one yourself; with built-in checks only, or with Turn AI off selected in the AI tab, nothing leaves your computer. Settings, your dictionary and progress data stay in your local data folder.',
+      'Built-in checks work locally. Optional Light AI runs on Windows. A hosted model receives the text you ask it to process. Your dictionary and writing preferences stay on your device.',
   },
   {
     question: 'How is Pencraft different from Grammarly?',
     answer:
-      'Pencraft covers the local core of Grammarly: live checking in any app, one-click fixes, a browser extension, tone, readability, writing goals, a personal dictionary, voice profile, snippets, a style guide, AI rewrites and chat, local originality and authorship views, and local progress insights. The bigger differences are that built-in checks run on your PC, there is no subscription, you can bring your own AI model or account, and the source is public. Pencraft does not build Grammarly’s cloud services: enterprise admin and SSO, mobile keyboards, connectors, an MCP layer, a web-scale plagiarism index or team analytics. The scope matrix lists each capability. Pencraft is not affiliated with Grammarly.',
+      'Pencraft is an open-source Grammarly alternative for Windows and macOS. It checks spelling and grammar offline in supported fields. You can review the code, use your own AI provider or skip AI entirely.',
   },
   {
     question: 'Which AI models can I use?',
@@ -318,7 +318,7 @@ export const faqs: FaqItem[] = [
   {
     question: 'What is the Pencraft bubble?',
     answer:
-      'The bubble is the lime tile with the pen that appears in the text field you are typing in, empty or not. The number on it shows how many fixes are waiting. In the desktop app, point at an underlined word to review a fix. In the browser extension, click the bubble to accept or dismiss suggestions or to have your AI write or rewrite the field; you see the draft first. You can also drag it aside or turn it off for a site. Without an AI engine, the bubble still shows built-in suggestions.',
+      'The bubble shows the suggestion count in supported fields. The 2.1.1 preview adds a lime pen even in empty fields. In the desktop app, point at an underlined word to review a fix. In the browser extension, click the bubble to accept or dismiss suggestions or to have your AI write or rewrite the field; you see the draft first. You can also drag it aside or turn it off for a site. Without an AI engine, the bubble still shows built-in suggestions.',
   },
   {
     question: 'Do I have to select text or copy and paste?',

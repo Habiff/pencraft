@@ -3791,3 +3791,19 @@ kbd {
     color: var(--accent-ink);
   }
 }
+
+.watch-link { color: var(--accent-ink); font-weight: 750; padding: 12px; text-underline-offset: 5px; }
+.watch-link:hover, .watch-link:focus-visible { text-decoration: underline; }
+.hero h1 { text-wrap: balance; }
+.hero-kicker-item { white-space: normal; }
+.section { padding-block: clamp(52px, 6vw, 88px); }
+@media (max-width: 650px) {
+  .hero-grid { padding-block: 38px 50px; gap: 32px; }
+  .hero-lead { margin-top: 16px; }
+  .hero-ctas { align-items: center; }
+  .hero-kicker-item:last-child { display: none; }
+}
+
+.section-uninstall { padding-block: 24px; }
+.removal summary { cursor: pointer; color: var(--accent-ink); font-weight: 750; }
+.removal[open] summary { margin-bottom: 24px; }

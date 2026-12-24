@@ -9,14 +9,14 @@ export function Compare() {
     <section id="compare" className="section section-compare">
       <div className="container">
         <SectionHead
-          index="01"
+          index="03"
           kicker="Compare"
           title={
             <>
               Pencraft vs <em>Grammarly.</em>
             </>
           }
-          lead="Both check your writing. The difference is where your words go, who owns the tool, and what it costs."
+          lead="Compare offline access, pricing and control over your writing."
         />
 
         <div className="compare-wrap">

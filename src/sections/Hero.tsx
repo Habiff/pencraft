@@ -1,8 +1,6 @@
 import { Button } from '../components/Button'
 import { DownloadIcon } from '../components/Icons'
 import { LiveFixDemo } from '../components/LiveFixDemo'
-import { ProductHuntBadge, ProductHuntOffer } from '../components/ProductHuntBadge'
-import { StarButton } from '../components/StarButton'
 import { site } from '../content'
 import { outboundUrl } from '../lib/campaign'
 
@@ -14,20 +12,19 @@ export function Hero() {
         <div className="hero-copy">
           <p className="kicker hero-kicker">
             <span className="kicker-dot" aria-hidden />
-            <span className="hero-kicker-item">Free &amp; open source</span>
+            <span className="hero-kicker-item">Open-source Grammarly alternative</span>
             <span className="hero-kicker-item" aria-hidden>
               ·
             </span>
-            <span className="hero-kicker-item">Windows &amp; macOS</span>
+            <span className="hero-kicker-item">Free core</span>
           </p>
           <h1>
-            <span className="hl">Private</span>, local-first
+            Catch <span className="hl">typos.</span>
             <br />
-            <em>writing assistant.</em>
+            <em>Keep your voice.</em>
           </h1>
           <p className="hero-lead">
-            Pencraft fixes spelling, grammar and clarity in the apps you already type in. Built-in checks run on your
-            computer, so <strong>your writing stays local</strong> unless you connect an AI provider.
+            Pencraft checks spelling and grammar as you type on Windows and Mac. <strong>Built-in checks work offline.</strong> You decide which edits to keep.
           </p>
 
           <div className="hero-ctas">
@@ -35,7 +32,7 @@ export function Hero() {
               <DownloadIcon />
               Download for Windows
             </Button>
-            <StarButton size="lg" variant="secondary" />
+            <a className="watch-link" href="#videos">Watch a demo ↓</a>
           </div>
 
           <p className="hero-alt">
@@ -54,16 +51,11 @@ export function Hero() {
           </p>
 
           <ul className="hero-trust">
-            <li>No account</li>
-            <li>No telemetry</li>
-            <li>Works offline</li>
-            <li>No subscription</li>
+            <li>No sign-up for local checks</li>
+            <li>Optional AI</li>
           </ul>
 
-          <div className="hero-launch">
-            <ProductHuntBadge />
-            <ProductHuntOffer />
-          </div>
+
         </div>
 
         <div className="hero-visual">

@@ -8,14 +8,14 @@ export function Videos() {
     <section id="videos" className="section section-videos">
       <div className="container">
         <SectionHead
-          index="03"
+          index="02"
           kicker="Videos"
           title={
             <>
               See it <em>in motion.</em>
             </>
           }
-          lead="Short demos of the real flow: live checking while you type, installing on Windows, choosing an AI engine, everyday use cases and removing Pencraft cleanly."
+          lead="Watch a correction from start to finish, or follow the Windows setup."
         />
         <div className="video-grid">
           {videos.map((video) => (

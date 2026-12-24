@@ -1,18 +1,12 @@
-import { SectionHead } from '../components/SectionHead'
 import { uninstallSteps } from '../content'
 
 export function Uninstall() {
   return (
     <section id="uninstall" className="section section-uninstall">
       <div className="container">
-        <SectionHead
-          kicker="Uninstall"
-          title={
-            <>
-              Remove it cleanly. <em>Take your data too.</em>
-            </>
+        <details className="removal"><summary>How to uninstall Pencraft</summary>
           }
-          lead="No account to cancel. This is everything it takes on Windows and macOS."
+          lead="Remove the desktop app and browser extension separately."
         />
         <ol className="uninstall-grid">
           {uninstallSteps.map((step, index) => (
@@ -25,6 +19,7 @@ export function Uninstall() {
             </li>
           ))}
         </ol>
+        </details>
       </div>
     </section>
   )

@@ -13,7 +13,7 @@ export function Install() {
           kicker="Install"
           title={
             <>
-              Ready in <em>a minute.</em>
+              Install on <em>Windows or Mac.</em>
             </>
           }
           lead="One download, a short first-run tour, then Pencraft waits in your tray or menu bar until you need it."
@@ -26,8 +26,7 @@ export function Install() {
               <span className="download-chip">Windows 10 / 11 · 64-bit</span>
             </div>
             <p className="download-lead">
-              Download version {site.version} from GitHub. The MIT-licensed core is free for everyone. No account, no
-              bundled model.
+              Download version {site.version} from GitHub. The current source is MIT-licensed. Older releases keep their original licenses.
             </p>
 
             <div className="download-actions">
