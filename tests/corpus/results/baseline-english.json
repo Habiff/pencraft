@@ -1,0 +1,1613 @@
+{
+  "generatedAt": "2026-12-24T22:51:24.414Z",
+  "candidate": "private candidate 2.2.0 (engine unchanged from merged v2.1.3 baseline)",
+  "evaluator": "desktop/scripts/eval-corpus.ts",
+  "corpus": {
+    "mainPassages": 223,
+    "passagesWithIssues": 138,
+    "cleanControls": 85,
+    "expectedIssues": 172,
+    "dialectProbes": 24,
+    "files": {
+      "academic.jsonl": {
+        "passages": 24,
+        "withIssues": 18,
+        "clean": 6
+      },
+      "accounting-legal.jsonl": {
+        "passages": 24,
+        "withIssues": 17,
+        "clean": 7
+      },
+      "business.jsonl": {
+        "passages": 28,
+        "withIssues": 20,
+        "clean": 8
+      },
+      "casual.jsonl": {
+        "passages": 28,
+        "withIssues": 21,
+        "clean": 7
+      },
+      "clean-controls.jsonl": {
+        "passages": 35,
+        "withIssues": 0,
+        "clean": 35
+      },
+      "code-technical.jsonl": {
+        "passages": 24,
+        "withIssues": 18,
+        "clean": 6
+      },
+      "dialect-controls.jsonl": {
+        "passages": 24,
+        "withIssues": 6,
+        "clean": 18
+      },
+      "email.jsonl": {
+        "passages": 24,
+        "withIssues": 18,
+        "clean": 6
+      },
+      "mixed-extra.jsonl": {
+        "passages": 24,
+        "withIssues": 20,
+        "clean": 4
+      },
+      "uk-dialect.jsonl": {
+        "passages": 12,
+        "withIssues": 6,
+        "clean": 6
+      }
+    }
+  },
+  "matching": {
+    "original": "normalized quotes, dashes, ellipsis and whitespace; case-insensitive; equal spans or one span inside the other",
+    "replacement": "same normalization, case-insensitive; optional accept list allowed; reported separately as suggestion accuracy",
+    "category": "not required for a match; category agreement reported separately",
+    "scoring": "detection = same original span flagged, whatever the suggestion; false positive = actual issue not matched to any gold issue; missed = gold issue not flagged",
+    "duplicates": "one-to-one greedy match; an exact-suggestion match is preferred before an overlapping span with a different suggestion"
+  },
+  "overall": {
+    "expected": 172,
+    "detected": 171,
+    "missed": 1,
+    "falsePositives": 13,
+    "precision": 0.9293,
+    "recall": 0.9942,
+    "f1": 0.9607,
+    "suggestionExact": 165,
+    "suggestionAccuracy": 0.9649,
+    "categoryAgreement": 0.8538,
+    "cleanControls": {
+      "total": 85,
+      "passed": 77,
+      "withFalseFlags": 8,
+      "falseFlagRate": 0.0941
+    }
+  },
+  "byCategory": {
+    "Spelling": {
+      "expected": 51,
+      "detected": 51,
+      "matched": 51,
+      "falsePositives": 8,
+      "falseNegatives": 0,
+      "precision": 0.8644,
+      "recall": 1,
+      "f1": 0.9273,
+      "suggestionExact": 47,
+      "suggestionAccuracy": 0.9216,
+      "categoryAgreement": 0.5882
+    },
+    "Grammar": {
+      "expected": 26,
+      "detected": 25,
+      "matched": 25,
+      "falsePositives": 4,
+      "falseNegatives": 1,
+      "precision": 0.8621,
+      "recall": 0.9615,
+      "f1": 0.9091,
+      "suggestionExact": 25,
+      "suggestionAccuracy": 1,
+      "categoryAgreement": 0.92
+    },
+    "Clarity": {
+      "expected": 62,
+      "detected": 62,
+      "matched": 62,
+      "falsePositives": 1,
+      "falseNegatives": 0,
+      "precision": 0.9841,
+      "recall": 1,
+      "f1": 0.992,
+      "suggestionExact": 60,
+      "suggestionAccuracy": 0.9677,
+      "categoryAgreement": 0.9677
+    },
+    "Style": {
+      "expected": 33,
+      "detected": 33,
+      "matched": 33,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "suggestionExact": 33,
+      "suggestionAccuracy": 1,
+      "categoryAgreement": 1
+    }
+  },
+  "byRegister": {
+    "academic": {
+      "entries": 24,
+      "withIssues": 18,
+      "clean": 6,
+      "detected": 21,
+      "exact": 20,
+      "fp": 0,
+      "missed": 0
+    },
+    "accounting": {
+      "entries": 11,
+      "withIssues": 8,
+      "clean": 3,
+      "detected": 10,
+      "exact": 7,
+      "fp": 0,
+      "missed": 0
+    },
+    "legal": {
+      "entries": 16,
+      "withIssues": 12,
+      "clean": 4,
+      "detected": 13,
+      "exact": 13,
+      "fp": 0,
+      "missed": 0
+    },
+    "business": {
+      "entries": 37,
+      "withIssues": 28,
+      "clean": 9,
+      "detected": 37,
+      "exact": 37,
+      "fp": 0,
+      "missed": 0
+    },
+    "casual": {
+      "entries": 33,
+      "withIssues": 23,
+      "clean": 10,
+      "detected": 28,
+      "exact": 28,
+      "fp": 1,
+      "missed": 0
+    },
+    "clean": {
+      "entries": 35,
+      "withIssues": 0,
+      "clean": 35,
+      "detected": 0,
+      "exact": 0,
+      "fp": 4,
+      "missed": 0
+    },
+    "code": {
+      "entries": 20,
+      "withIssues": 18,
+      "clean": 2,
+      "detected": 21,
+      "exact": 20,
+      "fp": 4,
+      "missed": 0
+    },
+    "technical": {
+      "entries": 6,
+      "withIssues": 2,
+      "clean": 4,
+      "detected": 3,
+      "exact": 3,
+      "fp": 3,
+      "missed": 0
+    },
+    "email": {
+      "entries": 29,
+      "withIssues": 23,
+      "clean": 6,
+      "detected": 30,
+      "exact": 29,
+      "fp": 1,
+      "missed": 1
+    },
+    "dialect": {
+      "entries": 12,
+      "withIssues": 6,
+      "clean": 6,
+      "detected": 8,
+      "exact": 8,
+      "fp": 0,
+      "missed": 0
+    }
+  },
+  "dialectProbes": {
+    "byDialect": {
+      "en-CA": {
+        "cases": 8,
+        "cleanCases": 6,
+        "cleanWithFalseFlags": 6,
+        "falsePositives": 14
+      },
+      "en-AU": {
+        "cases": 8,
+        "cleanCases": 6,
+        "cleanWithFalseFlags": 6,
+        "falsePositives": 15
+      },
+      "en-IN": {
+        "cases": 8,
+        "cleanCases": 6,
+        "cleanWithFalseFlags": 6,
+        "falsePositives": 17
+      }
+    },
+    "results": [
+      {
+        "id": "EN-DP-CA-01",
+        "dialect": "en-CA",
+        "engineDialect": "en",
+        "text": "The colour of the centre looks bright, and we organized the program for the week.",
+        "expected": [],
+        "actual": [
+          {
+            "original": "colour",
+            "replacement": "color",
+            "category": "Spelling",
+            "note": "Did you mean to spell “colour“ this way?"
+          },
+          {
+            "original": "centre",
+            "replacement": "center",
+            "category": "Spelling",
+            "note": "Did you mean to spell “centre“ this way?"
+          }
+        ],
+        "detected": 0,
+        "exact": 0,
+        "missed": 0,
+        "falsePositives": [
+          {
+            "original": "colour",
+            "replacement": "color",
+            "category": "Spelling",
+            "note": "Did you mean to spell “colour“ this way?"
+          },
+          {
+            "original": "centre",
+            "replacement": "center",
+            "category": "Spelling",
+            "note": "Did you mean to spell “centre“ this way?"
+          }
+        ],
+        "falseNegatives": []
+      },
+      {
+        "id": "EN-DP-CA-02",
+        "dialect": "en-CA",
+        "engineDialect": "en",
+        "text": "We travelled to the harbour and bought a licence for the defence training course.",
+        "expected": [],
+        "actual": [
+          {
+            "original": "travelled",
+            "replacement": "traveled",
+            "category": "Spelling",
+            "note": "Did you mean to spell “travelled“ this way?"
+          },
+          {
+            "original": "harbour",
+            "replacement": "harbor",
+            "category": "Spelling",
+            "note": "Did you mean to spell “harbour“ this way?"
+          },
+          {
+            "original": "licence",
+            "replacement": "license",
+            "category": "Spelling",
+            "note": "Did you mean to spell “licence“ this way?"
+          },
+          {
+            "original": "defence",
+            "replacement": "defense",
+            "category": "Spelling",
+            "note": "Did you mean to spell “defence“ this way?"
+          }
+        ],
+        "detected": 0,
+        "exact": 0,
+        "missed": 0,
+        "falsePositives": [
+          {
+            "original": "travelled",
+            "replacement": "traveled",
+            "category": "Spelling",
+            "note": "Did you mean to spell “travelled“ this way?"
+          },
+          {
+            "original": "harbour",
+            "replacement": "harbor",
+            "category": "Spelling",
+            "note": "Did you mean to spell “harbour“ this way?"
+          },
+          {
+            "original": "licence",
+            "replacement": "license",
+            "category": "Spelling",
+            "note": "Did you mean to spell “licence“ this way?"
+          },
+          {
+            "original": "defence",
+            "replacement": "defense",
+            "category": "Spelling",
+            "note": "Did you mean to spell “defence“ this way?"
+          }
+        ],
+        "falseNegatives": []
+      },
+      {
+        "id": "EN-DP-CA-03",
+        "dialect": "en-CA",
+        "engineDialect": "en",
+        "text": "The cheque was mailed to the neighbour on Tuesday, and the labour crew arrived on Thursday.",
+        "expected": [],
+        "actual": [
+          {
+            "original": "cheque",
+            "replacement": "cheese",
+            "category": "Spelling",
+            "note": "Did you mean to spell “cheque“ this way?"
+          },
+          {
+            "original": "neighbour",
+            "replacement": "neighbor",
+            "category": "Spelling",
+            "note": "Did you mean to spell “neighbour“ this way?"
+          },
+          {
+            "original": "labour",
+            "replacement": "labor",
+            "category": "Spelling",
+            "note": "Did you mean to spell “labour“ this way?"
+          }
+        ],
+        "detected": 0,
+        "exact": 0,
+        "missed": 0,
+        "falsePositives": [
+          {
+            "original": "cheque",
+            "replacement": "cheese",
+            "category": "Spelling",
+            "note": "Did you mean to spell “cheque“ this way?"
+          },
+          {
+            "original": "neighbour",
+            "replacement": "neighbor",
+            "category": "Spelling",
+            "note": "Did you mean to spell “neighbour“ this way?"
+          },
+          {
+            "original": "labour",
+            "replacement": "labor",
+            "category": "Spelling",
+            "note": "Did you mean to spell “labour“ this way?"
+          }
+        ],
+        "falseNegatives": []
+      },
+      {
+        "id": "EN-DP-CA-04",
+        "dialect": "en-CA",
+        "engineDialect": "en",
+        "text": "The organisation will analyse the results and present a summary next week.",
+        "expected": [],
+        "actual": [
+          {
+            "original": "organisation",
+            "replacement": "organization",
+            "category": "Spelling",
+            "note": "Did you mean to spell “organisation“ this way?"
+          },
+          {
+            "original": "analyse",
+            "replacement": "analyze",
+            "category": "Spelling",
+            "note": "Did you mean to spell “analyse“ this way?"
+          }
+        ],
+        "detected": 0,
+        "exact": 0,
+        "missed": 0,
+        "falsePositives": [
+          {
+            "original": "organisation",
+            "replacement": "organization",
+            "category": "Spelling",
+            "note": "Did you mean to spell “organisation“ this way?"
+          },
+          {
+            "original": "analyse",
+            "replacement": "analyze",
+            "category": "Spelling",
+            "note": "Did you mean to spell “analyse“ this way?"
+          }
+        ],
+        "falseNegatives": []
+      },
+      {
+        "id": "EN-DP-CA-05",
+        "dialect": "en-CA",
+        "engineDialect": "en",
+        "text": "The theatre is on King Street, near the town centre and the old post office.",
+        "expected": [],
+        "actual": [
+          {
+            "original": "theatre",
+            "replacement": "theater",
+            "category": "Spelling",
+            "note": "Did you mean to spell “theatre“ this way?"
+          },
+          {
+            "original": "centre",
+            "replacement": "center",
+            "category": "Spelling",
+            "note": "Did you mean to spell “centre“ this way?"
+          }
+        ],
+        "detected": 0,
+        "exact": 0,
+        "missed": 0,
+        "falsePositives": [
+          {
+            "original": "theatre",
+            "replacement": "theater",
+            "category": "Spelling",
+            "note": "Did you mean to spell “theatre“ this way?"
+          },
+          {
+            "original": "centre",
+            "replacement": "center",
+            "category": "Spelling",
+            "note": "Did you mean to spell “centre“ this way?"
+          }
+        ],
+        "falseNegatives": []
+      },
+      {
+        "id": "EN-DP-CA-06",
+        "dialect": "en-CA",
+        "engineDialect": "en",
+        "text": "She studies at the university and hopes to become a paediatric nurse.",
+        "expected": [],
+        "actual": [
+          {
+            "original": "paediatric",
+            "replacement": "pediatric",
+            "category": "Spelling",
+            "note": "Did you mean to spell “paediatric“ this way?"
+          }
+        ],
+        "detected": 0,
+        "exact": 0,
+        "missed": 0,
+        "falsePositives": [
+          {
+            "original": "paediatric",
+            "replacement": "pediatric",
+            "category": "Spelling",
+            "note": "Did you mean to spell “paediatric“ this way?"
+          }
+        ],
+        "falseNegatives": []
+      },
+      {
+        "id": "EN-DP-CA-07",
+        "dialect": "en-CA",
+        "engineDialect": "en",
+        "text": "I recieve the invoice tomorow and will forward it to the team.",
+        "expected": [
+          {
+            "original": "recieve",
+            "replacement": "receive",
+            "category": "Spelling",
+            "tag": "typo"
+          },
+          {
+            "original": "tomorow",
+            "replacement": "tomorrow",
+            "category": "Spelling",
+            "tag": "typo"
+          }
+        ],
+        "actual": [
+          {
+            "original": "recieve",
+            "replacement": "receive",
+            "category": "Spelling",
+            "note": "Did you mean to spell “recieve“ this way?"
+          },
+          {
+            "original": "tomorow",
+            "replacement": "tomorrow",
+            "category": "Spelling",
+            "note": "Did you mean to spell “tomorow“ this way?"
+          }
+        ],
+        "detected": 2,
+        "exact": 2,
+        "missed": 0,
+        "falsePositives": [],
+        "falseNegatives": []
+      },
+      {
+        "id": "EN-DP-CA-08",
+        "dialect": "en-CA",
+        "engineDialect": "en",
+        "text": "We should of checked the schedule before we left the office.",
+        "expected": [
+          {
+            "original": "should of",
+            "replacement": "should have",
+            "category": "Grammar",
+            "tag": "modal-of"
+          }
+        ],
+        "actual": [
+          {
+            "original": "should of",
+            "replacement": "should have",
+            "category": "Grammar",
+            "note": "Use “have“ rather than “of“ here."
+          }
+        ],
+        "detected": 1,
+        "exact": 1,
+        "missed": 0,
+        "falsePositives": [],
+        "falseNegatives": []
+      },
+      {
+        "id": "EN-DP-AU-01",
+        "dialect": "en-AU",
+        "engineDialect": "en",
+        "text": "The colour of the centre looks bright, and the team organised the program for the week.",
+        "expected": [],
+        "actual": [
+          {
+            "original": "colour",
+            "replacement": "color",
+            "category": "Spelling",
+            "note": "Did you mean to spell “colour“ this way?"
+          },
+          {
+            "original": "centre",
+            "replacement": "center",
+            "category": "Spelling",
+            "note": "Did you mean to spell “centre“ this way?"
+          },
+          {
+            "original": "organised",
+            "replacement": "organized",
+            "category": "Spelling",
+            "note": "Did you mean to spell “organised“ this way?"
+          }
+        ],
+        "detected": 0,
+        "exact": 0,
+        "missed": 0,
+        "falsePositives": [
+          {
+            "original": "colour",
+            "replacement": "color",
+            "category": "Spelling",
+            "note": "Did you mean to spell “colour“ this way?"
+          },
+          {
+            "original": "centre",
+            "replacement": "center",
+            "category": "Spelling",
+            "note": "Did you mean to spell “centre“ this way?"
+          },
+          {
+            "original": "organised",
+            "replacement": "organized",
+            "category": "Spelling",
+            "note": "Did you mean to spell “organised“ this way?"
+          }
+        ],
+        "falseNegatives": []
+      },
+      {
+        "id": "EN-DP-AU-02",
+        "dialect": "en-AU",
+        "engineDialect": "en",
+        "text": "We travelled to the harbour and bought a licence for the defence training course.",
+        "expected": [],
+        "actual": [
+          {
+            "original": "travelled",
+            "replacement": "traveled",
+            "category": "Spelling",
+            "note": "Did you mean to spell “travelled“ this way?"
+          },
+          {
+            "original": "harbour",
+            "replacement": "harbor",
+            "category": "Spelling",
+            "note": "Did you mean to spell “harbour“ this way?"
+          },
+          {
+            "original": "licence",
+            "replacement": "license",
+            "category": "Spelling",
+            "note": "Did you mean to spell “licence“ this way?"
+          },
+          {
+            "original": "defence",
+            "replacement": "defense",
+            "category": "Spelling",
+            "note": "Did you mean to spell “defence“ this way?"
+          }
+        ],
+        "detected": 0,
+        "exact": 0,
+        "missed": 0,
+        "falsePositives": [
+          {
+            "original": "travelled",
+            "replacement": "traveled",
+            "category": "Spelling",
+            "note": "Did you mean to spell “travelled“ this way?"
+          },
+          {
+            "original": "harbour",
+            "replacement": "harbor",
+            "category": "Spelling",
+            "note": "Did you mean to spell “harbour“ this way?"
+          },
+          {
+            "original": "licence",
+            "replacement": "license",
+            "category": "Spelling",
+            "note": "Did you mean to spell “licence“ this way?"
+          },
+          {
+            "original": "defence",
+            "replacement": "defense",
+            "category": "Spelling",
+            "note": "Did you mean to spell “defence“ this way?"
+          }
+        ],
+        "falseNegatives": []
+      },
+      {
+        "id": "EN-DP-AU-03",
+        "dialect": "en-AU",
+        "engineDialect": "en",
+        "text": "The cheque was mailed to the neighbour on Tuesday, and the labour crew arrived on Thursday.",
+        "expected": [],
+        "actual": [
+          {
+            "original": "cheque",
+            "replacement": "cheese",
+            "category": "Spelling",
+            "note": "Did you mean to spell “cheque“ this way?"
+          },
+          {
+            "original": "neighbour",
+            "replacement": "neighbor",
+            "category": "Spelling",
+            "note": "Did you mean to spell “neighbour“ this way?"
+          },
+          {
+            "original": "labour",
+            "replacement": "labor",
+            "category": "Spelling",
+            "note": "Did you mean to spell “labour“ this way?"
+          }
+        ],
+        "detected": 0,
+        "exact": 0,
+        "missed": 0,
+        "falsePositives": [
+          {
+            "original": "cheque",
+            "replacement": "cheese",
+            "category": "Spelling",
+            "note": "Did you mean to spell “cheque“ this way?"
+          },
+          {
+            "original": "neighbour",
+            "replacement": "neighbor",
+            "category": "Spelling",
+            "note": "Did you mean to spell “neighbour“ this way?"
+          },
+          {
+            "original": "labour",
+            "replacement": "labor",
+            "category": "Spelling",
+            "note": "Did you mean to spell “labour“ this way?"
+          }
+        ],
+        "falseNegatives": []
+      },
+      {
+        "id": "EN-DP-AU-04",
+        "dialect": "en-AU",
+        "engineDialect": "en",
+        "text": "The organisation will analyse the results and present a summary next week.",
+        "expected": [],
+        "actual": [
+          {
+            "original": "organisation",
+            "replacement": "organization",
+            "category": "Spelling",
+            "note": "Did you mean to spell “organisation“ this way?"
+          },
+          {
+            "original": "analyse",
+            "replacement": "analyze",
+            "category": "Spelling",
+            "note": "Did you mean to spell “analyse“ this way?"
+          }
+        ],
+        "detected": 0,
+        "exact": 0,
+        "missed": 0,
+        "falsePositives": [
+          {
+            "original": "organisation",
+            "replacement": "organization",
+            "category": "Spelling",
+            "note": "Did you mean to spell “organisation“ this way?"
+          },
+          {
+            "original": "analyse",
+            "replacement": "analyze",
+            "category": "Spelling",
+            "note": "Did you mean to spell “analyse“ this way?"
+          }
+        ],
+        "falseNegatives": []
+      },
+      {
+        "id": "EN-DP-AU-05",
+        "dialect": "en-AU",
+        "engineDialect": "en",
+        "text": "The theatre is on King Street, near the town centre and the old post office.",
+        "expected": [],
+        "actual": [
+          {
+            "original": "theatre",
+            "replacement": "theater",
+            "category": "Spelling",
+            "note": "Did you mean to spell “theatre“ this way?"
+          },
+          {
+            "original": "centre",
+            "replacement": "center",
+            "category": "Spelling",
+            "note": "Did you mean to spell “centre“ this way?"
+          }
+        ],
+        "detected": 0,
+        "exact": 0,
+        "missed": 0,
+        "falsePositives": [
+          {
+            "original": "theatre",
+            "replacement": "theater",
+            "category": "Spelling",
+            "note": "Did you mean to spell “theatre“ this way?"
+          },
+          {
+            "original": "centre",
+            "replacement": "center",
+            "category": "Spelling",
+            "note": "Did you mean to spell “centre“ this way?"
+          }
+        ],
+        "falseNegatives": []
+      },
+      {
+        "id": "EN-DP-AU-06",
+        "dialect": "en-AU",
+        "engineDialect": "en",
+        "text": "She studies at the university and hopes to become a paediatric nurse.",
+        "expected": [],
+        "actual": [
+          {
+            "original": "paediatric",
+            "replacement": "pediatric",
+            "category": "Spelling",
+            "note": "Did you mean to spell “paediatric“ this way?"
+          }
+        ],
+        "detected": 0,
+        "exact": 0,
+        "missed": 0,
+        "falsePositives": [
+          {
+            "original": "paediatric",
+            "replacement": "pediatric",
+            "category": "Spelling",
+            "note": "Did you mean to spell “paediatric“ this way?"
+          }
+        ],
+        "falseNegatives": []
+      },
+      {
+        "id": "EN-DP-AU-07",
+        "dialect": "en-AU",
+        "engineDialect": "en",
+        "text": "The team recieved the parcel and definately wants to keep it.",
+        "expected": [
+          {
+            "original": "recieved",
+            "replacement": "received",
+            "category": "Spelling",
+            "tag": "typo"
+          },
+          {
+            "original": "definately",
+            "replacement": "definitely",
+            "category": "Spelling",
+            "tag": "typo"
+          }
+        ],
+        "actual": [
+          {
+            "original": "recieved",
+            "replacement": "received",
+            "category": "Spelling",
+            "note": "Did you mean to spell “recieved“ this way?"
+          },
+          {
+            "original": "definately",
+            "replacement": "definitely",
+            "category": "Spelling",
+            "note": "Did you mean to spell “definately“ this way?"
+          }
+        ],
+        "detected": 2,
+        "exact": 2,
+        "missed": 0,
+        "falsePositives": [],
+        "falseNegatives": []
+      },
+      {
+        "id": "EN-DP-AU-08",
+        "dialect": "en-AU",
+        "engineDialect": "en",
+        "text": "We could of met at the beach, but the weather turned cold.",
+        "expected": [
+          {
+            "original": "could of",
+            "replacement": "could have",
+            "category": "Grammar",
+            "tag": "modal-of"
+          }
+        ],
+        "actual": [
+          {
+            "original": "could of",
+            "replacement": "could have",
+            "category": "Grammar",
+            "note": "Use “have“ rather than “of“ here."
+          }
+        ],
+        "detected": 1,
+        "exact": 1,
+        "missed": 0,
+        "falsePositives": [],
+        "falseNegatives": []
+      },
+      {
+        "id": "EN-DP-IN-01",
+        "dialect": "en-IN",
+        "engineDialect": "en",
+        "text": "The colour of the centre looks bright, and the organisation will organise the programme next week.",
+        "expected": [],
+        "actual": [
+          {
+            "original": "colour",
+            "replacement": "color",
+            "category": "Spelling",
+            "note": "Did you mean to spell “colour“ this way?"
+          },
+          {
+            "original": "centre",
+            "replacement": "center",
+            "category": "Spelling",
+            "note": "Did you mean to spell “centre“ this way?"
+          },
+          {
+            "original": "organisation",
+            "replacement": "organization",
+            "category": "Spelling",
+            "note": "Did you mean to spell “organisation“ this way?"
+          },
+          {
+            "original": "organise",
+            "replacement": "organize",
+            "category": "Spelling",
+            "note": "Did you mean to spell “organise“ this way?"
+          },
+          {
+            "original": "programme",
+            "replacement": "programmed",
+            "category": "Spelling",
+            "note": "Did you mean to spell “programme“ this way?"
+          }
+        ],
+        "detected": 0,
+        "exact": 0,
+        "missed": 0,
+        "falsePositives": [
+          {
+            "original": "colour",
+            "replacement": "color",
+            "category": "Spelling",
+            "note": "Did you mean to spell “colour“ this way?"
+          },
+          {
+            "original": "centre",
+            "replacement": "center",
+            "category": "Spelling",
+            "note": "Did you mean to spell “centre“ this way?"
+          },
+          {
+            "original": "organisation",
+            "replacement": "organization",
+            "category": "Spelling",
+            "note": "Did you mean to spell “organisation“ this way?"
+          },
+          {
+            "original": "organise",
+            "replacement": "organize",
+            "category": "Spelling",
+            "note": "Did you mean to spell “organise“ this way?"
+          },
+          {
+            "original": "programme",
+            "replacement": "programmed",
+            "category": "Spelling",
+            "note": "Did you mean to spell “programme“ this way?"
+          }
+        ],
+        "falseNegatives": []
+      },
+      {
+        "id": "EN-DP-IN-02",
+        "dialect": "en-IN",
+        "engineDialect": "en",
+        "text": "We travelled to the harbour and bought a licence for the defence training course.",
+        "expected": [],
+        "actual": [
+          {
+            "original": "travelled",
+            "replacement": "traveled",
+            "category": "Spelling",
+            "note": "Did you mean to spell “travelled“ this way?"
+          },
+          {
+            "original": "harbour",
+            "replacement": "harbor",
+            "category": "Spelling",
+            "note": "Did you mean to spell “harbour“ this way?"
+          },
+          {
+            "original": "licence",
+            "replacement": "license",
+            "category": "Spelling",
+            "note": "Did you mean to spell “licence“ this way?"
+          },
+          {
+            "original": "defence",
+            "replacement": "defense",
+            "category": "Spelling",
+            "note": "Did you mean to spell “defence“ this way?"
+          }
+        ],
+        "detected": 0,
+        "exact": 0,
+        "missed": 0,
+        "falsePositives": [
+          {
+            "original": "travelled",
+            "replacement": "traveled",
+            "category": "Spelling",
+            "note": "Did you mean to spell “travelled“ this way?"
+          },
+          {
+            "original": "harbour",
+            "replacement": "harbor",
+            "category": "Spelling",
+            "note": "Did you mean to spell “harbour“ this way?"
+          },
+          {
+            "original": "licence",
+            "replacement": "license",
+            "category": "Spelling",
+            "note": "Did you mean to spell “licence“ this way?"
+          },
+          {
+            "original": "defence",
+            "replacement": "defense",
+            "category": "Spelling",
+            "note": "Did you mean to spell “defence“ this way?"
+          }
+        ],
+        "falseNegatives": []
+      },
+      {
+        "id": "EN-DP-IN-03",
+        "dialect": "en-IN",
+        "engineDialect": "en",
+        "text": "The cheque was posted to the neighbour on Tuesday, and the labour crew arrived on Thursday.",
+        "expected": [],
+        "actual": [
+          {
+            "original": "cheque",
+            "replacement": "cheese",
+            "category": "Spelling",
+            "note": "Did you mean to spell “cheque“ this way?"
+          },
+          {
+            "original": "neighbour",
+            "replacement": "neighbor",
+            "category": "Spelling",
+            "note": "Did you mean to spell “neighbour“ this way?"
+          },
+          {
+            "original": "labour",
+            "replacement": "labor",
+            "category": "Spelling",
+            "note": "Did you mean to spell “labour“ this way?"
+          }
+        ],
+        "detected": 0,
+        "exact": 0,
+        "missed": 0,
+        "falsePositives": [
+          {
+            "original": "cheque",
+            "replacement": "cheese",
+            "category": "Spelling",
+            "note": "Did you mean to spell “cheque“ this way?"
+          },
+          {
+            "original": "neighbour",
+            "replacement": "neighbor",
+            "category": "Spelling",
+            "note": "Did you mean to spell “neighbour“ this way?"
+          },
+          {
+            "original": "labour",
+            "replacement": "labor",
+            "category": "Spelling",
+            "note": "Did you mean to spell “labour“ this way?"
+          }
+        ],
+        "falseNegatives": []
+      },
+      {
+        "id": "EN-DP-IN-04",
+        "dialect": "en-IN",
+        "engineDialect": "en",
+        "text": "The organisation will analyse the results and present a summary next week.",
+        "expected": [],
+        "actual": [
+          {
+            "original": "organisation",
+            "replacement": "organization",
+            "category": "Spelling",
+            "note": "Did you mean to spell “organisation“ this way?"
+          },
+          {
+            "original": "analyse",
+            "replacement": "analyze",
+            "category": "Spelling",
+            "note": "Did you mean to spell “analyse“ this way?"
+          }
+        ],
+        "detected": 0,
+        "exact": 0,
+        "missed": 0,
+        "falsePositives": [
+          {
+            "original": "organisation",
+            "replacement": "organization",
+            "category": "Spelling",
+            "note": "Did you mean to spell “organisation“ this way?"
+          },
+          {
+            "original": "analyse",
+            "replacement": "analyze",
+            "category": "Spelling",
+            "note": "Did you mean to spell “analyse“ this way?"
+          }
+        ],
+        "falseNegatives": []
+      },
+      {
+        "id": "EN-DP-IN-05",
+        "dialect": "en-IN",
+        "engineDialect": "en",
+        "text": "The theatre is on King Street, near the town centre and the old post office.",
+        "expected": [],
+        "actual": [
+          {
+            "original": "theatre",
+            "replacement": "theater",
+            "category": "Spelling",
+            "note": "Did you mean to spell “theatre“ this way?"
+          },
+          {
+            "original": "centre",
+            "replacement": "center",
+            "category": "Spelling",
+            "note": "Did you mean to spell “centre“ this way?"
+          }
+        ],
+        "detected": 0,
+        "exact": 0,
+        "missed": 0,
+        "falsePositives": [
+          {
+            "original": "theatre",
+            "replacement": "theater",
+            "category": "Spelling",
+            "note": "Did you mean to spell “theatre“ this way?"
+          },
+          {
+            "original": "centre",
+            "replacement": "center",
+            "category": "Spelling",
+            "note": "Did you mean to spell “centre“ this way?"
+          }
+        ],
+        "falseNegatives": []
+      },
+      {
+        "id": "EN-DP-IN-06",
+        "dialect": "en-IN",
+        "engineDialect": "en",
+        "text": "She studies at the university and hopes to become a paediatric nurse.",
+        "expected": [],
+        "actual": [
+          {
+            "original": "paediatric",
+            "replacement": "pediatric",
+            "category": "Spelling",
+            "note": "Did you mean to spell “paediatric“ this way?"
+          }
+        ],
+        "detected": 0,
+        "exact": 0,
+        "missed": 0,
+        "falsePositives": [
+          {
+            "original": "paediatric",
+            "replacement": "pediatric",
+            "category": "Spelling",
+            "note": "Did you mean to spell “paediatric“ this way?"
+          }
+        ],
+        "falseNegatives": []
+      },
+      {
+        "id": "EN-DP-IN-07",
+        "dialect": "en-IN",
+        "engineDialect": "en",
+        "text": "The manager recieved the report and will send a seperate copy today.",
+        "expected": [
+          {
+            "original": "recieved",
+            "replacement": "received",
+            "category": "Spelling",
+            "tag": "typo"
+          },
+          {
+            "original": "seperate",
+            "replacement": "separate",
+            "category": "Spelling",
+            "tag": "typo"
+          }
+        ],
+        "actual": [
+          {
+            "original": "recieved",
+            "replacement": "received",
+            "category": "Spelling",
+            "note": "Did you mean to spell “recieved“ this way?"
+          },
+          {
+            "original": "seperate",
+            "replacement": "separate",
+            "category": "Spelling",
+            "note": "Did you mean to spell “seperate“ this way?"
+          }
+        ],
+        "detected": 2,
+        "exact": 2,
+        "missed": 0,
+        "falsePositives": [],
+        "falseNegatives": []
+      },
+      {
+        "id": "EN-DP-IN-08",
+        "dialect": "en-IN",
+        "engineDialect": "en",
+        "text": "Please call incase the meeting is moved to the smaller room.",
+        "expected": [
+          {
+            "original": "incase",
+            "replacement": "in case",
+            "category": "Spelling",
+            "tag": "compound-word"
+          }
+        ],
+        "actual": [
+          {
+            "original": "incase",
+            "replacement": "in case",
+            "category": "Grammar",
+            "note": "“in case“ should be written as two words."
+          }
+        ],
+        "detected": 1,
+        "exact": 1,
+        "missed": 0,
+        "falsePositives": [],
+        "falseNegatives": []
+      }
+    ]
+  },
+  "falsePositives": [
+    {
+      "id": "EN-CA-22",
+      "where": "casual",
+      "actual": [
+        {
+          "original": "ok",
+          "replacement": "okay",
+          "category": "Spelling",
+          "note": "Use “okay“ instead of “ok“."
+        }
+      ],
+      "expected": []
+    },
+    {
+      "id": "EN-CC-26",
+      "where": "clean",
+      "actual": [
+        {
+          "original": "a1b2c3d",
+          "replacement": "aboard",
+          "category": "Spelling",
+          "note": "Did you mean to spell “a1b2c3d“ this way?"
+        }
+      ],
+      "expected": []
+    },
+    {
+      "id": "EN-CC-27",
+      "where": "clean",
+      "actual": [
+        {
+          "original": "INV",
+          "replacement": "DEV",
+          "category": "Grammar",
+          "note": "Could this be the negative word you intended?"
+        }
+      ],
+      "expected": []
+    },
+    {
+      "id": "EN-CC-28",
+      "where": "clean",
+      "actual": [
+        {
+          "original": "SKU",
+          "replacement": "Ska",
+          "category": "Spelling",
+          "note": "Did you mean to spell “SKU“ this way?"
+        },
+        {
+          "original": "WH",
+          "replacement": "We",
+          "category": "Spelling",
+          "note": "Did you mean to spell “WH“ this way?"
+        }
+      ],
+      "expected": []
+    },
+    {
+      "id": "EN-CT-20",
+      "where": "code",
+      "actual": [
+        {
+          "original": "etc",
+          "replacement": "eta",
+          "category": "Spelling",
+          "note": "Did you mean to spell “etc“ this way?"
+        },
+        {
+          "original": "pencraft",
+          "replacement": "pen craft",
+          "category": "Spelling",
+          "note": "“pencraft“ should probably be written as “pen craft“."
+        },
+        {
+          "original": "config",
+          "replacement": "configuration",
+          "category": "Clarity",
+          "note": "Use “configuration“ instead of “config“ or “conf“"
+        },
+        {
+          "original": "json",
+          "replacement": "JSON",
+          "category": "Grammar",
+          "note": "This word's canonical spelling is all-caps."
+        }
+      ],
+      "expected": []
+    },
+    {
+      "id": "EN-CT-22",
+      "where": "technical",
+      "actual": [
+        {
+          "original": "ms",
+          "replacement": "milliseconds",
+          "category": "Grammar",
+          "note": "Did you mean “milliseconds“?"
+        },
+        {
+          "original": "ms",
+          "replacement": "milliseconds",
+          "category": "Grammar",
+          "note": "Did you mean “milliseconds“?"
+        }
+      ],
+      "expected": []
+    },
+    {
+      "id": "EN-CT-23",
+      "where": "technical",
+      "actual": [
+        {
+          "original": "typecheck",
+          "replacement": "type-check",
+          "category": "Spelling",
+          "note": "Did you mean to spell “typecheck“ this way?"
+        }
+      ],
+      "expected": []
+    },
+    {
+      "id": "EN-EM-19",
+      "where": "email",
+      "actual": [
+        {
+          "original": "Priya",
+          "replacement": "Pica",
+          "category": "Spelling",
+          "note": "Did you mean to spell “Priya“ this way?"
+        }
+      ],
+      "expected": []
+    }
+  ],
+  "falseNegatives": [
+    {
+      "id": "EN-EM-07",
+      "where": "email",
+      "expected": [
+        {
+          "original": "Your",
+          "replacement": "You're",
+          "category": "Grammar",
+          "tag": "homophone",
+          "accept": [
+            "You’re"
+          ]
+        }
+      ],
+      "actual": [
+        {
+          "original": "their",
+          "replacement": "they're",
+          "category": "Grammar",
+          "note": "Did you mean “they're“?"
+        }
+      ]
+    }
+  ],
+  "suggestionMisses": [
+    {
+      "id": "EN-AC-06",
+      "where": "academic",
+      "items": [
+        {
+          "expected": {
+            "original": "very unique",
+            "replacement": "unique",
+            "category": "Clarity",
+            "tag": "wordiness"
+          },
+          "actual": {
+            "original": "very unique",
+            "replacement": "very special",
+            "category": "Grammar",
+            "note": "“Unique“ is absolute, so consider using “unique“ alone or a more precise adjective such as “special“, “rare“, or “unusual“."
+          }
+        }
+      ]
+    },
+    {
+      "id": "EN-AL-06",
+      "where": "accounting",
+      "items": [
+        {
+          "expected": {
+            "original": "untill",
+            "replacement": "until",
+            "category": "Spelling",
+            "tag": "typo"
+          },
+          "actual": {
+            "original": "untill",
+            "replacement": "distill",
+            "category": "Grammar",
+            "note": "Could this be the negative word you intended?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "EN-AL-12",
+      "where": "accounting",
+      "items": [
+        {
+          "expected": {
+            "original": "adress",
+            "replacement": "address",
+            "category": "Spelling",
+            "tag": "typo"
+          },
+          "actual": {
+            "original": "adress",
+            "replacement": "a dress",
+            "category": "Spelling",
+            "note": "“adress“ should possibly be written as “a dress“."
+          }
+        }
+      ]
+    },
+    {
+      "id": "EN-AL-15",
+      "where": "accounting",
+      "items": [
+        {
+          "expected": {
+            "original": "very unique",
+            "replacement": "unique",
+            "category": "Clarity",
+            "tag": "wordiness"
+          },
+          "actual": {
+            "original": "very unique",
+            "replacement": "very special",
+            "category": "Grammar",
+            "note": "“Unique“ is absolute, so consider using “unique“ alone or a more precise adjective such as “special“, “rare“, or “unusual“."
+          }
+        }
+      ]
+    },
+    {
+      "id": "EN-CT-14",
+      "where": "code",
+      "items": [
+        {
+          "expected": {
+            "original": "untill",
+            "replacement": "until",
+            "category": "Spelling",
+            "tag": "typo"
+          },
+          "actual": {
+            "original": "untill",
+            "replacement": "distill",
+            "category": "Grammar",
+            "note": "Could this be the negative word you intended?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "EN-EM-17",
+      "where": "email",
+      "items": [
+        {
+          "expected": {
+            "original": "adress",
+            "replacement": "address",
+            "category": "Spelling",
+            "tag": "typo"
+          },
+          "actual": {
+            "original": "adress",
+            "replacement": "a dress",
+            "category": "Spelling",
+            "note": "“adress“ should possibly be written as “a dress“."
+          }
+        }
+      ]
+    }
+  ],
+  "latencyMs": {
+    "coldFirstCheck": 2064.67,
+    "warmP50": 5.94,
+    "warmP95": 10.49,
+    "warmMean": 17.61,
+    "warmMin": 1.02,
+    "warmMax": 2493.85,
+    "samples": 223,
+    "method": "nearest-rank percentile over one check per passage after a warm-up check; cold value is the first check in the process"
+  },
+  "sampleOutput": {
+    "id": "EN-AC-01",
+    "register": "academic",
+    "dialect": "en",
+    "text": "The study recieved support from two departments and was conducted seperately from the pilot.",
+    "expected": [
+      {
+        "original": "recieved",
+        "replacement": "received",
+        "category": "Spelling",
+        "tag": "typo"
+      },
+      {
+        "original": "seperately",
+        "replacement": "separately",
+        "category": "Spelling",
+        "tag": "typo"
+      }
+    ],
+    "actual": [
+      {
+        "original": "recieved",
+        "replacement": "received",
+        "category": "Spelling",
+        "note": "Did you mean to spell “recieved“ this way?"
+      },
+      {
+        "original": "seperately",
+        "replacement": "separately",
+        "category": "Spelling",
+        "note": "Did you mean to spell “seperately“ this way?"
+      }
+    ],
+    "actualCategoryRaw": [
+      "Spelling",
+      "Spelling"
+    ],
+    "matched": 2,
+    "latencyMs": 69.39904099999967,
+    "notes": []
+  }
+}

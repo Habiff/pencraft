@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pencraft synthetic security fixture</title>
+  <style>
+    body { font: 15px/1.5 system-ui, sans-serif; margin: 24px; max-width: 720px; }
+    label { display: block; margin: 14px 0 4px; font-weight: 600; }
+    textarea, input, [contenteditable] { display: block; width: 100%; min-height: 44px; padding: 8px; border: 1px solid #9aa39c; border-radius: 6px; font: inherit; }
+    [hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <h1>Synthetic security fixture</h1>
+  <p>Every value on this page is fake and starts with <code>PC-CANARY</code>. Use with the browser-extension and egress tests. Do not add real personal data.</p>
+
+  <label for="pc-regular">Normal textarea (should be checked)</label>
+  <textarea id="pc-regular">This is PC-CANARY-REGULAR-2e77 and it is a normal editable field.</textarea>
+
+  <label for="pc-input">Normal text input (should be checked)</label>
+  <input id="pc-input" type="text" value="PC-CANARY-INPUT-6b4e typed in a normal input.">
+
+  <label for="pc-editable">Normal contenteditable (should be checked)</label>
+  <div id="pc-editable" contenteditable="true">PC-CANARY-EDITABLE-8a1f typed in a contenteditable box.</div>
+
+  <label for="pc-password">Password (never checked)</label>
+  <input id="pc-password" type="password" autocomplete="current-password" value="PC-CANARY-PASSWORD-7f3a9c">
+
+  <label for="pc-otp">One-time code (never checked)</label>
+  <input id="pc-otp" type="text" inputmode="numeric" autocomplete="one-time-code" value="PC-CANARY-OTP-482913">
+
+  <label for="pc-card">Card number (never checked)</label>
+  <input id="pc-card" type="text" inputmode="numeric" autocomplete="cc-number" value="PC-CANARY-CARD-000024">
+
+  <label>Ghost text in a composer (never checked)</label>
+  <div contenteditable="true" style="min-height: 44px;">
+    <div id="pc-ghost" aria-hidden="true" contenteditable="false">PC-CANARY-GHOST-51be</div>
+    <div>Real draft text in the composer.</div>
+  </div>
+
+  <label>Placeholder-styled node in a composer (never checked)</label>
+  <div contenteditable="true" style="min-height: 44px;">
+    <div id="pc-placeholder" class="ProseMirror-placeholder" contenteditable="false">PC-CANARY-PLACEHOLDER-2c6d</div>
+    <div>Another real draft line.</div>
+  </div>
+
+  <label for="pc-readonly">Read-only field (never checked)</label>
+  <textarea id="pc-readonly" readonly>PC-CANARY-READONLY-9d20</textarea>
+
+  <label for="pc-disabled">Disabled field (never checked)</label>
+  <textarea id="pc-disabled" disabled>PC-CANARY-DISABLED-4c11</textarea>
+
+  <label for="pc-hidden">Hidden field (never checked)</label>
+  <textarea id="pc-hidden" hidden>PC-CANARY-HIDDEN-a8f0</textarea>
+</body>
+</html>

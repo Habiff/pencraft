@@ -1,0 +1,52 @@
+{"id":"PT-01","language":"pt","text":"Eu quero comprar um presnte para minha mãe.","expected":[{"original":"presnte","replacement":"presente","category":"Spelling","tag":"typo"}]}
+{"id":"PT-02","language":"pt","text":"O relatório está prontto e o cliente assinou o contrato.","expected":[{"original":"prontto","replacement":"pronto","category":"Spelling","tag":"typo"}]}
+{"id":"PT-03","language":"pt","text":"Ela trabalha em uma impresa de tecnologia.","expected":[{"original":"impresa","replacement":"empresa","category":"Spelling","tag":"typo"}]}
+{"id":"PT-04","language":"pt","text":"A reunião começa às nove hoas.","expected":[{"original":"hoas","replacement":"horas","category":"Spelling","tag":"typo"}]}
+{"id":"PT-05","language":"pt","text":"Eu preciso estudar mais para a provaa de amanhã.","expected":[{"original":"provaa","replacement":"prova","category":"Spelling","tag":"typo"}]}
+{"id":"PT-06","language":"pt","text":"Nós estamos muito cansados depois do trabaho.","expected":[{"original":"trabaho","replacement":"trabalho","category":"Spelling","tag":"typo"}]}
+{"id":"PT-07","language":"pt","text":"O médico receitou um remédio para a tose.","expected":[{"original":"tose","replacement":"tosse","category":"Spelling","tag":"typo"}]}
+{"id":"PT-08","language":"pt","text":"A ciddade tem muitas praias bonitas.","expected":[{"original":"ciddade","replacement":"cidade","category":"Spelling","tag":"typo"}]}
+{"id":"PT-09","language":"pt","text":"Meu irmão ganhou um prêmio na escula.","expected":[{"original":"escula","replacement":"escola","category":"Spelling","tag":"typo"}]}
+{"id":"PT-10","language":"pt","text":"Nós sempre almoçamos juntos aos domigons.","expected":[{"original":"domigons","replacement":"domingos","category":"Spelling","tag":"typo"}]}
+{"id":"PT-11","language":"pt","text":"O cachoro corre atrás da bola no quintal.","expected":[{"original":"cachoro","replacement":"cachorro","category":"Spelling","tag":"typo"}]}
+{"id":"PT-12","language":"pt","text":"Ela comprou flores para a festa de aniversáro.","expected":[{"original":"aniversáro","replacement":"aniversário","category":"Spelling","tag":"accent"}]}
+{"id":"PT-13","language":"pt","text":"O jornal publicou uma notísa importante hoje.","expected":[{"original":"notísa","replacement":"notícia","category":"Spelling","tag":"typo"}]}
+{"id":"PT-14","language":"pt","text":"Nós precisamos terminar o progeto até sexta-feira.","expected":[{"original":"progeto","replacement":"projeto","category":"Spelling","tag":"typo"}]}
+{"id":"PT-15","language":"pt","text":"Eles viajaram para Portugal nas ferias de verão.","expected":[{"original":"ferias","replacement":"férias","category":"Spelling","tag":"accent"}]}
+{"id":"PT-16","language":"pt","text":"A padaria vende bolo de chocolte delicioso.","expected":[{"original":"chocolte","replacement":"chocolate","category":"Spelling","tag":"typo"}]}
+{"id":"PT-17","language":"pt","text":"Meu vizinho tem um carro vermelo muito antigo.","expected":[{"original":"vermelo","replacement":"vermelho","category":"Spelling","tag":"typo"}]}
+{"id":"PT-18","language":"pt","text":"A farmácia fica na ezquina da rua principal.","expected":[{"original":"ezquina","replacement":"esquina","category":"Spelling","tag":"typo"}]}
+{"id":"PT-19","language":"pt","text":"Ela a muito tempo não recebe uma visita.","expected":[{"original":"a muito tempo","replacement":"há muito tempo","category":"Grammar","tag":"haver"}]}
+{"id":"PT-20","language":"pt","text":"Eu a pouco tempo comecei a estudar português.","expected":[{"original":"a pouco tempo","replacement":"há pouco tempo","category":"Grammar","tag":"haver"}]}
+{"id":"PT-21","language":"pt","text":"Nós a vários anos moramos nesta cidade.","expected":[{"original":"a vários anos","replacement":"há vários anos","category":"Grammar","tag":"haver"}]}
+{"id":"PT-22","language":"pt","text":"Eles a vários dias não vêm aqui.","expected":[{"original":"a vários dias","replacement":"há vários dias","category":"Grammar","tag":"haver"}]}
+{"id":"PT-23","language":"pt","text":"O projeto a vários meses está pronto.","expected":[{"original":"a vários meses","replacement":"há vários meses","category":"Grammar","tag":"haver"}]}
+{"id":"PT-24","language":"pt","text":"Ela a várias horas está esperando.","expected":[{"original":"a várias horas","replacement":"há várias horas","category":"Grammar","tag":"haver"}]}
+{"id":"PT-25","language":"pt","text":"O médico a pouco tempo abriu uma clínica.","expected":[{"original":"a pouco tempo","replacement":"há pouco tempo","category":"Grammar","tag":"haver"}]}
+{"id":"PT-26","language":"pt","text":"Nós a muito tempo não viajamos juntos.","expected":[{"original":"a muito tempo","replacement":"há muito tempo","category":"Grammar","tag":"haver"}]}
+{"id":"PT-27","language":"pt","text":"O ônibus passou a vários minutos.","expected":[{"original":"a vários minutos","replacement":"há vários minutos","category":"Grammar","tag":"haver"}]}
+{"id":"PT-28","language":"pt","text":"Ela a várias semanas não fala com a mãe.","expected":[{"original":"a várias semanas","replacement":"há várias semanas","category":"Grammar","tag":"haver"}]}
+{"id":"PT-29","language":"pt","text":"O relatório está pronto e o cliente assinou o contrato.","expected":[]}
+{"id":"PT-30","language":"pt","text":"Meu irmão estuda na faculdade de engenharia.","expected":[]}
+{"id":"PT-31","language":"pt","text":"O trem chegou à estação atrasado hoje.","expected":[]}
+{"id":"PT-32","language":"pt","text":"Nós gostamos de comer pão fresquinho de manhã.","expected":[]}
+{"id":"PT-33","language":"pt","text":"A biblioteca fica aberta até as seis da tarde.","expected":[]}
+{"id":"PT-34","language":"pt","text":"Eles foram ao mercado comprar frutas e legumes.","expected":[]}
+{"id":"PT-35","language":"pt","text":"A criança brinca no parque com o cachorro.","expected":[]}
+{"id":"PT-36","language":"pt","text":"Minha irmã gosta de ler livros de aventura.","expected":[]}
+{"id":"PT-37","language":"pt","text":"O escritório fica no segundo andar do prédio.","expected":[]}
+{"id":"PT-38","language":"pt","text":"Amanhã eu vou ao médico para uma consulta.","expected":[]}
+{"id":"PT-39","language":"pt","text":"Eu gosto de ouvir música enquanto trabalho.","expected":[]}
+{"id":"PT-40","language":"pt","text":"O café da manhã está pronto na cozinha.","expected":[]}
+{"id":"PT-41","language":"pt","text":"Meus pais moram em uma casa no interior.","expected":[]}
+{"id":"PT-42","language":"pt","text":"O professor explicou a lição com calma.","expected":[]}
+{"id":"PT-43","language":"pt","text":"Nós vamos viajar para o Brasil no próximo mês.","expected":[]}
+{"id":"PT-44","language":"pt","text":"Ela trabalha em uma empresa de tecnologia.","expected":[]}
+{"id":"PT-45","language":"pt","text":"A reunião começa às nove horas.","expected":[]}
+{"id":"PT-46","language":"pt","text":"Eu preciso estudar mais para a prova de amanhã.","expected":[]}
+{"id":"PT-47","language":"pt","text":"O médico receitou um remédio para a tosse.","expected":[]}
+{"id":"PT-48","language":"pt","text":"A cidade tem muitas praias bonitas.","expected":[]}
+{"id":"PT-49","language":"pt","text":"Meu irmão ganhou um prêmio na escola.","expected":[]}
+{"id":"PT-50","language":"pt","text":"O cachorro corre atrás da bola no quintal.","expected":[]}
+{"id":"PT-51","language":"pt","text":"Nós precisamos terminar o projeto até sexta-feira.","expected":[]}
+{"id":"PT-52","language":"pt","text":"A farmácia fica na esquina da rua principal.","expected":[]}

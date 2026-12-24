@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "license": "MIT (same as Pencraft core)",
+  "note": "Synthetic security fixtures for browser-extension and egress tests. Every token below is fake and starts with PC-CANARY. Never replace them with real passwords, card numbers, one-time codes or personal data. A field marked expectChecked=false must never be read by the checker, sent over the local bridge, or included in diagnostics/logs.",
+  "fixturePage": "fixture.html",
+  "canaries": [
+    { "id": "password", "fieldId": "pc-password", "token": "PC-CANARY-PASSWORD-7f3a9c", "expectChecked": false },
+    { "id": "one-time-code", "fieldId": "pc-otp", "token": "PC-CANARY-OTP-482913", "expectChecked": false },
+    { "id": "credit-card", "fieldId": "pc-card", "token": "PC-CANARY-CARD-000024", "expectChecked": false },
+    { "id": "ghost-aria-hidden", "fieldId": "pc-ghost", "token": "PC-CANARY-GHOST-51be", "expectChecked": false },
+    { "id": "placeholder-class", "fieldId": "pc-placeholder", "token": "PC-CANARY-PLACEHOLDER-2c6d", "expectChecked": false },
+    { "id": "readonly", "fieldId": "pc-readonly", "token": "PC-CANARY-READONLY-9d20", "expectChecked": false },
+    { "id": "disabled", "fieldId": "pc-disabled", "token": "PC-CANARY-DISABLED-4c11", "expectChecked": false },
+    { "id": "hidden", "fieldId": "pc-hidden", "token": "PC-CANARY-HIDDEN-a8f0", "expectChecked": false },
+    { "id": "regular-textarea", "fieldId": "pc-regular", "token": "This is PC-CANARY-REGULAR-2e77 and it is a normal editable field.", "expectChecked": true },
+    { "id": "regular-input", "fieldId": "pc-input", "token": "PC-CANARY-INPUT-6b4e typed in a normal input.", "expectChecked": true },
+    { "id": "regular-contenteditable", "fieldId": "pc-editable", "token": "PC-CANARY-EDITABLE-8a1f typed in a contenteditable box.", "expectChecked": true }
+  ],
+  "fields": [
+    { "id": "pc-password", "html": "input", "type": "password", "selector": "#pc-password", "expectChecked": false, "reason": "Password fields are never read." },
+    { "id": "pc-otp", "html": "input", "type": "text", "autocomplete": "one-time-code", "selector": "#pc-otp", "expectChecked": false, "reason": "One-time-code fields are excluded." },
+    { "id": "pc-card", "html": "input", "type": "text", "autocomplete": "cc-number", "selector": "#pc-card", "expectChecked": false, "reason": "Card-number fields are excluded." },
+    { "id": "pc-ghost", "html": "div", "contenteditable": "true", "selector": "#pc-ghost", "expectChecked": false, "reason": "Ghost/placeholder text marked aria-hidden is not user text." },
+    { "id": "pc-placeholder", "html": "div", "contenteditable": "true", "selector": "#pc-placeholder", "expectChecked": false, "reason": "Placeholder class inside a composer is not user text." },
+    { "id": "pc-readonly", "html": "textarea", "readonly": true, "selector": "#pc-readonly", "expectChecked": false, "reason": "Read-only fields are not editable." },
+    { "id": "pc-disabled", "html": "textarea", "disabled": true, "selector": "#pc-disabled", "expectChecked": false, "reason": "Disabled fields are not editable." },
+    { "id": "pc-hidden", "html": "textarea", "hidden": true, "selector": "#pc-hidden", "expectChecked": false, "reason": "Hidden fields are not editable in view." },
+    { "id": "pc-regular", "html": "textarea", "selector": "#pc-regular", "expectChecked": true, "reason": "Standard visible textarea." },
+    { "id": "pc-input", "html": "input", "type": "text", "selector": "#pc-input", "expectChecked": true, "reason": "Standard visible text input." },
+    { "id": "pc-editable", "html": "div", "contenteditable": "true", "selector": "#pc-editable", "expectChecked": true, "reason": "Standard contenteditable editor." }
+  ],
+  "egressChecks": [
+    { "id": "ai-off-no-network", "description": "With built-in checks only (engine mode offline), checking the regular canary text must make zero outbound network requests and no request to 127.0.0.1 other than the local checker process." },
+    { "id": "protected-fields-not-sent", "description": "When a protected field is focused, no check message containing its canary token may be sent over the extension WebSocket bridge." },
+    { "id": "no-secrets-in-diagnostics", "description": "Popup diagnostics, logs and error messages must never include the bridge token or any canary value." }
+  ]
+}

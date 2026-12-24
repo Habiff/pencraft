@@ -1,0 +1,2209 @@
+{
+  "generatedAt": "2026-12-24T22:51:33.905Z",
+  "candidate": "private candidate 2.2.0 (engine unchanged from merged v2.1.3 baseline)",
+  "evaluator": "desktop/scripts/eval-corpus.ts",
+  "languages": {
+    "es": {
+      "language": "es",
+      "packInstalled": true,
+      "passages": 52,
+      "expectedIssues": 31,
+      "cleanControls": 22,
+      "cleanPassed": 22,
+      "cleanWithFlags": 0,
+      "detected": 31,
+      "exact": 28,
+      "fp": 0,
+      "missed": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "suggestionAccuracy": 0.9032,
+      "byCategory": {
+        "Spelling": {
+          "expected": 20,
+          "detected": 20,
+          "missed": 0,
+          "suggestionExact": 17,
+          "falsePositives": 0,
+          "recall": 1,
+          "precision": 1,
+          "suggestionAccuracy": 0.85
+        },
+        "Grammar": {
+          "expected": 11,
+          "detected": 11,
+          "missed": 0,
+          "suggestionExact": 11,
+          "falsePositives": 0,
+          "recall": 1,
+          "precision": 1,
+          "suggestionAccuracy": 1
+        }
+      },
+      "latencyMs": {
+        "p50": 0.19,
+        "p95": 30.98,
+        "mean": 9.75,
+        "samples": 52
+      },
+      "failures": [
+        {
+          "id": "ES-03",
+          "text": "Mi hermano estudia en la escuala todos los días.",
+          "expected": [
+            {
+              "original": "escuala",
+              "replacement": "escuela",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [
+            {
+              "original": "escuala",
+              "replacement": "escala",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ],
+          "missed": [],
+          "suggestionMisses": [
+            {
+              "expected": {
+                "original": "escuala",
+                "replacement": "escuela",
+                "category": "Spelling",
+                "tag": "typo"
+              },
+              "actual": {
+                "original": "escuala",
+                "replacement": "escala",
+                "category": "Spelling",
+                "note": "Spelling suggestion from the installed dictionary."
+              }
+            }
+          ],
+          "falsePositives": []
+        },
+        {
+          "id": "ES-04",
+          "text": "Necesito comprar pan y leche en el mercdo.",
+          "expected": [
+            {
+              "original": "mercdo",
+              "replacement": "mercado",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [
+            {
+              "original": "mercdo",
+              "replacement": "merco",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ],
+          "missed": [],
+          "suggestionMisses": [
+            {
+              "expected": {
+                "original": "mercdo",
+                "replacement": "mercado",
+                "category": "Spelling",
+                "tag": "typo"
+              },
+              "actual": {
+                "original": "mercdo",
+                "replacement": "merco",
+                "category": "Spelling",
+                "note": "Spelling suggestion from the installed dictionary."
+              }
+            }
+          ],
+          "falsePositives": []
+        },
+        {
+          "id": "ES-15",
+          "text": "La msucia suena en toda la casa.",
+          "expected": [
+            {
+              "original": "msucia",
+              "replacement": "música",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [
+            {
+              "original": "msucia",
+              "replacement": "sucia",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ],
+          "missed": [],
+          "suggestionMisses": [
+            {
+              "expected": {
+                "original": "msucia",
+                "replacement": "música",
+                "category": "Spelling",
+                "tag": "typo"
+              },
+              "actual": {
+                "original": "msucia",
+                "replacement": "sucia",
+                "category": "Spelling",
+                "note": "Spelling suggestion from the installed dictionary."
+              }
+            }
+          ],
+          "falsePositives": []
+        }
+      ],
+      "cleanFalsePositives": [],
+      "sampleOutputs": [
+        {
+          "id": "ES-01",
+          "text": "Hola, ¿cómo estás? Muchas gracais por tu ayuda.",
+          "actual": [
+            {
+              "original": "gracais",
+              "replacement": "gracias",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ]
+        },
+        {
+          "id": "ES-02",
+          "text": "Mañana tengo una reunion con el equipo a las diez.",
+          "actual": [
+            {
+              "original": "reunion",
+              "replacement": "reunión",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ]
+        }
+      ]
+    },
+    "fr": {
+      "language": "fr",
+      "packInstalled": true,
+      "passages": 52,
+      "expectedIssues": 31,
+      "cleanControls": 22,
+      "cleanPassed": 22,
+      "cleanWithFlags": 0,
+      "detected": 31,
+      "exact": 26,
+      "fp": 0,
+      "missed": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "suggestionAccuracy": 0.8387,
+      "byCategory": {
+        "Spelling": {
+          "expected": 23,
+          "detected": 23,
+          "missed": 0,
+          "suggestionExact": 18,
+          "falsePositives": 0,
+          "recall": 1,
+          "precision": 1,
+          "suggestionAccuracy": 0.7826
+        },
+        "Grammar": {
+          "expected": 8,
+          "detected": 8,
+          "missed": 0,
+          "suggestionExact": 8,
+          "falsePositives": 0,
+          "recall": 1,
+          "precision": 1,
+          "suggestionAccuracy": 1
+        }
+      },
+      "latencyMs": {
+        "p50": 0.32,
+        "p95": 313.4,
+        "mean": 67.71,
+        "samples": 52
+      },
+      "failures": [
+        {
+          "id": "FR-05",
+          "text": "Le train part de la gare à huit eures.",
+          "expected": [
+            {
+              "original": "eures",
+              "replacement": "heures",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [
+            {
+              "original": "eures",
+              "replacement": "eues",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ],
+          "missed": [],
+          "suggestionMisses": [
+            {
+              "expected": {
+                "original": "eures",
+                "replacement": "heures",
+                "category": "Spelling",
+                "tag": "typo"
+              },
+              "actual": {
+                "original": "eures",
+                "replacement": "eues",
+                "category": "Spelling",
+                "note": "Spelling suggestion from the installed dictionary."
+              }
+            }
+          ],
+          "falsePositives": []
+        },
+        {
+          "id": "FR-12",
+          "text": "La fenêtre est ouvrte pour aérer la pièce.",
+          "expected": [
+            {
+              "original": "ouvrte",
+              "replacement": "ouverte",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [
+            {
+              "original": "ouvrte",
+              "replacement": "ouvre",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ],
+          "missed": [],
+          "suggestionMisses": [
+            {
+              "expected": {
+                "original": "ouvrte",
+                "replacement": "ouverte",
+                "category": "Spelling",
+                "tag": "typo"
+              },
+              "actual": {
+                "original": "ouvrte",
+                "replacement": "ouvre",
+                "category": "Spelling",
+                "note": "Spelling suggestion from the installed dictionary."
+              }
+            }
+          ],
+          "falsePositives": []
+        },
+        {
+          "id": "FR-14",
+          "text": "Nous avons regardé un film trés amusant.",
+          "expected": [
+            {
+              "original": "trés",
+              "replacement": "très",
+              "category": "Spelling",
+              "tag": "accent"
+            }
+          ],
+          "actual": [
+            {
+              "original": "trés",
+              "replacement": "trais",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ],
+          "missed": [],
+          "suggestionMisses": [
+            {
+              "expected": {
+                "original": "trés",
+                "replacement": "très",
+                "category": "Spelling",
+                "tag": "accent"
+              },
+              "actual": {
+                "original": "trés",
+                "replacement": "trais",
+                "category": "Spelling",
+                "note": "Spelling suggestion from the installed dictionary."
+              }
+            }
+          ],
+          "falsePositives": []
+        },
+        {
+          "id": "FR-15",
+          "text": "La voisre est garée devant la maison.",
+          "expected": [
+            {
+              "original": "voisre",
+              "replacement": "voiture",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [
+            {
+              "original": "voisre",
+              "replacement": "voire",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ],
+          "missed": [],
+          "suggestionMisses": [
+            {
+              "expected": {
+                "original": "voisre",
+                "replacement": "voiture",
+                "category": "Spelling",
+                "tag": "typo"
+              },
+              "actual": {
+                "original": "voisre",
+                "replacement": "voire",
+                "category": "Spelling",
+                "note": "Spelling suggestion from the installed dictionary."
+              }
+            }
+          ],
+          "falsePositives": []
+        },
+        {
+          "id": "FR-16",
+          "text": "Les fleurs du jardn sont belles.",
+          "expected": [
+            {
+              "original": "jardn",
+              "replacement": "jardin",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [
+            {
+              "original": "jardn",
+              "replacement": "jard",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ],
+          "missed": [],
+          "suggestionMisses": [
+            {
+              "expected": {
+                "original": "jardn",
+                "replacement": "jardin",
+                "category": "Spelling",
+                "tag": "typo"
+              },
+              "actual": {
+                "original": "jardn",
+                "replacement": "jard",
+                "category": "Spelling",
+                "note": "Spelling suggestion from the installed dictionary."
+              }
+            }
+          ],
+          "falsePositives": []
+        }
+      ],
+      "cleanFalsePositives": [],
+      "sampleOutputs": [
+        {
+          "id": "FR-01",
+          "text": "Le café est trsè chaud ce matin.",
+          "actual": [
+            {
+              "original": "trsè",
+              "replacement": "très",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ]
+        },
+        {
+          "id": "FR-02",
+          "text": "Les enfnats jouent dans le jardin.",
+          "actual": [
+            {
+              "original": "enfnats",
+              "replacement": "enfants",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ]
+        }
+      ]
+    },
+    "de": {
+      "language": "de",
+      "packInstalled": true,
+      "passages": 52,
+      "expectedIssues": 26,
+      "cleanControls": 26,
+      "cleanPassed": 26,
+      "cleanWithFlags": 0,
+      "detected": 9,
+      "exact": 8,
+      "fp": 0,
+      "missed": 17,
+      "precision": 1,
+      "recall": 0.3462,
+      "f1": 0.5143,
+      "suggestionAccuracy": 0.8889,
+      "byCategory": {
+        "Spelling": {
+          "expected": 26,
+          "detected": 9,
+          "missed": 17,
+          "suggestionExact": 8,
+          "falsePositives": 0,
+          "recall": 0.3462,
+          "precision": 1,
+          "suggestionAccuracy": 0.8889
+        },
+        "Grammar": {
+          "expected": 0,
+          "detected": 0,
+          "missed": 0,
+          "suggestionExact": 0,
+          "falsePositives": 0,
+          "recall": null,
+          "precision": null,
+          "suggestionAccuracy": null
+        }
+      },
+      "latencyMs": {
+        "p50": 0.13,
+        "p95": 34.51,
+        "mean": 5.02,
+        "samples": 52
+      },
+      "failures": [
+        {
+          "id": "DE-02",
+          "text": "Wir treffen uns morgen um zehn Urh im Büro.",
+          "expected": [
+            {
+              "original": "Urh",
+              "replacement": "Uhr",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [],
+          "missed": [
+            {
+              "original": "Urh",
+              "replacement": "Uhr",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "suggestionMisses": [],
+          "falsePositives": []
+        },
+        {
+          "id": "DE-03",
+          "text": "Die Kinder spielen im Gartn hinter dem Haus.",
+          "expected": [
+            {
+              "original": "Gartn",
+              "replacement": "Garten",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [],
+          "missed": [
+            {
+              "original": "Gartn",
+              "replacement": "Garten",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "suggestionMisses": [],
+          "falsePositives": []
+        },
+        {
+          "id": "DE-05",
+          "text": "Meine Schwester arbeitet in einem kleinen Resturant.",
+          "expected": [
+            {
+              "original": "Resturant",
+              "replacement": "Restaurant",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [],
+          "missed": [
+            {
+              "original": "Resturant",
+              "replacement": "Restaurant",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "suggestionMisses": [],
+          "falsePositives": []
+        },
+        {
+          "id": "DE-06",
+          "text": "Wir müssen die Aufgabe bis Freiatg erledigen.",
+          "expected": [
+            {
+              "original": "Freiatg",
+              "replacement": "Freitag",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [],
+          "missed": [
+            {
+              "original": "Freiatg",
+              "replacement": "Freitag",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "suggestionMisses": [],
+          "falsePositives": []
+        },
+        {
+          "id": "DE-07",
+          "text": "Das Früstück ist fertig und der Kaffee ist heiß.",
+          "expected": [
+            {
+              "original": "Früstück",
+              "replacement": "Frühstück",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [],
+          "missed": [
+            {
+              "original": "Früstück",
+              "replacement": "Frühstück",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "suggestionMisses": [],
+          "falsePositives": []
+        },
+        {
+          "id": "DE-08",
+          "text": "Mein Bruder kauft ein neues Fharrad.",
+          "expected": [
+            {
+              "original": "Fharrad",
+              "replacement": "Fahrrad",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [],
+          "missed": [
+            {
+              "original": "Fharrad",
+              "replacement": "Fahrrad",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "suggestionMisses": [],
+          "falsePositives": []
+        },
+        {
+          "id": "DE-11",
+          "text": "Ich habe meinen Schlüsel im Büro vergessen.",
+          "expected": [
+            {
+              "original": "Schlüsel",
+              "replacement": "Schlüssel",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [],
+          "missed": [
+            {
+              "original": "Schlüsel",
+              "replacement": "Schlüssel",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "suggestionMisses": [],
+          "falsePositives": []
+        },
+        {
+          "id": "DE-12",
+          "text": "Der Computer ist kaput und muss repariert werden.",
+          "expected": [
+            {
+              "original": "kaput",
+              "replacement": "kaputt",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [
+            {
+              "original": "kaput",
+              "replacement": "kaut",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ],
+          "missed": [],
+          "suggestionMisses": [
+            {
+              "expected": {
+                "original": "kaput",
+                "replacement": "kaputt",
+                "category": "Spelling",
+                "tag": "typo"
+              },
+              "actual": {
+                "original": "kaput",
+                "replacement": "kaut",
+                "category": "Spelling",
+                "note": "Spelling suggestion from the installed dictionary."
+              }
+            }
+          ],
+          "falsePositives": []
+        },
+        {
+          "id": "DE-13",
+          "text": "Wir wohnen in einer kleinen Wonung im Zentrum.",
+          "expected": [
+            {
+              "original": "Wonung",
+              "replacement": "Wohnung",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [],
+          "missed": [
+            {
+              "original": "Wonung",
+              "replacement": "Wohnung",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "suggestionMisses": [],
+          "falsePositives": []
+        },
+        {
+          "id": "DE-15",
+          "text": "Die Straßenbahn fährt alle zehn Minunten.",
+          "expected": [
+            {
+              "original": "Minunten",
+              "replacement": "Minuten",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [],
+          "missed": [
+            {
+              "original": "Minunten",
+              "replacement": "Minuten",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "suggestionMisses": [],
+          "falsePositives": []
+        },
+        {
+          "id": "DE-16",
+          "text": "Ich suche meinen Kalendar für das nächste Jahr.",
+          "expected": [
+            {
+              "original": "Kalendar",
+              "replacement": "Kalender",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [],
+          "missed": [
+            {
+              "original": "Kalendar",
+              "replacement": "Kalender",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "suggestionMisses": [],
+          "falsePositives": []
+        },
+        {
+          "id": "DE-18",
+          "text": "Das Weter wird morgen besser und sonniger.",
+          "expected": [
+            {
+              "original": "Weter",
+              "replacement": "Wetter",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [],
+          "missed": [
+            {
+              "original": "Weter",
+              "replacement": "Wetter",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "suggestionMisses": [],
+          "falsePositives": []
+        },
+        {
+          "id": "DE-19",
+          "text": "Er hat die Prüfung mit gutem Erfog bestanden.",
+          "expected": [
+            {
+              "original": "Erfog",
+              "replacement": "Erfolg",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [],
+          "missed": [
+            {
+              "original": "Erfog",
+              "replacement": "Erfolg",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "suggestionMisses": [],
+          "falsePositives": []
+        },
+        {
+          "id": "DE-20",
+          "text": "Die Kinder freuen sich auf die Sommerferian.",
+          "expected": [
+            {
+              "original": "Sommerferian",
+              "replacement": "Sommerferien",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [],
+          "missed": [
+            {
+              "original": "Sommerferian",
+              "replacement": "Sommerferien",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "suggestionMisses": [],
+          "falsePositives": []
+        },
+        {
+          "id": "DE-21",
+          "text": "Der Kafee schmeckt am Morgen am besten.",
+          "expected": [
+            {
+              "original": "Kafee",
+              "replacement": "Kaffee",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [],
+          "missed": [
+            {
+              "original": "Kafee",
+              "replacement": "Kaffee",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "suggestionMisses": [],
+          "falsePositives": []
+        },
+        {
+          "id": "DE-23",
+          "text": "Die Stadt hat viele alte Kirchen und Museeen.",
+          "expected": [
+            {
+              "original": "Museeen",
+              "replacement": "Museen",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [],
+          "missed": [
+            {
+              "original": "Museeen",
+              "replacement": "Museen",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "suggestionMisses": [],
+          "falsePositives": []
+        },
+        {
+          "id": "DE-24",
+          "text": "Meine Mutter kocht heute Abend eine leckere Supppe.",
+          "expected": [
+            {
+              "original": "Supppe",
+              "replacement": "Suppe",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [],
+          "missed": [
+            {
+              "original": "Supppe",
+              "replacement": "Suppe",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "suggestionMisses": [],
+          "falsePositives": []
+        },
+        {
+          "id": "DE-25",
+          "text": "Der Nachbar hat einen großen schwarzen Hnd.",
+          "expected": [
+            {
+              "original": "Hnd",
+              "replacement": "Hund",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [],
+          "missed": [
+            {
+              "original": "Hnd",
+              "replacement": "Hund",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "suggestionMisses": [],
+          "falsePositives": []
+        }
+      ],
+      "cleanFalsePositives": [],
+      "sampleOutputs": [
+        {
+          "id": "DE-01",
+          "text": "Der Bericht ist feritg und die Rechnung wurde bezahlt.",
+          "actual": [
+            {
+              "original": "feritg",
+              "replacement": "fertig",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ]
+        },
+        {
+          "id": "DE-04",
+          "text": "Ich habe das Buch gelseen und es war sehr spannend.",
+          "actual": [
+            {
+              "original": "gelseen",
+              "replacement": "gelesen",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ]
+        }
+      ]
+    },
+    "pt": {
+      "language": "pt",
+      "packInstalled": true,
+      "passages": 52,
+      "expectedIssues": 28,
+      "cleanControls": 24,
+      "cleanPassed": 24,
+      "cleanWithFlags": 0,
+      "detected": 26,
+      "exact": 19,
+      "fp": 0,
+      "missed": 2,
+      "precision": 1,
+      "recall": 0.9286,
+      "f1": 0.963,
+      "suggestionAccuracy": 0.7308,
+      "byCategory": {
+        "Spelling": {
+          "expected": 18,
+          "detected": 16,
+          "missed": 2,
+          "suggestionExact": 9,
+          "falsePositives": 0,
+          "recall": 0.8889,
+          "precision": 1,
+          "suggestionAccuracy": 0.5625
+        },
+        "Grammar": {
+          "expected": 10,
+          "detected": 10,
+          "missed": 0,
+          "suggestionExact": 10,
+          "falsePositives": 0,
+          "recall": 1,
+          "precision": 1,
+          "suggestionAccuracy": 1
+        }
+      },
+      "latencyMs": {
+        "p50": 0.15,
+        "p95": 176.2,
+        "mean": 27.96,
+        "samples": 52
+      },
+      "failures": [
+        {
+          "id": "PT-01",
+          "text": "Eu quero comprar um presnte para minha mãe.",
+          "expected": [
+            {
+              "original": "presnte",
+              "replacement": "presente",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [
+            {
+              "original": "presnte",
+              "replacement": "preante",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ],
+          "missed": [],
+          "suggestionMisses": [
+            {
+              "expected": {
+                "original": "presnte",
+                "replacement": "presente",
+                "category": "Spelling",
+                "tag": "typo"
+              },
+              "actual": {
+                "original": "presnte",
+                "replacement": "preante",
+                "category": "Spelling",
+                "note": "Spelling suggestion from the installed dictionary."
+              }
+            }
+          ],
+          "falsePositives": []
+        },
+        {
+          "id": "PT-03",
+          "text": "Ela trabalha em uma impresa de tecnologia.",
+          "expected": [
+            {
+              "original": "impresa",
+              "replacement": "empresa",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [
+            {
+              "original": "impresa",
+              "replacement": "impreca",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ],
+          "missed": [],
+          "suggestionMisses": [
+            {
+              "expected": {
+                "original": "impresa",
+                "replacement": "empresa",
+                "category": "Spelling",
+                "tag": "typo"
+              },
+              "actual": {
+                "original": "impresa",
+                "replacement": "impreca",
+                "category": "Spelling",
+                "note": "Spelling suggestion from the installed dictionary."
+              }
+            }
+          ],
+          "falsePositives": []
+        },
+        {
+          "id": "PT-04",
+          "text": "A reunião começa às nove hoas.",
+          "expected": [
+            {
+              "original": "hoas",
+              "replacement": "horas",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [
+            {
+              "original": "hoas",
+              "replacement": "hoias",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ],
+          "missed": [],
+          "suggestionMisses": [
+            {
+              "expected": {
+                "original": "hoas",
+                "replacement": "horas",
+                "category": "Spelling",
+                "tag": "typo"
+              },
+              "actual": {
+                "original": "hoas",
+                "replacement": "hoias",
+                "category": "Spelling",
+                "note": "Spelling suggestion from the installed dictionary."
+              }
+            }
+          ],
+          "falsePositives": []
+        },
+        {
+          "id": "PT-05",
+          "text": "Eu preciso estudar mais para a provaa de amanhã.",
+          "expected": [
+            {
+              "original": "provaa",
+              "replacement": "prova",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [
+            {
+              "original": "provaa",
+              "replacement": "prova-a",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ],
+          "missed": [],
+          "suggestionMisses": [
+            {
+              "expected": {
+                "original": "provaa",
+                "replacement": "prova",
+                "category": "Spelling",
+                "tag": "typo"
+              },
+              "actual": {
+                "original": "provaa",
+                "replacement": "prova-a",
+                "category": "Spelling",
+                "note": "Spelling suggestion from the installed dictionary."
+              }
+            }
+          ],
+          "falsePositives": []
+        },
+        {
+          "id": "PT-07",
+          "text": "O médico receitou um remédio para a tose.",
+          "expected": [
+            {
+              "original": "tose",
+              "replacement": "tosse",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [],
+          "missed": [
+            {
+              "original": "tose",
+              "replacement": "tosse",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "suggestionMisses": [],
+          "falsePositives": []
+        },
+        {
+          "id": "PT-11",
+          "text": "O cachoro corre atrás da bola no quintal.",
+          "expected": [
+            {
+              "original": "cachoro",
+              "replacement": "cachorro",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [
+            {
+              "original": "cachoro",
+              "replacement": "cacho-o",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ],
+          "missed": [],
+          "suggestionMisses": [
+            {
+              "expected": {
+                "original": "cachoro",
+                "replacement": "cachorro",
+                "category": "Spelling",
+                "tag": "typo"
+              },
+              "actual": {
+                "original": "cachoro",
+                "replacement": "cacho-o",
+                "category": "Spelling",
+                "note": "Spelling suggestion from the installed dictionary."
+              }
+            }
+          ],
+          "falsePositives": []
+        },
+        {
+          "id": "PT-13",
+          "text": "O jornal publicou uma notísa importante hoje.",
+          "expected": [
+            {
+              "original": "notísa",
+              "replacement": "notícia",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [
+            {
+              "original": "notísa",
+              "replacement": "notídano",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ],
+          "missed": [],
+          "suggestionMisses": [
+            {
+              "expected": {
+                "original": "notísa",
+                "replacement": "notícia",
+                "category": "Spelling",
+                "tag": "typo"
+              },
+              "actual": {
+                "original": "notísa",
+                "replacement": "notídano",
+                "category": "Spelling",
+                "note": "Spelling suggestion from the installed dictionary."
+              }
+            }
+          ],
+          "falsePositives": []
+        },
+        {
+          "id": "PT-15",
+          "text": "Eles viajaram para Portugal nas ferias de verão.",
+          "expected": [
+            {
+              "original": "ferias",
+              "replacement": "férias",
+              "category": "Spelling",
+              "tag": "accent"
+            }
+          ],
+          "actual": [],
+          "missed": [
+            {
+              "original": "ferias",
+              "replacement": "férias",
+              "category": "Spelling",
+              "tag": "accent"
+            }
+          ],
+          "suggestionMisses": [],
+          "falsePositives": []
+        },
+        {
+          "id": "PT-17",
+          "text": "Meu vizinho tem um carro vermelo muito antigo.",
+          "expected": [
+            {
+              "original": "vermelo",
+              "replacement": "vermelho",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [
+            {
+              "original": "vermelo",
+              "replacement": "ver melo",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ],
+          "missed": [],
+          "suggestionMisses": [
+            {
+              "expected": {
+                "original": "vermelo",
+                "replacement": "vermelho",
+                "category": "Spelling",
+                "tag": "typo"
+              },
+              "actual": {
+                "original": "vermelo",
+                "replacement": "ver melo",
+                "category": "Spelling",
+                "note": "Spelling suggestion from the installed dictionary."
+              }
+            }
+          ],
+          "falsePositives": []
+        }
+      ],
+      "cleanFalsePositives": [],
+      "sampleOutputs": [
+        {
+          "id": "PT-01",
+          "text": "Eu quero comprar um presnte para minha mãe.",
+          "actual": [
+            {
+              "original": "presnte",
+              "replacement": "preante",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ]
+        },
+        {
+          "id": "PT-02",
+          "text": "O relatório está prontto e o cliente assinou o contrato.",
+          "actual": [
+            {
+              "original": "prontto",
+              "replacement": "pronto",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ]
+        }
+      ]
+    },
+    "it": {
+      "language": "it",
+      "packInstalled": true,
+      "passages": 52,
+      "expectedIssues": 29,
+      "cleanControls": 24,
+      "cleanPassed": 24,
+      "cleanWithFlags": 0,
+      "detected": 29,
+      "exact": 19,
+      "fp": 0,
+      "missed": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "suggestionAccuracy": 0.6552,
+      "byCategory": {
+        "Spelling": {
+          "expected": 23,
+          "detected": 23,
+          "missed": 0,
+          "suggestionExact": 13,
+          "falsePositives": 0,
+          "recall": 1,
+          "precision": 1,
+          "suggestionAccuracy": 0.5652
+        },
+        "Grammar": {
+          "expected": 6,
+          "detected": 6,
+          "missed": 0,
+          "suggestionExact": 6,
+          "falsePositives": 0,
+          "recall": 1,
+          "precision": 1,
+          "suggestionAccuracy": 1
+        }
+      },
+      "latencyMs": {
+        "p50": 0.23,
+        "p95": 74.58,
+        "mean": 19.58,
+        "samples": 52
+      },
+      "failures": [
+        {
+          "id": "IT-01",
+          "text": "Il rapporto è pronto e il cliente ha firmato il contrato.",
+          "expected": [
+            {
+              "original": "contrato",
+              "replacement": "contratto",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [
+            {
+              "original": "contrato",
+              "replacement": "contato",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ],
+          "missed": [],
+          "suggestionMisses": [
+            {
+              "expected": {
+                "original": "contrato",
+                "replacement": "contratto",
+                "category": "Spelling",
+                "tag": "typo"
+              },
+              "actual": {
+                "original": "contrato",
+                "replacement": "contato",
+                "category": "Spelling",
+                "note": "Spelling suggestion from the installed dictionary."
+              }
+            }
+          ],
+          "falsePositives": []
+        },
+        {
+          "id": "IT-02",
+          "text": "La riunione comincia alle nove e finice alle dieci.",
+          "expected": [
+            {
+              "original": "finice",
+              "replacement": "finisce",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [
+            {
+              "original": "finice",
+              "replacement": "fenici",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ],
+          "missed": [],
+          "suggestionMisses": [
+            {
+              "expected": {
+                "original": "finice",
+                "replacement": "finisce",
+                "category": "Spelling",
+                "tag": "typo"
+              },
+              "actual": {
+                "original": "finice",
+                "replacement": "fenici",
+                "category": "Spelling",
+                "note": "Spelling suggestion from the installed dictionary."
+              }
+            }
+          ],
+          "falsePositives": []
+        },
+        {
+          "id": "IT-03",
+          "text": "Mangio una mela e bevo un bicchiere d'aqua.",
+          "expected": [
+            {
+              "original": "d'aqua",
+              "replacement": "d'acqua",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [
+            {
+              "original": "aqua",
+              "replacement": "arqua",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ],
+          "missed": [],
+          "suggestionMisses": [
+            {
+              "expected": {
+                "original": "d'aqua",
+                "replacement": "d'acqua",
+                "category": "Spelling",
+                "tag": "typo"
+              },
+              "actual": {
+                "original": "aqua",
+                "replacement": "arqua",
+                "category": "Spelling",
+                "note": "Spelling suggestion from the installed dictionary."
+              }
+            }
+          ],
+          "falsePositives": []
+        },
+        {
+          "id": "IT-05",
+          "text": "Mio fratello studia ingegneria all'universtità.",
+          "expected": [
+            {
+              "original": "universtità",
+              "replacement": "università",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [
+            {
+              "original": "all'universtità",
+              "replacement": "all'università",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ],
+          "missed": [],
+          "suggestionMisses": [
+            {
+              "expected": {
+                "original": "universtità",
+                "replacement": "università",
+                "category": "Spelling",
+                "tag": "typo"
+              },
+              "actual": {
+                "original": "all'universtità",
+                "replacement": "all'università",
+                "category": "Spelling",
+                "note": "Spelling suggestion from the installed dictionary."
+              }
+            }
+          ],
+          "falsePositives": []
+        },
+        {
+          "id": "IT-06",
+          "text": "Il gatto dorme sul divano del saloto.",
+          "expected": [
+            {
+              "original": "saloto",
+              "replacement": "salotto",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [
+            {
+              "original": "saloto",
+              "replacement": "solato",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ],
+          "missed": [],
+          "suggestionMisses": [
+            {
+              "expected": {
+                "original": "saloto",
+                "replacement": "salotto",
+                "category": "Spelling",
+                "tag": "typo"
+              },
+              "actual": {
+                "original": "saloto",
+                "replacement": "solato",
+                "category": "Spelling",
+                "note": "Spelling suggestion from the installed dictionary."
+              }
+            }
+          ],
+          "falsePositives": []
+        },
+        {
+          "id": "IT-07",
+          "text": "Domani matina devo andare dal medico.",
+          "expected": [
+            {
+              "original": "matina",
+              "replacement": "mattina",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [
+            {
+              "original": "matina",
+              "replacement": "marina",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ],
+          "missed": [],
+          "suggestionMisses": [
+            {
+              "expected": {
+                "original": "matina",
+                "replacement": "mattina",
+                "category": "Spelling",
+                "tag": "typo"
+              },
+              "actual": {
+                "original": "matina",
+                "replacement": "marina",
+                "category": "Spelling",
+                "note": "Spelling suggestion from the installed dictionary."
+              }
+            }
+          ],
+          "falsePositives": []
+        },
+        {
+          "id": "IT-12",
+          "text": "Il libro che leggo è molto interresante.",
+          "expected": [
+            {
+              "original": "interresante",
+              "replacement": "interessante",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [
+            {
+              "original": "interresante",
+              "replacement": "interre sante",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ],
+          "missed": [],
+          "suggestionMisses": [
+            {
+              "expected": {
+                "original": "interresante",
+                "replacement": "interessante",
+                "category": "Spelling",
+                "tag": "typo"
+              },
+              "actual": {
+                "original": "interresante",
+                "replacement": "interre sante",
+                "category": "Spelling",
+                "note": "Spelling suggestion from the installed dictionary."
+              }
+            }
+          ],
+          "falsePositives": []
+        },
+        {
+          "id": "IT-13",
+          "text": "I bambini giocano a palone nel campo sportivo.",
+          "expected": [
+            {
+              "original": "palone",
+              "replacement": "pallone",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [
+            {
+              "original": "palone",
+              "replacement": "paline",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ],
+          "missed": [],
+          "suggestionMisses": [
+            {
+              "expected": {
+                "original": "palone",
+                "replacement": "pallone",
+                "category": "Spelling",
+                "tag": "typo"
+              },
+              "actual": {
+                "original": "palone",
+                "replacement": "paline",
+                "category": "Spelling",
+                "note": "Spelling suggestion from the installed dictionary."
+              }
+            }
+          ],
+          "falsePositives": []
+        },
+        {
+          "id": "IT-16",
+          "text": "Il padre di Marco lavara in banca.",
+          "expected": [
+            {
+              "original": "lavara",
+              "replacement": "lavora",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [
+            {
+              "original": "lavara",
+              "replacement": "lavata",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ],
+          "missed": [],
+          "suggestionMisses": [
+            {
+              "expected": {
+                "original": "lavara",
+                "replacement": "lavora",
+                "category": "Spelling",
+                "tag": "typo"
+              },
+              "actual": {
+                "original": "lavara",
+                "replacement": "lavata",
+                "category": "Spelling",
+                "note": "Spelling suggestion from the installed dictionary."
+              }
+            }
+          ],
+          "falsePositives": []
+        },
+        {
+          "id": "IT-17",
+          "text": "La pioggia ha bagnato tutte le strate.",
+          "expected": [
+            {
+              "original": "strate",
+              "replacement": "strade",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [
+            {
+              "original": "strate",
+              "replacement": "state",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ],
+          "missed": [],
+          "suggestionMisses": [
+            {
+              "expected": {
+                "original": "strate",
+                "replacement": "strade",
+                "category": "Spelling",
+                "tag": "typo"
+              },
+              "actual": {
+                "original": "strate",
+                "replacement": "state",
+                "category": "Spelling",
+                "note": "Spelling suggestion from the installed dictionary."
+              }
+            }
+          ],
+          "falsePositives": []
+        }
+      ],
+      "cleanFalsePositives": [],
+      "sampleOutputs": [
+        {
+          "id": "IT-01",
+          "text": "Il rapporto è pronto e il cliente ha firmato il contrato.",
+          "actual": [
+            {
+              "original": "contrato",
+              "replacement": "contato",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ]
+        },
+        {
+          "id": "IT-02",
+          "text": "La riunione comincia alle nove e finice alle dieci.",
+          "actual": [
+            {
+              "original": "finice",
+              "replacement": "fenici",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ]
+        }
+      ]
+    },
+    "nl": {
+      "language": "nl",
+      "packInstalled": true,
+      "passages": 52,
+      "expectedIssues": 29,
+      "cleanControls": 24,
+      "cleanPassed": 24,
+      "cleanWithFlags": 0,
+      "detected": 28,
+      "exact": 25,
+      "fp": 0,
+      "missed": 1,
+      "precision": 1,
+      "recall": 0.9655,
+      "f1": 0.9824,
+      "suggestionAccuracy": 0.8929,
+      "byCategory": {
+        "Spelling": {
+          "expected": 18,
+          "detected": 17,
+          "missed": 1,
+          "suggestionExact": 14,
+          "falsePositives": 0,
+          "recall": 0.9444,
+          "precision": 1,
+          "suggestionAccuracy": 0.8235
+        },
+        "Grammar": {
+          "expected": 11,
+          "detected": 11,
+          "missed": 0,
+          "suggestionExact": 11,
+          "falsePositives": 0,
+          "recall": 1,
+          "precision": 1,
+          "suggestionAccuracy": 1
+        }
+      },
+      "latencyMs": {
+        "p50": 0.1,
+        "p95": 88.83,
+        "mean": 24.8,
+        "samples": 52
+      },
+      "failures": [
+        {
+          "id": "NL-01",
+          "text": "Ik wil graag een kopje koffie en een stke brood.",
+          "expected": [
+            {
+              "original": "stke",
+              "replacement": "stuk",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [
+            {
+              "original": "stke",
+              "replacement": "stek",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ],
+          "missed": [],
+          "suggestionMisses": [
+            {
+              "expected": {
+                "original": "stke",
+                "replacement": "stuk",
+                "category": "Spelling",
+                "tag": "typo"
+              },
+              "actual": {
+                "original": "stke",
+                "replacement": "stek",
+                "category": "Spelling",
+                "note": "Spelling suggestion from the installed dictionary."
+              }
+            }
+          ],
+          "falsePositives": []
+        },
+        {
+          "id": "NL-04",
+          "text": "Hij is zijn sleutel in de auto vergetn.",
+          "expected": [
+            {
+              "original": "vergetn",
+              "replacement": "vergeten",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [
+            {
+              "original": "vergetn",
+              "replacement": "vergen",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ],
+          "missed": [],
+          "suggestionMisses": [
+            {
+              "expected": {
+                "original": "vergetn",
+                "replacement": "vergeten",
+                "category": "Spelling",
+                "tag": "typo"
+              },
+              "actual": {
+                "original": "vergetn",
+                "replacement": "vergen",
+                "category": "Spelling",
+                "note": "Spelling suggestion from the installed dictionary."
+              }
+            }
+          ],
+          "falsePositives": []
+        },
+        {
+          "id": "NL-07",
+          "text": "De bloemen op tafel zijn prachtg.",
+          "expected": [
+            {
+              "original": "prachtg",
+              "replacement": "prachtig",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [
+            {
+              "original": "prachtg",
+              "replacement": "pracht",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ],
+          "missed": [],
+          "suggestionMisses": [
+            {
+              "expected": {
+                "original": "prachtg",
+                "replacement": "prachtig",
+                "category": "Spelling",
+                "tag": "typo"
+              },
+              "actual": {
+                "original": "prachtg",
+                "replacement": "pracht",
+                "category": "Spelling",
+                "note": "Spelling suggestion from the installed dictionary."
+              }
+            }
+          ],
+          "falsePositives": []
+        },
+        {
+          "id": "NL-11",
+          "text": "Het eten smakt heel goed.",
+          "expected": [
+            {
+              "original": "smakt",
+              "replacement": "smaakt",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "actual": [],
+          "missed": [
+            {
+              "original": "smakt",
+              "replacement": "smaakt",
+              "category": "Spelling",
+              "tag": "typo"
+            }
+          ],
+          "suggestionMisses": [],
+          "falsePositives": []
+        }
+      ],
+      "cleanFalsePositives": [],
+      "sampleOutputs": [
+        {
+          "id": "NL-01",
+          "text": "Ik wil graag een kopje koffie en een stke brood.",
+          "actual": [
+            {
+              "original": "stke",
+              "replacement": "stek",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ]
+        },
+        {
+          "id": "NL-02",
+          "text": "Mijn zus werkt in een klein restarant.",
+          "actual": [
+            {
+              "original": "restarant",
+              "replacement": "restaurant",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "summary": {
+    "es": {
+      "passages": 52,
+      "expected": 31,
+      "detected": 31,
+      "missed": 0,
+      "fp": 0,
+      "precision": 1,
+      "recall": 1,
+      "suggestionAccuracy": 0.9032,
+      "cleanPassed": 22,
+      "cleanControls": 22,
+      "packInstalled": true
+    },
+    "fr": {
+      "passages": 52,
+      "expected": 31,
+      "detected": 31,
+      "missed": 0,
+      "fp": 0,
+      "precision": 1,
+      "recall": 1,
+      "suggestionAccuracy": 0.8387,
+      "cleanPassed": 22,
+      "cleanControls": 22,
+      "packInstalled": true
+    },
+    "de": {
+      "passages": 52,
+      "expected": 26,
+      "detected": 9,
+      "missed": 17,
+      "fp": 0,
+      "precision": 1,
+      "recall": 0.3462,
+      "suggestionAccuracy": 0.8889,
+      "cleanPassed": 26,
+      "cleanControls": 26,
+      "packInstalled": true
+    },
+    "pt": {
+      "passages": 52,
+      "expected": 28,
+      "detected": 26,
+      "missed": 2,
+      "fp": 0,
+      "precision": 1,
+      "recall": 0.9286,
+      "suggestionAccuracy": 0.7308,
+      "cleanPassed": 24,
+      "cleanControls": 24,
+      "packInstalled": true
+    },
+    "it": {
+      "passages": 52,
+      "expected": 29,
+      "detected": 29,
+      "missed": 0,
+      "fp": 0,
+      "precision": 1,
+      "recall": 1,
+      "suggestionAccuracy": 0.6552,
+      "cleanPassed": 24,
+      "cleanControls": 24,
+      "packInstalled": true
+    },
+    "nl": {
+      "passages": 52,
+      "expected": 29,
+      "detected": 28,
+      "missed": 1,
+      "fp": 0,
+      "precision": 1,
+      "recall": 0.9655,
+      "suggestionAccuracy": 0.8929,
+      "cleanPassed": 24,
+      "cleanControls": 24,
+      "packInstalled": true
+    }
+  },
+  "unsupportedLanguageProbes": [
+    {
+      "id": "ML-UN-01",
+      "requested": "zh",
+      "detected": "zh",
+      "hasPack": false,
+      "notes": [
+        "Chinese has no offline dictionary yet. Connect the local AI to check it, or use the spacing rules."
+      ],
+      "issues": 0,
+      "noDictionaryNotice": true
+    },
+    {
+      "id": "ML-UN-02",
+      "requested": "ja",
+      "detected": "ja",
+      "hasPack": false,
+      "notes": [
+        "Japanese has no offline dictionary yet. Connect the local AI to check it, or use the spacing rules."
+      ],
+      "issues": 0,
+      "noDictionaryNotice": true
+    },
+    {
+      "id": "ML-UN-03",
+      "requested": "ko",
+      "detected": "ko",
+      "hasPack": false,
+      "notes": [
+        "Korean was detected. Download its language pack in Pencraft to check spelling offline."
+      ],
+      "issues": 0,
+      "noDictionaryNotice": true
+    },
+    {
+      "id": "ML-UN-04",
+      "requested": "id",
+      "detected": "id",
+      "hasPack": false,
+      "notes": [
+        "Indonesian was detected. Download its language pack in Pencraft to check spelling offline."
+      ],
+      "issues": 0,
+      "noDictionaryNotice": true
+    }
+  ],
+  "mixedScriptProbes": [
+    {
+      "id": "ML-MX-01",
+      "text": "Hoy revisé el pull request en GitHub y actualicé el README con el nuevo API.",
+      "languageHint": "es",
+      "detected": "es",
+      "confidence": "high",
+      "hasPack": true,
+      "notes": [],
+      "issues": [
+        {
+          "original": "pull",
+          "replacement": "pulla",
+          "category": "Spelling"
+        },
+        {
+          "original": "request",
+          "replacement": "estrenque",
+          "category": "Spelling"
+        }
+      ]
+    },
+    {
+      "id": "ML-MX-02",
+      "text": "I sent the draft to Frau Müller and asked her to check the Umlaute before Friday.",
+      "languageHint": "en",
+      "detected": "en",
+      "confidence": "high",
+      "hasPack": true,
+      "notes": [],
+      "issues": [
+        {
+          "original": "Müller",
+          "replacement": "Miller",
+          "category": "Spelling"
+        },
+        {
+          "original": "Umlaute",
+          "replacement": "Umlaut",
+          "category": "Spelling"
+        }
+      ]
+    },
+    {
+      "id": "ML-MX-03",
+      "text": "Le client a demandé un devis pour le module Cloud et le support Teams.",
+      "languageHint": "fr",
+      "detected": "fr",
+      "confidence": "high",
+      "hasPack": true,
+      "notes": [],
+      "issues": []
+    },
+    {
+      "id": "ML-MX-04",
+      "text": "Meeting at 3pm with 田中さん — bring the Q4 report 📄.",
+      "languageHint": "ja",
+      "detected": "en",
+      "confidence": "high",
+      "hasPack": true,
+      "notes": [],
+      "issues": []
+    }
+  ],
+  "limits": [
+    "Synthetic, project-authored sentences; no native-speaker review was possible in this environment.",
+    "Packs are the pinned wooorm/dictionaries files fetched by desktop/scripts/fetch-assets.mjs (es, fr, de, pt, it, nl).",
+    "Grammar rules are the small deterministic rule set for Spanish, French, Italian, Portuguese and Dutch; German has no language-specific grammar rules.",
+    "Language is forced per file (not auto-detected) so spelling and rule recall are measured without detection noise."
+  ]
+}

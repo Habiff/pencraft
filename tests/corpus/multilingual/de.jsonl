@@ -1,0 +1,52 @@
+{"id":"DE-01","language":"de","text":"Der Bericht ist feritg und die Rechnung wurde bezahlt.","expected":[{"original":"feritg","replacement":"fertig","category":"Spelling","tag":"typo"}]}
+{"id":"DE-02","language":"de","text":"Wir treffen uns morgen um zehn Urh im Büro.","expected":[{"original":"Urh","replacement":"Uhr","category":"Spelling","tag":"typo"}]}
+{"id":"DE-03","language":"de","text":"Die Kinder spielen im Gartn hinter dem Haus.","expected":[{"original":"Gartn","replacement":"Garten","category":"Spelling","tag":"typo"}]}
+{"id":"DE-04","language":"de","text":"Ich habe das Buch gelseen und es war sehr spannend.","expected":[{"original":"gelseen","replacement":"gelesen","category":"Spelling","tag":"typo"}]}
+{"id":"DE-05","language":"de","text":"Meine Schwester arbeitet in einem kleinen Resturant.","expected":[{"original":"Resturant","replacement":"Restaurant","category":"Spelling","tag":"typo"}]}
+{"id":"DE-06","language":"de","text":"Wir müssen die Aufgabe bis Freiatg erledigen.","expected":[{"original":"Freiatg","replacement":"Freitag","category":"Spelling","tag":"typo"}]}
+{"id":"DE-07","language":"de","text":"Das Früstück ist fertig und der Kaffee ist heiß.","expected":[{"original":"Früstück","replacement":"Frühstück","category":"Spelling","tag":"typo"}]}
+{"id":"DE-08","language":"de","text":"Mein Bruder kauft ein neues Fharrad.","expected":[{"original":"Fharrad","replacement":"Fahrrad","category":"Spelling","tag":"typo"}]}
+{"id":"DE-09","language":"de","text":"Die Blumen auf dem Tisch sind wundershön.","expected":[{"original":"wundershön","replacement":"wunderschön","category":"Spelling","tag":"typo"}]}
+{"id":"DE-10","language":"de","text":"Das Fenster ist offn und es zieht.","expected":[{"original":"offn","replacement":"offen","category":"Spelling","tag":"typo"}]}
+{"id":"DE-11","language":"de","text":"Ich habe meinen Schlüsel im Büro vergessen.","expected":[{"original":"Schlüsel","replacement":"Schlüssel","category":"Spelling","tag":"typo"}]}
+{"id":"DE-12","language":"de","text":"Der Computer ist kaput und muss repariert werden.","expected":[{"original":"kaput","replacement":"kaputt","category":"Spelling","tag":"typo"}]}
+{"id":"DE-13","language":"de","text":"Wir wohnen in einer kleinen Wonung im Zentrum.","expected":[{"original":"Wonung","replacement":"Wohnung","category":"Spelling","tag":"typo"}]}
+{"id":"DE-14","language":"de","text":"Das Essen schmekt sehr gut.","expected":[{"original":"schmekt","replacement":"schmeckt","category":"Spelling","tag":"typo"}]}
+{"id":"DE-15","language":"de","text":"Die Straßenbahn fährt alle zehn Minunten.","expected":[{"original":"Minunten","replacement":"Minuten","category":"Spelling","tag":"typo"}]}
+{"id":"DE-16","language":"de","text":"Ich suche meinen Kalendar für das nächste Jahr.","expected":[{"original":"Kalendar","replacement":"Kalender","category":"Spelling","tag":"typo"}]}
+{"id":"DE-17","language":"de","text":"Die Antwort war richtig und sehr freundlish.","expected":[{"original":"freundlish","replacement":"freundlich","category":"Spelling","tag":"typo"}]}
+{"id":"DE-18","language":"de","text":"Das Weter wird morgen besser und sonniger.","expected":[{"original":"Weter","replacement":"Wetter","category":"Spelling","tag":"typo"}]}
+{"id":"DE-19","language":"de","text":"Er hat die Prüfung mit gutem Erfog bestanden.","expected":[{"original":"Erfog","replacement":"Erfolg","category":"Spelling","tag":"typo"}]}
+{"id":"DE-20","language":"de","text":"Die Kinder freuen sich auf die Sommerferian.","expected":[{"original":"Sommerferian","replacement":"Sommerferien","category":"Spelling","tag":"typo"}]}
+{"id":"DE-21","language":"de","text":"Der Kafee schmeckt am Morgen am besten.","expected":[{"original":"Kafee","replacement":"Kaffee","category":"Spelling","tag":"typo"}]}
+{"id":"DE-22","language":"de","text":"Wir haben die Hausaufgaben schon gemcht.","expected":[{"original":"gemcht","replacement":"gemacht","category":"Spelling","tag":"typo"}]}
+{"id":"DE-23","language":"de","text":"Die Stadt hat viele alte Kirchen und Museeen.","expected":[{"original":"Museeen","replacement":"Museen","category":"Spelling","tag":"typo"}]}
+{"id":"DE-24","language":"de","text":"Meine Mutter kocht heute Abend eine leckere Supppe.","expected":[{"original":"Supppe","replacement":"Suppe","category":"Spelling","tag":"typo"}]}
+{"id":"DE-25","language":"de","text":"Der Nachbar hat einen großen schwarzen Hnd.","expected":[{"original":"Hnd","replacement":"Hund","category":"Spelling","tag":"typo"}]}
+{"id":"DE-26","language":"de","text":"Ich muss noch meine E-Mails lesen und beantworden.","expected":[{"original":"beantworden","replacement":"beantworten","category":"Spelling","tag":"typo"}]}
+{"id":"DE-27","language":"de","text":"Das Wetter ist heute sehr schön und die Sonne scheint.","expected":[]}
+{"id":"DE-28","language":"de","text":"Der Zug fährt um acht Uhr von Gleis drei ab.","expected":[]}
+{"id":"DE-29","language":"de","text":"Er hat seinen Schlüssel im Auto vergessen.","expected":[]}
+{"id":"DE-30","language":"de","text":"Die Straße ist lang und die Geschäfte sind offen.","expected":[]}
+{"id":"DE-31","language":"de","text":"Ich möchte ein Glas Wasser und ein Stück Kuchen.","expected":[]}
+{"id":"DE-32","language":"de","text":"Der Lehrer erklärt die Aufgabe sehr gut.","expected":[]}
+{"id":"DE-33","language":"de","text":"Wir haben gestern einen Film im Kino gesehen.","expected":[]}
+{"id":"DE-34","language":"de","text":"Das Kind schläft schon seit einer Stunde.","expected":[]}
+{"id":"DE-35","language":"de","text":"Die Bibliothek ist montags geschlossen.","expected":[]}
+{"id":"DE-36","language":"de","text":"Ich brauche noch Milch und Brot für das Frühstück.","expected":[]}
+{"id":"DE-37","language":"de","text":"Der Arzt sagt, ich soll mehr Wasser trinken.","expected":[]}
+{"id":"DE-38","language":"de","text":"Das Hotel liegt direkt am Strand und hat einen Pool.","expected":[]}
+{"id":"DE-39","language":"de","text":"Wir fahren am Sonntag zu unseren Großeltern.","expected":[]}
+{"id":"DE-40","language":"de","text":"Die Rechnung muss bis Ende des Monats bezahlt werden.","expected":[]}
+{"id":"DE-41","language":"de","text":"Er arbeitet jeden Tag von neun bis fünf Uhr.","expected":[]}
+{"id":"DE-42","language":"de","text":"Die Kinder freuen sich auf die Sommerferien.","expected":[]}
+{"id":"DE-43","language":"de","text":"Die Stadt hat viele alte Kirchen und Museen.","expected":[]}
+{"id":"DE-44","language":"de","text":"Meine Mutter kocht heute Abend eine leckere Suppe.","expected":[]}
+{"id":"DE-45","language":"de","text":"Der Nachbar hat einen großen schwarzen Hund.","expected":[]}
+{"id":"DE-46","language":"de","text":"Ich muss noch meine E-Mails lesen und beantworten.","expected":[]}
+{"id":"DE-47","language":"de","text":"Wir treffen uns morgen um zehn Uhr im Büro.","expected":[]}
+{"id":"DE-48","language":"de","text":"Das Frühstück ist fertig und der Kaffee ist heiß.","expected":[]}
+{"id":"DE-49","language":"de","text":"Der Bericht ist fertig und die Rechnung wurde bezahlt.","expected":[]}
+{"id":"DE-50","language":"de","text":"Ich habe das Buch gelesen und es war sehr spannend.","expected":[]}
+{"id":"DE-51","language":"de","text":"Die Kinder spielen im Garten hinter dem Haus.","expected":[]}
+{"id":"DE-52","language":"de","text":"Ich trinke jeden Morgen eine Tasse Kaffee.","expected":[]}

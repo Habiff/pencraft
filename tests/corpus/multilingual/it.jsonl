@@ -1,0 +1,52 @@
+{"id":"IT-01","language":"it","text":"Il rapporto è pronto e il cliente ha firmato il contrato.","expected":[{"original":"contrato","replacement":"contratto","category":"Spelling","tag":"typo"}]}
+{"id":"IT-02","language":"it","text":"La riunione comincia alle nove e finice alle dieci.","expected":[{"original":"finice","replacement":"finisce","category":"Spelling","tag":"typo"}]}
+{"id":"IT-03","language":"it","text":"Mangio una mela e bevo un bicchiere d'aqua.","expected":[{"original":"d'aqua","replacement":"d'acqua","category":"Spelling","tag":"typo"}]}
+{"id":"IT-04","language":"it","text":"Questa sera andiamo al ristirante con gli amici.","expected":[{"original":"ristirante","replacement":"ristorante","category":"Spelling","tag":"typo"}]}
+{"id":"IT-05","language":"it","text":"Mio fratello studia ingegneria all'universtità.","expected":[{"original":"universtità","replacement":"università","category":"Spelling","tag":"typo"}]}
+{"id":"IT-06","language":"it","text":"Il gatto dorme sul divano del saloto.","expected":[{"original":"saloto","replacement":"salotto","category":"Spelling","tag":"typo"}]}
+{"id":"IT-07","language":"it","text":"Domani matina devo andare dal medico.","expected":[{"original":"matina","replacement":"mattina","category":"Spelling","tag":"typo"}]}
+{"id":"IT-08","language":"it","text":"Abbiamo comprato il pane al supermercto.","expected":[{"original":"supermercto","replacement":"supermercato","category":"Spelling","tag":"typo"}]}
+{"id":"IT-09","language":"it","text":"Ogni domanica andiamo a pranzo dai nonni.","expected":[{"original":"domanica","replacement":"domenica","category":"Spelling","tag":"typo"}]}
+{"id":"IT-10","language":"it","text":"Mia sorella lavora in un uficio vicino alla stazione.","expected":[{"original":"uficio","replacement":"ufficio","category":"Spelling","tag":"typo"}]}
+{"id":"IT-11","language":"it","text":"Questa ricetta richiede uova, farina e zucgero.","expected":[{"original":"zucgero","replacement":"zucchero","category":"Spelling","tag":"typo"}]}
+{"id":"IT-12","language":"it","text":"Il libro che leggo è molto interresante.","expected":[{"original":"interresante","replacement":"interessante","category":"Spelling","tag":"typo"}]}
+{"id":"IT-13","language":"it","text":"I bambini giocano a palone nel campo sportivo.","expected":[{"original":"palone","replacement":"pallone","category":"Spelling","tag":"typo"}]}
+{"id":"IT-14","language":"it","text":"La musica è troppo forte per le mie orrechie.","expected":[{"original":"orrechie","replacement":"orecchie","category":"Spelling","tag":"typo"}]}
+{"id":"IT-15","language":"it","text":"Il medico mi ha detto di riposare per una setimana.","expected":[{"original":"setimana","replacement":"settimana","category":"Spelling","tag":"typo"}]}
+{"id":"IT-16","language":"it","text":"Il padre di Marco lavara in banca.","expected":[{"original":"lavara","replacement":"lavora","category":"Spelling","tag":"typo"}]}
+{"id":"IT-17","language":"it","text":"La pioggia ha bagnato tutte le strate.","expected":[{"original":"strate","replacement":"strade","category":"Spelling","tag":"typo"}]}
+{"id":"IT-18","language":"it","text":"Questa mattina ho bevuto un buon cafè.","expected":[{"original":"cafè","replacement":"caffè","category":"Spelling","tag":"accent"}]}
+{"id":"IT-19","language":"it","text":"Questo e stato un bel giorno e lui e andato via presto.","expected":[{"original":"Questo e stato","replacement":"Questo è stato","category":"Grammar","tag":"essere"},{"original":"lui e andato","replacement":"lui è andato","category":"Grammar","tag":"essere"}]}
+{"id":"IT-20","language":"it","text":"Lei e venuta a trovarmi ieri.","expected":[{"original":"Lei e venuta","replacement":"Lei è venuta","category":"Grammar","tag":"essere"}]}
+{"id":"IT-21","language":"it","text":"Egli e stato molto gentile con me.","expected":[{"original":"Egli e stato","replacement":"Egli è stato","category":"Grammar","tag":"essere"}]}
+{"id":"IT-22","language":"it","text":"Questa e stata una settimana difficile.","expected":[{"original":"Questa e stata","replacement":"Questa è stata","category":"Grammar","tag":"essere"}]}
+{"id":"IT-23","language":"it","text":"Non e stato possibile finire il lavoro oggi.","expected":[{"original":"Non e stato","replacement":"Non è stato","category":"Grammar","tag":"essere"}]}
+{"id":"IT-24","language":"it","text":"Qual'è il tuo nome e come stai oggi?","expected":[{"original":"Qual'è","replacement":"Qual è","category":"Spelling","tag":"phrase"}]}
+{"id":"IT-25","language":"it","text":"Lui fà il medico e lavora in ospedale.","expected":[{"original":"fà","replacement":"fa","category":"Spelling","tag":"accent"}]}
+{"id":"IT-26","language":"it","text":"Lei stà a casa oggi e non esce.","expected":[{"original":"stà","replacement":"sta","category":"Spelling","tag":"accent"}]}
+{"id":"IT-27","language":"it","text":"Non pò venire perché ha molto lavoro.","expected":[{"original":"pò","replacement":"può","category":"Spelling","tag":"accent"}]}
+{"id":"IT-28","language":"it","text":"Và a scuola ogni mattina alle otto.","expected":[{"original":"Và","replacement":"Va","category":"Spelling","tag":"accent"}]}
+{"id":"IT-29","language":"it","text":"La finestra è aperta e entra un po' di vento.","expected":[]}
+{"id":"IT-30","language":"it","text":"Il treno arriva alla stazione alle otto in punto.","expected":[]}
+{"id":"IT-31","language":"it","text":"Il professore spiega la lezione con molta pazienza.","expected":[]}
+{"id":"IT-32","language":"it","text":"Il cane corre nel giardino dietro la palla.","expected":[]}
+{"id":"IT-33","language":"it","text":"Vorrei un caffè e una brioche per la colazione.","expected":[]}
+{"id":"IT-34","language":"it","text":"La città è grande e ha molti parchi e teatri.","expected":[]}
+{"id":"IT-35","language":"it","text":"Mio cugino abita in una casa vicino al mare.","expected":[]}
+{"id":"IT-36","language":"it","text":"Abbiamo visitato il museo e visto molti quadri.","expected":[]}
+{"id":"IT-37","language":"it","text":"La mia amica cucina una torta deliziosa.","expected":[]}
+{"id":"IT-38","language":"it","text":"Il negozio chiude alle sette di sera.","expected":[]}
+{"id":"IT-39","language":"it","text":"Il bambino gioca nel parco con il cane.","expected":[]}
+{"id":"IT-40","language":"it","text":"Il pane fresco è pronto ogni mattina.","expected":[]}
+{"id":"IT-41","language":"it","text":"La biblioteca è aperta fino alle sei di sera.","expected":[]}
+{"id":"IT-42","language":"it","text":"Il tempo è bello e il sole splende nel cielo.","expected":[]}
+{"id":"IT-43","language":"it","text":"Mia madre prepara la cena per tutta la famiglia.","expected":[]}
+{"id":"IT-44","language":"it","text":"Gli studenti leggono il libro prima della lezione.","expected":[]}
+{"id":"IT-45","language":"it","text":"Il mare è calmo e possiamo nuotare oggi.","expected":[]}
+{"id":"IT-46","language":"it","text":"La stazione è vicino al centro della città.","expected":[]}
+{"id":"IT-47","language":"it","text":"Abbiamo mangiato una pizza in centro ieri sera.","expected":[]}
+{"id":"IT-48","language":"it","text":"Il gatto nero dorme sulla sedia.","expected":[]}
+{"id":"IT-49","language":"it","text":"Questo libro racconta una storia molto bella.","expected":[]}
+{"id":"IT-50","language":"it","text":"Domani andiamo in montagna con gli amici.","expected":[]}
+{"id":"IT-51","language":"it","text":"Il cliente ha firmato il contratto e ha pagato oggi.","expected":[]}
+{"id":"IT-52","language":"it","text":"La riunione comincia alle nove e finisce alle dieci.","expected":[]}

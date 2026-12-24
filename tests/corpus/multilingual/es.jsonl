@@ -1,0 +1,52 @@
+{"id":"ES-01","language":"es","text":"Hola, ¿cómo estás? Muchas gracais por tu ayuda.","expected":[{"original":"gracais","replacement":"gracias","category":"Spelling","tag":"typo"}]}
+{"id":"ES-02","language":"es","text":"Mañana tengo una reunion con el equipo a las diez.","expected":[{"original":"reunion","replacement":"reunión","category":"Spelling","tag":"accent"}]}
+{"id":"ES-03","language":"es","text":"Mi hermano estudia en la escuala todos los días.","expected":[{"original":"escuala","replacement":"escuela","category":"Spelling","tag":"typo"}]}
+{"id":"ES-04","language":"es","text":"Necesito comprar pan y leche en el mercdo.","expected":[{"original":"mercdo","replacement":"mercado","category":"Spelling","tag":"typo"}]}
+{"id":"ES-05","language":"es","text":"La profeora explicó la lección con mucha paciencia.","expected":[{"original":"profeora","replacement":"profesora","category":"Spelling","tag":"typo"}]}
+{"id":"ES-06","language":"es","text":"Ayer llovó mucho y no salimos de casa.","expected":[{"original":"llovó","replacement":"llovió","category":"Spelling","tag":"typo"}]}
+{"id":"ES-07","language":"es","text":"La ciudda está muy tranquila por la mañana.","expected":[{"original":"ciudda","replacement":"ciudad","category":"Spelling","tag":"typo"}]}
+{"id":"ES-08","language":"es","text":"Quiero aprender a cocianr mejor este año.","expected":[{"original":"cocianr","replacement":"cocinar","category":"Spelling","tag":"typo"}]}
+{"id":"ES-09","language":"es","text":"El libro que compré ayer es muy interesnte.","expected":[{"original":"interesnte","replacement":"interesante","category":"Spelling","tag":"typo"}]}
+{"id":"ES-10","language":"es","text":"La faramcia está cerca del supermercado.","expected":[{"original":"faramcia","replacement":"farmacia","category":"Spelling","tag":"typo"}]}
+{"id":"ES-11","language":"es","text":"El supermerrcado abre a las nueve.","expected":[{"original":"supermerrcado","replacement":"supermercado","category":"Spelling","tag":"typo"}]}
+{"id":"ES-12","language":"es","text":"Mi padre cocina muy bien los domignos.","expected":[{"original":"domignos","replacement":"domingos","category":"Spelling","tag":"typo"}]}
+{"id":"ES-13","language":"es","text":"Ellos siempre llegan temrpano al trabajo.","expected":[{"original":"temrpano","replacement":"temprano","category":"Spelling","tag":"typo"}]}
+{"id":"ES-14","language":"es","text":"Nos gusta escuhcar música mientras viajamos.","expected":[{"original":"escuhcar","replacement":"escuchar","category":"Spelling","tag":"typo"}]}
+{"id":"ES-15","language":"es","text":"La msucia suena en toda la casa.","expected":[{"original":"msucia","replacement":"música","category":"Spelling","tag":"typo"}]}
+{"id":"ES-16","language":"es","text":"Viajmaos juntos a la playa cada verano.","expected":[{"original":"Viajmaos","replacement":"Viajamos","category":"Spelling","tag":"typo"}]}
+{"id":"ES-17","language":"es","text":"El perro corre detrás de la peltoa.","expected":[{"original":"peltoa","replacement":"pelota","category":"Spelling","tag":"typo"}]}
+{"id":"ES-18","language":"es","text":"El jardín tiene una motaña de flores.","expected":[{"original":"motaña","replacement":"montaña","category":"Spelling","tag":"typo"}]}
+{"id":"ES-19","language":"es","text":"La pregutna del examen fue muy fácil.","expected":[{"original":"pregutna","replacement":"pregunta","category":"Spelling","tag":"typo"}]}
+{"id":"ES-20","language":"es","text":"La vetnana de mi cuarto está abierta.","expected":[{"original":"vetnana","replacement":"ventana","category":"Spelling","tag":"typo"}]}
+{"id":"ES-21","language":"es","text":"Mi amigo a sido muy amable conmigo esta semana.","expected":[{"original":"a sido","replacement":"ha sido","category":"Grammar","tag":"haber"}]}
+{"id":"ES-22","language":"es","text":"Vamos a el mercado y luego de el almuerzo estudiamos.","expected":[{"original":"a el","replacement":"al","category":"Grammar","tag":"contraction"},{"original":"de el","replacement":"del","category":"Grammar","tag":"contraction"}]}
+{"id":"ES-23","language":"es","text":"Ella a hecho su tarea antes de la cena.","expected":[{"original":"a hecho","replacement":"ha hecho","category":"Grammar","tag":"haber"}]}
+{"id":"ES-24","language":"es","text":"El gerente a dicho que la reunión empieza a las diez.","expected":[{"original":"a dicho","replacement":"ha dicho","category":"Grammar","tag":"haber"}]}
+{"id":"ES-25","language":"es","text":"Ellos a visto la película dos veces.","expected":[{"original":"a visto","replacement":"ha visto","category":"Grammar","tag":"haber"}]}
+{"id":"ES-26","language":"es","text":"Él a venido a visitarnos hoy.","expected":[{"original":"a venido","replacement":"ha venido","category":"Grammar","tag":"haber"}]}
+{"id":"ES-27","language":"es","text":"El equipo a tenido un buen año.","expected":[{"original":"a tenido","replacement":"ha tenido","category":"Grammar","tag":"haber"}]}
+{"id":"ES-28","language":"es","text":"Yo a podido terminar el informe a tiempo.","expected":[{"original":"a podido","replacement":"ha podido","category":"Grammar","tag":"haber"}]}
+{"id":"ES-29","language":"es","text":"La empresa a querido abrir una nueva oficina.","expected":[{"original":"a querido","replacement":"ha querido","category":"Grammar","tag":"haber"}]}
+{"id":"ES-30","language":"es","text":"Vamos a el parque esta tarde.","expected":[{"original":"a el","replacement":"al","category":"Grammar","tag":"contraction"}]}
+{"id":"ES-31","language":"es","text":"El equipo trabajó en el informe durante toda la mañana.","expected":[]}
+{"id":"ES-32","language":"es","text":"Recibí tu mensaje y te responderé mañana por la tarde.","expected":[]}
+{"id":"ES-33","language":"es","text":"La biblioteca cierra a las seis de la tarde.","expected":[]}
+{"id":"ES-34","language":"es","text":"Mi familia vive en una casa pequeña con un jardín.","expected":[]}
+{"id":"ES-35","language":"es","text":"Hoy vamos a estudiar para el examen de historia.","expected":[]}
+{"id":"ES-36","language":"es","text":"El autobús pasa por mi casa cada veinte minutos.","expected":[]}
+{"id":"ES-37","language":"es","text":"La reunión empieza a las nueve y termina a las diez.","expected":[]}
+{"id":"ES-38","language":"es","text":"Ella compró flores para su madre en el mercado.","expected":[]}
+{"id":"ES-39","language":"es","text":"Necesito descargar un documento para la clase de mañana.","expected":[]}
+{"id":"ES-40","language":"es","text":"El café está caliente y huele muy bien.","expected":[]}
+{"id":"ES-41","language":"es","text":"Los estudiantes leyeron el capítulo tres antes de la clase.","expected":[]}
+{"id":"ES-42","language":"es","text":"Mi vecino tiene un gato negro y un perro pequeño.","expected":[]}
+{"id":"ES-43","language":"es","text":"El vuelo llegó a tiempo y el aeropuerto estaba tranquilo.","expected":[]}
+{"id":"ES-44","language":"es","text":"Vamos a preparar la cena juntos esta noche.","expected":[]}
+{"id":"ES-45","language":"es","text":"La oficina está en el segundo piso del edificio.","expected":[]}
+{"id":"ES-46","language":"es","text":"Ayer escribí una carta a mi abuela.","expected":[]}
+{"id":"ES-47","language":"es","text":"El niño aprendió a nadar este verano.","expected":[]}
+{"id":"ES-48","language":"es","text":"Los precios del mercado subieron un poco esta semana.","expected":[]}
+{"id":"ES-49","language":"es","text":"La lluvia paró antes del mediodía.","expected":[]}
+{"id":"ES-50","language":"es","text":"Su respuesta fue clara y muy útil.","expected":[]}
+{"id":"ES-51","language":"es","text":"Vivimos en una ciudad pequeña cerca de la montaña.","expected":[]}
+{"id":"ES-52","language":"es","text":"El médico me recetó un medicamento para la tos.","expected":[]}
