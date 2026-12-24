@@ -10,13 +10,14 @@ export const site = {
   repoSlug: 'Habiff/pencraft',
   githubUrl: 'https://github.com/Habiff/pencraft',
   releasesUrl: 'https://github.com/Habiff/pencraft/releases',
-  windowsUrl: 'https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Setup.exe',
+  releaseUrl: 'https://github.com/Habiff/pencraft/releases/tag/v2.1.0',
+  windowsUrl: 'https://github.com/Habiff/pencraft/releases/download/v2.1.0/Pencraft-Setup.exe',
   installerName: 'Pencraft-Setup.exe',
-  macArmUrl: 'https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-arm64.zip',
-  macIntelUrl: 'https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-x64.zip',
+  macArmUrl: 'https://github.com/Habiff/pencraft/releases/download/v2.1.0/Pencraft-mac-arm64.zip',
+  macIntelUrl: 'https://github.com/Habiff/pencraft/releases/download/v2.1.0/Pencraft-mac-x64.zip',
   extensionUrl: 'https://github.com/Habiff/pencraft/tree/main/extension',
-  extensionDownloadUrl: 'https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Extension.zip',
-  firefoxExtensionUrl: 'https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Extension-Firefox.zip',
+  extensionDownloadUrl: 'https://github.com/Habiff/pencraft/releases/download/v2.1.0/Pencraft-Extension.zip',
+  firefoxExtensionUrl: 'https://github.com/Habiff/pencraft/releases/download/v2.1.0/Pencraft-Extension-Firefox.zip',
   licenseUrl: 'https://github.com/Habiff/pencraft/blob/main/LICENSE',
   licensingUrl: 'https://github.com/Habiff/pencraft/blob/main/LICENSING.md',
   noticesUrl: 'https://github.com/Habiff/pencraft/blob/main/THIRD_PARTY_NOTICES.md',
@@ -70,9 +71,9 @@ export const compareRows: CompareRow[] = [
   {
     label: 'Where text is processed',
     pencraft:
-      'On your PC. Built-in checks use Harper and Hunspell locally, and optional Light AI runs locally on your CPU. Text goes only to an AI provider you choose.',
+      'On your PC. Built-in checks use Harper and Hunspell locally, and optional Light AI (Windows) runs on your CPU. Text goes out only to an AI provider you choose.',
     grammarly:
-      'In the cloud. Grammarly states that all components that process your data run in its private cloud platform; it is a cloud-based service.',
+      'In the cloud. Grammarly describes itself as a cloud-based service that processes your data on its own private cloud platform.',
   },
   {
     label: 'Account required',
@@ -83,14 +84,14 @@ export const compareRows: CompareRow[] = [
   {
     label: 'Model choice',
     pencraft:
-      'Bring your own: a local model (Ollama, LM Studio and more), an API key, a Copilot, Claude or ChatGPT account, optional local Light AI, or built-in checks only.',
+      'Bring your own: a local model (Ollama, LM Studio and more), an API key, a Copilot, Claude or ChatGPT account, Light AI on Windows, or built-in checks only.',
     grammarly:
-      'Grammarly’s own models. No bring-your-own model is listed; Enterprise adds BYOK encryption, not a choice of model.',
+      'Grammarly’s own models. Its plans list no bring-your-own model; Enterprise adds BYOK encryption keys, not a choice of model.',
   },
   {
     label: 'Offline',
     pencraft:
-      'Yes. Spelling, grammar and clarity checks work with no internet connection, and optional Light AI runs offline on your CPU.',
+      'Yes. Spelling, grammar and clarity checks work with no internet connection. On Windows, optional Light AI also runs offline on your CPU.',
     grammarly: 'No. Grammarly says it is an online application that needs a stable internet connection.',
   },
   {
@@ -159,10 +160,11 @@ export const aiConnectors = [
 ]
 
 export const lightAiPoints = [
-  'One-click download inside the app; about 1 GB',
+  'One-click download in the Windows app; about 1.1 GB',
   'llama.cpp runtime plus Qwen2.5 1.5B Instruct',
   'Runs on your CPU; no graphics card needed',
   'Cancel the download or remove it at any time',
+  'Not in the macOS app yet: use a local model, API key or AI account there',
 ]
 
 export interface Step {
@@ -189,20 +191,20 @@ export const howSteps: Step[] = [
   },
   {
     title: 'Stay in control',
-    body: 'Click the bubble to review every suggestion for the field, or ask your AI to write or rewrite it and preview the draft before it goes in. Drag the bubble out of the way and Pencraft remembers the spot for that app. Pause checking from the tray, the menu bar or the bubble itself.',
-    hint: 'Optional fallback: select text and press Ctrl + Shift + Space.',
+    body: 'Pause checking everywhere, or only in the app in front of you, from the tray or the menu bar. On web pages, the extension bubble also lets you review every suggestion for a field or have your AI draft a rewrite, which you preview before it goes in.',
+    hint: 'Fallback for apps that hide their text: select it and press Ctrl+Shift+Space (Cmd+Shift+Space on a Mac).',
   },
 ]
 
 export const installSteps: Step[] = [
   {
     title: 'Download the app',
-    body: 'On Windows, get Pencraft-Setup.exe. On macOS, choose Pencraft-mac-arm64.zip on Apple Silicon (M1 or newer) or Pencraft-mac-x64.zip on an Intel Mac. Both are on the latest GitHub release. The download is small: the AI model is not bundled.',
+    body: 'On Windows, get Pencraft-Setup.exe. On macOS, choose Pencraft-mac-arm64.zip on Apple Silicon (M1 or newer) or Pencraft-mac-x64.zip on an Intel Mac. All three are on the v2.1.0 GitHub release. No AI model is bundled; the downloads are about 165 MB (Mac) and 215 MB (Windows).',
     hint: 'Windows 10 or 11, 64-bit · macOS 13 or newer.',
   },
   {
     title: 'Pass the first-launch prompt',
-    body: 'Pencraft is new and not yet code-signed. On Windows, if SmartScreen says “Windows protected your PC”, click More info, then Run anyway. On macOS, right-click (or Control-click) Pencraft in Applications, choose Open, then Open again. The build is the same file on the GitHub release page.',
+    body: 'Pencraft is new and not yet code-signed. On Windows, if SmartScreen says “Windows protected your PC”, click More info, then Run anyway. On macOS, right-click (or Control-click) Pencraft in Applications, choose Open, then Open again. Each file has a SHA-256 checksum on the release page if you want to verify it.',
   },
   {
     title: 'Install it',
@@ -258,17 +260,17 @@ export const useCases: UseCase[] = [
   {
     tag: 'Chat',
     title: 'Teams, Slack and quick replies',
-    body: 'Small fixes matter in fast messages too. The bubble stays in the corner of the field, you can drag it aside, and the fix card only appears when you hover a word.',
+    body: 'Fast messages deserve clean spelling too. The bubble stays in the corner of the field, and the fix card appears only when you point at an underlined word.',
   },
   {
     tag: 'Applications',
     title: 'Cover letters and job forms',
-    body: 'A second pair of eyes on the text that counts. Personalise the dictionary with names and terms so the underline only shows real mistakes.',
+    body: 'A second pair of eyes on the text that counts. Add names and terms to your dictionary so underlines mark only real mistakes.',
   },
   {
     tag: 'Browser',
     title: 'Gmail, Docs and online forms',
-    body: 'The included browser extension brings the same bubble, underlines and fix card to web pages in Chrome, Edge, Firefox, Brave, Arc and Opera, plus snippets and a tone chip.',
+    body: 'The included extension brings the bubble, underlines and fix card to Chrome, Edge, Firefox, Brave, Arc and Opera. Click the bubble to review fixes or draft with AI, drag it aside, or turn it off for a site.',
   },
   {
     tag: 'Drafting',
@@ -278,7 +280,7 @@ export const useCases: UseCase[] = [
   {
     tag: 'Bilingual',
     title: 'Writing in another language',
-    body: 'English has full grammar and spelling. More than 45 other languages get offline spelling packs and safe rules; six packs are included and the rest download in one click.',
+    body: 'English has full grammar and spelling. 45 other languages get offline spelling packs and safe rules: six are included and the rest download in one click.',
   },
 ]
 
@@ -306,22 +308,22 @@ export const faqs: FaqItem[] = [
   {
     question: 'Which AI models can I use?',
     answer:
-      'You choose one engine at a time in the AI tab: built-in checks only (the default), Light AI on your CPU (llama.cpp with Qwen2.5 1.5B Instruct, about 1 GB, downloaded only when you ask), a browser sign-in to your own GitHub Copilot, Claude or ChatGPT account with no API key, a local server such as Ollama or LM Studio, or any OpenAI-compatible endpoint with your own API key. Pencraft also finds API keys already in your environment and lists installed AI apps.',
+      'You choose one engine at a time in the AI tab: built-in checks only (the default), Light AI on your CPU in the Windows app (llama.cpp with Qwen2.5 1.5B Instruct, about 1.1 GB, downloaded only when you ask), a browser sign-in to your own GitHub Copilot, Claude or ChatGPT account with no API key, a local server such as Ollama or LM Studio, or any OpenAI-compatible endpoint with your own API key. Pencraft also finds API keys already in your environment and lists installed AI apps.',
   },
   {
     question: 'Does Pencraft work on macOS and Linux?',
     answer:
-      'Pencraft ships for Windows 10/11 (64-bit) and macOS 13 or newer, on Apple Silicon and Intel Macs. Live checking works through Windows UI Automation on Windows and the Accessibility API on macOS. macOS shows the bubble and its suggestion list but no inline underlines. There is no Linux build. The source is public, so you can read or build it yourself.',
+      'Pencraft ships for Windows 10/11 (64-bit) and macOS 13 or newer, on Apple Silicon and Intel Macs. Live checking works through Windows UI Automation on Windows and the Accessibility API on macOS. On macOS there are no inline underlines: the bubble shows the fix count, and Cmd+Shift+Space checks selected text. Light AI is Windows only for now. There is no Linux build.',
   },
   {
     question: 'What is the Pencraft bubble?',
     answer:
-      'The bubble is the lime tile with the pen that appears in the text field you are typing in, empty or not. A number on it shows how many fixes are waiting. Click it to accept or dismiss suggestions, or to ask the AI you set up to write or rewrite the field: you see the draft first, then choose Replace text, Insert at cursor or Copy. Drag it anywhere around the field and Pencraft remembers the spot for that app. Hover it to turn Pencraft off in that app or for an hour. Without an AI engine the bubble still shows built-in suggestions.',
+      'The bubble is the lime tile with the pen that appears in the text field you are typing in, empty or not. The number on it shows how many fixes are waiting. In the desktop app, point at an underlined word to review a fix. In the browser extension, click the bubble to accept or dismiss suggestions or to have your AI write or rewrite the field; you see the draft first. You can also drag it aside or turn it off for a site. Without an AI engine, the bubble still shows built-in suggestions.',
   },
   {
     question: 'Do I have to select text or copy and paste?',
     answer:
-      'No. Live checking reads the field you are typing in, marks mistakes and lets you accept a fix with one click. Your clipboard is not touched and Ctrl+Z still works in the app. If an app does not support live checking, select text and press Ctrl + Shift + Space as a fallback.',
+      'No. Live checking reads the field you are typing in, marks mistakes and lets you accept a fix with one click. Your clipboard is not touched and Ctrl+Z still works in the app. If an app does not support live checking, select the text and press Ctrl+Shift+Space (Cmd+Shift+Space on a Mac).',
   },
   {
     question: 'Which apps does it work in?',
@@ -331,12 +333,12 @@ export const faqs: FaqItem[] = [
   {
     question: 'Does it work offline?',
     answer:
-      'Yes. Built-in spelling, grammar and clarity checks run on your PC with Harper and Hunspell. No AI is needed for them, and the AI tab has a Turn AI off button that keeps AI off entirely. Light AI also runs offline after its one-time download.',
+      'Yes. Built-in spelling, grammar and clarity checks run on your PC with Harper and Hunspell. No AI is needed for them, and the Turn AI off button in the AI tab keeps AI off entirely. On Windows, Light AI also runs offline after its one-time download.',
   },
   {
     question: 'Is the AI model included in the installer?',
     answer:
-      'No, the installer stays small. Light AI is a one-click download inside the app: the llama.cpp runtime and a Qwen2.5 1.5B Instruct model, about 1 GB, running on your CPU with no graphics card needed. You can cancel or remove it at any time.',
+      'No. Light AI is a separate one-click download in the Windows app: the llama.cpp runtime and the Qwen2.5 1.5B Instruct model, about 1.1 GB, running on your CPU with no graphics card needed. You can cancel or remove it at any time.',
   },
   {
     question: 'Is Pencraft open source?',
@@ -351,7 +353,7 @@ export const faqs: FaqItem[] = [
   {
     question: 'Where do I get the browser extension?',
     answer:
-      'The extension is included in the installed app under resources\\extension (Windows) or Contents/Resources/extension (macOS). You can also download Pencraft-Extension.zip for Chrome, Edge, Brave, Arc and Opera, or Pencraft-Extension-Firefox.zip for Firefox, from the latest GitHub release and unzip it. For Chrome or Edge, open chrome://extensions or edge://extensions, turn on Developer mode, choose Load unpacked, pick the pencraft-extension folder, and paste your local bridge token from Pencraft Settings. For Firefox 121+, open about:debugging#/runtime/this-firefox, choose Load Temporary Add-on and pick manifest.json inside the Firefox folder.',
+      'The extension is included in the installed app under resources\\extension (Windows) or Contents/Resources/extension (macOS). You can also download Pencraft-Extension.zip for Chrome, Edge, Brave, Arc and Opera, or Pencraft-Extension-Firefox.zip for Firefox, from the GitHub release and unzip it. For Chrome or Edge, open chrome://extensions or edge://extensions, turn on Developer mode, choose Load unpacked, pick the pencraft-extension folder, and paste your local bridge token from Pencraft Settings. For Firefox 121+, open about:debugging#/runtime/this-firefox, choose Load Temporary Add-on and pick manifest.json inside the Firefox folder.',
   },
   {
     question: 'What is the Write tab?',

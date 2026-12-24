@@ -35,6 +35,11 @@ export function captureCampaign(): void {
   }
 }
 
+/** True when this visit arrived with a known utm_source. */
+export function hasCampaign(): boolean {
+  return inboundSource !== null
+}
+
 export function withUtm(
   url: string,
   source: CampaignSource,
@@ -65,11 +70,11 @@ export function shareUrl(channel: Exclude<CampaignSource, 'producthunt'>): strin
 export const shareLinks = [
   {
     label: 'Reddit',
-    href: `https://www.reddit.com/submit?url=${encodeURIComponent(shareUrl('reddit'))}&title=${encodeURIComponent('Pencraft — an open-source, private writing assistant')}`,
+    href: `https://www.reddit.com/submit?url=${encodeURIComponent(shareUrl('reddit'))}&title=${encodeURIComponent('Pencraft: an open-source, private writing assistant')}`,
   },
   {
     label: 'Hacker News',
-    href: `https://news.ycombinator.com/submitlink?u=${encodeURIComponent(shareUrl('hn'))}&t=${encodeURIComponent('Pencraft — open-source, private writing assistant')}`,
+    href: `https://news.ycombinator.com/submitlink?u=${encodeURIComponent(shareUrl('hn'))}&t=${encodeURIComponent('Pencraft: open-source, private writing assistant')}`,
   },
   {
     label: 'X',

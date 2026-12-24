@@ -123,7 +123,7 @@ export function Privacy() {
                 <LockIcon />
                 <p>
                   <strong>You press accept.</strong> Pencraft marks text and suggests fixes; it does not rewrite your
-                  field without a click. Parser tests never write to your documents.{' '}
+                  field without a click.{' '}
                   <a href={outboundUrl(site.githubUrl)} target="_blank" rel="noreferrer">
                     Read the source
                   </a>

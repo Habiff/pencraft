@@ -129,7 +129,7 @@ export function LiveFixDemo() {
               </>
             ) : (
               <>
-                <span className="demo-pill-count">{open.length}</span>
+                <span className="demo-pill-count">{open.length}</span>{' '}
                 {open.length === 1 ? 'fix' : 'fixes'}
               </>
             )}

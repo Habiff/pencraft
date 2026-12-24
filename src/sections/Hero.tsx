@@ -26,8 +26,8 @@ export function Hero() {
             <em>writing assistant.</em>
           </h1>
           <p className="hero-lead">
-            Pencraft fixes spelling, grammar and clarity inside the apps you already type in. Built-in checks run on your device, so{' '}
-            <strong>your writing stays local by default</strong>.
+            Pencraft fixes spelling, grammar and clarity in the apps you already type in. Built-in checks run on your
+            computer, so <strong>your writing stays local</strong> unless you connect an AI provider.
           </p>
 
           <div className="hero-ctas">

@@ -23,7 +23,7 @@ export function Videos() {
           ))}
         </div>
         <p className="videos-note">
-          Every clip is rendered from the real interface at 1280×720. Play with sound for the narration and captions.
+          Every clip is rendered from the real interface at 1280×720.
         </p>
       </div>
     </section>

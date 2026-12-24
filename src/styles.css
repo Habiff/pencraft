@@ -969,7 +969,7 @@ button {
 }
 
 .fix-old {
-  color: #767d77;
+  color: var(--muted);
   font-weight: 600;
   text-decoration: line-through;
   text-decoration-color: var(--cat);
@@ -1219,22 +1219,16 @@ button {
   padding: 88px 0;
 }
 
-.compare-hint {
-  display: none;
-  margin-bottom: 10px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-}
-
 .compare-wrap {
   border: 1px solid var(--line-strong);
   border-radius: 16px;
   overflow-x: auto;
   background: var(--surface);
   box-shadow: 0 24px 46px -36px rgba(17, 20, 19, 0.35);
+}
+
+.offer-wrap {
+  margin-bottom: 24px;
 }
 
 .compare-table {
@@ -3649,10 +3643,6 @@ kbd {
     display: none;
   }
 
-  .compare-hint {
-    display: block;
-  }
-
   .nav-download {
     padding: 8px 11px;
   }
@@ -3739,5 +3729,65 @@ kbd {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+@media (max-width: 720px) {
+  /* Stack the comparison: one card per row, Pencraft then Grammarly. */
+  .compare-table {
+    min-width: 0;
+  }
+
+  .compare-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .compare-table,
+  .compare-table tbody,
+  .compare-table tr,
+  .compare-table th,
+  .compare-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .compare-table tbody tr {
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .compare-table tbody tr:last-child {
+    border-bottom: none;
+  }
+
+  .compare-table tbody th {
+    width: 100%;
+    padding: 14px 16px 4px;
+    border-bottom: none;
+    font-size: 15px;
+  }
+
+  .compare-table td {
+    padding: 10px 16px 14px;
+    border-bottom: none;
+  }
+
+  .compare-table td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 4px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .compare-table td.col-pencraft::before {
+    color: var(--accent-ink);
   }
 }

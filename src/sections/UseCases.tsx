@@ -6,7 +6,7 @@ import { outboundUrl } from '../lib/campaign'
 const extensionSteps = [
   {
     title: 'Get the extension',
-    body: 'It ships inside the installed app under resources\\extension (Windows) or Contents/Resources/extension (macOS). Or download a ready zip from the latest GitHub release.',
+    body: 'It ships inside the installed app under resources\\extension (Windows) or Contents/Resources/extension (macOS). Or download a ready zip from the GitHub release.',
   },
   {
     title: 'Load it in your browser',
@@ -18,7 +18,7 @@ const extensionSteps = [
   },
   {
     title: 'Use it on web pages',
-    body: 'Gmail, Google Docs, social posts and forms get the same underlines and fix card, plus a tone chip and snippet expansion. Type a backslash at the start of a word for the snippet picker, or a shortcut such as ;addr to expand as you type. Snippets work in text areas and inputs; contenteditable pages do not take snippet expansion.',
+    body: 'Gmail, Google Docs, social posts and forms get underlines, the fix card and the bubble, plus a tone chip and snippet expansion. Click the bubble to review fixes or draft with your AI, drag it aside, or turn it off for that site. Type a backslash at the start of a word for the snippet picker, or a shortcut such as ;addr to expand as you type. Snippets work in text areas and inputs; contenteditable pages do not take snippet expansion.',
   },
 ]
 

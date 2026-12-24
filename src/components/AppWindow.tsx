@@ -1,4 +1,5 @@
 import { cx } from '../lib/cx'
+import { webp } from '../lib/img'
 import { LeafIcon } from './Logo'
 
 /** A desktop-app window frame around a real Pencraft screenshot. */
@@ -9,6 +10,7 @@ export function AppWindow({
   width = 1180,
   height = 800,
   priority = false,
+  sizes = '(max-width: 760px) 92vw, 560px',
   className,
 }: {
   src: string
@@ -17,6 +19,7 @@ export function AppWindow({
   width?: number
   height?: number
   priority?: boolean
+  sizes?: string
   className?: string
 }) {
   return (
@@ -33,7 +36,8 @@ export function AppWindow({
         </span>
       </div>
       <img
-        src={src}
+        {...webp(src, width)}
+        sizes={sizes}
         alt={alt}
         width={width}
         height={height}

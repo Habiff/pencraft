@@ -2,6 +2,7 @@ import { AppWindow } from '../components/AppWindow'
 import { CheckIcon } from '../components/Icons'
 import { SectionHead } from '../components/SectionHead'
 import { aiConnectors, lightAiPoints, writingToolGroups } from '../content'
+import { webp } from '../lib/img'
 
 const BASE = import.meta.env.BASE_URL || '/pencraft/'
 const shot = (name: string) => `${BASE.replace(/\/$/, '')}/screenshots/${name}`
@@ -45,11 +46,11 @@ export function Features() {
               </li>
               <li>
                 <CheckIcon />
-                The 2.1.1 candidate adds an in-field bubble to review fixes and preview optional AI drafts
+                Fix count on the Pencraft bubble in every tracked field, empty or not
               </li>
               <li>
                 <CheckIcon />
-                On macOS, open the suggestion list from the in-field indicator
+                On macOS, the bubble shows the count; inline underlines are Windows only
               </li>
               <li>
                 <CheckIcon />
@@ -61,13 +62,15 @@ export function Features() {
               </li>
             </ul>
             <p className="feature-hint">
-              App does not share its text? Select it and press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd>.
+              App hides its text? Select it and press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd>. On a Mac, use{' '}
+              <kbd>Cmd</kbd> instead of <kbd>Ctrl</kbd>.
             </p>
           </div>
           <div className="feature-media">
             <figure className="feature-figure">
               <img
-                src={shot('screenshot-live.jpg')}
+                {...webp(shot('screenshot-live.jpg'), 1280)}
+                sizes="(max-width: 760px) 92vw, 560px"
                 alt="Pencraft live checking over Notepad: the sentence 'Teh quick brown fox jump over the lazy dog.' has a red underline under Teh and an orange underline under jump, a count pill showing 2, and the fix card reading Teh to The with Accept, Dismiss and Add to dictionary."
                 width={1280}
                 height={800}
@@ -141,9 +144,9 @@ export function Features() {
               Bring your own model, <em>or none at all.</em>
             </h3>
             <p className="feature-body">
-              Pencraft never bundles a model or downloads one behind your back. Built-in checks run offline. When you
-              want more, use Light AI on your CPU, sign in to an AI account you already pay for, or connect a local
-              model or API key. Only one engine is active at a time.
+              Pencraft never bundles a model or downloads one without asking. Built-in checks run offline. When you
+              want more, use Light AI on your CPU (Windows), sign in to an AI account you already pay for, or connect a
+              local model or API key. Only one engine is active at a time.
             </p>
             <div className="ai-points">
               <div className="ai-point">

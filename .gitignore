@@ -13,3 +13,4 @@ desktop/sidecar/**/obj/
 desktop/sidecar/**/out/
 desktop/resources/pencraft-uia.exe
 desktop/resources/light-ai/
+dist-ssr/

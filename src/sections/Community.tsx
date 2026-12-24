@@ -37,9 +37,9 @@ export function Community() {
           lead="Read the code, build Pencraft yourself or contribute a fix."
         />
 
-        <div className="compare-wrap">
+        <div className="compare-wrap offer-wrap">
           <table className="compare-table">
-            <caption>Free core, Cloud and Teams</caption>
+            <caption className="sr-only">Free core, Cloud and Teams</caption>
             <thead>
               <tr>
                 <th scope="col">Offering</th>
@@ -50,18 +50,18 @@ export function Community() {
             <tbody>
               <tr>
                 <th scope="row">Free core</th>
-                <td>Desktop app, browser extension and local writing checks</td>
-                <td>Available under MIT</td>
+                <td data-label="What it includes">Desktop app, browser extension and local writing checks</td>
+                <td data-label="Availability">Available under MIT</td>
               </tr>
               <tr>
                 <th scope="row">Pencraft Cloud</th>
-                <td>Optional hosted AI credits</td>
-                <td>Planned</td>
+                <td data-label="What it includes">Optional hosted AI credits</td>
+                <td data-label="Availability">Planned</td>
               </tr>
               <tr>
                 <th scope="row">Pencraft Teams</th>
-                <td>Company features under a commercial license</td>
-                <td>Planned</td>
+                <td data-label="What it includes">Company features under a commercial license</td>
+                <td data-label="Availability">Planned</td>
               </tr>
             </tbody>
           </table>
@@ -131,7 +131,7 @@ export function Community() {
             <LogoMark />
           </span>
           <p>
-            <strong>Pencraft is made by Habiff.</strong> We build small, local-first tools: Pencraft for writing, and{' '}
+            <strong>Pencraft is a product of habiff.si.</strong> We build small, local-first tools: Pencraft for writing, and{' '}
             <a href={site.rumeUrl} target="_blank" rel="noreferrer">
               Rume <ExternalIcon />
             </a>{' '}

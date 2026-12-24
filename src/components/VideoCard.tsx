@@ -1,5 +1,6 @@
 import { useState } from 'react'
 
+import { webp } from '../lib/img'
 import { formatDuration, type VideoEntry } from '../lib/videos'
 import { PlayIcon } from './Icons'
 
@@ -18,7 +19,7 @@ export function VideoCard({ video }: { video: VideoEntry }) {
           <video
             key={video.id}
             src={video.file}
-            poster={posterFailed ? undefined : video.poster}
+            poster={posterFailed ? undefined : webp(video.poster, 1280).src}
             controls
             autoPlay
             playsInline
@@ -51,7 +52,8 @@ export function VideoCard({ video }: { video: VideoEntry }) {
               </div>
             ) : (
               <img
-                src={video.poster}
+                {...webp(video.poster, 1280)}
+                sizes="(max-width: 760px) 92vw, 400px"
                 alt=""
                 width={1280}
                 height={720}

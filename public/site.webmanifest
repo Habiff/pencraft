@@ -1,0 +1,14 @@
+{
+  "name": "Pencraft",
+  "short_name": "Pencraft",
+  "description": "Free, source-available writing assistant for Windows and macOS. A product of habiff.si.",
+  "start_url": "/pencraft/",
+  "scope": "/pencraft/",
+  "display": "browser",
+  "background_color": "#f7f8f5",
+  "theme_color": "#f7f8f5",
+  "icons": [
+    { "src": "/pencraft/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/pencraft/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

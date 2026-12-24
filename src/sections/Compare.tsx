@@ -19,7 +19,6 @@ export function Compare() {
           lead="Both check your writing. The difference is where your words go, who owns the tool, and what it costs."
         />
 
-        <p className="compare-hint">Swipe the table sideways to see all three columns →</p>
         <div className="compare-wrap">
           <table className="compare-table">
             <caption className="sr-only">Pencraft compared with Grammarly</caption>
@@ -41,8 +40,10 @@ export function Compare() {
               {compareRows.map((row) => (
                 <tr key={row.label}>
                   <th scope="row">{row.label}</th>
-                  <td className="col-pencraft">{row.pencraft}</td>
-                  <td>{row.grammarly}</td>
+                  <td className="col-pencraft" data-label="Pencraft">
+                    {row.pencraft}
+                  </td>
+                  <td data-label="Grammarly">{row.grammarly}</td>
                 </tr>
               ))}
             </tbody>
