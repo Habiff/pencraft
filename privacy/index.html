@@ -85,10 +85,10 @@
         <p>Pencraft is a free, open-source (MIT) writing assistant by Habiff.</p>
 
         <h2>The browser extension</h2>
-        <p>The browser extension checks text in web text fields by sending that text to the Pencraft desktop app running on your own computer (127.0.0.1) over a local connection protected by a token you paste in. The extension does not send your text, browsing history, or any personal information to Habiff or any third party. It stores only its settings (local bridge token, port, on/off state) in your browser's extension storage.</p>
+        <p>The browser extension checks text in web text fields by sending that text to the Pencraft desktop app running on your own computer (127.0.0.1) over a local connection protected by a token you paste in. The extension communicates with the local desktop app. If you request an AI action, the desktop app processes it with your selected engine. Connection details and extension preferences are stored in your browser's extension storage.</p>
 
         <h2>The desktop app</h2>
-        <p>The desktop app runs its built-in spelling, grammar and clarity checks offline on your computer. There is no Pencraft account, no telemetry and no subscription. Optional AI features run only with an engine you choose: your own provider account/key, a local model, or a Pencraft Cloud plan if you buy one. If you enable an AI provider, the text you check with that feature goes to that provider under its terms. Pencraft Cloud purchases are processed by Stripe; Habiff receives purchase confirmation details, never your full card number.</p>
+        <p>The desktop app runs its built-in spelling, grammar and clarity checks offline on your computer. There is no Pencraft account, no telemetry and no subscription. Optional AI features run only with an engine you choose: your own provider account or key, or a local model. If you use a hosted AI provider, text processed with that feature goes to that provider under its terms.</p>
 
         <h2>What we collect</h2>
         <p>Nothing through the extension or the offline app. If you email support, we keep that correspondence to help you. The Pencraft website may use privacy-respecting aggregate analytics as described in the <a href="https://habiff.si/legal/privacy/">Habiff privacy policy</a>.</p>
