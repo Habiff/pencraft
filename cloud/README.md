@@ -8,6 +8,7 @@ Use the Cloudflare `cf` CLI from this directory. Use a dedicated test Worker and
 
 | Environment variable | Value |
 | --- | --- |
+| `PENCRAFT_STRIPE_ACCOUNT_ID` | Verified Habiff test workspace account ID. Checkout checks GET /v1/account using the test key before creating a session. |
 | `PENCRAFT_PUBLIC_ORIGIN` | HTTPS origin of the Worker |
 | `PENCRAFT_GITHUB_CLIENT_ID` | GitHub OAuth app client ID |
 | `PENCRAFT_UPSTREAM_MODEL` | Allowlisted model supported by the upstream AI proxy |

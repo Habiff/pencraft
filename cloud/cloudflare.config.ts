@@ -18,6 +18,7 @@ export default defineConfig({
       REQUESTS_PER_MINUTE: bindings.text(process.env.PENCRAFT_REQUESTS_PER_MINUTE ?? "30"),
       GITHUB_CLIENT_SECRET: bindings.secret(),
       SESSION_SECRET: bindings.secret(),
+      STRIPE_ACCOUNT_ID: bindings.text(process.env.PENCRAFT_STRIPE_ACCOUNT_ID ?? ""),
       STRIPE_SECRET_KEY: bindings.secret(),
       STRIPE_WEBHOOK_SECRET: bindings.secret(),
       UPSTREAM_API_KEY: bindings.secret(),

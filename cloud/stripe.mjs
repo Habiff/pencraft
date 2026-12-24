@@ -7,6 +7,18 @@ export async function checkout(request, env, account) {
   if (!/^(sk|rk)_test_/.test(env.STRIPE_SECRET_KEY ?? "")) {
     throw new Error("A Stripe test secret is required");
   }
+  // A test key from a different Stripe workspace must never route a purchase.
+  if (!/^acct_[a-zA-Z0-9]+$/.test(env.STRIPE_ACCOUNT_ID ?? "")) {
+    throw new HttpError(503, "Cloud checkout is not configured");
+  }
+  const identity = await fetch("https://api.stripe.com/v1/account", {
+    headers: { Authorization: "Bearer " + env.STRIPE_SECRET_KEY },
+    signal: AbortSignal.timeout(8000),
+    redirect: "error",
+  });
+  if (!identity.ok || (await identity.json()).id !== env.STRIPE_ACCOUNT_ID) {
+    throw new HttpError(503, "Cloud checkout account could not be verified");
+  }
   const purchase = crypto.randomUUID();
   const origin = publicOrigin(env);
   await statement(env, "INSERT INTO purchases (id, account_id, credits, amount_cents) VALUES (?, ?, ?, ?)",
@@ -21,6 +33,11 @@ export async function checkout(request, env, account) {
     body: new URLSearchParams({
       mode: "payment",
       client_reference_id: purchase,
+      "metadata[application]": "pencraft-cloud",
+      "metadata[pack]": pack.id,
+      "metadata[purchase]": purchase,
+      "payment_intent_data[metadata][application]": "pencraft-cloud",
+      "payment_intent_data[metadata][purchase]": purchase,
       "payment_method_types[0]": "card",
       "line_items[0][price_data][currency]": "usd",
       "line_items[0][price_data][unit_amount]": String(pack.amountCents),
@@ -73,8 +90,11 @@ export async function webhook(request, env) {
   if (event?.livemode !== false || !["checkout.session.completed", "checkout.session.async_payment_succeeded"].includes(event.type)) {
     return json({ received: true });
   }
+  if (event.account && event.account !== env.STRIPE_ACCOUNT_ID) return json({ received: true });
   const session = event.data?.object;
   if (session?.object !== "checkout.session" || session.livemode !== false ||
+      session.metadata?.application !== "pencraft-cloud" ||
+      session.metadata?.purchase !== session.client_reference_id ||
       session.mode !== "payment" || session.payment_status !== "paid" || session.currency !== "usd" ||
       typeof session.id !== "string" || !session.id.startsWith("cs_test_") ||
       typeof session.client_reference_id !== "string" || !Number.isSafeInteger(session.amount_total)) {
