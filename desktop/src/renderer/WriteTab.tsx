@@ -5,11 +5,16 @@ import {
   Check,
   CheckCircle2,
   Copy,
+  Download,
+  History,
   Languages,
   Loader2,
+  Plus,
   RotateCw,
+  Search,
   Sparkles,
   Trash2,
+  Upload,
   X,
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
@@ -23,6 +28,47 @@ import {
   makeWritingId,
   type WritingActionKey,
 } from '../../shared/writing'
+import {
+  CHECK_CHAR_LIMIT,
+  DEFAULT_DOCUMENT_TITLE,
+  LEGACY_CONTEXT_KEY,
+  MAX_DOCUMENT_CHARS,
+  MAX_SNAPSHOT_LABEL,
+  MAX_TITLE_LENGTH,
+  browserStorage,
+  clearProvenance,
+  compareSnapshot,
+  createDocument,
+  createSnapshot,
+  deleteDocument,
+  duplicateDocument,
+  exportDocument,
+  exportProvenanceJson,
+  exportWorkspaceBackup,
+  importDocumentFile,
+  importWorkspaceBackup,
+  loadWorkspace,
+  openDocument,
+  persistWorkspace,
+  provenanceReport,
+  provenanceSummary,
+  recordProvenance,
+  renameDocument,
+  restoreDocumentDraft,
+  restoreSnapshot,
+  saveDocument,
+  searchDocuments,
+  setDocumentTags,
+  setDocumentTracking,
+  slugifyTitle,
+  wordCount as countWords,
+  writeLegacyDraftBackup,
+  type ProvenanceEvent,
+  type ProvenanceKind,
+  type SnapshotReason,
+  type WorkspaceState,
+} from './lib/workspace'
+import './workspace.css'
 import { AiStylePanel, AnalysisPanel, ToneChip } from './Analysis'
 import { applyChecked } from './ui'
 import type { TabKey } from './ui'
@@ -48,16 +94,34 @@ interface RunOutput {
   durationMs: number
 }
 
-const DRAFT_KEY = 'pencraft.write.draft.v1'
-const CONTEXT_KEY = 'pencraft.write.context.v1'
-const MAX_DRAFT = 100_000
+const CONTEXT_KEY = LEGACY_CONTEXT_KEY
 
-function loadDraft(): string {
+interface EditorChangeOptions {
+  record?: { kind: ProvenanceKind; chars: number; detail?: string }
+  fixes?: Array<{ count: number; category?: string }>
+  snapshot?: { label: string; reason?: SnapshotReason }
+  clearLedger?: boolean
+}
+
+function formatWhen(at: number): string {
   try {
-    return localStorage.getItem(DRAFT_KEY) ?? ''
+    return new Date(at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
   } catch {
     return ''
   }
+}
+
+function downloadTextFile(filename: string, text: string, mime: string): void {
+  const blob = new Blob([text], { type: mime })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  link.rel = 'noopener'
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  window.setTimeout(() => URL.revokeObjectURL(url), 1500)
 }
 
 function loadContext(): 'document' | 'message' {
@@ -75,8 +139,27 @@ function fixCounts(issues: Issue[]): Map<string, number> {
 }
 
 export function WriteTab({ state, notify, onNavigate }: Props) {
-  const [text, setText] = useState(loadDraft)
+  const [storage] = useState(() => browserStorage())
+  const [initialLoad] = useState(() => loadWorkspace(storage))
+  const [workspace, setWorkspace] = useState<WorkspaceState>(initialLoad.workspace)
+  const [storageError, setStorageError] = useState(initialLoad.storageError)
+  const [libraryNotice, setLibraryNotice] = useState(() => {
+    const notes: string[] = []
+    if (initialLoad.migratedLegacy) {
+      notes.push('Your earlier single draft is now a document in this library. The old draft copy stays in local storage as a backup.')
+    }
+    if (initialLoad.corruptBackup) {
+      notes.push('The saved document library could not be read in full. A backup was kept and a fresh library was opened.')
+    }
+    return notes.join(' ')
+  })
   const [context, setContext] = useState<'document' | 'message'>(loadContext)
+  const [docSearch, setDocSearch] = useState('')
+  const [titleText, setTitleText] = useState('')
+  const [tagText, setTagText] = useState('')
+  const [snapLabel, setSnapLabel] = useState('')
+  const [selectedSnapshotId, setSelectedSnapshotId] = useState('')
+  const [compareTarget, setCompareTarget] = useState<{ snapshotId: string; label: string } | null>(null)
   const [result, setResult] = useState<CheckRunResult | null>(null)
   const [checkedText, setCheckedText] = useState('')
   const [checking, setChecking] = useState(false)
@@ -106,24 +189,353 @@ export function WriteTab({ state, notify, onNavigate }: Props) {
   const [chatInput, setChatInput] = useState('')
   const [chatBusy, setChatBusy] = useState(false)
   const [chatError, setChatError] = useState('')
-  const [trackAuthorship, setTrackAuthorship] = useState(false)
-  const [authorship, setAuthorship] = useState({ human: 0, pasted: 0, ai: 0 })
-  const [saveFailed, setSaveFailed] = useState(false)
-  const [undo, setUndo] = useState<{text: string; applied: number; authorship: typeof authorship} | null>(null)
-  function rememberDraft() {
-    setUndo({ text, applied, authorship })
-  }
+  const [undo, setUndo] = useState<{ text: string; applied: number; ledger: ProvenanceEvent[] } | null>(null)
+  const importInputRef = useRef<HTMLInputElement>(null)
+  const backupInputRef = useRef<HTMLInputElement>(null)
+  const titleRef = useRef<HTMLInputElement>(null)
   const checkSeq = useRef(0)
   const chatEndRef = useRef<HTMLDivElement>(null)
   const notifyRef = useRef(notify)
   notifyRef.current = notify
+  const latestWorkspace = useRef(workspace)
+  const latestLegacy = useRef<string | null>(null)
+  const saveTimer = useRef<number | null>(null)
+
+  const activeDoc = workspace.docs.find((doc) => doc.id === workspace.activeId) ?? workspace.docs[0] ?? null
+  const activeId = activeDoc?.id ?? null
+  const text = activeDoc?.content ?? ''
+  const activeTitle = activeDoc?.title ?? ''
+  const tagsText = activeDoc?.tags.join(', ') ?? ''
+  const visibleDocs = useMemo(() => searchDocuments(workspace, docSearch), [workspace, docSearch])
+  const snapshotsNewest = useMemo(() => (activeDoc ? [...activeDoc.snapshots].reverse() : []), [activeDoc])
+  const selectedSnapshot =
+    activeDoc?.snapshots.find((snapshot) => snapshot.id === selectedSnapshotId) ??
+    activeDoc?.snapshots[activeDoc.snapshots.length - 1] ??
+    null
+  const compareResult = useMemo(() => {
+    if (!activeDoc || !compareTarget) return null
+    const snapshot = activeDoc.snapshots.find((item) => item.id === compareTarget.snapshotId)
+    return snapshot ? compareSnapshot(snapshot, activeDoc.content) : null
+  }, [activeDoc, compareTarget])
+  const prov = useMemo(() => provenanceSummary(activeDoc), [activeDoc])
+  const tracking = activeDoc?.tracking === true
+  const authorship = { human: prov.typed, pasted: prov.pasted, ai: prov.ai }
+  const authorshipTotal = authorship.human + authorship.pasted + authorship.ai
+  const authorShare = (count: number) => (authorshipTotal > 0 ? Math.round((count / authorshipTotal) * 100) : 0)
+  const overDraftLimit = text.length > MAX_DOCUMENT_CHARS
+  const checkLimitReached = text.length > CHECK_CHAR_LIMIT
+
+  useEffect(() => {
+    setTitleText(activeTitle)
+  }, [activeId, activeTitle])
+
+  useEffect(() => {
+    setTagText(tagsText)
+  }, [activeId, tagsText])
+
+  const flushPending = useCallback(() => {
+    if (saveTimer.current !== null) {
+      window.clearTimeout(saveTimer.current)
+      saveTimer.current = null
+    }
+    const saved = persistWorkspace(storage, latestWorkspace.current)
+    setStorageError(saved.ok ? '' : saved.error || 'Could not save to this PC\'s local storage.')
+    if (latestLegacy.current !== null) {
+      writeLegacyDraftBackup(storage, latestLegacy.current)
+      latestLegacy.current = null
+    }
+  }, [storage])
+
+  useEffect(() => {
+    const flushOnUnload = () => {
+      persistWorkspace(storage, latestWorkspace.current)
+      if (latestLegacy.current !== null) writeLegacyDraftBackup(storage, latestLegacy.current)
+    }
+    window.addEventListener('beforeunload', flushOnUnload)
+    return () => {
+      window.removeEventListener('beforeunload', flushOnUnload)
+      flushOnUnload()
+    }
+  }, [storage])
+
+  function commitWorkspace(next: WorkspaceState, options: { legacyText?: string | null; defer?: boolean } = {}): void {
+    latestWorkspace.current = next
+    setWorkspace(next)
+    if (options.legacyText !== undefined && options.legacyText !== null) latestLegacy.current = options.legacyText
+    if (options.defer) {
+      if (saveTimer.current === null) {
+        saveTimer.current = window.setTimeout(() => {
+          saveTimer.current = null
+          flushPending()
+        }, 250)
+      }
+      return
+    }
+    flushPending()
+  }
+
+  function rememberDraft() {
+    setUndo({
+      text,
+      applied,
+      ledger: activeDoc ? activeDoc.ledger.map((event) => ({ ...event })) : [],
+    })
+  }
+
+  function resetDocumentUi() {
+    setUndo(null)
+    setApplied(0)
+    setResult(null)
+    setCheckedText('')
+    setCheckError('')
+    setOutput(null)
+    setOriginality(null)
+    setReferences('')
+    setOrigError('')
+    setChat([])
+    setChatInput('')
+    setChatError('')
+    setAiError('')
+    setCompareTarget(null)
+    setSelectedSnapshotId('')
+    setSnapLabel('')
+  }
+
+  function applyEditorChange(nextText: string, change: EditorChangeOptions = {}): boolean {
+    if (!activeDoc) return false
+    const now = Date.now()
+    const docId = activeDoc.id
+    let next = workspace
+    if (change.snapshot && activeDoc.content !== nextText) {
+      const snapshot = createSnapshot(next, docId, change.snapshot.label, now, change.snapshot.reason ?? 'manual')
+      if (snapshot.ok) next = snapshot.workspace
+    }
+    if (change.clearLedger) next = clearProvenance(next, docId).workspace
+    const saved = saveDocument(next, docId, nextText, now)
+    if (!saved.ok) {
+      notifyRef.current(saved.error || 'The edit could not be saved.', 'error')
+      return false
+    }
+    next = saved.workspace
+    if (change.fixes) {
+      for (const fix of change.fixes) {
+        next = recordProvenance(next, docId, { kind: 'fix', chars: fix.count, detail: fix.category }, now).workspace
+      }
+    }
+    if (change.record) next = recordProvenance(next, docId, change.record, now).workspace
+    commitWorkspace(next, { legacyText: nextText, defer: true })
+    return true
+  }
+
+  function newDocument() {
+    const created = createDocument(workspace, {}, Date.now())
+    if (!created.ok || !created.document) {
+      notifyRef.current(created.error || 'Could not create a document.', 'error')
+      return
+    }
+    commitWorkspace(created.workspace, { legacyText: created.document.content })
+    resetDocumentUi()
+    setDocSearch('')
+    notifyRef.current('New document created.')
+    window.setTimeout(() => titleRef.current?.select(), 0)
+  }
+
+  function openDoc(id: string) {
+    if (!activeDoc || id === activeDoc.id) return
+    const next = openDocument(workspace, id)
+    const target = next.docs.find((doc) => doc.id === id)
+    if (!target) return
+    commitWorkspace(next, { legacyText: target.content })
+    resetDocumentUi()
+  }
+
+  function commitTitle() {
+    if (!activeDoc) return
+    const res = renameDocument(workspace, activeDoc.id, titleText, Date.now())
+    if (!res.ok) {
+      notifyRef.current(res.error || 'Could not rename the document.', 'error')
+      return
+    }
+    commitWorkspace(res.workspace)
+    setTitleText(res.workspace.docs.find((doc) => doc.id === activeDoc.id)?.title ?? '')
+  }
+
+  function commitTags() {
+    if (!activeDoc) return
+    const res = setDocumentTags(workspace, activeDoc.id, tagText, Date.now())
+    if (!res.ok) {
+      notifyRef.current(res.error || 'Could not save the tags.', 'error')
+      return
+    }
+    commitWorkspace(res.workspace)
+    setTagText(res.workspace.docs.find((doc) => doc.id === activeDoc.id)?.tags.join(', ') ?? '')
+  }
+
+  function duplicateActive() {
+    if (!activeDoc) return
+    const res = duplicateDocument(workspace, activeDoc.id, Date.now())
+    if (!res.ok || !res.document) {
+      notifyRef.current(res.error || 'Could not duplicate the document.', 'error')
+      return
+    }
+    const copy = res.document
+    commitWorkspace(res.workspace, { legacyText: copy.content })
+    resetDocumentUi()
+    notifyRef.current(`Duplicated as “${copy.title}”.`)
+  }
+
+  function deleteActive() {
+    if (!activeDoc) return
+    const title = activeDoc.title || DEFAULT_DOCUMENT_TITLE
+    if (!window.confirm(`Delete “${title}”? Its snapshots and writing log are removed too. This cannot be undone.`)) return
+    const res = deleteDocument(workspace, activeDoc.id)
+    if (!res.ok) {
+      notifyRef.current(res.error || 'Could not delete the document.', 'error')
+      return
+    }
+    let next = res.workspace
+    if (next.docs.length === 0) {
+      const created = createDocument(next, {}, Date.now())
+      if (created.ok) next = created.workspace
+    }
+    const nextActive = next.docs.find((doc) => doc.id === next.activeId) ?? next.docs[0] ?? null
+    commitWorkspace(next, { legacyText: nextActive?.content ?? '' })
+    resetDocumentUi()
+    notifyRef.current('Document deleted.')
+  }
+
+  function exportActive(format: 'md' | 'txt') {
+    if (!activeDoc) return
+    const file = exportDocument(activeDoc, format)
+    downloadTextFile(file.filename, file.text, file.mime)
+    notifyRef.current(`Exported ${file.filename}. Plain text only: formatting is not included.`)
+  }
+
+  async function importDocumentFromFile(event: ChangeEvent<HTMLInputElement>) {
+    const input = event.target
+    const file = input.files?.[0]
+    input.value = ''
+    if (!file) return
+    try {
+      const content = await file.text()
+      const res = importDocumentFile(workspace, { name: file.name, text: content }, Date.now())
+      if (!res.ok || !res.document) {
+        notifyRef.current(res.error || 'Could not import the file.', 'error')
+        return
+      }
+      commitWorkspace(res.workspace, { legacyText: res.document.content })
+      resetDocumentUi()
+      notifyRef.current(`Imported “${res.document.title}”. ${res.warning ?? ''}`.trim())
+    } catch {
+      notifyRef.current('Could not read that file.', 'error')
+    }
+  }
+
+  function backupAll() {
+    const day = new Date().toISOString().slice(0, 10)
+    downloadTextFile(`pencraft-workspace-${day}.json`, exportWorkspaceBackup(workspace), 'application/json;charset=utf-8')
+    notifyRef.current('Workspace backup downloaded. It contains your documents, snapshots and writing logs.')
+  }
+
+  async function restoreBackupFromFile(event: ChangeEvent<HTMLInputElement>) {
+    const input = event.target
+    const file = input.files?.[0]
+    input.value = ''
+    if (!file) return
+    try {
+      const content = await file.text()
+      if (!window.confirm('Replace all documents, snapshots and writing logs in this window with this backup?')) return
+      const res = importWorkspaceBackup(content, Date.now())
+      if (!res.ok) {
+        notifyRef.current(res.error || 'Could not read the backup.', 'error')
+        return
+      }
+      const nextActive = res.workspace.docs.find((doc) => doc.id === res.workspace.activeId) ?? res.workspace.docs[0] ?? null
+      commitWorkspace(res.workspace, { legacyText: nextActive?.content ?? '' })
+      resetDocumentUi()
+      setDocSearch('')
+      notifyRef.current('Backup restored.')
+    } catch {
+      notifyRef.current('Could not read that file.', 'error')
+    }
+  }
+
+  function saveSnapshotNow() {
+    if (!activeDoc) return
+    const label = snapLabel.trim() || `Snapshot ${formatWhen(Date.now())}`.slice(0, MAX_SNAPSHOT_LABEL)
+    const res = createSnapshot(workspace, activeDoc.id, label, Date.now(), 'manual')
+    if (!res.ok || !res.snapshot) {
+      notifyRef.current(res.error || 'Could not save a snapshot.', 'error')
+      return
+    }
+    commitWorkspace(res.workspace)
+    setSnapLabel('')
+    setSelectedSnapshotId(res.snapshot.id)
+    setCompareTarget(null)
+    notifyRef.current('Snapshot saved.')
+  }
+
+  function restoreSelectedSnapshot() {
+    if (!activeDoc || !selectedSnapshot) return
+    if (!window.confirm(`Restore the snapshot “${selectedSnapshot.label}”? The current text is saved as a snapshot first.`)) return
+    const res = restoreSnapshot(workspace, activeDoc.id, selectedSnapshot.id, Date.now())
+    if (!res.ok) {
+      notifyRef.current(res.error || 'Could not restore the snapshot.', 'error')
+      return
+    }
+    const restored = res.workspace.docs.find((doc) => doc.id === activeDoc.id)
+    commitWorkspace(res.workspace, { legacyText: restored?.content ?? '' })
+    resetDocumentUi()
+    setSelectedSnapshotId(selectedSnapshot.id)
+    notifyRef.current('Snapshot restored. The previous text was saved as a new snapshot.')
+  }
+
+  function toggleCompare() {
+    if (!selectedSnapshot) return
+    setCompareTarget((current) =>
+      current?.snapshotId === selectedSnapshot.id ? null : { snapshotId: selectedSnapshot.id, label: selectedSnapshot.label },
+    )
+  }
+
+  function toggleTracking() {
+    if (!activeDoc) return
+    const res = setDocumentTracking(workspace, activeDoc.id, !tracking)
+    if (!res.ok) {
+      notifyRef.current(res.error || 'Could not change the tracking setting.', 'error')
+      return
+    }
+    commitWorkspace(res.workspace)
+    notifyRef.current(
+      tracking
+        ? 'Writing log off. Existing entries stay until you delete them.'
+        : 'Writing log on for this document. It stays on this PC.',
+    )
+  }
+
+  function deleteWritingLog() {
+    if (!activeDoc || prov.events === 0) return
+    if (!window.confirm(`Delete the writing log for “${activeDoc.title || DEFAULT_DOCUMENT_TITLE}”? This cannot be undone.`)) return
+    const res = clearProvenance(workspace, activeDoc.id)
+    commitWorkspace(res.workspace)
+    setUndo(null)
+    notifyRef.current('Writing log deleted.')
+  }
+
+  function exportWritingLog() {
+    if (!activeDoc) return
+    downloadTextFile(
+      `pencraft-writing-log-${slugifyTitle(activeDoc.title)}.json`,
+      exportProvenanceJson(activeDoc),
+      'application/json;charset=utf-8',
+    )
+    notifyRef.current('Writing log downloaded.')
+  }
 
   const def = WRITING_ACTION_MAP.get(action) ?? WRITING_ACTIONS[0]
   const analysis: WritingAnalysis | null = result?.offline.analysis ?? null
   // Results apply only to the exact text that was checked. Any edit clears them
   // until the next check finishes, so a fix can never target stale offsets.
   const issues = result && checkedText === text ? result.issues : []
-  const wordCount = analysis?.stats.words ?? 0
   const charCount = text.length
   const aiReady =
     state.settings.engineMode !== 'offline' &&
@@ -149,15 +561,6 @@ export function WriteTab({ state, notify, onNavigate }: Props) {
 
   useEffect(() => {
     try {
-      localStorage.setItem(DRAFT_KEY, text)
-      setSaveFailed(false)
-    } catch {
-      setSaveFailed(true)
-    }
-  }, [text])
-
-  useEffect(() => {
-    try {
       localStorage.setItem(CONTEXT_KEY, context)
     } catch {
       // ignore
@@ -176,7 +579,7 @@ export function WriteTab({ state, notify, onNavigate }: Props) {
     setChecking(true)
     setCheckError('')
     try {
-      const res = await window.pencraft.checkText({ text: inputText.slice(0, 20_000), allowAi: false })
+      const res = await window.pencraft.checkText({ text: inputText.slice(0, CHECK_CHAR_LIMIT), allowAi: false })
       if (seq !== checkSeq.current) return
       setResult(res)
       setCheckedText(inputText)
@@ -196,25 +599,23 @@ export function WriteTab({ state, notify, onNavigate }: Props) {
     chatEndRef.current?.scrollIntoView({ block: 'nearest' })
   }, [chat, chatBusy])
 
-  function recordAdded(delta: number, kind: 'human' | 'pasted' | 'ai') {
-    if (!trackAuthorship || delta <= 0) return
-    setAuthorship((prev) => ({ ...prev, [kind]: prev[kind] + delta }))
-  }
-
   function onEditorChange(event: ChangeEvent<HTMLTextAreaElement>) {
     const next = event.target.value
-    if (next.length > MAX_DRAFT) return notify('This edit exceeds 100,000 characters. Paste a smaller section.', 'error')
+    if (next.length > MAX_DOCUMENT_CHARS && next.length >= text.length) {
+      return notify('The editor limit is 100,000 characters. Paste a smaller section.', 'error')
+    }
     setUndo(null)
     const delta = next.length - text.length
-    if (trackAuthorship && delta > 0) {
+    let record: EditorChangeOptions['record']
+    if (tracking && delta > 0) {
       const inputType = event.nativeEvent instanceof InputEvent ? event.nativeEvent.inputType : ''
       if (inputType === 'insertFromPaste' || inputType === 'insertFromDrop' || (inputType === '' && delta > 12) || delta > 40) {
-        recordAdded(delta, 'pasted')
+        record = { kind: 'pasted', chars: delta }
       } else {
-        recordAdded(delta, 'human')
+        record = { kind: 'typed', chars: delta }
       }
     }
-    setText(next)
+    applyEditorChange(next, record ? { record } : {})
   }
 
   function applyOne(issue: Issue) {
@@ -224,7 +625,7 @@ export function WriteTab({ state, notify, onNavigate }: Props) {
     const outcome = applyChecked(text, issues, new Set([String(index)]))
     if (outcome.applied.length === 0) return
     rememberDraft()
-    setText(outcome.text)
+    if (!applyEditorChange(outcome.text, { fixes: [{ count: outcome.applied.length, category: issue.category }] })) return
     setApplied((value) => value + outcome.applied.length)
     void window.pencraft.writing.recordFixes(outcome.applied.length, issue.category)
   }
@@ -235,12 +636,14 @@ export function WriteTab({ state, notify, onNavigate }: Props) {
     if (outcome.applied.length === 0) return
     const counts = fixCounts(outcome.applied)
     let total = 0
+    const fixes: Array<{ count: number; category?: string }> = []
     for (const [category, count] of counts) {
       total += count
+      fixes.push({ count, category })
       void window.pencraft.writing.recordFixes(count, category)
     }
     rememberDraft()
-    setText(outcome.text)
+    if (!applyEditorChange(outcome.text, { fixes })) return
     setApplied((value) => value + total)
     notifyRef.current(`Applied ${total} fix${total === 1 ? '' : 'es'}.`)
   }
@@ -294,13 +697,16 @@ export function WriteTab({ state, notify, onNavigate }: Props) {
 
   function replaceWithOutput() {
     if (!output) return
-    if (output.source !== text || output.truncated || !output.text.trim() || output.text.length > MAX_DRAFT) {
+    if (output.source !== text || output.truncated || !output.text.trim() || output.text.length > MAX_DOCUMENT_CHARS) {
       return notify('Cannot safely replace this draft. Copy the result or run the tool again.', 'error')
     }
     rememberDraft()
     const next = output.text
-    recordAdded(next.length - text.length, 'ai')
-    setText(next)
+    const changed = applyEditorChange(next, {
+      snapshot: { label: 'Before AI replace', reason: 'before-ai' },
+      record: { kind: 'ai', chars: Math.max(0, next.length - text.length) },
+    })
+    if (!changed) return
     setOutput(null)
     notify('Draft replaced.')
   }
@@ -309,10 +715,14 @@ export function WriteTab({ state, notify, onNavigate }: Props) {
     if (!output) return
     const base = text
     const addition = base ? 2 + output.text.length : output.text.length
-    if (base.length + addition > MAX_DRAFT) return notify('This result will not fit. Copy it instead.', 'error')
+    if (base.length + addition > MAX_DOCUMENT_CHARS) return notify('This result will not fit. Copy it instead.', 'error')
     rememberDraft()
-    recordAdded(addition, 'ai')
-    setText((base ? `${base}\n\n${output.text}` : output.text).slice(0, MAX_DRAFT))
+    const next = base ? `${base}\n\n${output.text}` : output.text
+    const changed = applyEditorChange(next, {
+      snapshot: { label: 'Before AI append', reason: 'before-ai' },
+      record: { kind: 'ai', chars: addition },
+    })
+    if (!changed) return
     setOutput(null)
     notify('Added to the editor.')
   }
@@ -361,7 +771,7 @@ export function WriteTab({ state, notify, onNavigate }: Props) {
     try {
       const res = await window.pencraft.writing.chat({
         messages: nextHistory.slice(-12).map((message) => ({ role: message.role, content: message.content })),
-        text: text.slice(0, 20_000),
+        text: text.slice(0, CHECK_CHAR_LIMIT),
         context,
       })
       if (!res.ok || typeof res.reply !== 'string') {
@@ -379,11 +789,249 @@ export function WriteTab({ state, notify, onNavigate }: Props) {
   const groupedActions = useMemo(() => WRITING_ACTIONS.filter((item) => item.group === group), [group])
   const clean = Boolean(result && issues.length === 0 && !checking)
   const hasEditorText = Boolean(text.trim())
-  const authorshipTotal = authorship.human + authorship.pasted + authorship.ai
-  const authorShare = (count: number) => (authorshipTotal > 0 ? Math.round((count / authorshipTotal) * 100) : 0)
 
   return (
     <div className="stack write-tab">
+      <section className="card card-pad ws-panel" aria-labelledby="ws-library-title">
+        <div className="card-head">
+          <div className="card-head-title">
+            <span className="ic">
+              <BookOpen aria-hidden />
+            </span>
+            <div>
+              <h3 id="ws-library-title">Documents</h3>
+              <p>Saved on this PC only. Switch, back up or restore your local drafts.</p>
+            </div>
+          </div>
+          <div className="ws-toolbar">
+            <button type="button" className="btn btn-ghost btn-sm" onClick={backupAll}>
+              <Download /> Backup all
+            </button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => backupInputRef.current?.click()}>
+              <Upload /> Restore backup
+            </button>
+            <button type="button" className="btn btn-primary btn-sm" onClick={newDocument}>
+              <Plus /> New document
+            </button>
+            <input
+              ref={backupInputRef}
+              className="ws-file"
+              type="file"
+              accept=".json,application/json"
+              aria-label="Restore workspace backup file"
+              tabIndex={-1}
+              onChange={(event) => void restoreBackupFromFile(event)}
+            />
+          </div>
+        </div>
+        {libraryNotice && (
+          <div className="notice info ws-notice" role="status">
+            <span>{libraryNotice}</span>
+            <button type="button" className="mini-link" onClick={() => setLibraryNotice('')}>
+              Dismiss
+            </button>
+          </div>
+        )}
+        {storageError && (
+          <p className="ws-alert" role="alert">
+            {storageError}
+          </p>
+        )}
+        <div className="ws-grid">
+          <div className="ws-col">
+            <div className="ws-search">
+              <Search aria-hidden />
+              <input
+                className="input"
+                value={docSearch}
+                onChange={(event) => setDocSearch(event.target.value)}
+                placeholder="Search documents"
+                aria-label="Search documents"
+              />
+            </div>
+            <ul className="ws-list" aria-label="Document list">
+              {visibleDocs.length === 0 ? (
+                <li className="ws-empty">No documents match “{docSearch}”.</li>
+              ) : (
+                visibleDocs.map((doc) => (
+                  <li key={doc.id}>
+                    <button
+                      type="button"
+                      className={`ws-item${doc.id === activeId ? ' on' : ''}`}
+                      onClick={() => openDoc(doc.id)}
+                      aria-current={doc.id === activeId ? 'true' : undefined}
+                    >
+                      <span className="ws-item-title">{doc.title || DEFAULT_DOCUMENT_TITLE}</span>
+                      <span className="ws-item-meta">
+                        {countWords(doc.content).toLocaleString()} words
+                        {doc.tags.length > 0 ? ` · ${doc.tags.map((tag) => `#${tag}`).join(' ')}` : ''} · {formatWhen(doc.updatedAt)}
+                      </span>
+                    </button>
+                  </li>
+                ))
+              )}
+            </ul>
+            <p className="ws-count">
+              {workspace.docs.length} document{workspace.docs.length === 1 ? '' : 's'} · Saved in this window only
+            </p>
+          </div>
+          <div className="ws-col">
+            {activeDoc ? (
+              <>
+                <div className="ws-fields">
+                  <label className="ws-field">
+                    <span>Title</span>
+                    <input
+                      ref={titleRef}
+                      className="input"
+                      value={titleText}
+                      maxLength={MAX_TITLE_LENGTH}
+                      placeholder={DEFAULT_DOCUMENT_TITLE}
+                      onChange={(event) => setTitleText(event.target.value)}
+                      onBlur={commitTitle}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter') {
+                          event.preventDefault()
+                          commitTitle()
+                          event.currentTarget.blur()
+                        }
+                      }}
+                    />
+                  </label>
+                  <label className="ws-field">
+                    <span>Tags (comma separated)</span>
+                    <input
+                      className="input"
+                      value={tagText}
+                      placeholder="client, report"
+                      onChange={(event) => setTagText(event.target.value)}
+                      onBlur={commitTags}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter') {
+                          event.preventDefault()
+                          commitTags()
+                          event.currentTarget.blur()
+                        }
+                      }}
+                    />
+                  </label>
+                </div>
+                <div className="ws-actions">
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={duplicateActive}>
+                    <Copy /> Duplicate
+                  </button>
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={deleteActive}>
+                    <Trash2 /> Delete
+                  </button>
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => exportActive('md')}>
+                    <Download /> Export .md
+                  </button>
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => exportActive('txt')}>
+                    <Download /> Export .txt
+                  </button>
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => importInputRef.current?.click()}>
+                    <Upload /> Import .md or .txt
+                  </button>
+                  <input
+                    ref={importInputRef}
+                    className="ws-file"
+                    type="file"
+                    accept=".md,.markdown,.txt,text/plain,text/markdown"
+                    aria-label="Import a plain text or Markdown file"
+                    tabIndex={-1}
+                    onChange={(event) => void importDocumentFromFile(event)}
+                  />
+                </div>
+                <div className="ws-snapshots">
+                  <div className="ws-snap-head">
+                    <strong>Versions</strong>
+                    <span className="faint">Up to 20 snapshots per document</span>
+                  </div>
+                  <div className="ws-snap-row">
+                    <input
+                      className="input"
+                      value={snapLabel}
+                      maxLength={MAX_SNAPSHOT_LABEL}
+                      placeholder="Snapshot label (optional)"
+                      aria-label="Snapshot label"
+                      onChange={(event) => setSnapLabel(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter') {
+                          event.preventDefault()
+                          saveSnapshotNow()
+                        }
+                      }}
+                    />
+                    <button type="button" className="btn btn-secondary btn-sm" onClick={saveSnapshotNow}>
+                      <History /> Save snapshot
+                    </button>
+                  </div>
+                  {snapshotsNewest.length > 0 ? (
+                    <div className="ws-snap-row">
+                      <select
+                        className="input ws-select"
+                        value={selectedSnapshot?.id ?? ''}
+                        aria-label="Choose a snapshot"
+                        onChange={(event) => setSelectedSnapshotId(event.target.value)}
+                      >
+                        {snapshotsNewest.map((snapshot) => (
+                          <option key={snapshot.id} value={snapshot.id}>
+                            {snapshot.label} · {formatWhen(snapshot.at)}
+                          </option>
+                        ))}
+                      </select>
+                      <button type="button" className="btn btn-secondary btn-sm" onClick={restoreSelectedSnapshot}>
+                        <RotateCw /> Restore
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={toggleCompare}
+                        aria-pressed={Boolean(compareTarget && selectedSnapshot && compareTarget.snapshotId === selectedSnapshot.id)}
+                      >
+                        <BookOpen /> {compareTarget && selectedSnapshot && compareTarget.snapshotId === selectedSnapshot.id ? 'Hide compare' : 'Compare'}
+                      </button>
+                    </div>
+                  ) : (
+                    <p className="faint ws-hint">No snapshots yet. Save one before a big rewrite or AI change.</p>
+                  )}
+                  {compareResult && (
+                    <div className="ws-compare" aria-live="polite">
+                      <div className="ws-compare-head">
+                        <strong>Changes since “{compareResult.label}”</strong>
+                        <span className="faint">
+                          {compareResult.identical
+                            ? 'No text changes.'
+                            : `${compareResult.added} line${compareResult.added === 1 ? '' : 's'} added, ${compareResult.removed} removed`}
+                        </span>
+                      </div>
+                      {!compareResult.identical && (
+                        <ul className="ws-diff" aria-label="Line changes since the snapshot">
+                          {compareResult.lines.map((line, index) => (
+                            <li key={`${index}-${line.kind}`} className={`ws-diff-line ${line.kind}`}>
+                              <span aria-hidden>{line.kind === 'added' ? '+' : line.kind === 'removed' ? '−' : ' '}</span>
+                              <code>{line.text || ' '}</code>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      {compareResult.truncated && (
+                        <p className="faint ws-hint">Showing the first {compareResult.lines.length} lines of the comparison.</p>
+                      )}
+                    </div>
+                  )}
+                </div>
+                <p className="ws-hint">
+                  Plain text only. Export and import use .md or .txt with no formatting, images or tables. Rich text, DOCX and cloud sync are not built.
+                </p>
+              </>
+            ) : (
+              <p className="muted">Create a document to start writing.</p>
+            )}
+          </div>
+        </div>
+      </section>
+
       <section className="card card-pad">
         <div className="card-head">
           <div className="card-head-title">
@@ -392,7 +1040,7 @@ export function WriteTab({ state, notify, onNavigate }: Props) {
             </span>
             <div>
               <h3>Editor</h3>
-              <p>Your draft stays in this window. Pencraft checks it as you write.</p>
+              <p>Each document stays in this window. Built-in checks cover the first {CHECK_CHAR_LIMIT.toLocaleString()} characters of a draft.</p>
             </div>
           </div>
           <div className="write-head-tools">
@@ -420,16 +1068,36 @@ export function WriteTab({ state, notify, onNavigate }: Props) {
           aria-label="Writing editor"
         />
 
-        {saveFailed && <p role="alert">Draft could not be saved. Copy it before leaving this tab.</p>}
+        {overDraftLimit && (
+          <div className="test-line warn" role="status">
+            <AlertTriangle aria-hidden />
+            <span>
+              This document is over the {MAX_DOCUMENT_CHARS.toLocaleString()} character limit. Shorten it before adding new text.
+            </span>
+          </div>
+        )}
+        {checkLimitReached && !overDraftLimit && (
+          <div className="test-line info" role="status">
+            <AlertTriangle aria-hidden />
+            <span>
+              Built-in checks cover the first {CHECK_CHAR_LIMIT.toLocaleString()} characters of this {charCount.toLocaleString()} character draft. Later text is kept but not checked here.
+            </span>
+          </div>
+        )}
         <div className="write-foot">
           {undo && <button type="button" className="btn btn-ghost btn-sm" onClick={() => {
-            setText(undo.text)
-            setAuthorship(undo.authorship)
+            if (!activeDoc) return
+            const res = restoreDocumentDraft(workspace, activeDoc.id, undo.text, undo.ledger, Date.now())
+            if (!res.ok) {
+              notifyRef.current(res.error || 'Could not undo.', 'error')
+              return
+            }
+            commitWorkspace(res.workspace, { legacyText: undo.text })
             setApplied(undo.applied)
             setUndo(null)
           }}>Undo</button>}
-          <span className="tag">{wordCount.toLocaleString()} words</span>
-          <span className="tag">{charCount.toLocaleString()} chars</span>
+          <span className="tag">{countWords(text).toLocaleString()} words</span>
+          <span className="tag">{charCount.toLocaleString()} / {MAX_DOCUMENT_CHARS.toLocaleString()} chars</span>
           {checking ? (
             <span className="tag">
               <Loader2 className="spin" style={{ width: 12, height: 12 }} /> Checking…
@@ -448,11 +1116,11 @@ export function WriteTab({ state, notify, onNavigate }: Props) {
             type="button"
             className="btn btn-ghost btn-sm"
             onClick={() => {
+              if (!text) return
               rememberDraft()
-              setText('')
+              if (!applyEditorChange('', { snapshot: { label: 'Before clear', reason: 'before-clear' }, clearLedger: true })) return
               setOutput(null)
               setApplied(0)
-              setAuthorship({ human: 0, pasted: 0, ai: 0 })
             }}
             disabled={!text}
           >
@@ -794,10 +1462,15 @@ export function WriteTab({ state, notify, onNavigate }: Props) {
                           className="mini-link"
                           onClick={() => {
                             const base = text
-                            if (base.length + (base ? 2 : 0) + message.content.length > MAX_DRAFT) return notify('This reply will not fit. Copy it instead.', 'error')
+                            if (base.length + (base ? 2 : 0) + message.content.length > MAX_DOCUMENT_CHARS) {
+                              return notify('This reply will not fit. Copy it instead.', 'error')
+                            }
                             rememberDraft()
-                            recordAdded(base ? 2 + message.content.length : message.content.length, 'ai')
-                            setText((base ? `${base}\n\n${message.content}` : message.content).slice(0, MAX_DRAFT))
+                            const next = base ? `${base}\n\n${message.content}` : message.content
+                            applyEditorChange(next, {
+                              snapshot: { label: 'Before AI reply', reason: 'before-ai' },
+                              record: { kind: 'ai', chars: base ? 2 + message.content.length : message.content.length },
+                            })
                           }}
                         >
                           Append to editor
@@ -854,20 +1527,20 @@ export function WriteTab({ state, notify, onNavigate }: Props) {
                   <CheckCircle2 aria-hidden />
                 </span>
                 <div>
-                  <h3>Authorship (local)</h3>
-                  <p>Classifies text added in this window as typed, pasted or AI-assisted. Nothing is shared unless you copy it.</p>
+                  <h3>Writing log (local, opt-in)</h3>
+                  <p>Tracks text added to this document as typed, pasted or AI-assisted, plus fixes you apply. Stored with the document on this PC only.</p>
                 </div>
               </div>
               <button
                 type="button"
                 role="switch"
-                aria-checked={trackAuthorship}
-                aria-label="Track writing activity"
-                className={`switch${trackAuthorship ? ' on' : ''}`}
-                onClick={() => setTrackAuthorship((value) => !value)}
+                aria-checked={tracking}
+                aria-label="Track writing activity for this document"
+                className={`switch${tracking ? ' on' : ''}`}
+                onClick={toggleTracking}
               />
             </div>
-            {trackAuthorship ? (
+            {tracking || prov.events > 0 ? (
               <>
                 <div className="authorship-bar" aria-hidden>
                   <span className="author-human" style={{ width: `${authorShare(authorship.human)}%` }} />
@@ -884,32 +1557,33 @@ export function WriteTab({ state, notify, onNavigate }: Props) {
                   <li>
                     <span className="author-key ai" aria-hidden /> Inserted with AI: {authorship.ai.toLocaleString()} chars ({authorShare(authorship.ai)}%)
                   </li>
+                  <li>
+                    <span className="author-key fixed" aria-hidden /> Fixes applied while tracking: {prov.fixes.toLocaleString()} (counted separately)
+                  </li>
                 </ul>
                 <p className="faint" style={{ fontSize: 11.5 }}>
-                  Counts start when you turn tracking on. Deletions and applied fixes are not attributed.
+                  Counts start when you turn tracking on for this document. Deletions and applied fixes are not attributed to the typed, pasted or AI shares. This is a local estimate, not proof of who wrote the text. Nothing is shared unless you export it.
                 </p>
                 <div className="ai-actions" style={{ marginTop: 8 }}>
                   <button
                     type="button"
                     className="btn btn-secondary btn-sm"
-                    disabled={authorshipTotal === 0}
-                    onClick={() =>
-                      void copyText(
-                        `Local authorship report (Pencraft)\nDraft: ${wordCount} words\nTyped by me: ${authorship.human} chars (${authorShare(authorship.human)}%)\nPasted: ${authorship.pasted} chars (${authorShare(authorship.pasted)}%)\nInserted with AI: ${authorship.ai} chars (${authorShare(authorship.ai)}%)\nTracked in this window only. Deletions and applied fixes are not attributed.`,
-                        'Authorship report',
-                      )
-                    }
+                    disabled={prov.events === 0}
+                    onClick={() => activeDoc && void copyText(provenanceReport(activeDoc), 'Writing log')}
                   >
                     <Copy /> Copy report
                   </button>
-                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => setAuthorship({ human: 0, pasted: 0, ai: 0 })}>
-                    Reset
+                  <button type="button" className="btn btn-secondary btn-sm" disabled={prov.events === 0} onClick={exportWritingLog}>
+                    <Download /> Export JSON
+                  </button>
+                  <button type="button" className="btn btn-ghost btn-sm" disabled={prov.events === 0} onClick={deleteWritingLog}>
+                    <Trash2 /> Delete log
                   </button>
                 </div>
               </>
             ) : (
               <p className="muted" style={{ fontSize: 13 }}>
-                Turn on tracking to see a local estimate of what you typed, pasted and inserted with AI. It stays in this window.
+                Turn on the writing log to see a local estimate of what you typed, pasted and inserted with AI in this document. It stays in this window. Off by default.
               </p>
             )}
           </section>
