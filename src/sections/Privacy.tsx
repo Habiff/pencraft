@@ -8,14 +8,13 @@ export function Privacy() {
     <section id="privacy" className="section section-ink">
       <div className="container">
         <SectionHead
-          index="04"
           kicker="Privacy & how it works"
           title={
             <>
               What stays <em>on your device?</em>
             </>
           }
-          lead="Built-in checks run on your computer. If you choose a hosted AI model, the text it processes goes to that service."
+          lead="Built-in checks run on your computer and need no account. If you choose an AI engine, the text it processes goes to that service."
           className="section-head-light"
         />
 

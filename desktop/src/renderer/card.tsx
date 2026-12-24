@@ -8,7 +8,7 @@ import './live.css'
 
 function FixCard() {
   const [state, setState] = useState<LiveState | null>(null)
-  const [busy, setBusy] = useState<'' | 'accept' | 'dictionary'>('')
+  const [busy, setBusy] = useState<'' | 'accept' | 'sentence' | 'dictionary'>('')
   const [error, setError] = useState('')
   const cardRef = useRef<HTMLDivElement>(null)
   const activeRef = useRef<string | null>(null)
@@ -62,6 +62,21 @@ function FixCard() {
     }
   }
 
+  const sentenceIssues = state ? state.issues.filter((item) => state.sentenceIssueIds.includes(item.id)) : []
+  async function acceptSentence() {
+    if (!issue || busy) return
+    setBusy('sentence')
+    setError('')
+    try {
+      const res = await window.pencraft.live.acceptSentence(issue.id)
+      if (!res.ok) setError(res.error || 'Could not replace the text.')
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Could not replace the text.')
+    } finally {
+      setBusy('')
+    }
+  }
+
   async function dismiss() {
     if (!issue) return
     setError('')
@@ -96,6 +111,12 @@ function FixCard() {
           {issue.replacement ? <span className="new">{issue.replacement}</span> : <span className="new empty">remove</span>}
         </div>
         <div className="fix-note">{issue.note}</div>
+        {sentenceIssues.length > 1 && (
+          <div className="fix-sentence">
+            <strong>{sentenceIssues.length} fixes in this sentence</strong>
+            <span>{sentenceIssues.map((item) => `${item.original} → ${item.replacement || 'remove'}`).join(' · ')}</span>
+          </div>
+        )}
         {error && <div className="fix-error">{error}</div>}
         <div className="fix-actions">
           <button type="button" className="btn btn-accent" onMouseDown={event => event.preventDefault()}
@@ -104,6 +125,12 @@ function FixCard() {
             {busy === 'accept' ? <Loader2 className="spin" /> : <Check />}
             {busy === 'accept' ? 'Fixing…' : 'Accept'}
           </button>
+          {sentenceIssues.length > 1 && (
+            <button type="button" className="btn btn-accent" onClick={() => void acceptSentence()} disabled={Boolean(busy)}>
+              {busy === 'sentence' ? <Loader2 className="spin" /> : <Check />}
+              {busy === 'sentence' ? 'Fixing…' : `Fix sentence (${sentenceIssues.length})`}
+            </button>
+          )}
           <button type="button" className="btn btn-ghost" onClick={() => void dismiss()} disabled={Boolean(busy)}>
             Dismiss
           </button>

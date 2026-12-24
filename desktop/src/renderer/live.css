@@ -42,6 +42,14 @@ body.live-body {
   transform: scaleY(1.15);
 }
 
+/* Other fixes in the hovered sentence light up together. */
+.uline.sentence {
+  height: 4px;
+  opacity: 1;
+  background: #c8f169;
+  box-shadow: 0 0 0 1px rgba(23, 105, 79, 0.55), 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
 .uline.Spelling {
   --uline-color: #e04646;
 }
@@ -242,6 +250,19 @@ body.live-body {
   overflow: hidden;
   min-height: 0;
 }
+
+.fix-sentence {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--muted);
+  background: #e7f1ec;
+  border-radius: 8px;
+  padding: 5px 8px;
+}
+.fix-sentence strong { color: #17694f; }
 
 .fix-actions {
   display: flex;

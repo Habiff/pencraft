@@ -76,6 +76,7 @@ const api: PencraftApi = {
     onState: (callback: (state: LiveState) => void) => subscribe('live:state', callback),
     onPanelState: (callback: (state: LiveState | null) => void) => subscribe('live:panel-state', callback),
     accept: (issueId) => ipcRenderer.invoke('live:accept', issueId),
+    acceptSentence: (issueId) => ipcRenderer.invoke('live:accept-sentence', issueId),
     dismiss: (issueId) => ipcRenderer.invoke('live:dismiss', issueId),
     addToDictionary: (issueId) => ipcRenderer.invoke('live:add-dictionary', issueId),
     hover: (issueId) => ipcRenderer.send('live:hover', issueId),

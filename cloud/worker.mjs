@@ -13,6 +13,17 @@ export class HttpError extends Error {
 export const json = (data, status = 200) =>
   Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
 
+
+// redirect: "error" throws on Workers at our compatibility date without the
+// fetch_redirect_error flag; manual + explicit 3xx check fails closed instead.
+export async function fetchNoRedirect(url, init = {}) {
+  const response = await fetch(url, { ...init, redirect: "manual" });
+  if (response.status >= 300 && response.status < 400) {
+    throw new HttpError(502, "Unexpected redirect from " + new URL(url).origin);
+  }
+  return response;
+}
+
 export const statement = (env, sql, ...values) => env.DB.prepare(sql).bind(...values);
 export const epoch = () => Math.floor(Date.now() / 1000);
 
@@ -105,7 +116,7 @@ async function finishLogin(request, env, url) {
     "SELECT github_verifier FROM logins WHERE state = ? AND account_id IS NULL AND expires > ?",
     state, epoch()).first();
   if (!login) throw new HttpError(400, "Sign-in expired. Start again from Pencraft.");
-  const grant = await fetch("https://github.com/login/oauth/access_token", {
+  const grant = await fetchNoRedirect("https://github.com/login/oauth/access_token", {
     method: "POST",
     headers: { Accept: "application/json", "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
@@ -114,13 +125,18 @@ async function finishLogin(request, env, url) {
       redirect_uri: publicOrigin(env) + "/auth/github/callback",
       code, code_verifier: login.github_verifier,
     }),
-    redirect: "error",
   });
-  const { access_token: githubToken } = await grant.json();
-  if (!grant.ok || typeof githubToken !== "string") throw new HttpError(400, "GitHub sign-in failed");
-  const profile = await fetch("https://api.github.com/user", {
+  const grantBody = await grant.json().catch(() => ({}));
+  const githubToken = grantBody.access_token;
+  if (!grant.ok || typeof githubToken !== "string") {
+    // GitHub error codes only (incorrect_client_credentials,
+    // redirect_uri_mismatch, bad_verification_code); never log secrets/codes.
+    console.error("GitHub token exchange failed", grant.status,
+      typeof grantBody.error === "string" ? grantBody.error : "no_error_field");
+    throw new HttpError(400, "GitHub sign-in failed");
+  }
+  const profile = await fetchNoRedirect("https://api.github.com/user", {
     headers: { Authorization: "Bearer " + githubToken, "User-Agent": "Pencraft Cloud", Accept: "application/vnd.github+json" },
-    redirect: "error",
   });
   const user = await profile.json();
   if (!profile.ok || !positiveInteger(user.id)) throw new HttpError(502, "Could not read GitHub identity");
@@ -145,7 +161,7 @@ async function exchangeLogin(request, env) {
     "SELECT account_id, state FROM logins WHERE challenge = ? AND expires > ?",
     await hash(verifier), now).first();
   if (!login?.account_id) return json({ status: "pending" }, 202);
-  if (typeof env.SESSION_SECRET !== "string" || env.SESSION_SECRET.length < 32) throw new Error("Missing session secret");
+  if (typeof env.SESSION_SECRET !== "string" || encoder.encode(env.SESSION_SECRET).byteLength < 32) throw new Error("Missing session secret");
   const key = await crypto.subtle.importKey("raw", encoder.encode(env.SESSION_SECRET),
     { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const token = base64url(await crypto.subtle.sign("HMAC", key, encoder.encode(login.state + ":" + verifier)));
@@ -211,12 +227,30 @@ async function complete(request, env, account) {
     "UPDATE completions SET charged = ?, total_tokens = ? WHERE id = ? AND charged IS NULL",
     charged, tokens, id).run();
   try {
-    const response = await fetch(upstream, {
+    // Test-only simulated upstream (SIMULATED_UPSTREAM=1): non-billable, calls
+    // no model provider, and must never be set outside the isolated test
+    // environment. Evidence produced with it must be labeled simulated.
+    if (env.SIMULATED_UPSTREAM === "1") {
+      if (env.STRIPE_MODE !== "test") throw new Error("Simulated upstream is test-only");
+      const inputTokens = Math.ceil(JSON.stringify(cleanMessages).length / 4);
+      const outputTokens = Math.min(maxTokens, 16);
+      const tokens = inputTokens + outputTokens;
+      const charged = cost(tokens);
+      if (!positiveInteger(charged) || charged > reserved) {
+        throw new HttpError(502, "Simulated upstream did not return usable billing data");
+      }
+      await settle(charged, tokens);
+      return json({
+        id: "simulated-" + id, object: "chat.completion", model: env.UPSTREAM_MODEL,
+        choices: [{ index: 0, message: { role: "assistant", content: "Simulated correction." }, finish_reason: "stop" }],
+        usage: { prompt_tokens: inputTokens, completion_tokens: outputTokens, total_tokens: tokens },
+      });
+    }
+    const response = await fetchNoRedirect(upstream, {
       signal: AbortSignal.timeout(90000),
       method: "POST",
       headers: { Authorization: "Bearer " + env.UPSTREAM_API_KEY, "Content-Type": "application/json" },
       body: JSON.stringify({ model: env.UPSTREAM_MODEL, messages: cleanMessages, stream: false, max_tokens: maxTokens, temperature }),
-      redirect: "error",
     });
     if (!response.ok) {
       if (response.status >= 400 && response.status < 500) await settle(0, 0);
@@ -231,7 +265,7 @@ async function complete(request, env, account) {
     await settle(charged, tokens);
     return json(payload);
   } catch (error) {
-    console.error("Cloud completion failed", id, error instanceof HttpError ? error.status : "internal");
+    console.error("Cloud completion failed", id, error instanceof HttpError ? error.status : "internal", error?.name, error?.message);
     throw error instanceof HttpError ? error : new HttpError(502, "Could not complete the Cloud request");
   }
 }
@@ -244,6 +278,7 @@ async function route(request, env) {
     case "GET /auth/github/callback": return finishLogin(request, env, url);
     case "POST /auth/session": return exchangeLogin(request, env);
     case "POST /stripe/webhook": return webhook(request, env);
+    case "GET /health": return json({ ok: true });
     case "GET /checkout/success": return browserMessage("Payment submitted. Return to Pencraft to see your balance once payment is confirmed.");
     case "GET /checkout/cancel": return browserMessage("Checkout canceled. You can return to Pencraft.");
     case "GET /v1/account": {
@@ -265,14 +300,40 @@ async function route(request, env) {
   }
 }
 
+// The Pencraft website may sign in and buy credits in the browser. Only its
+// origin, only the account routes; chat and webhooks stay non-CORS.
+const WEB_ORIGIN = "https://habiff.github.io";
+const WEB_ROUTES = new Set(["/auth/session", "/v1/account", "/v1/checkout"]);
+function corsHeaders(request) {
+  const url = new URL(request.url);
+  if (request.headers.get("Origin") !== WEB_ORIGIN || !WEB_ROUTES.has(url.pathname)) return null;
+  return {
+    "Access-Control-Allow-Origin": WEB_ORIGIN,
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Authorization, Content-Type",
+    "Access-Control-Max-Age": "600",
+    Vary: "Origin",
+  };
+}
+
 export default {
   async fetch(request, env) {
+    const cors = corsHeaders(request);
+    if (request.method === "OPTIONS" && cors) return new Response(null, { status: 204, headers: cors });
+    let response;
     try {
-      return await route(request, env);
+      response = await route(request, env);
     } catch (error) {
-      if (error instanceof HttpError) return json({ error: { message: error.message } }, error.status);
-      console.error("Cloud handler failed", new URL(request.url).pathname);
-      return json({ error: { message: "Pencraft Cloud could not process the request" } }, 500);
+      if (error instanceof HttpError) {
+        response = json({ error: { message: error.message } }, error.status);
+      } else {
+        console.error("Cloud handler failed", new URL(request.url).pathname, error?.name, error?.message);
+        response = json({ error: { message: "Pencraft Cloud could not process the request" } }, 500);
+      }
     }
+    if (!cors) return response;
+    const headers = new Headers(response.headers);
+    for (const [key, value] of Object.entries(cors)) headers.set(key, value);
+    return new Response(response.body, { status: response.status, headers });
   },
 };

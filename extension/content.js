@@ -88,6 +88,9 @@
     .underlay, .layer { position: fixed; inset: 0; pointer-events: none; }
     .ul { position: fixed; height: 3px; border-radius: 3px; opacity: .92; pointer-events: none; box-shadow: 0 1px 0 rgba(255,255,255,.55); transition: height .1s ease, opacity .1s ease; }
     .ul.active { height: 4px; opacity: 1; }
+    .ul.sentence { height: 4px; opacity: 1; background: #c8f169; box-shadow: 0 0 0 1px rgba(23,105,79,.55); }
+    .sentence-summary { display: flex; flex-direction: column; gap: 1px; font-size: 11px; line-height: 1.35; color: #5f6661; background: #e7f1ec; border-radius: 8px; padding: 5px 8px; margin-top: 6px; }
+    .sentence-summary strong { color: #17694f; }
     .ul.Spelling { background: #e04646; }
     .ul.Grammar { background: #e05a2b; }
     .ul.Clarity { background: #2563eb; }
@@ -305,6 +308,14 @@
         style = null
       }
       if (style && (style.display === 'none' || style.visibility === 'hidden')) return
+      // Ghost/placeholder/background indicator text is not user text:
+      // aria-hidden, data-placeholder, placeholder/ghost classes and
+      // readonly islands inside a composer are never checked.
+      if (node.getAttribute?.('aria-hidden') === 'true' ||
+          node.hasAttribute?.('data-placeholder') ||
+          node.getAttribute?.('contenteditable') === 'false' ||
+          node.getAttribute?.('aria-readonly') === 'true' ||
+          /(?:^|\s)(?:placeholder|ghost-text|is-placeholder|ProseMirror-placeholder)(?:\s|$)/.test(node.className?.baseVal ?? node.className ?? '')) return
       const block = BLOCK_TAGS.has(tag)
       if (block && pos > 0 && lastChar !== '\n') push('\n')
       const children = node.shadowRoot ? node.shadowRoot.childNodes : node.childNodes
@@ -711,6 +722,81 @@
     return true
   }
 
+  /* Sentence fix-all: hover highlights every fix in the sentence. */
+  const ABBREVIATIONS = new Set(['mr','mrs','ms','dr','prof','sr','jr','st','vs','etc','e.g','i.e','a.m','p.m','u.s','u.k','approx','dept','fig','no','vol','pp','al'])
+  function sentenceSpans(text) {
+    const spans = []
+    let start = 0
+    const boundary = /[.!?…]+["'”’)\]]*(?=\s|$)/g
+    let match
+    while ((match = boundary.exec(text)) !== null) {
+      const end = match.index + match[0].length
+      const word = (text.slice(start, match.index).match(/([A-Za-z][A-Za-z.]*)$/) || [])[1] || ''
+      const bare = word.replace(/\.$/, '').toLowerCase()
+      if (ABBREVIATIONS.has(bare) || /^[A-Z]$/.test(word)) {
+        const next = text.slice(end).match(/^\s+([A-Z])/)
+        if (!(['etc','a.m','p.m','u.s','u.k'].includes(bare) && next)) continue
+      }
+      spans.push({ start, end })
+      start = end
+      while (start < text.length && /[ \t]/.test(text[start])) start++
+    }
+    const out = []
+    for (const span of [...spans, { start, end: text.length }]) {
+      let cursor = span.start
+      for (let i = span.start; i < span.end; i++) {
+        if (text[i] === '\n') { if (i > cursor) out.push({ start: cursor, end: i }); cursor = i + 1 }
+      }
+      if (span.end > cursor) out.push({ start: cursor, end: span.end })
+    }
+    return out.filter((span) => text.slice(span.start, span.end).trim().length > 0)
+  }
+  function sentenceGroup(issue) {
+    const spans = sentenceSpans(currentText)
+    const span = spans.find((s) => issue.start >= s.start && issue.start < s.end)
+      || spans.find((s) => issue.end > s.start && issue.end <= s.end)
+      || { start: 0, end: currentText.length }
+    const inside = issues
+      .filter((item) => item.start >= span.start && item.end <= span.end)
+      .sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start))
+    const picked = []
+    let covered = -1
+    for (const item of inside) {
+      if (item.start < covered) continue
+      picked.push(item)
+      covered = Math.max(covered, item.end)
+    }
+    return { span, issues: picked }
+  }
+  function acceptSentence(issue) {
+    if (!active) return false
+    const { span, issues: group } = sentenceGroup(issue)
+    if (group.length <= 1) return acceptIssue(issue)
+    let replacement = currentText.slice(span.start, span.end)
+    for (const item of [...group].sort((a, b) => b.start - a.start)) {
+      replacement = replacement.slice(0, item.start - span.start) + item.replacement + replacement.slice(item.end - span.start)
+    }
+    // One range replacement = one undo step in the page where supported.
+    if (!applyIssue({ start: span.start, end: span.end, replacement })) return false
+    safeSend({ type: 'pc-fix-accepted', count: group.length, category: issue.category })
+    hoverIssueId = null
+    const textAfter = readText()
+    cancelTimers()
+    checkSeq++
+    aiIssues = []
+    aiText = ''
+    if (textAfter !== currentText) currentText = textAfter
+    const fixed = new Set(group.map((item) => item.id))
+    const delta = replacement.length - (span.end - span.start)
+    const shift = (item) => item.start >= span.end ? { ...item, start: item.start + delta, end: item.end + delta } : item
+    const survives = (item) => !fixed.has(item.id) && !(item.start < span.end && item.end > span.start)
+    coreIssues = coreIssues.filter(survives).map(shift)
+    aiIssues = aiIssues.filter(survives).map(shift)
+    rebuildIssues()
+    scheduleOffline(currentText, 260)
+    return true
+  }
+
   function dismissIssue(issue) {
     if (!active) return
     dismissed.add(signature(issue, currentText))
@@ -968,7 +1054,23 @@
       event.stopPropagation()
       dismissIssue(issue)
     })
-    actions.append(accept, dismiss)
+    actions.append(accept)
+    const group = sentenceGroup(issue).issues
+    if (group.length > 1) {
+      const fixAll = h('button', 'btn primary', `Fix sentence (${group.length})`)
+      fixAll.type = 'button'
+      fixAll.addEventListener('mousedown', prevent)
+      fixAll.addEventListener('click', (event) => {
+        event.preventDefault()
+        event.stopPropagation()
+        if (!acceptSentence(issue)) {
+          errNode.textContent = 'Could not change the text in this field.'
+          errNode.style.display = 'block'
+        }
+      })
+      actions.append(fixAll)
+    }
+    actions.append(dismiss)
     if (issue.category === 'Spelling') {
       const dict = h('button', 'btn', 'Add to dictionary')
       dict.type = 'button'
@@ -989,7 +1091,16 @@
     const change = h('div', 'change')
     change.append(h('span', 'old', issue.original), h('span', 'arrow', '\u2192'), h('span', 'new', issue.replacement || 'remove'))
     const note = h('div', 'note', issue.note || '')
-    return [chips, change, note, buildActions(issue, errNode)]
+    const group = sentenceGroup(issue).issues
+    const parts = [chips, change, note]
+    if (group.length > 1) {
+      const summary = h('div', 'sentence-summary')
+      summary.append(h('strong', '', `${group.length} fixes in this sentence`))
+      summary.append(h('span', '', group.map((item) => `${item.original} \u2192 ${item.replacement || 'remove'}`).join(' \u00b7 ')))
+      parts.push(summary)
+    }
+    parts.push(buildActions(issue, errNode))
+    return parts
   }
 
   function buildCard(issue) {
@@ -1624,7 +1735,9 @@
           : ceRects(ceData.map, issue.start, issue.end, control)
       if (rects.length) measured.set(issue.id, rects)
       for (const rect of rects) {
-        const line = h('span', `ul ${issue.category}${hoverIssueId === issue.id ? ' active' : ''}`)
+        const inSentence = hoverIssueId && hoverIssueId !== issue.id
+          && sentenceGroup(issues.find((item) => item.id === hoverIssueId) || issue).issues.some((item) => item.id === issue.id)
+        const line = h('span', `ul ${issue.category}${hoverIssueId === issue.id ? ' active' : inSentence ? ' sentence' : ''}`)
         line.style.left = `${rect.x}px`
         line.style.top = `${rect.y + rect.height + 1}px`
         line.style.width = `${Math.max(4, rect.width)}px`

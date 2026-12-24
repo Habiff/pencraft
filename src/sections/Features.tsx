@@ -25,7 +25,6 @@ export function Features() {
         <article className="feature-block">
           <div className="feature-copy">
             <p className="kicker">
-              <span className="kicker-index">01</span>
               Fix as you type
             </p>
             <h3>
@@ -33,7 +32,7 @@ export function Features() {
             </h3>
             <p className="feature-body">
               Pencraft checks supported text fields in apps like Notepad, Word, Outlook, Teams, Pages and Mail. On
-              Windows, hover an underline to see the fix card, then choose <strong>Accept</strong> to apply the fix.
+              Windows, hover an underline to see the fix card: every fix in that sentence lights up, and <strong>Fix sentence</strong> applies them all in one click (or Accept just one).
             </p>
             <ul className="feature-list">
               <li>
@@ -85,7 +84,6 @@ export function Features() {
         <article className="feature-block is-reverse">
           <div className="feature-copy">
             <p className="kicker">
-              <span className="kicker-index">02</span>
               Write tab
             </p>
             <h3>
@@ -137,7 +135,6 @@ export function Features() {
         <article className="feature-block">
           <div className="feature-copy">
             <p className="kicker">
-              <span className="kicker-index">03</span>
               AI on your terms
             </p>
             <h3>

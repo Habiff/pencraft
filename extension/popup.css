@@ -212,3 +212,9 @@ footer code {
   margin: 0;
   font-size: 12px;
 }
+
+.cloud-credits { margin-top: 14px; padding: 10px 12px; background: #e7f1ec; border-radius: 10px; }
+.cloud-credits strong { color: #17694f; font-size: 13px; }
+.cloud-credits p { margin: 4px 0 8px; font-size: 12px; line-height: 1.45; color: #111413; }
+.cloud-link { display: inline-block; padding: 6px 12px; border-radius: 8px; background: #111413; color: #fff; font-size: 12px; font-weight: 700; text-decoration: none; }
+.cloud-link.ghost { background: transparent; color: #17694f; border: 1px solid #17694f; }

@@ -8,7 +8,6 @@ export function Faq() {
       <div className="container faq-grid">
         <div className="faq-aside">
           <SectionHead
-            index="08"
             kicker="FAQ"
             title={
               <>

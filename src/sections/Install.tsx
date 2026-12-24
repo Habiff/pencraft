@@ -9,7 +9,6 @@ export function Install() {
     <section id="install" className="section section-install">
       <div className="container">
         <SectionHead
-          index="06"
           kicker="Install"
           title={
             <>
@@ -26,7 +25,8 @@ export function Install() {
               <span className="download-chip">Windows 10 / 11 · 64-bit</span>
             </div>
             <p className="download-lead">
-              Download version {site.version} from GitHub. The current source is MIT-licensed. Older releases keep their original licenses.
+              Download version {site.version} from GitHub. The MIT-licensed core is free for everyone. No account needed,
+              no bundled model.
             </p>
 
             <div className="download-actions">

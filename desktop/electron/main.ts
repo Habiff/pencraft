@@ -2331,6 +2331,29 @@ function setupIpc() {
     }
     return result
   })
+  ipcMain.handle('live:accept-sentence', async (_event, issueId: unknown) => {
+    if (typeof issueId !== 'string' || !live) return { ok: false, error: 'That fix is no longer available.' }
+    const before = live.getState()
+    const issue = before.issues.find((item) => item.id === issueId)
+    if (assistWin && !assistWin.isDestroyed() && assistWin.isFocused()) {
+      await returnFocusToTarget()
+      await new Promise((resolve) => setTimeout(resolve, 120))
+    }
+    const result = await live.acceptSentence(issueId)
+    if (result.ok) {
+      const count = result.count ?? 1
+      store.addHistory({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        at: Date.now(),
+        languageName: before.languageName || 'Text',
+        fixes: count,
+        engineLabel: issue?.source === 'ai' ? 'Built-in + AI' : 'Built-in checks',
+      })
+      store.recordFixes(count, issue?.category)
+      broadcastState()
+    }
+    return result
+  })
   ipcMain.handle('bubble:drag-start', () => {
     startBubbleDrag()
     return { ok: true }

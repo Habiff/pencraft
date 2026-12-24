@@ -126,13 +126,22 @@ function isSkippableWordForm(token: string): boolean {
   return hasUpper || !/\p{L}/u.test(token)
 }
 
-function skipToken(token: string, text: string, start: number, end: number): boolean {
+export function skipToken(token: string, text: string, start: number, end: number): boolean {
   if (token.length < 2) return true
   if (isSkippableWordForm(token)) return true
   if (/[a-z][A-Z]/.test(token)) return true
   const before = text[start - 1] ?? ''
   const after = text[end] ?? ''
-  if (/[0-9@#_/\\]/.test(before) || /[0-9@#_/\\]/.test(after)) return true
+  // Code/path/identifier-like tokens: file names, versions, handles, keys.
+  if (/[0-9@#_/\\.:]/.test(before) || /[0-9@#_/\\]/.test(after)) return true
+  if (after === '.' && /[A-Za-z0-9]/.test(text[end + 1] ?? '')) return true
+  if (before === '.' && /[A-Za-z0-9]/.test(text[start - 2] ?? '')) return true
+  // Proper nouns: Capitalized mid-sentence unknowns are names, not typos.
+  // Sentence-initial capitalized words are still checked.
+  if (/^\p{Lu}\p{Ll}+$/u.test(token)) {
+    const prev = text.slice(0, start).trimEnd()
+    if (prev && !/[.!?…]["'”’)]?$/.test(prev) && !prev.endsWith('\n')) return true
+  }
   return false
 }
 

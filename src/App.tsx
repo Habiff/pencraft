@@ -1,3 +1,4 @@
+import { Cloud } from './sections/Cloud'
 import { Community } from './sections/Community'
 import { Compare } from './sections/Compare'
 import { Faq } from './sections/Faq'
@@ -25,6 +26,7 @@ export function App() {
         <Videos />
         <Compare />
         <Privacy />
+        <Cloud />
         <UseCases />
         <Install />
         <Uninstall />

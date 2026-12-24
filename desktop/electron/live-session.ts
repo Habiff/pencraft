@@ -6,6 +6,7 @@
 import type { Issue, LiveIssue, LiveRect, LiveState, LiveStatus, Settings } from '../shared/types'
 import { mergeIssues, proofreadWithLlm, type LlmEndpoint } from './engine/llm'
 import type { LiveFieldClient } from './uia'
+import { fixedSentenceText, sentenceIssues } from '../shared/sentence.js'
 
 export interface LiveOfflineResult {
   issues: Issue[]
@@ -145,6 +146,7 @@ export class LiveSession {
       error: this.error,
       panelOpen: this.panelOpen,
       activeIssueId: this.activeIssueId,
+      sentenceIssueIds: this.sentenceIssueIds(),
       controlRect: active?.controlRect ?? null,
       clipRect: active?.clipRect ?? null,
       // The bubble is always shown in a tracked field so people know Pencraft is there.
@@ -523,6 +525,64 @@ export class LiveSession {
       this.rebuildIssues()
       this.scheduleOffline(newText, 420)
       return { ok: true }
+    } catch (error) {
+      return { ok: false, error: error instanceof Error ? error.message : 'Could not replace the text.' }
+    }
+  }
+
+  private sentenceIssueIds(): string[] {
+    const act = this.active
+    const issue = this.activeIssueId ? this.issues.find((item) => item.id === this.activeIssueId) : null
+    if (!act || !issue) return []
+    return sentenceIssues(act.text, this.issues, issue).issues.map((item) => item.id)
+  }
+
+  /** Apply every fix in the active issue's sentence as ONE replacement,
+   *  so the host app sees a single edit (one undo step where supported). */
+  async acceptSentence(issueId: string): Promise<{ ok: boolean; error?: string; count?: number }> {
+    const act = this.active
+    const issue = this.issues.find((item) => item.id === issueId)
+    if (!act || !issue) return { ok: false, error: 'That fix is no longer available.' }
+    const { span, issues } = sentenceIssues(act.text, this.issues, issue)
+    if (issues.length <= 1) {
+      const single = await this.accept(issueId)
+      return { ...single, count: single.ok ? 1 : 0 }
+    }
+    const replacement = fixedSentenceText(act.text, span, issues)
+    try {
+      const result = await this.deps.uia.replaceSpan({
+        start: span.start,
+        end: span.end,
+        expectedText: act.text.slice(span.start, span.end),
+        replacement,
+      })
+      if (!result.ok) {
+        if (result.code === 'text_changed' || result.code === 'range_mismatch') {
+          this.paragraphCache.clear()
+          const seq = ++this.checkSeq
+          void this.runOffline(act.text, seq)
+        }
+        return { ok: false, error: result.error || 'Could not replace the text.' }
+      }
+      if (this.active !== act) return { ok: true, count: issues.length }
+      const newText = act.text.slice(0, span.start) + replacement + act.text.slice(span.end)
+      act.text = newText
+      const fixed = new Set(issues.map((item) => item.id))
+      const delta = replacement.length - (span.end - span.start)
+      const shift = (item: Issue): Issue =>
+        item.start >= span.end ? { ...item, start: item.start + delta, end: item.end + delta } : item
+      const survives = (item: Issue): boolean =>
+        !fixed.has(item.id) && !(item.start < span.end && item.end > span.start)
+      this.coreIssues = this.coreIssues.filter(survives).map(shift)
+      this.aiIssues = this.aiIssues.filter(survives).map(shift)
+      this.paragraphCache.clear()
+      this.lastAiText = ''
+      this.aiText = ''
+      this.activeIssueId = null
+      this.status = 'checking'
+      this.rebuildIssues()
+      this.scheduleOffline(newText, 420)
+      return { ok: true, count: issues.length }
     } catch (error) {
       return { ok: false, error: error instanceof Error ? error.message : 'Could not replace the text.' }
     }

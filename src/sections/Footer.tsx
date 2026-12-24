@@ -96,7 +96,7 @@ export function Footer() {
               </li>
               <li>
                 <a href={site.rumeUrl} target="_blank" rel="noreferrer">
-                  Rume by Habiff
+                  Rume by habiff.si
                   <ExternalIcon />
                 </a>
               </li>
