@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#f7f8f5" />
+    <title>Pencraft Privacy Policy</title>
+    <meta
+      name="description"
+      content="How Pencraft handles your writing: the browser extension and offline checks stay on your own computer. No account, no telemetry, no subscription."
+    />
+    <meta name="author" content="Habiff" />
+    <link rel="canonical" href="https://habiff.github.io/pencraft/privacy/" />
+    <link rel="icon" type="image/svg+xml" href="/pencraft/favicon.svg" />
+    <link rel="apple-touch-icon" href="/pencraft/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Pencraft" />
+    <meta property="og:title" content="Pencraft Privacy Policy" />
+    <meta
+      property="og:description"
+      content="The Pencraft extension and offline checks stay on your own computer. No account, no telemetry, no subscription."
+    />
+    <meta property="og:url" content="https://habiff.github.io/pencraft/privacy/" />
+    <meta property="og:image" content="https://habiff.github.io/pencraft/og-image.png" />
+    <style>
+      @font-face {
+        font-family: "Manrope";
+        src: url("/pencraft/fonts/manrope.woff2") format("woff2");
+        font-weight: 200 800;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Instrument Serif";
+        src: url("/pencraft/fonts/instrument-serif-italic.woff2") format("woff2");
+        font-style: italic;
+        font-display: swap;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: #f7f8f5;
+        color: #111413;
+        font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+        line-height: 1.65;
+      }
+      .wrap { max-width: 760px; margin: 0 auto; padding: 40px 24px 72px; }
+      header.brand {
+        display: flex; align-items: center; gap: 12px; margin-bottom: 40px;
+      }
+      header.brand img { width: 40px; height: 40px; border-radius: 10px; }
+      header.brand a {
+        color: #111413; text-decoration: none; font-weight: 800; font-size: 22px;
+        letter-spacing: -0.02em;
+      }
+      .kicker {
+        display: inline-block; background: #c8f169; color: #111413;
+        font-size: 12px; font-weight: 800; letter-spacing: 0.08em;
+        text-transform: uppercase; padding: 4px 10px; border-radius: 999px;
+      }
+      h1 { font-size: 40px; line-height: 1.12; letter-spacing: -0.03em; margin: 18px 0 10px; }
+      h1 em { font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-weight: 400; }
+      .meta { color: #5f6661; margin: 0 0 36px; }
+      .card {
+        background: #ffffff; border: 1px solid #e7f1ec; border-radius: 20px;
+        padding: 32px; box-shadow: 0 12px 32px rgba(17, 20, 19, 0.06);
+      }
+      h2 { font-size: 20px; letter-spacing: -0.01em; margin: 28px 0 8px; }
+      h2:first-child { margin-top: 0; }
+      p { margin: 0 0 14px; }
+      a { color: #17694f; font-weight: 700; }
+      footer { margin-top: 40px; color: #5f6661; font-size: 14px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="brand">
+        <img src="/pencraft/apple-touch-icon.png" alt="" width="40" height="40" />
+        <a href="/pencraft/">Pencraft</a>
+      </header>
+      <span class="kicker">Privacy</span>
+      <h1>Pencraft <em>privacy policy</em></h1>
+      <p class="meta">Effective December 24, 2026 · Contact: <a href="mailto:privacy@habiff.si">privacy@habiff.si</a></p>
+      <main class="card">
+        <p>Pencraft is a free, open-source (MIT) writing assistant by Habiff.</p>
+
+        <h2>The browser extension</h2>
+        <p>The browser extension checks text in web text fields by sending that text to the Pencraft desktop app running on your own computer (127.0.0.1) over a local connection protected by a token you paste in. The extension does not send your text, browsing history, or any personal information to Habiff or any third party. It stores only its settings (local bridge token, port, on/off state) in your browser's extension storage.</p>
+
+        <h2>The desktop app</h2>
+        <p>The desktop app runs its built-in spelling, grammar and clarity checks offline on your computer. There is no Pencraft account, no telemetry and no subscription. Optional AI features run only with an engine you choose: your own provider account/key, a local model, or a Pencraft Cloud plan if you buy one. If you enable an AI provider, the text you check with that feature goes to that provider under its terms. Pencraft Cloud purchases are processed by Stripe; Habiff receives purchase confirmation details, never your full card number.</p>
+
+        <h2>What we collect</h2>
+        <p>Nothing through the extension or the offline app. If you email support, we keep that correspondence to help you. The Pencraft website may use privacy-respecting aggregate analytics as described in the <a href="https://habiff.si/legal/privacy/">Habiff privacy policy</a>.</p>
+
+        <h2>Your choices</h2>
+        <p>Remove the extension or uninstall the app at any time; rotate the local bridge token in Pencraft Settings to revoke extension access; turn AI off entirely.</p>
+
+        <h2>Changes</h2>
+        <p>Material changes will be posted at this URL with a new effective date.</p>
+      </main>
+      <footer>© 2026 Habiff · <a href="/pencraft/">Pencraft</a> · Write your best, everywhere you type.</footer>
+    </div>
+  </body>
+</html>
