@@ -212,6 +212,7 @@ async function complete(request, env, account) {
     charged, tokens, id).run();
   try {
     const response = await fetch(upstream, {
+      signal: AbortSignal.timeout(90000),
       method: "POST",
       headers: { Authorization: "Bearer " + env.UPSTREAM_API_KEY, "Content-Type": "application/json" },
       body: JSON.stringify({ model: env.UPSTREAM_MODEL, messages: cleanMessages, stream: false, max_tokens: maxTokens, temperature }),
@@ -224,7 +225,7 @@ async function complete(request, env, account) {
     const payload = await response.json();
     const tokens = payload?.usage?.total_tokens;
     const charged = cost(tokens);
-    if (!positiveInteger(tokens) || !positiveInteger(charged)) {
+    if (!positiveInteger(tokens) || !positiveInteger(charged) || charged > reserved) {
       throw new HttpError(502, "The configured AI provider did not return usable billing data");
     }
     await settle(charged, tokens);
