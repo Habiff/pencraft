@@ -126,8 +126,15 @@ async function finishLogin(request, env, url) {
       code, code_verifier: login.github_verifier,
     }),
   });
-  const { access_token: githubToken } = await grant.json();
-  if (!grant.ok || typeof githubToken !== "string") throw new HttpError(400, "GitHub sign-in failed");
+  const grantBody = await grant.json().catch(() => ({}));
+  const githubToken = grantBody.access_token;
+  if (!grant.ok || typeof githubToken !== "string") {
+    // GitHub error codes only (incorrect_client_credentials,
+    // redirect_uri_mismatch, bad_verification_code); never log secrets/codes.
+    console.error("GitHub token exchange failed", grant.status,
+      typeof grantBody.error === "string" ? grantBody.error : "no_error_field");
+    throw new HttpError(400, "GitHub sign-in failed");
+  }
   const profile = await fetchNoRedirect("https://api.github.com/user", {
     headers: { Authorization: "Bearer " + githubToken, "User-Agent": "Pencraft Cloud", Accept: "application/vnd.github+json" },
   });
