@@ -4,9 +4,9 @@ export const site = {
   brandLine: 'by Habiff',
   title: 'Pencraft: free and source-available Grammarly alternative',
   description:
-    'Pencraft is a free, source-available Grammarly alternative for Windows and macOS. Live spelling, grammar and clarity checks run on your PC, so your writing stays on your laptop.',
+    'Pencraft is a free, source-available Grammarly alternative for Windows and macOS. Spelling, grammar and clarity checks run on your PC, so your text is not sent anywhere unless you connect an AI provider.',
   siteUrl: 'https://habiff.github.io/pencraft/',
-  version: '2.0.0',
+  version: '2.1.1',
   repoSlug: 'Habiff/pencraft',
   githubUrl: 'https://github.com/Habiff/pencraft',
   releasesUrl: 'https://github.com/Habiff/pencraft/releases',
@@ -27,7 +27,9 @@ export const site = {
   orgUrl: 'https://habiff.si',
   rumeUrl: 'https://github.com/Habiff/rume',
   supportEmail: 'support@habiff.si',
-  commercialEmail: 'victor@habiff.si',
+  generalEmail: 'hello@habiff.si',
+  privacyEmail: 'privacy@habiff.si',
+  commercialEmail: 'licenses@habiff.si',
 } as const
 
 /**
@@ -171,8 +173,8 @@ export interface Step {
 export const howSteps: Step[] = [
   {
     title: 'Type like you always do',
-    body: 'Open Notepad, Word, Outlook, Teams, Pages, Mail or almost any app with a text box and write. Pencraft watches the field you are typing in and marks mistakes as you go. A small badge shows how many fixes are waiting.',
-    hint: 'Underlines in colour: spelling, grammar, clarity, style.',
+    body: 'Open Notepad, Word, Outlook, Teams, Pages, Mail or another app with a text box and write. Pencraft reads the field you are typing in and marks mistakes as you go. The Pencraft bubble sits in the corner of the field and shows how many fixes are waiting.',
+    hint: 'On Windows, underline colours mark spelling, grammar, clarity and style.',
   },
   {
     title: 'Hover to review',
@@ -181,12 +183,12 @@ export const howSteps: Step[] = [
   },
   {
     title: 'Click to accept one fix',
-    body: 'Accept replaces only the underlined word or phrase in place. Other fixes stay where they are and the pill count goes down. Your clipboard is untouched, and Ctrl+Z in the app still undoes the change.',
+    body: 'Accept replaces only the underlined word or phrase in place. Other fixes stay where they are and the count on the bubble goes down. Your clipboard is untouched, and Ctrl+Z in the app still undoes the change.',
     hint: 'You choose every change; nothing is rewritten behind your back.',
   },
   {
     title: 'Stay in control',
-    body: 'Click the pill to open the full review panel for the current field. Pause live checking from the tray or menu bar, or pause just for the app in front of you. A clear shortcut fallback is always there.',
+    body: 'Click the bubble to review every suggestion for the field, or ask your AI to write or rewrite it and preview the draft before it goes in. Drag the bubble out of the way and Pencraft remembers the spot for that app. Pause checking from the tray, the menu bar or the bubble itself.',
     hint: 'Optional fallback: select text and press Ctrl + Shift + Space.',
   },
 ]
@@ -255,7 +257,7 @@ export const useCases: UseCase[] = [
   {
     tag: 'Chat',
     title: 'Teams, Slack and quick replies',
-    body: 'Small fixes matter in fast messages too. The pill stays out of the way and the card only appears when you hover a word.',
+    body: 'Small fixes matter in fast messages too. The bubble stays in the corner of the field, you can drag it aside, and the fix card only appears when you hover a word.',
   },
   {
     tag: 'Applications',
@@ -265,7 +267,7 @@ export const useCases: UseCase[] = [
   {
     tag: 'Browser',
     title: 'Gmail, Docs and online forms',
-    body: 'The included browser extension brings the same underlines and fix card to web pages in Chrome, Edge, Firefox, Brave, Arc and Opera, plus snippets and a tone chip.',
+    body: 'The included browser extension brings the same bubble, underlines and fix card to web pages in Chrome, Edge, Firefox, Brave, Arc and Opera, plus snippets and a tone chip.',
   },
   {
     tag: 'Drafting',
@@ -308,17 +310,22 @@ export const faqs: FaqItem[] = [
   {
     question: 'Does Pencraft work on macOS and Linux?',
     answer:
-      'Pencraft ships for Windows 10/11 (64-bit) and macOS 13 or newer, on Apple Silicon and Intel Macs. Live checking works through Windows UI Automation on Windows and the Accessibility API on macOS; macOS shows a badge and fix list beside the text box instead of inline underlines. There is no Linux build. The source is public, so you can read or build it yourself.',
+      'Pencraft ships for Windows 10/11 (64-bit) and macOS 13 or newer, on Apple Silicon and Intel Macs. Live checking works through Windows UI Automation on Windows and the Accessibility API on macOS. macOS shows the bubble and its suggestion list but no inline underlines. There is no Linux build. The source is public, so you can read or build it yourself.',
+  },
+  {
+    question: 'What is the Pencraft bubble?',
+    answer:
+      'The bubble is the lime tile with the pen that appears in the text field you are typing in, empty or not. A number on it shows how many fixes are waiting. Click it to accept or dismiss suggestions, or to ask the AI you set up to write or rewrite the field: you see the draft first, then choose Replace text, Insert at cursor or Copy. Drag it anywhere around the field and Pencraft remembers the spot for that app. Hover it to turn Pencraft off in that app or for an hour. Without an AI engine the bubble still shows built-in suggestions.',
   },
   {
     question: 'Do I have to select text or copy and paste?',
     answer:
-      'No. Live checking reads the field you are typing in, underlines mistakes and lets you accept a fix with one click. Your clipboard is not touched and Ctrl+Z still works in the app. If an app does not support live checking, select text and press Ctrl + Shift + Space as a fallback.',
+      'No. Live checking reads the field you are typing in, marks mistakes and lets you accept a fix with one click. Your clipboard is not touched and Ctrl+Z still works in the app. If an app does not support live checking, select text and press Ctrl + Shift + Space as a fallback.',
   },
   {
     question: 'Which apps does it work in?',
     answer:
-      'Live checking works in apps that expose their text to the system accessibility layer, such as Notepad, Word, Outlook, Teams, Pages, Mail and many others. On Windows, mistakes get coloured underlines in place. On macOS, a small badge and a fix list appear beside the text box. For web pages, load the included browser extension in Chrome, Edge, Brave, Arc, Opera or Firefox.',
+      'Live checking works in apps that expose their text to the system accessibility layer, such as Notepad, Word, Outlook, Teams, Pages, Mail and many others. On Windows, mistakes get coloured underlines in place. On both systems the Pencraft bubble sits in the field with the number of fixes. For web pages, load the included browser extension in Chrome, Edge, Brave, Arc, Opera or Firefox.',
   },
   {
     question: 'Does it work offline?',

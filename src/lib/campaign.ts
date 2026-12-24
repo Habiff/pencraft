@@ -65,11 +65,11 @@ export function shareUrl(channel: Exclude<CampaignSource, 'producthunt'>): strin
 export const shareLinks = [
   {
     label: 'Reddit',
-    href: `https://www.reddit.com/submit?url=${encodeURIComponent(shareUrl('reddit'))}&title=${encodeURIComponent('Pencraft — the free, source-available Grammarly alternative')}`,
+    href: `https://www.reddit.com/submit?url=${encodeURIComponent(shareUrl('reddit'))}&title=${encodeURIComponent('Pencraft: the free, source-available Grammarly alternative')}`,
   },
   {
     label: 'Hacker News',
-    href: `https://news.ycombinator.com/submitlink?u=${encodeURIComponent(shareUrl('hn'))}&t=${encodeURIComponent('Pencraft — free, source-available Grammarly alternative')}`,
+    href: `https://news.ycombinator.com/submitlink?u=${encodeURIComponent(shareUrl('hn'))}&t=${encodeURIComponent('Pencraft: free, source-available Grammarly alternative')}`,
   },
   {
     label: 'X',

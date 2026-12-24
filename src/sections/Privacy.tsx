@@ -15,7 +15,7 @@ export function Privacy() {
               Your words stay <em>on your PC.</em>
             </>
           }
-          lead="Pencraft has no account, no telemetry and no server. Here is how live checking works and where your text goes — in plain words."
+          lead="Pencraft has no account, no telemetry and no server. Here is how live checking works and where your text goes."
           className="section-head-light"
         />
 
@@ -72,7 +72,7 @@ export function Privacy() {
                 </span>
                 <div>
                   <h4>You type in any app</h4>
-                  <p>Notepad, Word, Outlook, Teams, Pages, Mail — or a web page with the browser extension.</p>
+                  <p>Notepad, Word, Outlook, Teams, Pages, Mail, or a web page with the browser extension.</p>
                 </div>
               </li>
               <li className="flow-step">
@@ -100,7 +100,7 @@ export function Privacy() {
                     <span className="flow-option-tag">Your AI account or API key</span>
                     <p>
                       GitHub Copilot, Claude, ChatGPT, an API key, or a server you configure. Text goes from your PC to
-                      that provider only — never to Habiff.
+                      that provider only, never to Habiff.
                     </p>
                   </div>
                   <div className="flow-option">

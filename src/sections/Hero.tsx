@@ -28,8 +28,9 @@ export function Hero() {
             <em>Grammarly alternative.</em>
           </h1>
           <p className="hero-lead">
-            Pencraft fixes spelling, grammar and clarity inside the apps you already type in. Checks run on your PC, so{' '}
-            <strong>your writing never leaves your laptop</strong> — and there is no subscription.
+            Pencraft fixes spelling, grammar and clarity inside the apps you already type in. Built-in checks run on
+            your PC, so <strong>your text stays on your computer</strong> unless you connect an AI provider. There is no
+            subscription.
           </p>
 
           <div className="hero-ctas">
