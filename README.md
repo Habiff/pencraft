@@ -62,9 +62,7 @@ The social preview image (1280×640) is [`docs/assets/social-preview.png`](docs/
 
 ## Brand
 
-![Pencraft brand card: the pen on a lime tile, app icon sizes, clear space, the wordmark on light and dark, the palette, the three typefaces, and do and don't](docs/brand/brand-card.png)
-
-The Pencraft logo is a leaf pen drawn as one line in ink (`#111413`) on a lime tile (`#c8f169`). The same mark is the app icon, the tray icon, the extension icons, the favicon and the bubble. The brand card ([`docs/brand/brand-card.png`](docs/brand/brand-card.png), source [`docs/brand/brand-card.html`](docs/brand/brand-card.html)) shows the mark, icon sizes, clear space, the wordmark, the palette, Manrope, Instrument Serif and JetBrains Mono, and what not to do with the tile.
+The Pencraft logo is a leaf pen drawn as one line in ink (`#111413`) on a lime tile (`#c8f169`). The same mark is the app icon, the tray icon, the extension icons, the favicon and the bubble.
 
 - Vector files: [`pencraft-mark.svg`](docs/brand/pencraft-mark.svg) (tile and pen), [`pencraft-pen.svg`](docs/brand/pencraft-pen.svg) and [`pencraft-pen-white.svg`](docs/brand/pencraft-pen-white.svg) (pen only), [`pencraft-wordmark.svg`](docs/brand/pencraft-wordmark.svg) and [`pencraft-wordmark-on-dark.svg`](docs/brand/pencraft-wordmark-on-dark.svg).
 - PNG files: [`docs/brand/png/`](docs/brand/png/) has the mark at 16 to 1024 px and the wordmark.
