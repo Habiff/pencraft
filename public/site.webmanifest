@@ -1,7 +1,7 @@
 {
   "name": "Pencraft",
   "short_name": "Pencraft",
-  "description": "Free, source-available writing assistant for Windows and macOS. A product of habiff.si.",
+  "description": "Open-source Grammarly alternative for Windows and Mac. Check spelling and grammar offline.",
   "start_url": "/pencraft/",
   "scope": "/pencraft/",
   "display": "browser",
