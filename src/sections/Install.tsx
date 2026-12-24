@@ -25,7 +25,7 @@ export function Install() {
               <span className="download-chip">Windows 10 / 11 · 64-bit</span>
             </div>
             <p className="download-lead">
-              Download the latest release from GitHub. The MIT-licensed core is free for everyone. No account, no
+              Download the latest release from GitHub. The MIT-licensed core is free for everyone. No account needed, no
               bundled model.
             </p>
 
