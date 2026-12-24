@@ -17,10 +17,16 @@ async function account(token: string): Promise<Account> {
 }
 
 export function Cloud() {
-  const [token, setToken] = useState(() => sessionStorage.getItem(TOKEN_KEY) || '')
+  // Read the saved session after mount so the build-time prerender can render this section.
+  const [token, setToken] = useState('')
   const [acct, setAcct] = useState<Account | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+
+  useEffect(() => {
+    const saved = sessionStorage.getItem(TOKEN_KEY) || ''
+    if (saved) setToken(saved)
+  }, [])
 
   useEffect(() => {
     if (!token) return
