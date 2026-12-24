@@ -544,8 +544,10 @@ async function initServices(): Promise<void> {
   uia = macClient ?? new UiaClient(sidecarPath)
   bridge = new ExtensionBridge({
     getToken: () => store.getExtensionToken(),
+    liveEnabled: () => store.getSettings().liveCheckingEnabled,
     checkOffline: (text) => runBuiltinCheck(text),
     checkAi: async (text) => {
+      if (store.getSettings().engineMode !== 'light') return null
       try {
         const endpoint = await resolveAiEndpoint()
         if (!endpoint) return null
@@ -569,7 +571,7 @@ async function initServices(): Promise<void> {
     uia,
     getSettings: () => store.getSettings(),
     checkOffline: (text) => runBuiltinCheck(text),
-    resolveAiEndpoint,
+    resolveAiEndpoint: async () => store.getSettings().engineMode === 'light' ? resolveAiEndpoint() : null,
     isExtensionCovered: (processName) => Boolean(bridge?.isExtensionCovered(processName)),
     addDictionaryWord: (word) => {
       const list = store.addDictionaryWord(word)

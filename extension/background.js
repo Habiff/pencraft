@@ -9,7 +9,7 @@ const config = { port: DEFAULT_PORT, token: '', enabled: true, showTone: true }
 let socket = null
 let connected = false
 let lastError = ''
-let lastUrl = ''
+let owner = ''
 let reconnectTimer = null
 let heartbeatTimer = null
 let bridgeSeq = 0
@@ -28,9 +28,9 @@ async function loadConfig() {
 }
 
 /** Chrome and Firefox return a Promise or take a callback; never let either throw. */
-function safeTabSend(tabId, payload) {
+function safeTabSend(tabId, payload, frameId) {
   try {
-    const ret = chrome.tabs.sendMessage(tabId, payload)
+    const ret = frameId === undefined ? chrome.tabs.sendMessage(tabId, payload) : chrome.tabs.sendMessage(tabId, payload, { frameId })
     if (ret && typeof ret.catch === 'function') ret.catch(() => {})
   } catch {
     // Tab closed or extension reloaded.
@@ -82,7 +82,7 @@ function broadcastBridge() {
 function replyPending(result) {
   for (const [, entry] of pending) {
     try {
-      safeTabSend(entry.tabId, { type: 'pc-result', ...result, id: entry.msgId, bridgeId: entry.bridgeId })
+      safeTabSend(entry.tabId, { type: 'pc-result', ...result, id: entry.msgId, bridgeId: entry.bridgeId }, entry.frameId)
     } catch {
       // Tab closed.
     }
@@ -102,9 +102,9 @@ function sendWs(payload) {
 
 function startHeartbeat() {
   clearInterval(heartbeatTimer)
-  sendWs({ type: 'heartbeat', url: lastUrl || '' })
+  sendWs({ type: 'heartbeat' })
   heartbeatTimer = setInterval(() => {
-    sendWs({ type: 'heartbeat', url: lastUrl || '' })
+    sendWs({ type: 'heartbeat' })
   }, 4000)
 }
 
@@ -170,7 +170,7 @@ function connect() {
       stats: msg.stats,
       snippets: msg.snippets,
     }
-    safeTabSend(entry.tabId, result)
+    safeTabSend(entry.tabId, result, entry.frameId)
   }
   ws.onerror = () => {
     if (socket === ws) setConnected(false, 'Pencraft is not reachable on 127.0.0.1. Is the app open?')
@@ -192,18 +192,18 @@ function scheduleReconnect() {
   }, 3000)
 }
 
-function forward(tabId, msgId, bridgeType, fields) {
+function forward(tabId, frameId, msgId, bridgeType, fields) {
   const bridgeId = `b${++bridgeSeq}`
   const kind = kindFor(bridgeType)
   if (!sendWs({ type: bridgeType, id: bridgeId, ...fields })) {
-    safeTabSend(tabId, { type: 'pc-result', kind, id: msgId, error: 'offline' })
+    safeTabSend(tabId, { type: 'pc-result', kind, id: msgId, error: 'offline' }, frameId)
     return
   }
-  pending.set(bridgeId, { tabId, msgId, bridgeId })
+  pending.set(bridgeId, { tabId, frameId, msgId, bridgeId })
   setTimeout(() => {
     if (!pending.has(bridgeId)) return
     pending.delete(bridgeId)
-    safeTabSend(tabId, { type: 'pc-result', kind, id: msgId, error: 'timeout' })
+    safeTabSend(tabId, { type: 'pc-result', kind, id: msgId, error: 'timeout' }, frameId)
   }, 20000)
 }
 
@@ -212,16 +212,16 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   const tabId = sender.tab && typeof sender.tab.id === 'number' ? sender.tab.id : null
   switch (msg.type) {
     case 'pc-check':
-      if (tabId !== null && typeof msg.text === 'string') forward(tabId, msg.id, 'check', { text: msg.text })
+      if (tabId !== null && typeof msg.text === 'string') forward(tabId, sender.frameId, msg.id, 'check', { text: msg.text })
       return undefined
     case 'pc-check-ai':
-      if (tabId !== null && typeof msg.text === 'string') forward(tabId, msg.id, 'check_ai', { text: msg.text })
+      if (tabId !== null && typeof msg.text === 'string') forward(tabId, sender.frameId, msg.id, 'check_ai', { text: msg.text })
       return undefined
     case 'pc-add-dictionary':
-      if (tabId !== null && typeof msg.word === 'string') forward(tabId, msg.id, 'add_dictionary', { word: msg.word })
+      if (tabId !== null && typeof msg.word === 'string') forward(tabId, sender.frameId, msg.id, 'add_dictionary', { word: msg.word })
       return undefined
     case 'pc-snippets':
-      if (tabId !== null) forward(tabId, msg.id, 'get_snippets', {})
+      if (tabId !== null) forward(tabId, sender.frameId, msg.id, 'get_snippets', {})
       return undefined
     case 'pc-fix-accepted':
       if (connected) {
@@ -232,16 +232,20 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         })
       }
       return undefined
-    case 'active-url':
-      if (typeof msg.url === 'string' && msg.url) {
-        lastUrl = msg.url
-        if (connected) sendWs({ type: 'heartbeat', url: lastUrl })
-      }
+    case 'field-focus': {
+      if (tabId === null || !connected) return undefined
+      const source = tabId + '/' + sender.frameId
+      if (!msg.active && owner !== source) return undefined
+      owner = msg.active ? source : ''
+      sendWs({ type: 'field-focus', active: Boolean(owner), url: owner ? new URL(sender.url).origin : '' })
       return undefined
+    }
     case 'status':
-      sendResponse({ connected, port: config.port, token: config.token, enabled: config.enabled, showTone: config.showTone, lastError })
+      if (config.enabled && config.token && !socket) connect()
+      sendResponse({ connected, port: config.port, token: tabId === null ? config.token : undefined, enabled: config.enabled, showTone: config.showTone, lastError })
       return true
     case 'config': {
+      if (tabId !== null) return undefined
       const nextPort = Number(msg.port)
       config.port = Number.isFinite(nextPort) && nextPort > 1023 && nextPort < 65536 ? Math.floor(nextPort) : DEFAULT_PORT
       config.token = typeof msg.token === 'string' ? msg.token.trim() : config.token

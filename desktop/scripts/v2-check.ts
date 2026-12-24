@@ -6,6 +6,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
+import { ExtensionBridge } from '../electron/extension-bridge'
 import { checkEnglishRules } from '../electron/engine/rules'
 import { analyzeWriting } from '../electron/engine/analysis'
 import { detectAiStyle } from '../electron/engine/ai-style'
@@ -219,6 +220,26 @@ async function main() {
   })
 
   /* -------------------------------- Rules -------------------------------- */
+
+  await test('live: background heartbeats cannot suppress the native editor', () => {
+    const bridge = new ExtensionBridge({} as any)
+    const client = { alive: true }
+    const probe = bridge as any
+    probe.client = client
+    const message = (type: string, active = false) => probe.handleMessage(client, { type, active })
+    message('heartbeat')
+    assert.equal(bridge.isExtensionCovered('chrome.exe'), false)
+    message('field-focus', true)
+    assert.equal(bridge.isExtensionCovered('chrome.exe'), true)
+    assert.equal(bridge.isExtensionCovered('notepad.exe'), false)
+    message('field-focus', false)
+    assert.equal(bridge.isExtensionCovered('chrome.exe'), false)
+    message('field-focus', true)
+    probe.fieldUntil = Date.now() - 1
+    message('heartbeat')
+    assert.equal(bridge.isExtensionCovered('chrome.exe'), false)
+    message('field-focus', false)
+  })
 
   await test('rules: preserve modal verbs and correct the dashboard contraction', () => {
     const sample = 'I recieve teh package tomorow and its going to be a big week. Me and Sarah will make sure everything is ready.'

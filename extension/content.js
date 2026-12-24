@@ -18,6 +18,7 @@
   const BLOCK_TAGS = new Set(['DIV', 'P', 'LI', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'BLOCKQUOTE', 'PRE', 'TR', 'SECTION', 'ARTICLE', 'UL', 'OL', 'TABLE', 'TBODY'])
 
   let bridgeConnected = false
+  let checkError = ''
   let active = null // { el, kind: 'input' | 'ce' }
   let issues = []
   let coreIssues = []
@@ -135,7 +136,10 @@
   }
 
   function ensureUi() {
-    if (ui) return ui
+    if (ui) {
+      if (!host.isConnected) document.documentElement.appendChild(host)
+      return ui
+    }
     host = document.createElement('div')
     host.id = 'pencraft-extension-root'
     host.style.cssText = 'all: initial; position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 2147483646; pointer-events: none;'
@@ -150,8 +154,17 @@
     return ui
   }
 
+  function focusedElement() {
+    let el = document.activeElement
+    while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement
+    return el
+  }
+
   function isEditableElement(el) {
     if (!(el instanceof Element)) return null
+    if (el.closest('[aria-readonly="true"],[aria-disabled="true"],[contenteditable="false"]') ||
+        /(?:password|one-time-code|cc-)/i.test(el.getAttribute('autocomplete') || '') ||
+        getComputedStyle(el).webkitTextSecurity && getComputedStyle(el).webkitTextSecurity !== 'none') return null
     const tag = el.tagName
     if (tag === 'TEXTAREA') {
       if (el.disabled || el.readOnly) return null
@@ -482,6 +495,7 @@
   function scheduleOffline(text, delay) {
     clearTimeout(offlineTimer)
     const seq = ++checkSeq
+    checkError = ''
     offlinePending = true
     scheduleRender()
     offlineTimer = setTimeout(() => {
@@ -495,6 +509,7 @@
     if (!active || seq !== checkSeq) return
     offlinePending = false
     if (!result || result.error) {
+      checkError = result?.error || 'Check unavailable'
       if (result && result.error === 'offline') onBridge(false)
       scheduleRender()
       return
@@ -1031,7 +1046,11 @@
     const checking = issues.length === 0 && (offlinePending || aiPending)
     const pill = h('button', 'pill')
     pill.type = 'button'
-    if (checking) {
+    if (checkError) {
+      pill.classList.add('grammar')
+      pill.textContent = '!'
+      pill.title = checkError
+    } else if (checking) {
       pill.classList.add('checking')
       pill.appendChild(h('span', 'spin'))
       pill.title = 'Checking\u2026'
@@ -1151,7 +1170,7 @@
   /* --------------------------- Activation lifecycle --------------------------- */
 
   function sendUrl() {
-    safeSend({ type: 'active-url', url: location.href })
+    if (bridgeConnected) safeSend({ type: 'field-focus', active: Boolean(active && document.hasFocus() && active.el.isConnected && active.el.getClientRects().length) })
   }
 
   function activate(hit, force) {
@@ -1178,6 +1197,7 @@
   function deactivate() {
     if (!active) return
     active = null
+    sendUrl()
     cancelTimers()
     checkSeq++
     issues = []
@@ -1220,8 +1240,11 @@
   }
 
   function onInputEvent(event) {
+    const target = event.composedPath()[0]
+    const hit = editableFromTarget(target)
+    if (hit && hit.el !== active?.el) activate(hit, true)
+    if (!hit) return
     if (!active) return
-    const target = event.target
     if (!(target === active.el || (active.kind === 'ce' && active.el.contains(target)))) return
     if (!expanding && active.kind === 'input' && event.inputType === 'insertText' && event.data === '\\') {
       // Refresh snippets first so edits made in Pencraft show up without a reload.
@@ -1253,7 +1276,7 @@
   document.addEventListener(
     'focusin',
     (event) => {
-      const hit = editableFromTarget(event.target)
+      const hit = editableFromTarget(event.composedPath()[0])
       if (hit) activate(hit, false)
     },
     true,
@@ -1270,7 +1293,7 @@
         panelOpen = false
         if (hoverIssueId) hoverIssueId = null
       }
-      const hit = editableFromTarget(event.target)
+      const hit = editableFromTarget(event.composedPath()[0])
       if (hit) {
         setTimeout(() => {
           if (!active || active.el !== hit.el) activate(hit, false)
@@ -1285,7 +1308,7 @@
     () => {
       setTimeout(() => {
         if (!active) return
-        const focused = document.activeElement
+        const focused = focusedElement()
         if (focused === active.el) return
         if (active.kind === 'ce' && focused instanceof Node && active.el.contains(focused)) return
         if (focused === host) return
@@ -1339,11 +1362,34 @@
   }
 
   setTimeout(() => {
-    const initial = document.activeElement instanceof Element ? isEditableElement(document.activeElement) : null
+    const initial = isEditableElement(focusedElement())
     if (initial) activate(initial, true)
   }, 250)
 
-  setInterval(() => {
-    if (active) sendUrl()
-  }, 5000)
+  function syncFocus() {
+    if (!document.hasFocus() || document.hidden) {
+      deactivate()
+      return
+    }
+    if (host && document.activeElement === host) return
+    if (active && !host?.isConnected) ensureUi()
+    const hit = isEditableElement(focusedElement())
+    if (!hit) return deactivate()
+    if (active?.el !== hit.el) activate(hit, true)
+    if (!bridgeConnected) {
+      try {
+        chrome.runtime.sendMessage({ type: 'status' }, status => {
+          if (!chrome.runtime.lastError && status) onBridge(Boolean(status.connected))
+        })
+      } catch { deactivate() }
+    } else {
+      sendUrl()
+      const text = readText()
+      if (text !== currentText) textChanged(text)
+    }
+  }
+  window.addEventListener('focus', syncFocus)
+  window.addEventListener('blur', () => { if (!document.hasFocus()) deactivate() })
+  document.addEventListener('visibilitychange', syncFocus)
+  setInterval(syncFocus, 1500)
 })()

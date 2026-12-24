@@ -427,7 +427,7 @@ export class LiveSession {
     if (this.aiTimer) clearTimeout(this.aiTimer)
     this.aiTimer = null
     const settings = this.deps.getSettings()
-    if (settings.engineMode === 'offline' || !text.trim()) {
+    if (settings.engineMode !== 'light' || !text.trim()) {
       this.aiPending = false
       return
     }
