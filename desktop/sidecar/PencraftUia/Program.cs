@@ -18,7 +18,7 @@ namespace PencraftUia;
 
 internal static class Program
 {
-    internal const string Version = "1.3.0";
+    internal const string Version = "1.4.0";
     internal const int MaxTextChars = 20_000;
 
     private static readonly object Gate = new();
@@ -33,6 +33,9 @@ internal static class Program
     private static readonly HashSet<string> IgnoredProcesses = new(StringComparer.OrdinalIgnoreCase) { "pencraft.exe" };
 
     private static ActiveControl? _active;
+    // While Pencraft's own assist card has focus, keep tracking the field the
+    // user was typing in so a draft can be inserted back into it.
+    private static volatile bool _hold;
     private static string? _lastForeground = "";
     private static long _lastNullCheckTick;
     private static long _lastRectCheckTick;
@@ -161,7 +164,7 @@ internal static class Program
         }
         catch (Exception ex)
         {
-            Log("focus handler: " + ex.Message);
+            Log("focus handler: " + Describe(ex));
         }
         try
         {
@@ -171,7 +174,7 @@ internal static class Program
         }
         catch (Exception ex)
         {
-            Log("text handlers: " + ex.Message);
+            Log("text handlers: " + Describe(ex));
         }
     }
 
@@ -416,12 +419,16 @@ internal static class Program
             }
             _lastForeground = fgKey;
             GetWindowThreadProcessId(fg, out var fgPid);
+            var fgProc = ProcessName((int)fgPid);
+            if (_hold && _active != null && (OwnPids.Contains((int)fgPid) || IsIgnored(fgProc)))
+            {
+                return;
+            }
             if (OwnPids.Contains((int)fgPid))
             {
                 ClearActiveLocked("blur");
                 return;
             }
-            var fgProc = ProcessName((int)fgPid);
             if (IsIgnored(fgProc) || IsIgnoredProcess((int)fgPid))
             {
                 ClearActiveLocked("blur");
@@ -956,6 +963,11 @@ internal static class Program
                     }
                     RespondOk(id, new Dictionary<string, object?> { ["ok"] = true });
                     break;
+                case "hold":
+                    _hold = root.TryGetProperty("hold", out var holdEl) && holdEl.ValueKind == JsonValueKind.True;
+                    if (!_hold) ScheduleFocus();
+                    RespondOk(id, new Dictionary<string, object?> { ["ok"] = true, ["hold"] = _hold });
+                    break;
                 case "get_span_rects":
                     RespondOk(id, HandleSpanRects(root));
                     break;
@@ -1311,6 +1323,16 @@ internal static class Program
     {
         var payload = new Dictionary<string, object?> { ["id"] = id, ["ok"] = false, ["error"] = message, ["code"] = code };
         WriteLine(JsonSerializer.Serialize(payload, JsonOptions));
+    }
+
+    private static string Describe(Exception ex)
+    {
+        var parts = new List<string>();
+        for (Exception? cur = ex; cur != null && parts.Count < 4; cur = cur.InnerException)
+        {
+            parts.Add(cur.GetType().Name + ": " + cur.Message);
+        }
+        return string.Join(" <- ", parts);
     }
 
     private static void Log(string message)
