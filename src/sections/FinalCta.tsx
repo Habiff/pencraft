@@ -16,8 +16,7 @@ export function FinalCta() {
             Write your best, <em>everywhere you type.</em>
           </h2>
           <p className="cta-lead">
-            The core is free for everyone, including companies. No account, no telemetry, no subscription — and built-in
-            checks work offline.
+            The MIT-licensed core is free for personal and business use. Built-in checks work offline without an account.
           </p>
           <div className="cta-actions">
             <Button href={outboundUrl(site.windowsUrl)} variant="lime" size="lg">

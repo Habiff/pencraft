@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Pencraft Open Graph image</title>
+<link rel="stylesheet" href="brand.css" />
+<style>
+  body { width: 1200px; height: 630px; overflow: hidden; }
+  .wrap { position: relative; height: 100%; padding: 76px 80px; display: flex; flex-direction: column; justify-content: space-between;
+    background: radial-gradient(circle at 92% 8%, rgba(200,241,105,.45), transparent 42%), var(--paper); }
+  .top { display: flex; align-items: center; gap: 26px; }
+  .name { font-size: 76px; font-weight: 800; letter-spacing: -0.025em; }
+  h1 { font-size: 58px; line-height: 1.05; font-weight: 800; letter-spacing: -0.025em; max-width: 1000px; }
+  h1 em { white-space: nowrap; font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-style: italic; color: var(--forest); letter-spacing: 0; }
+  .sub { margin-top: 18px; font-size: 26px; color: #4a514c; }
+  .foot { display: flex; justify-content: space-between; align-items: flex-end; font-size: 22px; }
+  .foot .by { font-weight: 700; }
+  .foot .mono { color: var(--muted); font-size: 20px; }
+  .demo { position: absolute; right: 80px; top: 72px; display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 14px 18px; box-shadow: 0 14px 34px rgba(17,20,19,.12); font-size: 24px; font-weight: 700; }
+  .demo .old { text-decoration: line-through; text-decoration-color: rgba(185,28,28,.6); color: var(--muted); font-weight: 600; }
+  .demo .new { background: rgba(200,241,105,.7); color: var(--forest-deep); border-radius: 6px; padding: 0 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <span class="tile" style="width:104px;height:104px"><img src="pencraft-pen.svg" style="width:56.25%;height:56.25%" alt="" /></span>
+    <span class="name">Pencraft</span>
+  </div>
+  <div class="demo"><span class="old">Teh</span><span style="color:#8b918b;font-weight:500">→</span><span class="new">The</span></div>
+  <div>
+    <h1>Write your best, <em>everywhere you type.</em></h1>
+    <p class="sub">Spelling, grammar and AI rewrites in any app on Windows and macOS.</p>
+  </div>
+  <div class="foot">
+    <span class="by">A product of habiff.si</span>
+    <span class="mono">github.com/Habiff/pencraft</span>
+  </div>
+</div>
+</body>
+</html>

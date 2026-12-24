@@ -54,7 +54,7 @@ export function UseCases() {
               The same underlines on <em>web pages.</em>
             </h3>
             <p>
-              Bring Pencraft to Gmail, Google Docs and online forms. The extension is included — no store account, no
+              Bring Pencraft to Gmail, Google Docs and online forms. The extension is included: no store account, no
               extra sign-up. It connects only to the Pencraft app on your own computer.
             </p>
             <div className="ext-links">

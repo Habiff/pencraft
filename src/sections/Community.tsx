@@ -105,7 +105,7 @@ export function Community() {
               <span className="repo-license">MIT</span>
             </div>
             <p className="repo-lead">
-              Open an issue with a bug or an idea. Pull requests are welcome — small, focused changes with a clear note
+              Open an issue with a bug or an idea. Pull requests are welcome: small, focused changes with a clear note
               on how you tested them are easiest to merge.
             </p>
             <div className="repo-actions">

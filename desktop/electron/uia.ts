@@ -242,6 +242,13 @@ export class UiaClient implements LiveFieldClient {
     if (this.running) this.write({ cmd: 'refresh' })
   }
 
+  pasteAtField(payload: { fieldId: string; replace: boolean }): Promise<UiaReplaceResult> {
+    return this.request<UiaReplaceResult>('paste_at_field', payload, 7000).catch((error: unknown) => ({
+      ok: false,
+      error: error instanceof Error ? error.message : 'Could not paste the draft.',
+    }))
+  }
+
   private rejectPending(message: string) {
     for (const [id, entry] of this.pending) {
       clearTimeout(entry.timer)

@@ -9,6 +9,7 @@ const productLinks = [
   { label: 'Features', href: '#features' },
   { label: 'Videos', href: '#videos' },
   { label: 'Privacy & data flow', href: '#privacy' },
+  { label: 'Privacy policy', href: site.privacyUrl },
   { label: 'Use cases', href: '#use-cases' },
   { label: 'Install', href: '#install' },
   { label: 'Uninstall', href: '#uninstall' },
@@ -34,8 +35,8 @@ export function Footer() {
           <div className="footer-brand">
             <Logo byline />
             <p>
-              A calm writing assistant for Windows and macOS. It checks the text box you type in and fixes mistakes with
-              a click. Built by Habiff.
+              A writing assistant for Windows and macOS. It checks the text box you type in and fixes mistakes with a
+              click.
             </p>
             <ProductHuntBadge />
           </div>
@@ -79,13 +80,13 @@ export function Footer() {
                 <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a>
               </li>
               <li>
-                <a href={`mailto:${site.commercialEmail}`}>{site.commercialEmail}</a>
-              </li>
-              <li>
                 <a href={`mailto:${site.generalEmail}`}>{site.generalEmail}</a>
               </li>
               <li>
                 <a href={`mailto:${site.privacyEmail}`}>{site.privacyEmail}</a>
+              </li>
+              <li>
+                <a href={`mailto:${site.commercialEmail}`}>{site.commercialEmail}</a>
               </li>
               <li>
                 <a href={site.orgUrl} target="_blank" rel="noreferrer">

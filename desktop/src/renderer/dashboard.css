@@ -16,6 +16,7 @@ body,
 /* Sidebar */
 
 .sidebar {
+  position: relative;
   display: flex;
   flex-direction: column;
   padding: 22px 16px 16px;
@@ -2762,5 +2763,67 @@ body,
   .insights-grid,
   .voice-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Frameless window: the app draws to the top edge. The header strip and the
+   sidebar top drag the window; Windows draws its caption buttons on top of the
+   strip in the app colors (titleBarOverlay), macOS insets the traffic lights. */
+
+.titlebar {
+  position: fixed;
+  top: 0;
+  left: 204px;
+  right: 0;
+  height: 40px;
+  background: var(--bg);
+  z-index: 40;
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+
+.sidebar-drag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 40px;
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+
+.brand {
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+
+.main {
+  padding-top: 56px;
+}
+
+.platform-mac .sidebar {
+  padding-top: 52px;
+}
+
+.platform-mac .sidebar-drag {
+  height: 52px;
+}
+
+.tour-backdrop,
+.toast-wrap,
+[role='dialog'] {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+@media (max-width: 760px) {
+  .titlebar {
+    left: 64px;
+  }
+}
+
+@media (max-width: 1080px) {
+  .main {
+    padding-top: 52px;
   }
 }

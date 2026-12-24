@@ -147,7 +147,8 @@ export class LiveSession {
       activeIssueId: this.activeIssueId,
       controlRect: active?.controlRect ?? null,
       clipRect: active?.clipRect ?? null,
-      showFloatingPill: settings.showFloatingPill,
+      // The bubble is always shown in a tracked field so people know Pencraft is there.
+      showFloatingPill: true,
       showInlineUnderlines: settings.showInlineUnderlines,
       supportsUnderlines: this.supportsUnderlines,
     }
@@ -547,6 +548,11 @@ export class LiveSession {
     this.deps.addDictionaryWord(word)
     this.rebuildIssues()
     return { ok: true }
+  }
+
+  /** The full text of the tracked field, for the bubble's AI writer. */
+  getActiveText(): string {
+    return this.active?.text ?? ''
   }
 
   setActiveIssue(issueId: string | null) {

@@ -285,3 +285,136 @@ body.live-body {
   color: var(--err);
   line-height: 1.3;
 }
+
+/* Bubble (always shown in a tracked field) */
+
+.bubble-root {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 6px 6px 6px 0;
+}
+
+.bubble-hit {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+}
+
+.bubble-controls {
+  visibility: hidden;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 30px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid rgba(17, 20, 19, 0.14);
+  box-shadow: 0 2px 8px rgba(17, 20, 19, 0.16);
+  opacity: 0;
+  transform: translateX(6px);
+  pointer-events: none;
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+
+.bubble-hit.hover .bubble-controls {
+  visibility: visible;
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+.bubble-ctl {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #3d4440;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+}
+
+.bubble-ctl:hover {
+  background: #eef1ea;
+  color: #111413;
+}
+
+.bubble-ctl svg {
+  width: 14px;
+  height: 14px;
+}
+
+.bubble-tile {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  border: 0;
+  background: #c8f169;
+  color: #111413;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+  outline: 1px solid #b0d655;
+  transition: transform 0.12s ease;
+  touch-action: none;
+}
+
+.bubble-tile:hover {
+  transform: scale(1.06);
+}
+
+.bubble-tile:active {
+  cursor: grabbing;
+}
+
+.bubble-tile.checking::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  border-top-color: #17694f;
+  animation: bubble-spin 0.9s linear infinite;
+}
+
+@keyframes bubble-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.bubble-count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #dc3d3d;
+  color: #ffffff;
+  font: 800 10.5px/17px 'Segoe UI', system-ui, sans-serif;
+  text-align: center;
+  box-shadow: 0 0 0 2px #ffffff;
+}
+
+.bubble-dot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #b45309;
+  box-shadow: 0 0 0 2px #ffffff;
+}

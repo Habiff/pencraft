@@ -18,7 +18,7 @@ namespace PencraftUia;
 
 internal static class Program
 {
-    internal const string Version = "1.3.0";
+    internal const string Version = "1.4.1";
     internal const int MaxTextChars = 20_000;
 
     private static readonly object Gate = new();
@@ -33,6 +33,9 @@ internal static class Program
     private static readonly HashSet<string> IgnoredProcesses = new(StringComparer.OrdinalIgnoreCase) { "pencraft.exe" };
 
     private static ActiveControl? _active;
+    // While Pencraft's own assist card has focus, keep tracking the field the
+    // user was typing in so a draft can be inserted back into it.
+    private static volatile bool _hold;
     private static string? _lastForeground = "";
     private static long _lastNullCheckTick;
     private static long _lastRectCheckTick;
@@ -161,7 +164,7 @@ internal static class Program
         }
         catch (Exception ex)
         {
-            Log("focus handler: " + ex.Message);
+            Log("focus handler: " + Describe(ex));
         }
         try
         {
@@ -171,7 +174,7 @@ internal static class Program
         }
         catch (Exception ex)
         {
-            Log("text handlers: " + ex.Message);
+            Log("text handlers: " + Describe(ex));
         }
     }
 
@@ -281,7 +284,12 @@ internal static class Program
             {
                 var el = act.Element;
                 if (el == null) return;
-                if (el.Current.IsPassword || !el.Current.HasKeyboardFocus)
+                if (el.Current.IsPassword)
+                {
+                    ClearActiveLocked("blur");
+                    return;
+                }
+                if (!el.Current.HasKeyboardFocus && !OwnOverlayHasFocus(act))
                 {
                     RefreshFocusLocked(true);
                     return;
@@ -416,12 +424,16 @@ internal static class Program
             }
             _lastForeground = fgKey;
             GetWindowThreadProcessId(fg, out var fgPid);
+            var fgProc = ProcessName((int)fgPid);
+            if (_hold && _active != null && (OwnPids.Contains((int)fgPid) || IsIgnored(fgProc)))
+            {
+                return;
+            }
             if (OwnPids.Contains((int)fgPid))
             {
                 ClearActiveLocked("blur");
                 return;
             }
-            var fgProc = ProcessName((int)fgPid);
             if (IsIgnored(fgProc) || IsIgnoredProcess((int)fgPid))
             {
                 ClearActiveLocked("blur");
@@ -437,8 +449,13 @@ internal static class Program
             }
             int pid;
             try { pid = focused.Current.ProcessId; } catch { pid = (int)fgPid; }
-            if (OwnPids.Contains(pid) || IsIgnoredProcess(pid))
+            if (OwnPids.Contains(pid) || IsIgnoredProcess(pid) || IsIgnored(ProcessName(pid)))
             {
+                // Pencraft's own non-activating windows (the bubble, the fix card) can take
+                // UI Automation focus when clicked while the app stays in the foreground.
+                // Keep tracking the app's field then, or a click on the bubble would end
+                // the session before the card opens.
+                if (_active != null && _active.TopHwndKey == fgKey) return;
                 ClearActiveLocked("blur");
                 return;
             }
@@ -496,6 +513,7 @@ internal static class Program
                 _active = new ActiveControl
                 {
                     TopHwnd = fg,
+                    FieldId = Guid.NewGuid().ToString("N"),
                     ControlHwnd = ctrlHwnd,
                     TopHwndKey = fgKey,
                     Pid = pid,
@@ -514,6 +532,7 @@ internal static class Program
                 Emit("focus_changed", new Dictionary<string, object?>
                 {
                     ["hwnd"] = fgKey,
+                    ["fieldId"] = _active.FieldId,
                     ["controlHwnd"] = ctrlHwnd.ToInt64().ToString(),
                     ["processName"] = procName,
                     ["pid"] = pid,
@@ -683,6 +702,10 @@ internal static class Program
                 {
                     var ro = tp.DocumentRange.GetAttributeValue(TextPattern.IsReadOnlyAttribute);
                     if (ro is bool isReadOnly) return !isReadOnly;
+                    // A mixed answer means a page or viewer with only some editable parts.
+                    // Browsers report the whole web page this way when a form on it has a
+                    // text box; the text box itself is the field, never the page.
+                    if (IsBrowserProcess(element)) return false;
                 }
                 catch
                 {
@@ -704,6 +727,19 @@ internal static class Program
                 return false;
             }
             return false;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static bool IsBrowserProcess(AutomationElement element)
+    {
+        try
+        {
+            var proc = ProcessName(element.Current.ProcessId);
+            return proc is "chrome.exe" or "msedge.exe" or "brave.exe" or "firefox.exe" or "opera.exe" or "vivaldi.exe" or "arc.exe";
         }
         catch
         {
@@ -738,6 +774,7 @@ internal static class Program
     private static string ReadText(AutomationElement element, out bool supportsTextPattern)
     {
         supportsTextPattern = false;
+        if (element.Current.IsPassword) return "";
         try
         {
             if (element.TryGetCurrentPattern(TextPattern.Pattern, out var tpObj) && tpObj is TextPattern tp)
@@ -826,6 +863,24 @@ internal static class Program
         catch
         {
             return "";
+        }
+    }
+
+    /// <summary>True when a Pencraft overlay holds UIA focus while the tracked app is still the foreground window.</summary>
+    private static bool OwnOverlayHasFocus(ActiveControl act)
+    {
+        try
+        {
+            var fg = GetForegroundWindow();
+            if (fg.ToInt64().ToString() != act.TopHwndKey) return false;
+            var focused = AutomationElement.FocusedElement;
+            if (focused == null) return false;
+            var pid = focused.Current.ProcessId;
+            return OwnPids.Contains(pid) || IsIgnored(ProcessName(pid));
+        }
+        catch
+        {
+            return false;
         }
     }
 
@@ -956,11 +1011,19 @@ internal static class Program
                     }
                     RespondOk(id, new Dictionary<string, object?> { ["ok"] = true });
                     break;
+                case "hold":
+                    _hold = root.TryGetProperty("hold", out var holdEl) && holdEl.ValueKind == JsonValueKind.True;
+                    if (!_hold) ScheduleFocus();
+                    RespondOk(id, new Dictionary<string, object?> { ["ok"] = true, ["hold"] = _hold });
+                    break;
                 case "get_span_rects":
                     RespondOk(id, HandleSpanRects(root));
                     break;
                 case "replace_span":
                     RespondOk(id, HandleReplaceSpan(root));
+                    break;
+                case "paste_at_field":
+                    RespondOk(id, HandlePasteAtField(root));
                     break;
                 default:
                     if (id != null) RespondError(id, "unknown_command", "Unknown command.");
@@ -1088,6 +1151,64 @@ internal static class Program
         return new Dictionary<string, object?> { ["rects"] = results, ["active"] = true };
     }
 
+    private static bool HasCurrentFieldFocus(ActiveControl act)
+    {
+        try
+        {
+            var element = act.Element;
+            if (element == null || GetForegroundWindow() != act.TopHwnd || element.Current.IsPassword) return false;
+            var focused = AutomationElement.FocusedElement;
+            if (focused == null) return false;
+            var editable = FindEditable(focused);
+            if (editable == null || !Automation.Compare(element, editable)) return false;
+            var currentFocus = AutomationElement.FocusedElement;
+            return currentFocus != null && Automation.Compare(focused, currentFocus) && !currentFocus.Current.IsPassword
+                && GetForegroundWindow() == act.TopHwnd;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static Dictionary<string, object?> HandlePasteAtField(JsonElement root)
+    {
+        var fieldId = root.TryGetProperty("fieldId", out var field) && field.ValueKind == JsonValueKind.String ? field.GetString() : null;
+        var replace = root.TryGetProperty("replace", out var replaceProp) && replaceProp.ValueKind == JsonValueKind.True;
+        lock (Gate)
+        {
+            var act = _active;
+            if (act == null || act.FieldId != fieldId || !HasCurrentFieldFocus(act))
+                return ErrorResult("field_changed", "Click the original text box and open Pencraft again.");
+
+            if (replace)
+            {
+                if (!SendControlKey(0x41 /* A */))
+                    return ErrorResult("select_failed", "Pencraft could not select the field text.");
+                Thread.Sleep(60);
+                if (!HasCurrentFieldFocus(act))
+                    return ErrorResult("field_changed", "Click the original text box and open Pencraft again.");
+            }
+
+            if (!SendControlKey(0x56 /* V */))
+                return ErrorResult("paste_failed", "Pencraft could not paste the draft.");
+            // Give the editor time to consume the clipboard before the parent restores it.
+            Thread.Sleep(500);
+            ScheduleRead();
+            return new Dictionary<string, object?> { ["ok"] = true };
+        }
+    }
+
+    private static bool SendControlKey(ushort key)
+    {
+        var inputs = new List<INPUT>(4);
+        AddKey(inputs, 0x11 /* VK_CONTROL */, 0, false);
+        AddKey(inputs, key, 0, false);
+        AddKey(inputs, key, 0, true);
+        AddKey(inputs, 0x11, 0, true);
+        return SendInput((uint)inputs.Count, inputs.ToArray(), Marshal.SizeOf<INPUT>()) == (uint)inputs.Count;
+    }
+
     private static Dictionary<string, object?> HandleReplaceSpan(JsonElement root)
     {
         var start = root.TryGetProperty("start", out var s) && s.TryGetInt32(out var sv) ? sv : -1;
@@ -1102,6 +1223,8 @@ internal static class Program
             if (act == null) return ErrorResult("no_active_field", "No active text field.");
             var el = act.Element;
             if (el == null) return ErrorResult("no_active_field", "No active text field.");
+            if (el.Current.IsPassword || (!HasCurrentFieldFocus(act) && !OwnOverlayHasFocus(act)))
+                return ErrorResult("field_changed", "The active text field changed.");
 
             string current;
             bool useTp;
@@ -1136,7 +1259,7 @@ internal static class Program
                         }
                         range.Select();
                         Thread.Sleep(45);
-                        SendReplacement(replacement);
+                        if (HasCurrentFieldFocus(act)) SendReplacement(replacement);
                         Thread.Sleep(130);
                         var after = ReadText(el, out _);
                         if (VerifyReplaced(current, start, end, replacement, after))
@@ -1166,6 +1289,8 @@ internal static class Program
             // ValuePattern fallback for controls whose TextPattern cannot be changed.
             try
             {
+                if (el.Current.IsPassword || (!HasCurrentFieldFocus(act) && !OwnOverlayHasFocus(act)))
+                    return ErrorResult("field_changed", "The active text field changed.");
                 if (el.TryGetCurrentPattern(ValuePattern.Pattern, out var vpObj) && vpObj is ValuePattern vp && !vp.Current.IsReadOnly)
                 {
                     var newValue = current.Substring(0, start) + replacement + current.Substring(end);
@@ -1313,6 +1438,16 @@ internal static class Program
         WriteLine(JsonSerializer.Serialize(payload, JsonOptions));
     }
 
+    private static string Describe(Exception ex)
+    {
+        var parts = new List<string>();
+        for (Exception? cur = ex; cur != null && parts.Count < 4; cur = cur.InnerException)
+        {
+            parts.Add(cur.GetType().Name + ": " + cur.Message);
+        }
+        return string.Join(" <- ", parts);
+    }
+
     private static void Log(string message)
     {
         try { Console.Error.WriteLine("[pencraft-uia] " + message); } catch { }
@@ -1321,6 +1456,7 @@ internal static class Program
     private sealed class ActiveControl
     {
         public IntPtr TopHwnd { get; init; }
+        public string FieldId { get; init; } = "";
         public IntPtr ControlHwnd { get; init; }
         public string TopHwndKey { get; init; } = "";
         public int Pid { get; init; }

@@ -18,6 +18,8 @@ export interface ExtensionBridgeDeps {
   getDictionary: () => string[]
   getSnippets: () => Snippet[]
   recordFix: (count: number, category?: string) => void
+  /** Draft or rewrite text for the bubble's AI box. */
+  write?: (instruction: string, text: string) => Promise<{ ok: boolean; text?: string; error?: string }>
 }
 
 const WS_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
@@ -383,6 +385,19 @@ export class ExtensionBridge {
           .catch((error: unknown) => {
             this.send(client, { type: 'ai_result', id, error: error instanceof Error ? error.message : 'AI check failed.' })
           })
+        break
+      }
+      case 'write': {
+        const instruction = typeof msg.instruction === 'string' ? msg.instruction.slice(0, 600) : ''
+        const text = typeof msg.text === 'string' ? msg.text.slice(0, 20_000) : ''
+        if (!this.deps.write) {
+          this.send(client, { type: 'write_result', id, error: 'This Pencraft version cannot write from the browser.' })
+          break
+        }
+        void this.deps
+          .write(instruction, text)
+          .then((result) => this.send(client, { type: 'write_result', id, text: result.text, error: result.ok ? undefined : result.error || 'The AI did not answer.' }))
+          .catch((error: unknown) => this.send(client, { type: 'write_result', id, error: error instanceof Error ? error.message : 'The AI did not answer.' }))
         break
       }
       case 'add_dictionary': {

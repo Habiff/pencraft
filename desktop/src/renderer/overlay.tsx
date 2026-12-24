@@ -23,9 +23,8 @@ function LogoMark({ className = 'ov-logo' }: { className?: string }) {
   return (
     <span className={className} aria-hidden>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
-        <path fill="currentColor" stroke="none" fillRule="evenodd" d="M2 22 5 11 15.8 2.8a3.82 3.82 0 0 1 5.4 5.4L13 19 2 22Zm2.6-2.6 6.9-2.1 2-4-2.8-2.8-4 2-2.1 6.9Z"/>
-        <path d="m3.8 20.2 5-5" strokeWidth="1.6"/>
-        <circle cx="9" cy="15" r="1.45" fill="currentColor" stroke="none"/>
+        <path d="M5.2 18.8c.9-4.6 3.8-8.3 8.9-10.5l5-2.6-2.4 4.5c-2.1 5.1-5.7 8-10.6 9.1z" />
+        <path d="M5.6 18.4 11.8 12" />
       </svg>
     </span>
   )

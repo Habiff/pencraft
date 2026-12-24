@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Pencraft \u2014 writing assistant",
-  "version": "2.1.0",
-  "description": "Check spelling, grammar and tone in browser text fields with the Pencraft desktop app. Includes snippets. MIT licensed.",
+  "version": "2.1.1",
+  "description": "Live spelling, grammar, tone and snippets with the Pencraft desktop app. MIT-licensed core. Optional AI uses your configured provider.",
   "browser_specific_settings": {
     "gecko": {
       "id": "pencraft@pencraft.local",

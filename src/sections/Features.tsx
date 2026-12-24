@@ -18,7 +18,7 @@ export function Features() {
               Fix as you type. <em>Then go further.</em>
             </>
           }
-          lead="Three parts of the app do the work: live checking in the apps you use, a Write tab for longer drafts, and AI you choose — or none at all."
+          lead="Three parts of the app do the work: live checking in the apps you use, a Write tab for longer drafts, and AI you choose, or none at all."
         />
 
         <article className="feature-block">
@@ -28,12 +28,11 @@ export function Features() {
               Fix as you type
             </p>
             <h3>
-              Every app. <em>Every text box.</em>
+              The apps you <em>already use.</em>
             </h3>
             <p className="feature-body">
-              Type in Notepad, Word, Outlook, Teams, Pages or Mail. About 280 ms after you pause, Pencraft runs
-              built-in checks on your PC, marks mistakes and shows a count pill. On Windows, hover an underline to see
-              the fix card; <strong>Accept</strong> replaces only that word.
+              Pencraft checks supported text fields in apps like Notepad, Word, Outlook, Teams, Pages and Mail. On
+              Windows, hover an underline to see the fix card, then choose <strong>Accept</strong> to apply the fix.
             </p>
             <ul className="feature-list">
               <li>
@@ -46,11 +45,15 @@ export function Features() {
               </li>
               <li>
                 <CheckIcon />
-                On macOS, a badge and fix list beside the text box carry the same suggestions
+                The 2.1.1 candidate adds an in-field bubble to review fixes and preview optional AI drafts
               </li>
               <li>
                 <CheckIcon />
-                Clipboard untouched; Ctrl+Z still undoes the change in your app
+                On macOS, open the suggestion list from the in-field indicator
+              </li>
+              <li>
+                <CheckIcon />
+                Accepting a fix leaves the clipboard alone, and Ctrl+Z still undoes it in your app
               </li>
               <li>
                 <CheckIcon />
@@ -198,7 +201,7 @@ export function Features() {
                 alt="Pencraft Home tab with the Try it here test box showing five built-in suggestions for a sample sentence, and a Your last 7 days progress card."
               />
               <figcaption>
-                <strong>Home.</strong> Try built-in checks without leaving the app and see your last 7 days — stored on
+                <strong>Home.</strong> Try built-in checks without leaving the app and see your last 7 days, stored on
                 this PC only.
               </figcaption>
             </figure>
