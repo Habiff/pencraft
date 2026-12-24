@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Pencraft \u2014 writing assistant",
   "version": "2.1.0",
-  "description": "Open-source (MIT) companion to Pencraft. Get live underlines, one-click fixes, tone and snippets in web text boxes through the Pencraft app on your device.",
+  "description": "Check spelling, grammar and tone in browser text fields with the Pencraft desktop app. Includes snippets. MIT licensed.",
   "permissions": [
     "storage"
   ],
