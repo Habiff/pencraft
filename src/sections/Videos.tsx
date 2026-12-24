@@ -8,7 +8,6 @@ export function Videos() {
     <section id="videos" className="section section-videos">
       <div className="container">
         <SectionHead
-          index="03"
           kicker="Videos"
           title={
             <>

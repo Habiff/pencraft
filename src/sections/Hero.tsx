@@ -54,10 +54,10 @@ export function Hero() {
           </p>
 
           <ul className="hero-trust">
-            <li>No account</li>
+            <li>No account needed</li>
             <li>No telemetry</li>
             <li>Works offline</li>
-            <li>No subscription</li>
+            <li>Free core, no subscription</li>
           </ul>
 
           <div className="hero-launch">

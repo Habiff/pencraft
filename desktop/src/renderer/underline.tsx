@@ -81,7 +81,7 @@ function UnderlineLayer() {
         issue.rects.map((rect, index) => (
           <span
             key={`${issue.id}-${index}`}
-            className={`uline ${issue.category}${state.activeIssueId === issue.id ? ' active' : ''}`}
+            className={`uline ${issue.category}${state.activeIssueId === issue.id ? ' active' : state.sentenceIssueIds.includes(issue.id) ? ' sentence' : ''}`}
             style={{
               left: `${rect.x}px`,
               top: `${rect.y + rect.height + 1}px`,

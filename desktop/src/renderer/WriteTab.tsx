@@ -87,6 +87,16 @@ export function WriteTab({ state, notify, onNavigate }: Props) {
   const [instruction, setInstruction] = useState('')
   const [aiBusy, setAiBusy] = useState(false)
   const [aiError, setAiError] = useState('')
+  const [cloudCredits, setCloudCredits] = useState<number | null>(null)
+  const usingCloud = state.cloudAvailable && state.customModel?.model === 'pencraft-cloud' && state.customModel.hasApiKey
+  useEffect(() => {
+    if (!usingCloud) { setCloudCredits(null); return }
+    let alive = true
+    void window.pencraft.cloud('balance')
+      .then((r) => { if (alive && r.account) setCloudCredits(r.account.credits) })
+      .catch(() => { if (alive) setCloudCredits(null) })
+    return () => { alive = false }
+  }, [usingCloud, aiBusy])
   const [output, setOutput] = useState<RunOutput | null>(null)
   const [references, setReferences] = useState('')
   const [originality, setOriginality] = useState<OriginalityResult | null>(null)
@@ -578,6 +588,18 @@ export function WriteTab({ state, notify, onNavigate }: Props) {
               </label>
             )}
 
+            {usingCloud && (
+              <div className="test-line" style={{ marginTop: 10 }} role="status">
+                <Sparkles aria-hidden />
+                <span>
+                  Pencraft Cloud AI uses credits.{' '}
+                  {cloudCredits !== null ? <strong>{cloudCredits} credits left.</strong> : 'Balance unavailable.'}
+                </span>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => onNavigate('ai')}>
+                  Buy credits
+                </button>
+              </div>
+            )}
             <div className="ai-actions" style={{ marginTop: 12 }}>
               <button type="button" className="btn btn-primary" onClick={() => void runTool()} disabled={aiBusy}>
                 {aiBusy ? <Loader2 className="spin" /> : <Sparkles />}
@@ -592,6 +614,11 @@ export function WriteTab({ state, notify, onNavigate }: Props) {
               <div className="test-line warn" style={{ marginTop: 10 }}>
                 <AlertTriangle aria-hidden />
                 <span>{aiError}</span>
+                {/insufficient|credits/i.test(aiError) && (
+                  <button type="button" className="btn btn-primary btn-sm" onClick={() => onNavigate('ai')}>
+                    Buy credits
+                  </button>
+                )}
               </div>
             )}
 

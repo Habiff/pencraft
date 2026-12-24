@@ -285,6 +285,8 @@ export interface LiveState {
   error: string
   panelOpen: boolean
   activeIssueId: string | null
+  /** Issues in the same sentence as the active issue (hover highlight + fix-all). */
+  sentenceIssueIds: string[]
   controlRect: LiveRect | null
   clipRect: LiveRect | null
   showFloatingPill: boolean

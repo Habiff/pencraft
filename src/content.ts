@@ -1,7 +1,7 @@
 export const site = {
   name: 'Pencraft',
   company: 'Habiff',
-  brandLine: 'by Habiff',
+  brandLine: 'by habiff.si',
   title: 'Pencraft: open-source, private writing assistant',
   description:
     'Pencraft is an open-source, private, local-first writing assistant for Windows and macOS. Built-in spelling, grammar and clarity checks run on your computer. Optional AI uses the engine you choose.',
@@ -296,7 +296,7 @@ export const faqs: FaqItem[] = [
   {
     question: 'Is my writing private?',
     answer:
-      'Built-in checks and Light AI run on your PC. There is no Pencraft account and no telemetry, and Pencraft has no server. Text is sent to an external AI provider only when you connect one yourself; with built-in checks only, or with Turn AI off selected in the AI tab, nothing leaves your computer. Settings, your dictionary and progress data stay in your local data folder.',
+      'Built-in checks and Light AI run on your PC, with no account and no telemetry. Text is sent out only when you connect an AI provider yourself or turn on optional Pencraft Cloud (GitHub sign-in, credits for hosted AI); with built-in checks only, or with Turn AI off selected in the AI tab, nothing leaves your computer. Settings, your dictionary and progress data stay in your local data folder.',
   },
   {
     question: 'How is Pencraft different from Grammarly?',
