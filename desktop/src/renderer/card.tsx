@@ -18,9 +18,8 @@ function FixCard() {
     const off = window.pencraft.live.onState((next) => {
       if (!alive) return
       setState(next)
-      setError('')
-      setBusy('')
       if (next.activeIssueId !== activeRef.current) {
+        setError('')
         activeRef.current = next.activeIssueId
         if (next.activeIssueId) window.pencraft.live.setCardActive(next.activeIssueId)
       }
@@ -99,7 +98,9 @@ function FixCard() {
         <div className="fix-note">{issue.note}</div>
         {error && <div className="fix-error">{error}</div>}
         <div className="fix-actions">
-          <button type="button" className="btn btn-accent" onClick={() => void accept()} disabled={Boolean(busy)}>
+          <button type="button" className="btn btn-accent" onMouseDown={event => event.preventDefault()}
+            onMouseUp={event => { if (event.button === 0) void accept() }}
+            onClick={event => { if (event.detail === 0) void accept() }} disabled={Boolean(busy)}>
             {busy === 'accept' ? <Loader2 className="spin" /> : <Check />}
             {busy === 'accept' ? 'Fixing…' : 'Accept'}
           </button>

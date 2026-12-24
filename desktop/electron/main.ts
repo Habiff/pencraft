@@ -2301,10 +2301,20 @@ function setupIpc() {
     if (typeof issueId !== 'string' || !live) return { ok: false, error: 'That fix is no longer available.' }
     const before = live.getState()
     const issue = before.issues.find((item) => item.id === issueId)
-    if (assistWin && !assistWin.isDestroyed() && assistWin.isFocused()) {
-      // Typed fixes go to the focused window, so hand focus back to the app first.
-      await returnFocusToTarget()
-      await new Promise((resolve) => setTimeout(resolve, 120))
+    if (!issue || !before.active) return { ok: false, error: 'This suggestion expired.' }
+    const field = activeFieldId
+    const fromCard = cardWin && !cardWin.isDestroyed() && _event.sender === cardWin.webContents
+    if (fromCard && process.platform === 'win32') {
+      // Hover cards have no writer session. Restore the editor from this live suggestion.
+      if (!field || before.hwnd !== activeFieldWindow || !helper?.supported ||
+          !(await helper.run('focus', { hwnd: before.hwnd }, 5000)).ok) {
+        return { ok: false, error: 'Click the original field and try again.' }
+      }
+    } else if (assistWin && !assistWin.isDestroyed() && assistWin.isFocused()) {
+      if (!(await returnFocusToTarget())) return { ok: false, error: 'Click the original field and try again.' }
+    }
+    if (activeFieldId !== field || live.getState().hwnd !== before.hwnd) {
+      return { ok: false, error: 'The active field changed.' }
     }
     const result = await live.accept(issueId)
     if (result.ok) {

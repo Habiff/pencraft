@@ -14,3 +14,19 @@ desktop/sidecar/**/out/
 desktop/resources/pencraft-uia.exe
 desktop/resources/light-ai/
 dist-ssr/
+
+# Local Cloud credentials, provider exports and signing keys
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.wrangler/
+*.pem
+*.p12
+*.pfx
+*.key
+*.jwk
+*.sqlite*
+*.db

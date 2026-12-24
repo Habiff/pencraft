@@ -41,3 +41,9 @@ Out of scope for this policy:
 - API keys are encrypted with Electron `safeStorage` (Windows DPAPI, macOS Keychain) when available.
 - The updater accepts downloads only from GitHub hosts, requires the release checksum asset and deletes the file if its SHA-256 does not match.
 - No telemetry, no account and no Pencraft server exist.
+
+## Payment and deployment credentials
+
+Keep Stripe secret keys, webhook signing secrets, OAuth client secrets, session secrets and provider tokens in the deployment secret store. Use separate test and production credentials. Never place them in desktop builds, browser scripts, public environment variables, screenshots, issues or logs. Treat every client as untrusted. Verify webhook signatures against the raw request body and issue credits once per verified checkout using server-side amounts and account mappings.
+
+If a credential is exposed, revoke or rotate it at the provider immediately. Review usage and webhook deliveries, replace the affected deployment binding, and verify the replacement. Removing the file from the latest commit does not invalidate a credential.

@@ -44,6 +44,7 @@
   let ui = null
   let host = null
   let underlay = null
+  let hoverCard = null
   let layer = null
   let snippets = []
   let tone = null
@@ -683,6 +684,11 @@
 
   function acceptIssue(issue) {
     if (!active || !issues.some((item) => item.id === issue.id)) return false
+    const before = readText()
+    if (before !== currentText || before.slice(issue.start, issue.end) !== issue.original) {
+      textChanged(before)
+      return false
+    }
     if (!applyIssue(issue)) return false
     safeSend({ type: 'pc-fix-accepted', count: 1, category: issue.category })
     hoverIssueId = null
@@ -1582,6 +1588,11 @@
     if (!ui) return
     // Keep the bubble node alive while it is being dragged.
     if (drag) return
+    if (hoverCard && (!active || siteOff || panelOpen || !active.el.isConnected ||
+        !issues.some(item => item === hoverCard.issue && item.id === hoverIssueId))) {
+      hoverCard.node.remove()
+      hoverCard = null
+    }
     underlay.textContent = ''
     layer.textContent = ''
     measured.clear()
@@ -1592,6 +1603,8 @@
     const el = active.el
     const control = el.getBoundingClientRect()
     if (control.width < 4 || control.height < 4 || control.right <= 0 || control.bottom <= 0 || control.left >= window.innerWidth || control.top >= window.innerHeight) {
+      hoverCard?.node.remove()
+      hoverCard = null
       if (assistEl) assistEl.classList.remove('open')
       return
     }
@@ -1640,8 +1653,12 @@
 
     const hovered = !panelOpen && hoverIssueId ? issues.find((issue) => issue.id === hoverIssueId) : null
     if (hovered) {
-      const card = buildCard(hovered)
-      layer.appendChild(card)
+      // Keep the pressed button attached across layout updates until click fires.
+      if (!hoverCard) {
+        hoverCard = { issue: hovered, node: buildCard(hovered) }
+        ui.shadow.appendChild(hoverCard.node)
+      }
+      const card = hoverCard.node
       const anchor = measured.get(hovered.id)?.[0] || {
         x: control.left,
         y: control.top,
