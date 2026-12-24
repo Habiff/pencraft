@@ -39,8 +39,9 @@ export const site = {
  * Set `offer` to a short line if you run a launch-day offer; leave it null for none.
  */
 export const productHunt = {
-  live: false, // ← flip to true on launch day
+  live: true, // Product Hunt launch Dec 25, 2026 12:01 AM PT
   postUrl: 'https://www.producthunt.com/products/pencraft',
+  postId: 1381363,
   offer: null as string | null,
 }
 

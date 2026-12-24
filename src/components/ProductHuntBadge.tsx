@@ -1,27 +1,27 @@
 import { productHunt } from '../content'
-import { withUtm } from '../lib/campaign'
 import { cx } from '../lib/cx'
-import { ArrowRightIcon } from './Icons'
-
-function productHuntHref(): string {
-  return withUtm(productHunt.postUrl, 'producthunt', 'badge', 'launch')
-}
 
 /**
- * Hidden until launch day. Flip `productHunt.live` in src/content.ts to show it.
+ * Official Product Hunt featured/rank badge (post 1381363, launch
+ * Dec 25, 2026 12:01 AM PT). The badge image is served by Product Hunt
+ * and shows the live rank on launch day.
  */
 export function ProductHuntBadge({ className }: { className?: string }) {
   if (!productHunt.live || !productHunt.postUrl) return null
   return (
-    <a className={cx('ph-badge', className)} href={productHuntHref()} target="_blank" rel="noreferrer">
-      <span className="ph-badge-mark" aria-hidden>
-        P
-      </span>
-      <span className="ph-badge-copy">
-        <span className="ph-badge-small">Live on</span>
-        <span className="ph-badge-big">Product Hunt</span>
-      </span>
-      <ArrowRightIcon className="ph-badge-arrow" />
+    <a
+      className={cx('ph-badge', className)}
+      href="https://www.producthunt.com/products/pencraft?embed=true&utm_source=badge-featured&utm_medium=badge"
+      target="_blank"
+      rel="noreferrer"
+    >
+      <img
+        src={`https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=${productHunt.postId}&theme=light`}
+        alt="Pencraft - Free, open-source Grammarly alternative that works offline | Product Hunt"
+        style={{ width: 250, height: 54 }}
+        width={250}
+        height={54}
+      />
     </a>
   )
 }
