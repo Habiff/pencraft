@@ -131,3 +131,7 @@ These are used at build time only and are not part of Pencraft's source license:
 - The verified Light AI model and llama.cpp licenses permit commercial use under their terms. The license for any different upstream model or hosted inference provider remains unverified.
 - What a license permits for the third-party components is governed by their own texts, which control over this summary.
 - If you believe a component is missing or misattributed, open an issue at https://github.com/Habiff/pencraft/issues.
+
+### Hunspell virtual filenames
+
+The two Hunspell loaders use [crypto-random-string 2.0.0](https://github.com/sindresorhus/crypto-random-string/tree/v2.0.0) (MIT, Sindre Sorhus) through an npm alias. Both expect a callable CommonJS export that accepts a length. The newer Nano ID API uses a named export instead. The package license accompanies the dependency.
