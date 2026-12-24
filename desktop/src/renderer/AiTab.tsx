@@ -104,6 +104,27 @@ export function AiTab({ state, notify, onState }: Props) {
   const [authCode, setAuthCode] = useState('')
 
   const saved = state.customModel
+  const connectedCloud = state.cloudAvailable && saved?.model === 'pencraft-cloud' && saved.hasApiKey
+  useEffect(() => {
+    if (!connectedCloud || state.teams?.lockedEngine) {
+      setBalance(undefined)
+      return
+    }
+    let active = true
+    function refresh() {
+      void window.pencraft.cloud('balance').then(result => {
+        if (active) setBalance(result.account)
+      }).catch(() => {
+        if (active) setBalance(undefined)
+      })
+    }
+    refresh()
+    window.addEventListener('focus', refresh)
+    return () => {
+      active = false
+      window.removeEventListener('focus', refresh)
+    }
+  }, [connectedCloud, state.teams?.lockedEngine])
   const initialPreset: ModelPresetKey = saved?.preset ?? 'ollama'
   const [preset, setPreset] = useState<ModelPresetKey>(initialPreset)
   const [endpoint, setEndpoint] = useState(saved?.endpoint ?? presetFor(initialPreset).endpoint)
@@ -410,12 +431,12 @@ export function AiTab({ state, notify, onState }: Props) {
 
   return (
     <div className="stack">
-      {!state.teams?.lockedEngine && <section className="card card-pad">
+      {state.cloudAvailable && !state.teams?.lockedEngine && <section className="card card-pad">
         <h2>Pencraft Cloud</h2>
         <p>Signing in enables hosted AI. AI checks and writing tools send text to the provider and use credits.</p>
         <div className="write-foot" aria-busy={cloudBusy}>
           <button className="btn btn-primary" disabled={cloudBusy} onClick={() => void cloud('signin')}>Sign in with GitHub</button>
-          {saved?.model === 'pencraft-cloud' && saved.hasApiKey && <>
+          {connectedCloud && <>
             <button className="btn btn-ghost" disabled={cloudBusy} onClick={() => void cloud('balance')}>Refresh balance</button>
             {balance && <strong role="status">{balance.credits} credits</strong>}
             {balance?.packs.map(pack => <button key={pack.id} className="btn btn-ghost" disabled={cloudBusy}

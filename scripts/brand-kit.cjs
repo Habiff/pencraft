@@ -227,13 +227,13 @@ async function main() {
   leafMark(ctx, 56, 62, 52, { radius: 9 / 32, shadowBlur: 14, shadowY: 4 })
   txt(ctx, 'Pencraft', 122, 100, { weight: 800, size: 42, color: C.ink })
   {
-    const label = 'BRAND KIT · 2.0.0'
+    const label = 'BRAND KIT · 2.1.0'
     const tw = trackedW(ctx, label, { size: 11.5, spacing: 1.9 })
     const pillW = tw + 40
     const px = W - 56 - pillW
     fillRR(ctx, px, 63, pillW, 38, 19, C.ink)
     tracked(ctx, label, px + 20, 87.5, { size: 11.5, spacing: 1.9, color: C.lime })
-    txt(ctx, 'Free and source-available Grammarly alternative', W - 56, 131, { weight: 500, size: 14, color: C.muted, align: 'right' })
+    txt(ctx, 'Private, local-first writing assistant', W - 56, 131, { weight: 500, size: 14, color: C.muted, align: 'right' })
   }
   divider(ctx, 158)
 
@@ -407,8 +407,8 @@ async function main() {
   const link1W = tracked(ctx, 'habiff.github.io/pencraft', 94, 1141, { size: 12, spacing: 0.6, color: C.muted })
   tracked(ctx, '·', 94 + link1W + 22, 1141, { size: 12, spacing: 0.6, color: C.muted })
   tracked(ctx, 'github.com/Habiff/pencraft', 94 + link1W + 46, 1141, { size: 12, spacing: 0.6, color: C.muted })
-  txt(ctx, 'Free and source-available', W - 56, 1121, { weight: 700, size: 14.5, color: C.ink, align: 'right' })
-  tracked(ctx, 'POLYFORM NONCOMMERCIAL 1.0.0 · 2.0.0 · DECEMBER 2026', W - 56, 1141, {
+  txt(ctx, 'Open-source core', W - 56, 1121, { weight: 700, size: 14.5, color: C.ink, align: 'right' })
+  tracked(ctx, 'MIT CORE · 2.1.0 · DECEMBER 2026', W - 56, 1141, {
     size: 12,
     spacing: 1.1,
     color: C.muted,

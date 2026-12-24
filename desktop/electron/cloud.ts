@@ -5,9 +5,12 @@ import { shell } from 'electron'
 export function cloudOrigin() {
   const raw = process.env.PENCRAFT_CLOUD_ORIGIN
   if (!raw) return ''
-  const url = new URL(raw)
-  if (url.protocol !== 'https:' || url.origin !== raw) throw Error('Invalid Cloud origin.')
-  return url.origin
+  try {
+    const url = new URL(raw)
+    return url.protocol === 'https:' && url.origin === raw ? url.origin : ''
+  } catch {
+    return ''
+  }
 }
 
 export async function cloudSignIn(origin: string) {

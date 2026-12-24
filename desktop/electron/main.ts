@@ -211,6 +211,7 @@ function engineLabelForSettings(settings: Settings): string {
 function getAppState(): AppState {
   const settings = store.getSettings()
   return {
+    cloudAvailable: Boolean(cloudOrigin()),
     teamsAvailable: teams.available,
     teams: teams.info(),
     version: app.getVersion(),

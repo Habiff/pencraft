@@ -372,6 +372,7 @@ export interface TeamsActivation {
 }
 
 export interface AppState {
+  cloudAvailable?: boolean
   teamsAvailable?: boolean
   teams?: TeamsInfo
   version: string
