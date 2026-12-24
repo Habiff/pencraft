@@ -61,9 +61,10 @@ export async function checkout(request, env, account) {
   }
   const session = await stripe.json().catch(() => null);
   if (!stripe.ok) {
+    // Stripe error text can echo key fragments, so log only bounded fields.
+    const field = (value) => (typeof value === "string" ? value.slice(0, 64) : "none");
     console.error("Stripe Checkout create failed", stripe.status,
-      session?.error?.type, session?.error?.code, session?.error?.param,
-      session?.error?.message);
+      field(session?.error?.type), field(session?.error?.code), field(session?.error?.param));
   }
   if (!stripe.ok || session?.livemode !== (mode === "live") || typeof session.url !== "string" ||
       typeof session.id !== "string" || !session.id.startsWith("cs_" + mode + "_")) {
@@ -97,6 +98,18 @@ async function verifySignature(header, body, secret) {
   return false;
 }
 
+const PAID_EVENTS = new Set(["checkout.session.completed", "checkout.session.async_payment_succeeded"]);
+const paymentIntentId = (value) =>
+  typeof value === "string" && /^pi_[A-Za-z0-9_]{1,255}$/.test(value) ? value : null;
+
+async function reversePurchase(env, paymentIntent, amountCents, kind) {
+  if (!paymentIntent) return;
+  await statement(env, `
+    UPDATE purchases SET reversed_at = ?, reversal_kind = ?
+    WHERE stripe_payment_intent = ? AND amount_cents = ? AND paid_at IS NOT NULL AND reversed_at IS NULL`,
+    epoch(), kind, paymentIntent, amountCents).run();
+}
+
 export async function webhook(request, env) {
   const body = await request.text();
   if (!await verifySignature(request.headers.get("Stripe-Signature"), body, env.STRIPE_WEBHOOK_SECRET)) {
@@ -109,22 +122,56 @@ export async function webhook(request, env) {
     throw new HttpError(400, "Invalid Stripe event");
   }
   const mode = stripeMode(env);
-  if (event?.livemode !== (mode === "live") || !["checkout.session.completed", "checkout.session.async_payment_succeeded"].includes(event.type)) {
-    return json({ received: true });
-  }
+  const live = mode === "live";
+  if (event?.livemode !== live) return json({ received: true });
   if (event.account && event.account !== env.STRIPE_ACCOUNT_ID) return json({ received: true });
-  const session = event.data?.object;
-  if (session?.object !== "checkout.session" || session.livemode !== (mode === "live") ||
-      session.metadata?.application !== "pencraft-cloud" ||
-      session.metadata?.purchase !== session.client_reference_id ||
-      session.mode !== "payment" || session.payment_status !== "paid" || session.currency !== "usd" ||
-      typeof session.id !== "string" || !session.id.startsWith("cs_" + mode + "_") ||
-      typeof session.client_reference_id !== "string" || !Number.isSafeInteger(session.amount_total)) {
+
+  if (PAID_EVENTS.has(event.type)) {
+    const session = event.data?.object;
+    if (session?.object !== "checkout.session" || session.livemode !== live ||
+        session.metadata?.application !== "pencraft-cloud" ||
+        session.metadata?.purchase !== session.client_reference_id ||
+        session.mode !== "payment" || session.payment_status !== "paid" || session.currency !== "usd" ||
+        typeof session.id !== "string" || !session.id.startsWith("cs_" + mode + "_") ||
+        typeof session.client_reference_id !== "string" || !Number.isSafeInteger(session.amount_total)) {
+      return json({ received: true });
+    }
+    // Store the PaymentIntent with the purchase so a later full refund or
+    // dispute can find it without a Stripe API call. Credits are granted once.
+    await statement(env, `
+      UPDATE purchases SET paid_at = ?, stripe_payment_intent = COALESCE(?, stripe_payment_intent)
+      WHERE id = ? AND amount_cents = ? AND stripe_session = ? AND paid_at IS NULL`,
+      epoch(), paymentIntentId(session.payment_intent), session.client_reference_id,
+      session.amount_total, session.id).run();
     return json({ received: true });
   }
-  await statement(env, `
-    UPDATE purchases SET paid_at = ?
-    WHERE id = ? AND amount_cents = ? AND stripe_session = ? AND paid_at IS NULL`,
-    epoch(), session.client_reference_id, session.amount_total, session.id).run();
+
+  if (event.type === "charge.refunded") {
+    // Only a full refund reverses credits automatically. Partial refunds and
+    // unmatched charges stay manual operator reconciliation (see README).
+    const charge = event.data?.object;
+    if (charge?.object !== "charge" || charge.livemode !== live || charge.currency !== "usd" ||
+        charge.refunded !== true ||
+        !Number.isSafeInteger(charge.amount) || charge.amount <= 0 ||
+        !Number.isSafeInteger(charge.amount_refunded) || charge.amount_refunded < charge.amount) {
+      return json({ received: true });
+    }
+    await reversePurchase(env, paymentIntentId(charge.payment_intent), charge.amount, "refund");
+    return json({ received: true });
+  }
+
+  if (event.type === "charge.dispute.created") {
+    // Warning-only inquiries do not withdraw funds. A won dispute is restored
+    // by operator reconciliation; see cloud/README.md.
+    const dispute = event.data?.object;
+    if (dispute?.object !== "dispute" || dispute.livemode !== live || dispute.currency !== "usd" ||
+        (typeof dispute.status === "string" && dispute.status.startsWith("warning_")) ||
+        !Number.isSafeInteger(dispute.amount) || dispute.amount <= 0) {
+      return json({ received: true });
+    }
+    await reversePurchase(env, paymentIntentId(dispute.payment_intent), dispute.amount, "dispute");
+    return json({ received: true });
+  }
+
   return json({ received: true });
 }

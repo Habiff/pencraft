@@ -126,20 +126,21 @@ async function finishLogin(request, env, url) {
       code, code_verifier: login.github_verifier,
     }),
   });
-  const grantBody = await grant.json().catch(() => ({}));
-  const githubToken = grantBody.access_token;
+  const grantBody = await grant.json().catch(() => null);
+  const githubToken = grantBody?.access_token;
   if (!grant.ok || typeof githubToken !== "string") {
-    // GitHub error codes only (incorrect_client_credentials,
-    // redirect_uri_mismatch, bad_verification_code); never log secrets/codes.
-    console.error("GitHub token exchange failed", grant.status,
-      typeof grantBody.error === "string" ? grantBody.error : "no_error_field");
+    // Log only a short GitHub error code (for example bad_verification_code).
+    // Never log the code, secret, token or any free-form provider text.
+    const errorCode = typeof grantBody?.error === "string" && /^[a-z0-9_]{1,64}$/.test(grantBody.error)
+      ? grantBody.error : "no_error_field";
+    console.error("GitHub token exchange failed", grant.status, errorCode);
     throw new HttpError(400, "GitHub sign-in failed");
   }
   const profile = await fetchNoRedirect("https://api.github.com/user", {
     headers: { Authorization: "Bearer " + githubToken, "User-Agent": "Pencraft Cloud", Accept: "application/vnd.github+json" },
   });
-  const user = await profile.json();
-  if (!profile.ok || !positiveInteger(user.id)) throw new HttpError(502, "Could not read GitHub identity");
+  const user = await profile.json().catch(() => null);
+  if (!profile.ok || !positiveInteger(user?.id)) throw new HttpError(502, "Could not read GitHub identity");
   const account = "github:" + user.id;
   await env.DB.batch([
     statement(env, "INSERT INTO accounts (id) VALUES (?) ON CONFLICT(id) DO NOTHING", account),
@@ -256,7 +257,7 @@ async function complete(request, env, account) {
       if (response.status >= 400 && response.status < 500) await settle(0, 0);
       throw new HttpError(502, "The configured AI provider rejected the request");
     }
-    const payload = await response.json();
+    const payload = await response.json().catch(() => null);
     const tokens = payload?.usage?.total_tokens;
     const charged = cost(tokens);
     if (!positiveInteger(tokens) || !positiveInteger(charged) || charged > reserved) {
@@ -265,7 +266,10 @@ async function complete(request, env, account) {
     await settle(charged, tokens);
     return json(payload);
   } catch (error) {
-    console.error("Cloud completion failed", id, error instanceof HttpError ? error.status : "internal", error?.name, error?.message);
+    // HttpError messages are written here and safe to log. Other errors can
+    // carry provider text, URLs or request details, so log only the error name.
+    const safeDetail = error instanceof HttpError ? error.status + " " + error.message : error instanceof Error ? error.name : "error";
+    console.error("Cloud completion failed", id, safeDetail);
     throw error instanceof HttpError ? error : new HttpError(502, "Could not complete the Cloud request");
   }
 }
@@ -327,7 +331,7 @@ export default {
       if (error instanceof HttpError) {
         response = json({ error: { message: error.message } }, error.status);
       } else {
-        console.error("Cloud handler failed", new URL(request.url).pathname, error?.name, error?.message);
+        console.error("Cloud handler failed", new URL(request.url).pathname, error instanceof Error ? error.name : "error");
         response = json({ error: { message: "Pencraft Cloud could not process the request" } }, 500);
       }
     }

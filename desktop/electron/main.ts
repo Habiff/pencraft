@@ -86,6 +86,7 @@ import { countWords } from './engine/text-utils'
 import { chatWithAi, runWritingTask } from './engine/writing'
 import { isWritingActionKey } from '../shared/writing'
 import { Store, type KeyCrypto } from './engine/store'
+import { migrateLegacySecrets, type SecretCipher } from './credential-migration'
 import { WindowsHelper, type HelperResult } from './helper'
 import { MacClient, MacHelper } from './mac'
 import { UiaClient } from './uia'
@@ -173,18 +174,24 @@ function formatShortcut(accelerator: string): string {
   return formatAccelerator(accelerator, process.platform === 'darwin')
 }
 
-function makeCrypto(): KeyCrypto {
+function makeCrypto(): KeyCrypto & SecretCipher {
   return {
+    canEncrypt(): boolean {
+      return safeStorage.isEncryptionAvailable()
+    },
     encrypt(value: string): string {
-      if (safeStorage.isEncryptionAvailable()) {
-        return `enc:${safeStorage.encryptString(value).toString('base64')}`
+      if (!safeStorage.isEncryptionAvailable()) {
+        throw new Error('Secure storage is unavailable. Unlock your system keychain before saving credentials.')
       }
-      throw new Error('Secure storage is unavailable. Unlock your system keychain before saving credentials.')
+      return `enc:${safeStorage.encryptString(value).toString('base64')}`
     },
     decrypt(value: string): string {
       if (value.startsWith('enc:')) {
+        if (!safeStorage.isEncryptionAvailable()) throw new Error('Secure storage is locked.')
         return safeStorage.decryptString(Buffer.from(value.slice(4), 'base64'))
       }
+      // Legacy fallback stays read-only so existing credentials still work when
+      // the keychain is locked. migrateLegacySecrets upgrades them when it is not.
       if (value.startsWith('b64:')) return Buffer.from(value.slice(4), 'base64').toString('utf8')
       return ''
     },
@@ -539,7 +546,20 @@ async function initServices(): Promise<void> {
   helper = macClient ? new MacHelper(macClient) : new WindowsHelper(helperPath)
   light = new LightAiManager(resourcesDir, app.getPath('userData'))
   teams = await createTeams(app.getPath('userData'))
-  store = new Store(app.getPath('userData'), DEFAULT_ENABLED_LANGUAGES, makeCrypto(), () => teams.info())
+  const crypto = makeCrypto()
+  // Upgrade legacy base64 secrets before the Store reads them. Counts only are
+  // logged; values never reach the log, the renderer or a temporary plain file.
+  try {
+    const migration = migrateLegacySecrets(join(app.getPath('userData'), 'settings.json'), crypto)
+    if (migration.status === 'migrated') {
+      console.log(`Upgraded ${migration.migrated} saved credential${migration.migrated === 1 ? '' : 's'} to secure storage.`)
+    } else if (migration.status === 'error') {
+      console.warn('Saved credentials could not be upgraded to secure storage. Existing settings were left unchanged.')
+    }
+  } catch {
+    console.warn('Saved credentials could not be upgraded to secure storage. Existing settings were left unchanged.')
+  }
+  store = new Store(app.getPath('userData'), DEFAULT_ENABLED_LANGUAGES, crypto, () => teams.info())
   languages = new LanguageManager(resourcesDir, app.getPath('userData'))
   checker = new BuiltinChecker(languages, teams)
   installer = new LightAiInstaller(light)
@@ -599,6 +619,10 @@ async function initServices(): Promise<void> {
       const list = store.addDictionaryWord(word)
       broadcastState()
       return list
+    },
+    recordFeedback: (event) => {
+      store.recordAdaptiveFeedback(event)
+      broadcastState()
     },
     onState: (state) => handleLiveState(state),
   })
@@ -1421,6 +1445,8 @@ async function writeForBubble(rawInstruction: string, text: string): Promise<{ o
       voice: settings.voice,
       styleRules: settings.styleRules,
       goal: settings.writingPreferences.goal,
+      adaptive: settings.adaptive,
+      learnContext: live?.getState().processName ?? '',
       compact: endpoint.model === 'pencraft-light',
     })
     store.recordAiAction()
@@ -2071,6 +2097,7 @@ async function handleUpdateSettings(raw: SettingsPatch): Promise<{ state: AppSta
   if (Array.isArray(raw.styleRules)) patch.styleRules = raw.styleRules
   if (Array.isArray(raw.snippets)) patch.snippets = raw.snippets
   if (raw.voice && typeof raw.voice === 'object') patch.voice = raw.voice
+  if (raw.adaptive && typeof raw.adaptive === 'object') patch.adaptive = raw.adaptive
   if (typeof raw.defaultLanguage === 'string') {
     if (raw.defaultLanguage === 'auto' || CATALOG_BY_ID.has(raw.defaultLanguage)) patch.defaultLanguage = raw.defaultLanguage
   }
@@ -2123,7 +2150,8 @@ async function handleUpdateSettings(raw: SettingsPatch): Promise<{ state: AppSta
     patch.writingPreferences !== undefined ||
     patch.styleRules !== undefined ||
     patch.snippets !== undefined ||
-    patch.voice !== undefined
+    patch.voice !== undefined ||
+    patch.adaptive !== undefined
   if (liveChanged) live?.refreshSettings()
   broadcastState()
   return { state: getAppState() }

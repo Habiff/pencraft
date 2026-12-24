@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import worker from "./worker.mjs";
 import { createHash, createHmac } from "node:crypto";
 import { checkout, webhook } from "./stripe.mjs";
@@ -14,7 +14,9 @@ const PACKS = [
 function setup(t) {
   const db = new DatabaseSync(":memory:");
   t.after(() => db.close());
-  db.exec(readFileSync(new URL("./migrations/0001_cloud.sql", import.meta.url), "utf8"));
+  for (const file of readdirSync(new URL("./migrations/", import.meta.url)).filter((name) => name.endsWith(".sql")).sort()) {
+    db.exec(readFileSync(new URL("./migrations/" + file, import.meta.url), "utf8"));
+  }
   db.exec("INSERT INTO accounts(id) VALUES ('buyer')");
   const env = {
     DB: { prepare: sql => ({ bind: (...args) => ({ run: () => db.prepare(sql).run(...args), first: () => db.prepare(sql).get(...args) }) }) },
