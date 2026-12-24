@@ -300,14 +300,40 @@ async function route(request, env) {
   }
 }
 
+// The Pencraft website may sign in and buy credits in the browser. Only its
+// origin, only the account routes; chat and webhooks stay non-CORS.
+const WEB_ORIGIN = "https://habiff.github.io";
+const WEB_ROUTES = new Set(["/auth/session", "/v1/account", "/v1/checkout"]);
+function corsHeaders(request) {
+  const url = new URL(request.url);
+  if (request.headers.get("Origin") !== WEB_ORIGIN || !WEB_ROUTES.has(url.pathname)) return null;
+  return {
+    "Access-Control-Allow-Origin": WEB_ORIGIN,
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Authorization, Content-Type",
+    "Access-Control-Max-Age": "600",
+    Vary: "Origin",
+  };
+}
+
 export default {
   async fetch(request, env) {
+    const cors = corsHeaders(request);
+    if (request.method === "OPTIONS" && cors) return new Response(null, { status: 204, headers: cors });
+    let response;
     try {
-      return await route(request, env);
+      response = await route(request, env);
     } catch (error) {
-      if (error instanceof HttpError) return json({ error: { message: error.message } }, error.status);
-      console.error("Cloud handler failed", new URL(request.url).pathname, error?.name, error?.message);
-      return json({ error: { message: "Pencraft Cloud could not process the request" } }, 500);
+      if (error instanceof HttpError) {
+        response = json({ error: { message: error.message } }, error.status);
+      } else {
+        console.error("Cloud handler failed", new URL(request.url).pathname, error?.name, error?.message);
+        response = json({ error: { message: "Pencraft Cloud could not process the request" } }, 500);
+      }
     }
+    if (!cors) return response;
+    const headers = new Headers(response.headers);
+    for (const [key, value] of Object.entries(cors)) headers.set(key, value);
+    return new Response(response.body, { status: response.status, headers });
   },
 };

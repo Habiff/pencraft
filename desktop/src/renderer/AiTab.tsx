@@ -433,7 +433,14 @@ export function AiTab({ state, notify, onState }: Props) {
     <div className="stack">
       {state.cloudAvailable && !state.teams?.lockedEngine && <section className="card card-pad">
         <h2>Pencraft Cloud</h2>
-        <p>Signing in enables hosted AI. AI checks and writing tools send text to the provider and use credits.</p>
+        <p>
+          Optional hosted AI, paid with credits: 500 credits for $5.00 or 2,500 credits for $20.00.
+          AI checks and writing tools send text to Pencraft Cloud and use credits.
+          Built-in checks stay free and offline either way.
+        </p>
+        {connectedCloud && balance && balance.credits < 50 && (
+          <p role="alert"><strong>Low balance:</strong> {balance.credits} credits left. Buy a pack below so AI tools keep working.</p>
+        )}
         <div className="write-foot" aria-busy={cloudBusy}>
           <button className="btn btn-primary" disabled={cloudBusy} onClick={() => void cloud('signin')}>Sign in with GitHub</button>
           {connectedCloud && <>

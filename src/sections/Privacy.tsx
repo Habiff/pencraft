@@ -15,7 +15,7 @@ export function Privacy() {
               Your words stay <em>on your PC.</em>
             </>
           }
-          lead="Pencraft has no account, no telemetry and no server. Here is how live checking works and where your text goes."
+          lead="Built-in checks need no account and no server, and there is no telemetry. Optional Pencraft Cloud AI is the only part that sends text out, and only when you turn it on."
           className="section-head-light"
         />
 
