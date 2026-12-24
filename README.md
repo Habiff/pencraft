@@ -54,7 +54,7 @@ The brand banner is [`docs/assets/banner.png`](docs/assets/banner.png), and the 
 
 ![Pencraft brand kit card: the leaf pen logo on a lime tile, the solid black pen app icon, the palette swatches and the three typefaces](docs/assets/brand-kit.png)
 
-The brand kit card shows the mark, the app icon, the colour palette and the typefaces. The image is [`docs/assets/brand-kit.png`](docs/assets/brand-kit.png) (3200×2400) and is rendered by [`scripts/brand-kit.cjs`](scripts/brand-kit.cjs) from the app icon and the bundled fonts in `scripts/videos/fonts/`.
+The brand kit card shows the mark, the app icon, the eight shared core colour tokens and the typefaces. The image is [`docs/assets/brand-kit.png`](docs/assets/brand-kit.png) (3200×2400) and is rendered by [`scripts/brand-kit.cjs`](scripts/brand-kit.cjs) from the app icon and the bundled fonts in `scripts/videos/fonts/`. To regenerate it, run `node scripts/brand-kit.cjs`; it needs `@napi-rs/canvas` under `/tmp/video-tools/node_modules` (or set `PENCRAFT_BRAND_TOOLS` to a `node_modules` folder that has it).
 
 ## Install
 
