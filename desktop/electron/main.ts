@@ -177,7 +177,7 @@ function makeCrypto(): KeyCrypto {
       if (safeStorage.isEncryptionAvailable()) {
         return `enc:${safeStorage.encryptString(value).toString('base64')}`
       }
-      return `b64:${Buffer.from(value, 'utf8').toString('base64')}`
+      throw new Error('Secure storage is unavailable. Unlock your system keychain before saving credentials.')
     },
     decrypt(value: string): string {
       if (value.startsWith('enc:')) {
