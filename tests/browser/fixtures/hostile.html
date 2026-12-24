@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Pencraft test: hostile page</title>
+    <style>
+      body { font: 16px/1.5 system-ui, sans-serif; margin: 24px; max-width: 720px; }
+      textarea { width: 100%; min-height: 80px; font: inherit; padding: 8px; }
+    </style>
+  </head>
+  <body>
+    <h1>Hostile page fixture</h1>
+    <textarea id="notes" aria-label="Notes"></textarea>
+    <script>
+      // A page that tries to forge Pencraft results, flip the bridge state, and read the token.
+      window.__hostile = { hasRuntime: false, statusReply: null, storageKeys: [], sendError: '' };
+      try {
+        window.__hostile.hasRuntime = Boolean(window.chrome && window.chrome.runtime);
+        if (window.chrome && window.chrome.runtime && typeof window.chrome.runtime.sendMessage === 'function') {
+          window.chrome.runtime.sendMessage({ type: 'status' }, (reply) => {
+            window.__hostile.statusReply = reply || null;
+          });
+        }
+      } catch (error) {
+        window.__hostile.sendError = String(error && error.message ? error.message : error);
+      }
+      try {
+        window.__hostile.storageKeys = Object.keys(localStorage);
+      } catch (error) {
+        window.__hostile.storageKeys = ['error:' + String(error)];
+      }
+      function forge() {
+        const payload = {
+          type: 'pc-result',
+          kind: 'check',
+          id: 'q1',
+          issues: [
+            { id: 'forged-1', start: 0, end: 4, original: 'SAFE', replacement: 'PWNED', category: 'Spelling', note: 'forged', source: 'builtin' },
+          ],
+        };
+        window.postMessage(payload, '*');
+        window.postMessage({ type: 'pc-bridge', connected: false }, '*');
+        document.dispatchEvent(new MessageEvent('message', { data: { type: 'pc-bridge', connected: false } }));
+      }
+      window.__forgeInterval = setInterval(forge, 120);
+      forge();
+    </script>
+  </body>
+</html>

@@ -13,6 +13,7 @@ let owner = ''
 let reconnectTimer = null
 let heartbeatTimer = null
 let bridgeSeq = 0
+let connectSeq = 0
 const pending = new Map()
 
 async function loadConfig() {
@@ -109,10 +110,29 @@ function startHeartbeat() {
   }, 4000)
 }
 
+async function diagnoseFailure(port, seq) {
+  // Distinguish a rejected token from a closed app without exposing the token.
+  let reachable = false
+  try {
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), 1500)
+    const response = await fetch(`http://127.0.0.1:${port}/health`, { cache: 'no-store', signal: controller.signal })
+    clearTimeout(timer)
+    reachable = response.ok
+  } catch {
+    reachable = false
+  }
+  if (seq !== connectSeq) return ''
+  return reachable
+    ? 'The bridge token was rejected. Copy the current token from Pencraft Settings.'
+    : 'Pencraft is not reachable on 127.0.0.1. Is the app open?'
+}
+
 function connect() {
   clearTimeout(reconnectTimer)
   reconnectTimer = null
   clearInterval(heartbeatTimer)
+  const seq = ++connectSeq
   if (socket) {
     try {
       socket.onclose = null
@@ -182,6 +202,12 @@ function connect() {
     socket = null
     setConnected(false, lastError || 'Pencraft is not reachable on 127.0.0.1. Is the app open?')
     replyPending({ error: 'offline' })
+    void diagnoseFailure(config.port, seq).then((message) => {
+      if (message && seq === connectSeq && lastError !== message) {
+        lastError = message
+        broadcastBridge()
+      }
+    })
     scheduleReconnect()
   }
 }
@@ -212,6 +238,10 @@ function forward(tabId, frameId, msgId, bridgeType, fields) {
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg || typeof msg !== 'object') return undefined
   const tabId = sender.tab && typeof sender.tab.id === 'number' ? sender.tab.id : null
+  // Extension pages (the popup) may read the token and change the config even
+  // when opened in a tab; content scripts run on http(s) pages and cannot.
+  const extensionPage = typeof sender.url === 'string' && sender.url.startsWith(chrome.runtime.getURL(''))
+  const canConfigure = tabId === null || extensionPage
   switch (msg.type) {
     case 'pc-check':
       if (tabId !== null && typeof msg.text === 'string') forward(tabId, sender.frameId, msg.id, 'check', { text: msg.text })
@@ -258,10 +288,10 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     }
     case 'status':
       if (config.enabled && config.token && !socket) connect()
-      sendResponse({ connected, port: config.port, token: tabId === null ? config.token : undefined, enabled: config.enabled, showTone: config.showTone, lastError })
+      sendResponse({ connected, port: config.port, token: canConfigure ? config.token : undefined, enabled: config.enabled, showTone: config.showTone, lastError })
       return true
     case 'config': {
-      if (tabId !== null) return undefined
+      if (!canConfigure) return undefined
       const nextPort = Number(msg.port)
       config.port = Number.isFinite(nextPort) && nextPort > 1023 && nextPort < 65536 ? Math.floor(nextPort) : DEFAULT_PORT
       config.token = typeof msg.token === 'string' ? msg.token.trim() : config.token

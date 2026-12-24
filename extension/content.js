@@ -18,6 +18,13 @@
   const AI_DEBOUNCE = 1050
   const INPUT_TYPES = new Set(['text', 'search', 'email', 'url', 'tel', ''])
   const BLOCK_TAGS = new Set(['DIV', 'P', 'LI', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'BLOCKQUOTE', 'PRE', 'TR', 'SECTION', 'ARTICLE', 'UL', 'OL', 'TABLE', 'TBODY'])
+  // Sensitive fields are never read or sent to the bridge, even when a site
+  // does not label them with autocomplete. Keep these patterns conservative:
+  // they only match whole tokens or common security wording.
+  const SENSITIVE_AUTOCOMPLETE = /(?:^|\s)(?:current-password|new-password|one-time-code|cc-[\w-]+|password)(?:\s|$)/i
+  const SENSITIVE_ATTRIBUTE = /(?:^|[^a-z0-9])(?:password|passwd|passcode|pwd|otp|totp|mfa|2fa|cvv2?|cvc|csc|cardnumber|card-number|card_number|creditcard|credit-card|credit_card|debitcard|debit-card|debit_card|iban|routingnumber|routing-number|routing_number|securitycode|security-code|security_code|onetimecode|one-time-code|one_time_code|socialsecurity|social-security|ssn)(?:$|[^a-z0-9])/i
+  const SENSITIVE_LABEL = /\b(?:password|passcode|one[- ]time (?:code|password)|verification code|security code|card number|credit card|debit card|cardholder|name on card|expir(?:y|ation) date|cvv|cvc|iban|routing number|social security|ssn)\b/i
+  const SENSITIVE_ATTRIBUTES = ['name', 'id', 'placeholder', 'aria-label', 'data-testid']
 
   let bridgeConnected = false
   let checkError = ''
@@ -50,6 +57,7 @@
   let tone = null
   let showTone = true
   let snippetPicker = null // { at } while the backslash chooser is open
+  let pickerEl = null // kept alive in the shadow root so unrelated renders cannot drop focus
   let snippetFilter = ''
   let snippetIndex = 0
   let expanding = false
@@ -233,12 +241,40 @@
     return el
   }
 
+  function sensitiveLabelText(el) {
+    let text = ''
+    try {
+      if (el.labels && el.labels.length) text += ' ' + Array.from(el.labels).map((label) => label.textContent || '').join(' ')
+    } catch {
+      // ignore
+    }
+    try {
+      const wrapping = el.closest?.('label')
+      if (wrapping) text += ' ' + (wrapping.textContent || '')
+    } catch {
+      // ignore
+    }
+    return text
+  }
+
+  function isSensitiveField(el) {
+    if (SENSITIVE_AUTOCOMPLETE.test(el.getAttribute('autocomplete') || '')) return true
+    for (const name of SENSITIVE_ATTRIBUTES) {
+      const value = el.getAttribute(name) || el[name] || ''
+      if (typeof value === 'string' && value && (SENSITIVE_ATTRIBUTE.test(value) || SENSITIVE_LABEL.test(value))) return true
+    }
+    const label = sensitiveLabelText(el)
+    if (label && SENSITIVE_LABEL.test(label)) return true
+    return false
+  }
+
   function isEditableElement(el) {
     if (!(el instanceof Element) || el === document.body || el === document.documentElement) return null
     if (el.getRootNode() === ui?.shadow) return null
     if (el.closest('[aria-readonly="true"],[aria-disabled="true"],[contenteditable="false"]') ||
         /(?:password|one-time-code|cc-)/i.test(el.getAttribute('autocomplete') || '') ||
         getComputedStyle(el).webkitTextSecurity && getComputedStyle(el).webkitTextSecurity !== 'none') return null
+    if (isSensitiveField(el)) return null
     const tag = el.tagName
     if (tag === 'TEXTAREA') {
       if (el.disabled || el.readOnly) return null
@@ -252,6 +288,7 @@
     if (el.isContentEditable) {
       let root = el
       while (root.parentElement && root.parentElement.isContentEditable) root = root.parentElement
+      if (isSensitiveField(root)) return null
       if (root.getAttribute('aria-disabled') === 'true') return null
       const role = root.getAttribute('role')
       if (root === document.body || root === document.documentElement) return null
@@ -821,6 +858,13 @@
 
   /* ------------------------------ Snippets & tone ------------------------------ */
 
+  function removePicker() {
+    if (pickerEl) {
+      pickerEl.remove()
+      pickerEl = null
+    }
+  }
+
   function openSnippetPicker() {
     if (!active || active.kind !== 'input' || snippets.length === 0) return false
     const el = active.el
@@ -844,6 +888,10 @@
     snippetIndex = 0
     panelOpen = false
     currentText = readText()
+    ensureUi()
+    removePicker()
+    pickerEl = buildPicker()
+    ui.shadow.appendChild(pickerEl)
     scheduleRender()
     return true
   }
@@ -853,6 +901,7 @@
     snippetPicker = null
     snippetFilter = ''
     snippetIndex = 0
+    removePicker()
     if (restoreBackslash && picker && active && active.kind === 'input') {
       // Escape cancels the picker and puts the typed backslash back.
       expanding = true
@@ -879,6 +928,7 @@
     snippetPicker = null
     snippetFilter = ''
     snippetIndex = 0
+    removePicker()
     if (!active || !picker || active.kind !== 'input' || !snippet) {
       scheduleRender()
       return
@@ -1758,10 +1808,9 @@
       if (control.height < PEN_SIZE * 2 && rect.left < control.right && rect.right > control.left && rect.top < control.bottom && rect.bottom > control.top) badge.remove()
     }
 
-    if (snippetPicker) {
-      const picker = buildPicker()
-      layer.appendChild(picker)
-      placePicker(picker, control)
+    if (snippetPicker && pickerEl) {
+      if (!pickerEl.isConnected) ui.shadow.appendChild(pickerEl)
+      placePicker(pickerEl, control)
     }
 
     const hovered = !panelOpen && hoverIssueId ? issues.find((issue) => issue.id === hoverIssueId) : null
@@ -1884,6 +1933,7 @@
     clearHideTimer()
     tone = null
     snippetPicker = null
+    removePicker()
     snippetFilter = ''
     snippetIndex = 0
     scheduleRender()
@@ -1904,6 +1954,7 @@
       panelOpen = false
       tone = null
       snippetPicker = null
+      removePicker()
     }
     if (next && active) {
       scheduleOffline(currentText, 30)
@@ -1999,6 +2050,17 @@
   )
 
   document.addEventListener('input', onInputEvent, true)
+  // Escape closes the snippet picker even before its search box has taken focus.
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (!snippetPicker || event.key !== 'Escape') return
+      event.preventDefault()
+      event.stopPropagation()
+      closeSnippetPicker(true, true)
+    },
+    true,
+  )
   document.addEventListener('pointermove', onPointerMove, { capture: true, passive: true })
   document.addEventListener('selectionchange', () => {
     // Selection changes are handled through scroll/render events below.

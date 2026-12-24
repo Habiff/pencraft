@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Pencraft test: contenteditable</title>
+    <style>
+      body { font: 16px/1.5 system-ui, sans-serif; margin: 24px; max-width: 720px; }
+      #editor, #ghost { border: 1px solid #bbb; padding: 10px; min-height: 70px; margin: 12px 0; }
+    </style>
+  </head>
+  <body>
+    <h1>Contenteditable</h1>
+    <div id="editor" contenteditable="true" role="textbox" aria-label="Message body">Teh quick brown fox jump over the lazy dog.</div>
+    <div id="ghost" contenteditable="true" role="textbox" aria-label="Composer with placeholder">
+      <span class="ghost-text" data-placeholder="true" aria-hidden="true">CANARY_GHOST_PLACEHOLDER_TEXT</span><span id="ghost-real">Write here.</span>
+    </div>
+  </body>
+</html>
