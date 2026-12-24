@@ -436,7 +436,7 @@ export function HomeTab({ state, langs, onNavigate }: Props) {
 
       <p className="home-footnote">
         Built-in checks stay on this PC. Text goes to an AI only when you press the AI button.
-        {isMac ? ' On macOS, live checking shows a small badge and a fix list near the text box.' : ''}
+        {isMac ? ' On macOS, live checking shows the Pencraft bubble and its suggestion list near the text box.' : ''}
       </p>
     </div>
   )

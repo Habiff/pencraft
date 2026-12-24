@@ -1,7 +1,7 @@
 // Safe bridge between the renderers and the Electron main process.
 
 import { contextBridge, ipcRenderer } from 'electron'
-import type { PencraftApi } from '../shared/api'
+import type { AssistState, PencraftApi } from '../shared/api'
 import type {
   AiDetectionResult,
   AppState,
@@ -80,6 +80,25 @@ const api: PencraftApi = {
     openPanel: () => ipcRenderer.send('live:open-panel'),
     closePanel: () => ipcRenderer.send('live:close-panel'),
     setCardActive: (issueId) => ipcRenderer.send('live:card-active', issueId),
+  },
+  bubble: {
+    dragStart: () => ipcRenderer.invoke('bubble:drag-start'),
+    dragEnd: () => ipcRenderer.invoke('bubble:drag-end'),
+    setInteractive: (on) => ipcRenderer.send('bubble:interactive', on),
+    open: () => ipcRenderer.send('bubble:open'),
+    menu: () => ipcRenderer.send('bubble:menu'),
+    pauseApp: () => ipcRenderer.send('bubble:pause-app'),
+  },
+  assist: {
+    getState: () => ipcRenderer.invoke('assist:get-state'),
+    onState: (callback: (state: AssistState) => void) => subscribe('assist:state', callback),
+    onOpened: (callback: () => void) => subscribe('assist:opened', callback),
+    focusInput: () => ipcRenderer.send('assist:focus-input'),
+    close: () => ipcRenderer.send('assist:close'),
+    resize: (height) => ipcRenderer.send('assist:resize', height),
+    openSettings: () => ipcRenderer.send('assist:open-settings'),
+    generate: (input) => ipcRenderer.invoke('assist:generate', input),
+    insert: (input) => ipcRenderer.invoke('assist:insert', input),
   },
   overlay: {
     getState: () => ipcRenderer.invoke('overlay:get-state'),

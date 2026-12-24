@@ -161,6 +161,10 @@ try {
       $previous = Get-Clip-Text
       Set-Clip-Text $text
       Start-Sleep -Milliseconds 70
+      if ($payload.selectAll -eq $true) {
+        Send-CtrlKey 0x41
+        Start-Sleep -Milliseconds 60
+      }
       Send-CtrlKey 0x56
       Start-Sleep -Milliseconds 500
 
@@ -172,6 +176,15 @@ try {
         } catch { }
       }
       Write-Result @{ ok = $true; code = 'replaced' }
+    }
+
+    'focus' {
+      $hwnd = [IntPtr][int64]$payload.hwnd
+      if (-not [PencraftNative]::IsWindow($hwnd)) {
+        Write-Result @{ ok = $false; code = 'window_gone'; error = 'That app was closed.' }
+        exit 0
+      }
+      if (Focus-Window $hwnd) { Write-Result @{ ok = $true } } else { Write-Result @{ ok = $false; code = 'focus_failed'; error = 'Pencraft could not return focus to your app.' } }
     }
 
     'restoreClipboard' {

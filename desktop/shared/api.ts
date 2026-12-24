@@ -129,6 +129,25 @@ export interface PencraftApi {
     closePanel(): void
     setCardActive(issueId: string | null): void
   }
+  bubble: {
+    dragStart(): Promise<{ ok: boolean }>
+    dragEnd(): Promise<{ moved: boolean }>
+    setInteractive(on: boolean): void
+    open(): void
+    menu(): void
+    pauseApp(): void
+  }
+  assist: {
+    getState(): Promise<AssistState>
+    onState(callback: (state: AssistState) => void): () => void
+    onOpened(callback: () => void): () => void
+    focusInput(): void
+    close(): void
+    resize(height: number): void
+    openSettings(): void
+    generate(input: { instruction: string; useText: boolean }): Promise<{ ok: boolean; text?: string; engine?: string; error?: string }>
+    insert(input: { text: string; mode: 'replace' | 'insert' }): Promise<{ ok: boolean; error?: string }>
+  }
   overlay: {
     getState(): Promise<OverlayState | null>
     onState(callback: (state: OverlayState) => void): () => void
@@ -139,6 +158,14 @@ export interface PencraftApi {
     retry(): Promise<void>
     recheck(): Promise<void>
   }
+}
+
+export interface AssistState {
+  live: LiveState | null
+  appName: string
+  text: string
+  aiReady: boolean
+  aiLabel: string
 }
 
 export type ConnectionResult = ConnectionTestResult

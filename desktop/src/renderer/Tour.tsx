@@ -27,7 +27,7 @@ const SLIDES: Slide[] = [
         See what needs <em>a second look.</em>
       </>
     ),
-    body: 'On Windows, red underlines mean spelling, amber means grammar and blue means clarity. The small badge beside the text box shows how many fixes are waiting, and works on Windows and macOS.',
+    body: 'On Windows, red underlines mean spelling, amber means grammar and blue means clarity. The Pencraft bubble in the text box shows how many fixes are waiting. Click it to review them or ask the AI to write. Drag it anywhere.',
     art: (
       <div className="tour-demo">
         <u>Teh</u> quick brown fox <u>jump</u> over the lazy dog.
@@ -40,7 +40,7 @@ const SLIDES: Slide[] = [
         Hover. Click. <em>Fixed in place.</em>
       </>
     ),
-    body: 'Open the fix card from the badge or an underline. Click Accept and only that word changes in your app. Ctrl+Z still works, and your clipboard is never touched.',
+    body: 'Open the fix card from the bubble or an underline. Click Accept and only that word changes in your app. Ctrl+Z still works, and your clipboard is never touched.',
     art: (
       <div className="tour-demo">
         <u>Teh</u> → <span className="fix">The</span>

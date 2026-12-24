@@ -17,6 +17,7 @@ export default defineConfig({
         underline: resolve(import.meta.dirname, 'src/renderer/underline.html'),
         pill: resolve(import.meta.dirname, 'src/renderer/pill.html'),
         card: resolve(import.meta.dirname, 'src/renderer/card.html'),
+        assist: resolve(import.meta.dirname, 'src/renderer/assist.html'),
       },
     },
   },

@@ -16,7 +16,7 @@ import {
   systemPreferences,
   Tray,
 } from 'electron'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { PencraftApi } from '../shared/api'
@@ -575,13 +575,14 @@ async function initServices(): Promise<void> {
     getDictionary: () => store.getSettings().personalDictionary,
     getSnippets: () => store.getSettings().snippets,
     recordFix: (count, category) => store.recordFixes(count, category),
+    write: (instruction, text) => writeForBubble(instruction, text),
   })
   live = new LiveSession({
     uia,
     getSettings: () => store.getSettings(),
     checkOffline: (text) => runBuiltinCheck(text),
     resolveAiEndpoint: async () => store.getSettings().engineMode === 'light' ? resolveAiEndpoint() : null,
-    isExtensionCovered: (processName) => Boolean(bridge?.isExtensionCovered(processName)),
+    isExtensionCovered: (processName) => Boolean(bridge?.isExtensionCovered(processName)) || isTempPaused(processName),
     addDictionaryWord: (word) => {
       const list = store.addDictionaryWord(word)
       broadcastState()
@@ -841,6 +842,8 @@ function ensureOverlayWindow(): Promise<BrowserWindow> {
 /* ----------------------------- Live windows ----------------------------- */
 
 const PILL_SIZE = 36
+const BUBBLE_WIN_W = 112
+const BUBBLE_WIN_H = 44
 const CARD_WIDTH = 336
 const CARD_HEIGHT = 198
 
@@ -891,8 +894,8 @@ function ensureLiveWindow(kind: 'underline' | 'pill' | 'card'): Promise<BrowserW
   if (existing && !existing.isDestroyed() && ready) return Promise.resolve(existing)
   if (loading) return loading
   const file = kind === 'underline' ? 'underline.html' : kind === 'pill' ? 'pill.html' : 'card.html'
-  const width = kind === 'card' ? CARD_WIDTH : PILL_SIZE
-  const height = kind === 'card' ? CARD_HEIGHT : PILL_SIZE
+  const width = kind === 'card' ? CARD_WIDTH : kind === 'pill' ? BUBBLE_WIN_W : PILL_SIZE
+  const height = kind === 'card' ? CARD_HEIGHT : kind === 'pill' ? BUBBLE_WIN_H : PILL_SIZE
   const win = new BrowserWindow(liveWindowOptions(width, height))
   hardenWindow(win)
   win.setAlwaysOnTop(true, 'screen-saver')
@@ -923,8 +926,10 @@ function ensureLiveWindow(kind: 'underline' | 'pill' | 'card'): Promise<BrowserW
       if (kind === 'underline') {
         underlineReady = true
         if (!win.isDestroyed()) win.setIgnoreMouseEvents(true, { forward: true })
-      } else if (kind === 'pill') pillReady = true
-      else cardReady = true
+      } else if (kind === 'pill') {
+        pillReady = true
+        if (!win.isDestroyed()) win.setIgnoreMouseEvents(true, { forward: true })
+      } else cardReady = true
       resolve(win)
     })
     void win.loadFile(join(rendererDir, file))
@@ -995,26 +1000,423 @@ async function updateUnderlineWindow(state: LiveState) {
   win.setAlwaysOnTop(true, 'screen-saver')
 }
 
+/* ------------------------------ Bubble ------------------------------ */
+// The Pencraft bubble sits in every tracked field, empty or not. It can be
+// dragged anywhere around the field and remembers its spot per app. The window
+// is wider than the bubble so hover controls fit beside it; the empty part lets
+// clicks through to the app below.
+
+const BUBBLE_TILE = 32
+const BUBBLE_INSET = 8
+const bubblePositionsFile = () => join(app.getPath('userData'), 'bubble-positions.json')
+let bubblePositions: Record<string, { dx: number; dy: number }> | null = null
+let bubbleDrag: { timer: NodeJS.Timeout; startCursor: Electron.Point; startBounds: Electron.Rectangle; moved: boolean } | null = null
+let bubbleInteractive = false
+const tempPausedApps = new Map<string, number>()
+
+function loadBubblePositions(): Record<string, { dx: number; dy: number }> {
+  if (bubblePositions) return bubblePositions
+  bubblePositions = {}
+  try {
+    const raw = JSON.parse(readFileSync(bubblePositionsFile(), 'utf8')) as Record<string, unknown>
+    for (const [key, value] of Object.entries(raw)) {
+      const v = value as { dx?: unknown; dy?: unknown }
+      if (typeof v?.dx === 'number' && typeof v?.dy === 'number' && Number.isFinite(v.dx) && Number.isFinite(v.dy)) {
+        bubblePositions[key] = { dx: Math.round(v.dx), dy: Math.round(v.dy) }
+      }
+    }
+  } catch {
+    // First run or unreadable file: default positions.
+  }
+  return bubblePositions
+}
+
+function saveBubblePositions() {
+  try {
+    writeFileSync(bubblePositionsFile(), JSON.stringify(bubblePositions ?? {}, null, 1))
+  } catch {
+    // Positions are a convenience; never fail on them.
+  }
+}
+
+function bubbleKey(state: LiveState | null): string {
+  return (state?.processName || '').toLowerCase()
+}
+
+function appLabel(processName: string): string {
+  const base = processName.replace(/\.exe$/i, '')
+  if (!base) return 'this app'
+  const known: Record<string, string> = {
+    notepad: 'Notepad', winword: 'Word', outlook: 'Outlook', olk: 'Outlook', 'ms-teams': 'Teams', teams: 'Teams',
+    chrome: 'Chrome', msedge: 'Edge', firefox: 'Firefox', slack: 'Slack', discord: 'Discord', onenote: 'OneNote',
+  }
+  return known[base.toLowerCase()] ?? base.charAt(0).toUpperCase() + base.slice(1)
+}
+
+function isTempPaused(processName: string): boolean {
+  const until = tempPausedApps.get(processName.toLowerCase())
+  if (!until) return false
+  if (Date.now() < until) return true
+  tempPausedApps.delete(processName.toLowerCase())
+  return false
+}
+
+/** Default bubble spot: inside the field's bottom-right corner. */
+function bubbleAnchor(control: LiveRect): Electron.Point {
+  return {
+    x: Math.round(control.x + control.width - BUBBLE_INSET - BUBBLE_TILE - 6),
+    y: Math.round(control.y + control.height - BUBBLE_INSET - BUBBLE_TILE - 6),
+  }
+}
+
+function bubbleBounds(state: LiveState, control: LiveRect): Electron.Rectangle {
+  const anchor = bubbleAnchor(control)
+  const saved = loadBubblePositions()[bubbleKey(state)]
+  // Tile top-left in screen coordinates, then the window around it (controls sit to the left).
+  let tileX = anchor.x + (saved?.dx ?? 0)
+  let tileY = anchor.y + (saved?.dy ?? 0)
+  const display = screen.getDisplayNearestPoint({ x: Math.round(tileX), y: Math.round(tileY) })
+  const wa = display.workArea
+  tileX = clampValue(tileX, wa.x + 4, wa.x + wa.width - BUBBLE_TILE - 6)
+  tileY = clampValue(tileY, wa.y + 4, wa.y + wa.height - BUBBLE_TILE - 6)
+  return {
+    x: Math.round(tileX - (BUBBLE_WIN_W - BUBBLE_TILE - 6)),
+    y: Math.round(tileY - 6),
+    width: BUBBLE_WIN_W,
+    height: BUBBLE_WIN_H,
+  }
+}
+
+function setBubbleInteractive(on: boolean) {
+  bubbleInteractive = on
+  if (pillWin && !pillWin.isDestroyed()) {
+    if (on) pillWin.setIgnoreMouseEvents(false)
+    else pillWin.setIgnoreMouseEvents(true, { forward: true })
+  }
+}
+
 async function updatePillWindow(state: LiveState) {
   const control = state.controlRect
-  const visible = state.active && state.showFloatingPill && !state.panelOpen && Boolean(control)
+  const visible = state.active && Boolean(control)
   if (!visible || !control) {
-    if (pillWin && !pillWin.isDestroyed() && pillWin.isVisible()) pillWin.hide()
+    if (pillWin && !pillWin.isDestroyed() && pillWin.isVisible() && !bubbleDrag) pillWin.hide()
     return
   }
-  const display = screen.getDisplayNearestPoint({ x: Math.round(control.x + control.width - 12), y: Math.round(control.y + control.height - 12) })
-  const wa = display.workArea
-  let x = control.x + control.width - PILL_SIZE - 10
-  let y = control.y + control.height - PILL_SIZE - 10
-  if (x < control.x) x = control.x + Math.max(0, control.width - PILL_SIZE)
-  if (y < control.y) y = control.y + Math.max(0, control.height - PILL_SIZE)
-  x = clampValue(x, wa.x + 4, wa.x + wa.width - PILL_SIZE - 4)
-  y = clampValue(y, wa.y + 4, wa.y + wa.height - PILL_SIZE - 4)
   const win = await ensureLiveWindow('pill')
   if (lastLiveState !== state || win.isDestroyed()) return
-  win.setBounds({ x: Math.round(x), y: Math.round(y), width: PILL_SIZE, height: PILL_SIZE })
+  if (!bubbleDrag) win.setBounds(bubbleBounds(state, control))
   win.webContents.send('live:state', state)
-  if (!win.isVisible()) win.showInactive()
+  if (!win.isVisible()) {
+    setBubbleInteractive(false)
+    win.showInactive()
+  }
+  win.setAlwaysOnTop(true, 'screen-saver')
+}
+
+function startBubbleDrag() {
+  if (!pillWin || pillWin.isDestroyed() || bubbleDrag) return
+  const startCursor = screen.getCursorScreenPoint()
+  const startBounds = pillWin.getBounds()
+  const drag = {
+    startCursor,
+    startBounds,
+    moved: false,
+    timer: setInterval(() => {
+      if (!pillWin || pillWin.isDestroyed()) return
+      const now = screen.getCursorScreenPoint()
+      const dx = now.x - startCursor.x
+      const dy = now.y - startCursor.y
+      if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 4) return
+      drag.moved = true
+      pillWin.setBounds({ ...startBounds, x: startBounds.x + dx, y: startBounds.y + dy })
+    }, 16),
+  }
+  bubbleDrag = drag
+}
+
+function endBubbleDrag(): { moved: boolean } {
+  const drag = bubbleDrag
+  if (!drag) return { moved: false }
+  clearInterval(drag.timer)
+  bubbleDrag = null
+  if (!drag.moved || !pillWin || pillWin.isDestroyed()) return { moved: false }
+  const state = lastLiveState
+  const control = state?.controlRect
+  if (state && control) {
+    const bounds = pillWin.getBounds()
+    const tileX = bounds.x + (BUBBLE_WIN_W - BUBBLE_TILE - 6)
+    const tileY = bounds.y + 6
+    const anchor = bubbleAnchor(control)
+    const positions = loadBubblePositions()
+    positions[bubbleKey(state)] = { dx: Math.round(tileX - anchor.x), dy: Math.round(tileY - anchor.y) }
+    saveBubblePositions()
+    pillWin.setBounds(bubbleBounds(state, control))
+  }
+  if (assistWin && !assistWin.isDestroyed() && assistWin.isVisible()) positionAssist(assistWin)
+  return { moved: true }
+}
+
+function showBubbleMenu() {
+  const state = lastLiveState
+  if (!state?.active) return
+  const proc = state.processName.toLowerCase()
+  const name = appLabel(state.processName)
+  const menu = Menu.buildFromTemplate([
+    { label: `Turn off in ${name}`, click: () => pauseBubbleApp(proc, false) },
+    { label: `Turn off in ${name} for 1 hour`, click: () => pauseBubbleApp(proc, true) },
+    {
+      label: 'Reset bubble position',
+      enabled: Boolean(loadBubblePositions()[proc]),
+      click: () => {
+        delete loadBubblePositions()[proc]
+        saveBubblePositions()
+        if (lastLiveState) void updatePillWindow(lastLiveState)
+      },
+    },
+    { type: 'separator' },
+    { label: 'Settings…', click: () => navigateDashboard('settings') },
+    { label: 'Open Pencraft', click: () => showDashboard() },
+  ])
+  if (pillWin && !pillWin.isDestroyed()) menu.popup({ window: pillWin })
+  else menu.popup()
+}
+
+function pauseBubbleApp(proc: string, oneHour: boolean) {
+  if (!proc) return
+  closeAssist()
+  if (oneHour) {
+    tempPausedApps.set(proc, Date.now() + 60 * 60 * 1000)
+    const timer = setTimeout(() => {
+      tempPausedApps.delete(proc)
+      live?.handleExternalChange()
+      scheduleTrayRefresh()
+    }, 60 * 60 * 1000 + 500)
+    timer.unref?.()
+    live?.refreshSettings()
+  } else {
+    const settings = store.getSettings()
+    if (!settings.pausedApps.includes(proc)) store.updateSettings({ pausedApps: [...settings.pausedApps, proc] })
+    live?.refreshSettings()
+  }
+  broadcastState()
+  scheduleTrayRefresh()
+}
+
+/* ------------------------------ Assist card ------------------------------ */
+// Opened from the bubble: review suggestions (accept or dismiss) and ask the AI
+// to write or rewrite the field, preview it, then insert it with one click.
+
+const ASSIST_WIDTH = 380
+const ASSIST_HEIGHT = 540
+let assistWin: BrowserWindow | null = null
+let assistLoad: Promise<BrowserWindow> | null = null
+let assistTarget: { hwnd: string; processName: string; title: string } | null = null
+let assistHolding = false
+
+function setFieldHold(on: boolean) {
+  if (assistHolding === on) return
+  assistHolding = on
+  if (uia instanceof UiaClient && uia.running) {
+    void uia.request('hold', { hold: on }, 2000).catch(() => undefined)
+  }
+}
+
+function ensureAssistWindow(): Promise<BrowserWindow> {
+  if (assistWin && !assistWin.isDestroyed()) return Promise.resolve(assistWin)
+  if (assistLoad) return assistLoad
+  const win = new BrowserWindow({
+    width: ASSIST_WIDTH,
+    height: ASSIST_HEIGHT,
+    show: false,
+    frame: false,
+    transparent: true,
+    backgroundColor: '#00000000',
+    resizable: false,
+    movable: true,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    skipTaskbar: true,
+    // Starts unfocusable so the app keeps keyboard focus while you review fixes.
+    // It becomes focusable only when you click into the AI box.
+    focusable: false,
+    alwaysOnTop: true,
+    hasShadow: false,
+    roundedCorners: false,
+    acceptFirstMouse: true,
+    title: 'Pencraft',
+    webPreferences: { ...secureWebPreferences(), backgroundThrottling: false },
+  } as Electron.BrowserWindowConstructorOptions)
+  hardenWindow(win)
+  win.setAlwaysOnTop(true, 'screen-saver')
+  win.on('close', (event) => {
+    if (!isQuitting) {
+      event.preventDefault()
+      closeAssist()
+    }
+  })
+  win.on('blur', () => {
+    // Clicking back into the app closes the card, like a popover.
+    setTimeout(() => {
+      if (!assistWin || assistWin.isDestroyed() || !assistWin.isVisible()) return
+      if (assistBusy) return
+      if (!assistWin.isFocused()) closeAssist()
+    }, 120)
+  })
+  win.on('closed', () => {
+    if (assistWin === win) assistWin = null
+  })
+  assistWin = win
+  assistLoad = new Promise<BrowserWindow>((resolve) => {
+    win.webContents.once('did-finish-load', () => resolve(win))
+    void win.loadFile(join(rendererDir, 'assist.html'))
+  })
+  void assistLoad.then(() => {
+    assistLoad = null
+  })
+  return assistLoad
+}
+
+let assistBusy = false
+let assistContentHeight = 300
+
+function positionAssist(win: BrowserWindow) {
+  const tile = pillWin && !pillWin.isDestroyed() ? pillWin.getBounds() : null
+  const anchor = tile
+    ? { x: tile.x + tile.width - 6, y: tile.y + 6, bottom: tile.y + tile.height - 6 }
+    : (() => {
+        const c = screen.getCursorScreenPoint()
+        return { x: c.x, y: c.y, bottom: c.y }
+      })()
+  const display = screen.getDisplayNearestPoint({ x: anchor.x, y: anchor.y })
+  const wa = display.workArea
+  const width = Math.min(ASSIST_WIDTH, wa.width - 16)
+  const height = Math.min(ASSIST_HEIGHT, assistContentHeight, wa.height - 16)
+  const x = clampValue(Math.round(anchor.x - width), wa.x + 8, wa.x + wa.width - width - 8)
+  let y = Math.round(anchor.y - height - 8)
+  if (y < wa.y + 8) y = Math.round(anchor.bottom + 8)
+  y = clampValue(y, wa.y + 8, wa.y + wa.height - height - 8)
+  win.setBounds({ x, y, width, height })
+}
+
+function assistStatePayload() {
+  const state = lastLiveState
+  const settings = store.getSettings()
+  return {
+    live: state,
+    appName: assistTarget ? appLabel(assistTarget.processName) : appLabel(state?.processName ?? ''),
+    text: live?.getActiveText() ?? '',
+    aiReady: settings.engineMode !== 'offline',
+    aiLabel: getAppState().activeEngineLabel,
+  }
+}
+
+function pushAssistState() {
+  if (!assistWin || assistWin.isDestroyed() || !assistWin.isVisible()) return
+  assistWin.webContents.send('assist:state', assistStatePayload())
+}
+
+async function openAssist() {
+  const state = lastLiveState
+  if (!state?.active) return
+  assistTarget = { hwnd: state.hwnd, processName: state.processName, title: state.title }
+  const win = await ensureAssistWindow()
+  if (win.isDestroyed()) return
+  positionAssist(win)
+  win.webContents.send('assist:state', assistStatePayload())
+  win.webContents.send('assist:opened')
+  win.showInactive()
+  win.setAlwaysOnTop(true, 'screen-saver')
+}
+
+function closeAssist() {
+  assistBusy = false
+  if (assistWin && !assistWin.isDestroyed()) {
+    assistWin.setFocusable(false)
+    if (assistWin.isVisible()) assistWin.hide()
+  }
+  setFieldHold(false)
+}
+
+function focusAssistInput() {
+  if (!assistWin || assistWin.isDestroyed()) return
+  setFieldHold(true)
+  assistWin.setFocusable(true)
+  assistWin.focus()
+}
+
+async function returnFocusToTarget(): Promise<boolean> {
+  const target = assistTarget
+  if (!target) return false
+  if (assistWin && !assistWin.isDestroyed()) {
+    assistWin.setFocusable(false)
+    if (assistWin.isFocused()) assistWin.blur()
+  }
+  if (!helper?.supported) return false
+  const result = await helper.run('focus', { hwnd: target.hwnd }, 5000).catch(() => ({ ok: false }) as HelperResult)
+  return Boolean(result.ok)
+}
+
+async function generateFromAssist(input: { instruction?: unknown; useText?: unknown }) {
+  const instruction = typeof input?.instruction === 'string' ? input.instruction.trim().slice(0, 600) : ''
+  const text = input?.useText === false ? '' : (live?.getActiveText() ?? '')
+  assistBusy = true
+  try {
+    return await writeForBubble(instruction, text)
+  } finally {
+    assistBusy = false
+  }
+}
+
+async function writeForBubble(rawInstruction: string, text: string): Promise<{ ok: boolean; text?: string; engine?: string; error?: string }> {
+  const instruction = rawInstruction.trim().slice(0, 600)
+  if (!instruction) return { ok: false, error: 'Tell Pencraft what to write first.' }
+  try {
+    const endpoint = await resolveAiEndpoint()
+    if (!endpoint) return { ok: false, error: 'Turn on Light AI or connect a model in Pencraft > AI first.' }
+    const settings = store.getSettings()
+    const result = await runWritingTask(endpoint, {
+      action: 'custom',
+      text: text.slice(0, 20_000),
+      instruction: text.trim()
+        ? `${instruction}\n\nReturn only the finished text that should go in the text box, with no notes or quotes.`
+        : `${instruction}\n\nThe text box is empty. Write the text that should go in it. Return only that text, with no notes or quotes.`,
+      context: 'message',
+      voice: settings.voice,
+      styleRules: settings.styleRules,
+      goal: settings.writingPreferences.goal,
+      compact: endpoint.model === 'pencraft-light',
+    })
+    store.recordAiAction()
+    broadcastState()
+    return { ok: true, text: result.text, engine: endpoint.label }
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : 'The AI request did not finish.' }
+  }
+}
+
+async function insertFromAssist(input: { text?: unknown; mode?: unknown }) {
+  const text = typeof input?.text === 'string' ? input.text : ''
+  const mode = input?.mode === 'replace' ? 'replace' : 'insert'
+  const target = assistTarget
+  if (!text) return { ok: false, error: 'There is no draft to insert.' }
+  if (!target) return { ok: false, error: 'The text box is gone. Click into it and open Pencraft again.' }
+  if (!helper?.supported) return { ok: false, error: 'Inserting text works in the Windows and macOS apps.' }
+  assistBusy = true
+  if (assistWin && !assistWin.isDestroyed()) {
+    assistWin.setFocusable(false)
+    assistWin.hide()
+  }
+  try {
+    const result = await helper.run('replace', { hwnd: target.hwnd, text, selectAll: mode === 'replace' }, 12_000)
+    if (!result.ok) return { ok: false, error: result.error || 'Pencraft could not insert the text.' }
+    store.recordAiAction()
+    return { ok: true }
+  } finally {
+    assistBusy = false
+    setFieldHold(false)
+    setTimeout(() => live?.handleExternalChange(), 400)
+  }
 }
 
 async function updateCardWindow(state: LiveState) {
@@ -1107,6 +1509,10 @@ function handleLiveState(state: LiveState) {
     void updatePillWindow(state)
     void updateCardWindow(state)
   }
+  if (!state.active && !assistHolding && assistWin && !assistWin.isDestroyed() && assistWin.isVisible() && !assistBusy) {
+    closeAssist()
+  }
+  pushAssistState()
   syncLivePanel(state)
 }
 
@@ -1820,6 +2226,11 @@ function setupIpc() {
     if (typeof issueId !== 'string' || !live) return { ok: false, error: 'That fix is no longer available.' }
     const before = live.getState()
     const issue = before.issues.find((item) => item.id === issueId)
+    if (assistWin && !assistWin.isDestroyed() && assistWin.isFocused()) {
+      // Typed fixes go to the focused window, so hand focus back to the app first.
+      await returnFocusToTarget()
+      await new Promise((resolve) => setTimeout(resolve, 120))
+    }
     const result = await live.accept(issueId)
     if (result.ok) {
       const item: HistoryItem = {
@@ -1834,6 +2245,33 @@ function setupIpc() {
       broadcastState()
     }
     return result
+  })
+  ipcMain.handle('bubble:drag-start', () => {
+    startBubbleDrag()
+    return { ok: true }
+  })
+  ipcMain.handle('bubble:drag-end', () => endBubbleDrag())
+  ipcMain.on('bubble:interactive', (_event, on: unknown) => setBubbleInteractive(on === true))
+  ipcMain.on('bubble:open', () => {
+    if (assistWin && !assistWin.isDestroyed() && assistWin.isVisible()) closeAssist()
+    else void openAssist()
+  })
+  ipcMain.on('bubble:menu', () => showBubbleMenu())
+  ipcMain.on('bubble:pause-app', () => pauseBubbleApp(bubbleKey(lastLiveState), false))
+  ipcMain.handle('assist:get-state', () => assistStatePayload())
+  ipcMain.on('assist:focus-input', () => focusAssistInput())
+  ipcMain.on('assist:close', () => closeAssist())
+  ipcMain.on('assist:resize', (_event, height: unknown) => {
+    const next = typeof height === 'number' && Number.isFinite(height) ? Math.round(Math.max(160, Math.min(ASSIST_HEIGHT, height))) : 0
+    if (!next || next === assistContentHeight) return
+    assistContentHeight = next
+    if (assistWin && !assistWin.isDestroyed() && assistWin.isVisible()) positionAssist(assistWin)
+  })
+  ipcMain.handle('assist:generate', (_event, input: { instruction?: unknown; useText?: unknown }) => generateFromAssist(input))
+  ipcMain.handle('assist:insert', (_event, input: { text?: unknown; mode?: unknown }) => insertFromAssist(input))
+  ipcMain.on('assist:open-settings', () => {
+    closeAssist()
+    navigateDashboard('ai')
   })
   ipcMain.handle('live:dismiss', (_event, issueId: unknown) =>
     typeof issueId === 'string' && live ? live.dismiss(issueId) : { ok: false },

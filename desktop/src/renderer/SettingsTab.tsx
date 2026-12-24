@@ -274,23 +274,8 @@ export function SettingsTab({ state, notify, onState, onOpenTour }: Props) {
 
         <div className="setting-row">
           <div>
-            <strong>Floating badge</strong>
-            <p>The small circle in the corner of the text box. It shows fixes waiting, or a checkmark. Click it for the full list.</p>
-          </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={settings.showFloatingPill}
-            aria-label="Floating badge"
-            className={`switch${settings.showFloatingPill ? ' on' : ''}`}
-            onClick={() => void update({ showFloatingPill: !settings.showFloatingPill })}
-          />
-        </div>
-
-        <div className="setting-row">
-          <div>
             <strong>Underlines</strong>
-            <p>{isMac ? 'Underlines are available on Windows. On macOS, use the badge and the fix list.' : 'Colored marks under spelling, grammar and clarity issues. Hover one to see the fix card.'}</p>
+            <p>{isMac ? 'Underlines are available on Windows. On macOS, use the Pencraft bubble and its suggestion list.' : 'Colored marks under spelling, grammar and clarity issues. Hover one to see the fix card.'}</p>
           </div>
           <button
             type="button"
