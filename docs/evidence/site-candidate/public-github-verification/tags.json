@@ -1,0 +1,52 @@
+[
+  {
+    "name": "v2.1.3",
+    "zipball_url": "https://api.github.com/repos/Habiff/pencraft/zipball/refs/tags/v2.1.3",
+    "tarball_url": "https://api.github.com/repos/Habiff/pencraft/tarball/refs/tags/v2.1.3",
+    "commit": {
+      "sha": "7902362d5912c2fe61040a5a895666877b7adaba",
+      "url": "https://api.github.com/repos/Habiff/pencraft/commits/7902362d5912c2fe61040a5a895666877b7adaba"
+    },
+    "node_id": "REF_kwDOWfaVnLByZWZzL3RhZ3MvdjIuMS4z"
+  },
+  {
+    "name": "v2.1.0",
+    "zipball_url": "https://api.github.com/repos/Habiff/pencraft/zipball/refs/tags/v2.1.0",
+    "tarball_url": "https://api.github.com/repos/Habiff/pencraft/tarball/refs/tags/v2.1.0",
+    "commit": {
+      "sha": "b756229b6fbf22cb7c606e8e84e8b4454b99a1c3",
+      "url": "https://api.github.com/repos/Habiff/pencraft/commits/b756229b6fbf22cb7c606e8e84e8b4454b99a1c3"
+    },
+    "node_id": "REF_kwDOWfaVnLByZWZzL3RhZ3MvdjIuMS4w"
+  },
+  {
+    "name": "v2.0.0",
+    "zipball_url": "https://api.github.com/repos/Habiff/pencraft/zipball/refs/tags/v2.0.0",
+    "tarball_url": "https://api.github.com/repos/Habiff/pencraft/tarball/refs/tags/v2.0.0",
+    "commit": {
+      "sha": "b8bbac25e5e6f54184f6f475deff00265e15374c",
+      "url": "https://api.github.com/repos/Habiff/pencraft/commits/b8bbac25e5e6f54184f6f475deff00265e15374c"
+    },
+    "node_id": "REF_kwDOWfaVnLByZWZzL3RhZ3MvdjIuMC4w"
+  },
+  {
+    "name": "v1.3.0",
+    "zipball_url": "https://api.github.com/repos/Habiff/pencraft/zipball/refs/tags/v1.3.0",
+    "tarball_url": "https://api.github.com/repos/Habiff/pencraft/tarball/refs/tags/v1.3.0",
+    "commit": {
+      "sha": "e87bf073f8af28db97c0a869e760dd9eeac7d99e",
+      "url": "https://api.github.com/repos/Habiff/pencraft/commits/e87bf073f8af28db97c0a869e760dd9eeac7d99e"
+    },
+    "node_id": "REF_kwDOWfaVnLByZWZzL3RhZ3MvdjEuMy4w"
+  },
+  {
+    "name": "v1.2.0",
+    "zipball_url": "https://api.github.com/repos/Habiff/pencraft/zipball/refs/tags/v1.2.0",
+    "tarball_url": "https://api.github.com/repos/Habiff/pencraft/tarball/refs/tags/v1.2.0",
+    "commit": {
+      "sha": "a329bef0db6eabeb6a9844ceb3bec5c6735b3f97",
+      "url": "https://api.github.com/repos/Habiff/pencraft/commits/a329bef0db6eabeb6a9844ceb3bec5c6735b3f97"
+    },
+    "node_id": "REF_kwDOWfaVnLByZWZzL3RhZ3MvdjEuMi4w"
+  }
+]

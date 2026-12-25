@@ -8,7 +8,7 @@
     <title>Pencraft Privacy Policy</title>
     <meta
       name="description"
-      content="How Pencraft handles your writing: the browser extension and offline checks stay on your own computer. No account, no telemetry, no subscription."
+      content="How Pencraft handles your writing: the local core stays on your computer. Optional BYOK hosted AI sends text to your provider; optional Pencraft Cloud uses GitHub sign-in and credits; the website uses Google Analytics via Google Tag Manager."
     />
     <meta name="author" content="Habiff" />
     <link rel="canonical" href="https://habiff.github.io/pencraft/privacy/" />
@@ -19,7 +19,7 @@
     <meta property="og:title" content="Pencraft Privacy Policy" />
     <meta
       property="og:description"
-      content="The Pencraft extension and offline checks stay on your own computer. No account, no telemetry, no subscription."
+      content="The local core stays on your computer. Optional BYOK hosted AI sends text to your provider; optional Pencraft Cloud uses GitHub sign-in and credits; the website uses Google Analytics via Google Tag Manager."
     />
     <meta property="og:url" content="https://habiff.github.io/pencraft/privacy/" />
     <meta property="og:image" content="https://habiff.github.io/pencraft/og-image.png" />
@@ -80,21 +80,30 @@
       </header>
       <span class="kicker">Privacy</span>
       <h1>Pencraft <em>privacy policy</em></h1>
-      <p class="meta">Effective December 24, 2026 · Contact: <a href="mailto:privacy@habiff.si">privacy@habiff.si</a></p>
+      <p class="meta">Effective December 25, 2026 · Contact: <a href="mailto:privacy@habiff.si">privacy@habiff.si</a></p>
       <main class="card">
-        <p>Pencraft is a free, open-source (MIT) writing assistant by Habiff.</p>
+        <p>Pencraft is a writing assistant by Habiff. The local core (the code outside ee/) is open source under the MIT License. Pencraft Teams in ee/ uses a separate commercial license; Pencraft Cloud is an optional paid hosted service.</p>
 
         <h2>The browser extension</h2>
-        <p>The browser extension checks text in web text fields by sending that text to the Pencraft desktop app running on your own computer (127.0.0.1) over a local connection protected by a token you paste in. The extension communicates with the local desktop app. If you request an AI action, the desktop app processes it with your selected engine. Connection details and extension preferences are stored in your browser's extension storage.</p>
+        <p>The browser extension checks text in web text fields by sending that text to the Pencraft desktop app running on your own computer (127.0.0.1) over a local connection protected by a token you paste in. The extension communicates with the local desktop app. If you request an AI action, the desktop app processes it with your selected engine. The extension itself makes no cloud calls and sends no telemetry. Connection details and extension preferences are stored in your browser's extension storage.</p>
 
-        <h2>The desktop app</h2>
-        <p>The desktop app runs its built-in spelling, grammar and clarity checks offline on your computer. There is no Pencraft account, no telemetry and no subscription. Optional AI features run only with an engine you choose: your own provider account or key, or a local model. If you use a hosted AI provider, text processed with that feature goes to that provider under its terms.</p>
+        <h2>The desktop app: local core</h2>
+        <p>The local core runs built-in spelling, grammar and clarity checks offline on your computer and needs no account or subscription. Optional Light AI runs on your CPU. The desktop app sends no telemetry. Hosted AI is a separate choice you turn on in the AI tab:</p>
+
+        <h2>Optional BYOK hosted AI</h2>
+        <p>Bring your own key or account (BYOK): you can sign in to your own GitHub Copilot, Claude or ChatGPT account, use your own API key, or configure an OpenAI-compatible or local server. Text processed with BYOK hosted AI goes from your PC to the provider you choose under its terms. Habiff does not receive that text. API keys and account tokens are stored encrypted with your system keystore.</p>
+
+        <h2>Optional Pencraft Cloud account and credits</h2>
+        <p>Pencraft Cloud is a separate paid hosted service. It uses GitHub sign-in and Stripe Checkout for credit purchases. Cloud keeps an account identifier, credit balance and a record of credits and payments. When you use Cloud AI, your text is sent to Pencraft Cloud and its upstream model provider and uses credits. The website stores your Cloud session token in sessionStorage until you sign out or close the tab.</p>
+
+        <h2>Website analytics</h2>
+        <p>The Pencraft website uses Google Tag Manager (GTM-WPLSMQC2) and Google Analytics to measure page visits and click events in aggregate, such as downloads, Product Hunt badge clicks, video plays, Cloud sign-in and credit checkout. This applies to the website only, never to the app or extension, and never includes your writing. Google may set cookies or use identifiers as described in the <a href="https://habiff.si/legal/privacy/">Habiff privacy policy</a>.</p>
 
         <h2>What we collect</h2>
-        <p>Nothing through the extension or the offline app. If you email support, we keep that correspondence to help you. The Pencraft website uses Google Analytics via Google Tag Manager to count visits, downloads, and sign-ups in aggregate; this applies to the website only, never to the app or extension, and never includes your writing. See the <a href="https://habiff.si/legal/privacy/">Habiff privacy policy</a>.</p>
+        <p>Nothing through the extension or the local core of the desktop app. If you email support, we keep that correspondence to help you. Pencraft Cloud keeps the account identifier, credit balance and payment records described above. The website analytics described above apply only to the website.</p>
 
         <h2>Your choices</h2>
-        <p>Remove the extension or uninstall the app at any time; rotate the local bridge token in Pencraft Settings to revoke extension access; turn AI off entirely.</p>
+        <p>Remove the extension or uninstall the app at any time; rotate the local bridge token in Pencraft Settings to revoke extension access; turn AI off entirely; sign out of Pencraft Cloud or close the tab to clear the website session token. You can block or clear Google Analytics cookies in your browser.</p>
 
         <h2>Changes</h2>
         <p>Material changes will be posted at this URL with a new effective date.</p>

@@ -10,7 +10,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:site": "node tests/site/run.mjs"
   },
   "dependencies": {
     "react": "^19.2.0",

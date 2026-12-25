@@ -1,0 +1,293 @@
+{
+  "ranAt": "2026-12-25T19:46:00.330Z",
+  "url": "http://127.0.0.1:4187/pencraft/",
+  "passed": 17,
+  "failed": 40,
+  "results": [
+    {
+      "name": "no macOS ZIP download links or Apple Silicon/Intel Mac download anchors",
+      "pass": false,
+      "detail": "Apple Silicon -> https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-arm64.zip; Intel -> https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-x64.zip; Apple Silicon -> https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-arm64.zip; Intel Mac -> https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-x64.zip; Apple Silicon -> https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-arm64.zip; Intel -> https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-x64.zip"
+    },
+    {
+      "name": "macOS build is clearly marked unavailable (not silently linked)",
+      "pass": false,
+      "detail": "MACOS Private, local-first writing assistant"
+    },
+    {
+      "name": "every Download for Windows link points to the exact v2.1.3 installer",
+      "pass": false,
+      "detail": "https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Setup.exe; https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Setup.exe; https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Setup.exe"
+    },
+    {
+      "name": "all GitHub download links are pinned to v2.1.3 assets",
+      "pass": false,
+      "detail": "https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Setup.exe; https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-arm64.zip; https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-x64.zip; https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Extension.zip; https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Extension-Firefox.zip"
+    },
+    {
+      "name": "no stale v2.1.0 release links remain",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no release download uses the ambiguous /releases/latest path",
+      "pass": false,
+      "detail": "https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Setup.exe; https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Setup.exe; https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-arm64.zip; https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-x64.zip; https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Extension.zip; https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Extension-Firefox.zip; https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Setup.exe; https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-arm64.zip; https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-x64.zip; https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Setup.exe; https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-arm64.zip; https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-x64.zip"
+    },
+    {
+      "name": "Download for Windows uses the verified v2.1.3 installer URL",
+      "pass": false,
+      "detail": "https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Setup.exe"
+    },
+    {
+      "name": "page makes no public candidate 2.2.0 claim",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "every published release/download link returns HTTP 200",
+      "pass": false,
+      "detail": "200 https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Setup.exe | 404 https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-arm64.zip | 404 https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-x64.zip | 200 https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Extension.zip | 200 https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Extension-Firefox.zip | 200 https://github.com/Habiff/pencraft/releases"
+    },
+    {
+      "name": "demo starts with two pending fixes and original sentence",
+      "pass": true,
+      "detail": "2 fixes | Teh quick brown fox jump over the lazy dog."
+    },
+    {
+      "name": "dismissing both fixes keeps the sentence unchanged",
+      "pass": true,
+      "detail": "Teh quick brown fox jump over the lazy dog."
+    },
+    {
+      "name": "dismissing both fixes reports 0 accepted and 2 dismissed",
+      "pass": false,
+      "detail": "Nice writing. 2 of 2 fixes accepted. The sentence is clean. Reset demo"
+    },
+    {
+      "name": "dismissing both fixes never says the sentence is clean or 2 of 2 accepted",
+      "pass": false,
+      "detail": "Nice writing. 2 of 2 fixes accepted. The sentence is clean. Reset demo"
+    },
+    {
+      "name": "reviewed-with-dismissals pill does not say All clear",
+      "pass": false,
+      "detail": "All clear"
+    },
+    {
+      "name": "Reset demo restores the initial 2 pending fixes",
+      "pass": true,
+      "detail": "Teh quick brown fox jump over the lazy dog. | 2 fixes"
+    },
+    {
+      "name": "Add to dictionary leaves the word unchanged while Accept fixes the other issue",
+      "pass": true,
+      "detail": "Teh quick brown fox jumps over the lazy dog."
+    },
+    {
+      "name": "dictionary + accepted reports 1 accepted and 1 added to dictionary",
+      "pass": false,
+      "detail": "Nice writing. 2 of 2 fixes accepted. The sentence is clean. Reset demo"
+    },
+    {
+      "name": "dictionary + accepted never says the sentence is clean",
+      "pass": false,
+      "detail": "Nice writing. 2 of 2 fixes accepted. The sentence is clean. Reset demo"
+    },
+    {
+      "name": "dictionary-reviewed pill does not say All clear",
+      "pass": false,
+      "detail": "All clear"
+    },
+    {
+      "name": "dismiss + accepted reports 1 accepted and 1 dismissed, not clean",
+      "pass": false,
+      "detail": "Nice writing. 2 of 2 fixes accepted. The sentence is clean. Reset demo"
+    },
+    {
+      "name": "accepting both fixes changes the sentence and reports 2 of 2 accepted, clean",
+      "pass": true,
+      "detail": "The quick brown fox jumps over the lazy dog. | Nice writing. 2 of 2 fixes accepted. The sentence is clean. Reset demo"
+    },
+    {
+      "name": "accepting both fixes shows All clear on the pill",
+      "pass": true,
+      "detail": "All clear"
+    },
+    {
+      "name": "Reset demo after completion restores pending state",
+      "pass": true,
+      "detail": "Teh quick brown fox jump over the lazy dog. | 2 fixes"
+    },
+    {
+      "name": "privacy section explains local core",
+      "pass": false,
+      "detail": "missing"
+    },
+    {
+      "name": "privacy section explains BYOK hosted AI",
+      "pass": false,
+      "detail": "missing"
+    },
+    {
+      "name": "privacy section explains Pencraft Cloud",
+      "pass": true,
+      "detail": "lt-in checks need no account and no server, and there is no telemetry. Optional Pencraft Cloud AI is the only part that sends text out, and only when you turn it on. 1 Type like you always do Open Notepad, Word, Outlook, Teams, Pages,"
+    },
+    {
+      "name": "privacy section explains Cloud credits",
+      "pass": false,
+      "detail": "missing"
+    },
+    {
+      "name": "privacy section explains GitHub sign-in",
+      "pass": true,
+      "detail": " AI · local ONLY IF YOU CHOOSE AN EXTERNAL AI ENGINE Your AI account or API key GitHub Copilot, Claude, ChatGPT, an API key, or a server you configure. Text goes from your PC to that provider only, never to Habiff. A model on "
+    },
+    {
+      "name": "privacy section explains Google Analytics",
+      "pass": false,
+      "detail": "missing"
+    },
+    {
+      "name": "privacy section explains Google Tag Manager",
+      "pass": false,
+      "detail": "missing"
+    },
+    {
+      "name": "privacy section explains Cloud account record",
+      "pass": false,
+      "detail": "missing"
+    },
+    {
+      "name": "privacy section drops \"only Cloud sends text\" contradiction",
+      "pass": false,
+      "detail": "unt and no server, and there is no telemetry. Optional Pencraft Cloud AI is the only part that sends text out, and only when you turn it on. 1 Type like you alw"
+    },
+    {
+      "name": "privacy section drops \"no Pencraft account / no Habiff server\" contradiction",
+      "pass": false,
+      "detail": "7.0.0.1. Nothing leaves the computer at all. No Pencraft account. No telemetry. No Habiff server. The browser extension talks only to Pencraft on 127.0.0.1 with a local token. "
+    },
+    {
+      "name": "privacy section drops \"no account and no telemetry\" contradiction",
+      "pass": false,
+      "detail": "PRIVACY & HOW IT WORKS Your words stay on your PC. Built-in checks need no account and no server, and there is no telemetry. Optional Pencraft Cloud AI is the only part that se"
+    },
+    {
+      "name": "hero trust says no account only for local core and qualifies telemetry",
+      "pass": false,
+      "detail": "No account needed No telemetry Works offline Free core, no subscription"
+    },
+    {
+      "name": "hero trust makes no unqualified \"No account needed\" claim",
+      "pass": false,
+      "detail": "No account needed No telemetry Works offline Free core, no subscription"
+    },
+    {
+      "name": "Cloud section explains optional account and credits",
+      "pass": false,
+      "detail": "PENCRAFT CLOUD · OPTIONAL Hosted AI, paid with credits. Built-in checks are free and offline forever. If you want hosted AI writing tools without your own API key, sign in with GitHub and add credits. Credits work in the app and here. Sign in to see your balance and buy credits. Sign in with GitHub Buy 500 credits · $5"
+    },
+    {
+      "name": "Cloud section distinguishes local core, BYOK and hosted Cloud",
+      "pass": false,
+      "detail": "PENCRAFT CLOUD · OPTIONAL Hosted AI, paid with credits. Built-in checks are free and offline forever. If you want hosted AI writing tools without your own API key, sign in with GitHub and add credits. Credits work in the app and here. Sign in to see your balance and buy credits. Sign in with GitHub Buy 500 credits · $5.00 Buy 2,500 credits · $20.00 Checkout is handled by Stripe. AI requests send your text to Pencraft Cloud and use credits; built-in spelling and grammar checks never leave your co"
+    },
+    {
+      "name": "page loads actual GTM-WPLSMQC2 container and dataLayer",
+      "pass": true,
+      "detail": "script=true dataLayer=true"
+    },
+    {
+      "name": "community/licensing copy distinguishes MIT core and commercial Teams",
+      "pass": true,
+      "detail": "OPEN SOURCE & COMMUNITY Open source. Free for everyone. Read the code, build Pencraft yourself or contribute a fix. Free core, Cloud and Teams Offering What it includes Availability Free core Desktop app, browser extension and local writing checks Available under MIT Pencraft Cloud Optional hosted A"
+    },
+    {
+      "name": "community table does not call Cloud or Teams merely Planned",
+      "pass": false,
+      "detail": "er extension and local writing checks Available under MIT Pencraft Cloud Optional hosted AI credits Planned Pencraft Teams Company features under a commercial license Planned MIT License "
+    },
+    {
+      "name": "privacy policy explains local core",
+      "pass": false,
+      "detail": "missing"
+    },
+    {
+      "name": "privacy policy explains BYOK hosted AI",
+      "pass": false,
+      "detail": "missing"
+    },
+    {
+      "name": "privacy policy explains Pencraft Cloud",
+      "pass": false,
+      "detail": "missing"
+    },
+    {
+      "name": "privacy policy explains Cloud credits",
+      "pass": false,
+      "detail": "missing"
+    },
+    {
+      "name": "privacy policy explains GitHub sign-in",
+      "pass": false,
+      "detail": "missing"
+    },
+    {
+      "name": "privacy policy explains Stripe Checkout",
+      "pass": false,
+      "detail": "missing"
+    },
+    {
+      "name": "privacy policy explains account identifier",
+      "pass": false,
+      "detail": "missing"
+    },
+    {
+      "name": "privacy policy explains Google Analytics",
+      "pass": true,
+      "detail": "t, we keep that correspondence to help you. The Pencraft website uses Google Analytics via Google Tag Manager to count visits, downloads, and sign-ups in aggregate; this applies to the website only, never to the app or extensi"
+    },
+    {
+      "name": "privacy policy explains Google Tag Manager",
+      "pass": true,
+      "detail": "spondence to help you. The Pencraft website uses Google Analytics via Google Tag Manager to count visits, downloads, and sign-ups in aggregate; this applies to the website only, never to the app or extension, and never includes "
+    },
+    {
+      "name": "privacy policy explains Cloud upstream provider",
+      "pass": false,
+      "detail": "missing"
+    },
+    {
+      "name": "privacy policy explains MIT core",
+      "pass": true,
+      "detail": "4, 2026 · Contact: privacy@habiff.si Pencraft is a free, open-source (MIT) writing assistant by Habiff. The browser extension The browser extension checks text in web text fields by sending that text to the Pencra"
+    },
+    {
+      "name": "privacy policy explains commercial license",
+      "pass": false,
+      "detail": "missing"
+    },
+    {
+      "name": "privacy policy drops \"No account, no telemetry, no subscription\" contradiction",
+      "pass": false,
+      "detail": "mmar and clarity checks offline on your computer. There is no Pencraft account, no telemetry and no subscription. Optional AI features run only with an engine you choose: y"
+    },
+    {
+      "name": "privacy policy describes website analytics as actual GTM events, not vague or absent",
+      "pass": false,
+      "detail": "events= | ail support, we keep that correspondence to help you. The Pencraft website uses Google Analytics via Google Tag Manager to count visits, downloads, and sign-ups in aggregate; this applies to the website only, never to the app or extension, and never includes your writing. See the Habiff privacy policy. Your choices Remove the extension or uninstall the a"
+    },
+    {
+      "name": "JSON-LD softwareVersion is the exact public v2.1.3 release",
+      "pass": false,
+      "detail": "2.1.0"
+    },
+    {
+      "name": "page has no uncaught script errors",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

@@ -35,8 +35,8 @@ export function Footer() {
           <div className="footer-brand">
             <Logo byline />
             <p>
-              A writing assistant for Windows and macOS. It checks the text box you type in and fixes mistakes with a
-              click.
+              A writing assistant for Windows 10/11. The source includes macOS code, but the v2.1.3 release has no
+              macOS build.
             </p>
             <ProductHuntBadge />
           </div>
@@ -109,7 +109,7 @@ export function Footer() {
           <span>
             {productHunt.live ? 'Live on Product Hunt · ' : ''}MIT-licensed core
           </span>
-          <span>Windows 10/11 · macOS 13+</span>
+          <span>Windows 10/11 · macOS build not in v2.1.3</span>
         </div>
       </div>
     </footer>

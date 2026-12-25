@@ -8,8 +8,8 @@ import { site } from '../content'
 import { outboundUrl } from '../lib/campaign'
 
 const licensePoints = [
-  'Free to use, copy, modify and share, including for business use.',
-  'Fork it, audit it, or build the installer yourself from source.',
+  'The core outside ee/ is free to use, copy, modify and share, including for business use.',
+  'Pencraft Teams in ee/ uses a separate commercial license; Pencraft Cloud credits are a separate paid hosted service.',
   'Third-party components, fonts and the bundled Hunspell dictionaries keep their own licenses.',
 ]
 
@@ -30,10 +30,10 @@ export function Community() {
           kicker="Open source & community"
           title={
             <>
-              Open source. <em>Free for everyone.</em>
+              Open source. <em>MIT core.</em>
             </>
           }
-          lead="Read the code, build Pencraft yourself or contribute a fix."
+          lead="Read the code, build Pencraft yourself or contribute a fix. The MIT core is free; Pencraft Teams is commercial and Cloud credits are optional."
         />
 
         <div className="compare-wrap">
@@ -54,13 +54,13 @@ export function Community() {
               </tr>
               <tr>
                 <th scope="row">Pencraft Cloud</th>
-                <td>Optional hosted AI credits</td>
-                <td>Planned</td>
+                <td>Optional hosted AI credits (GitHub sign-in, Stripe checkout)</td>
+                <td>Paid credits; optional</td>
               </tr>
               <tr>
                 <th scope="row">Pencraft Teams</th>
-                <td>Company features under a commercial license</td>
-                <td>Planned</td>
+                <td>Company features under the commercial license in ee/</td>
+                <td>Commercial license (paid key for production)</td>
               </tr>
             </tbody>
           </table>

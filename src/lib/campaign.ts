@@ -73,7 +73,7 @@ export const shareLinks = [
   },
   {
     label: 'X',
-    href: `https://x.com/intent/post?text=${encodeURIComponent('Pencraft fixes your writing on your own PC. Free and open source, for Windows and macOS.')}&url=${encodeURIComponent(shareUrl('x'))}`,
+    href: `https://x.com/intent/post?text=${encodeURIComponent('Pencraft fixes your writing on your own PC. Free and open-source core for Windows. See releases for macOS status.')}&url=${encodeURIComponent(shareUrl('x'))}`,
   },
   {
     label: 'LinkedIn',

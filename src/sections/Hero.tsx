@@ -18,7 +18,7 @@ export function Hero() {
             <span className="hero-kicker-item" aria-hidden>
               ·
             </span>
-            <span className="hero-kicker-item">Windows &amp; macOS</span>
+            <span className="hero-kicker-item">Windows 10/11</span>
           </p>
           <h1>
             <span className="hl">Private</span>, local-first
@@ -39,25 +39,19 @@ export function Hero() {
           </div>
 
           <p className="hero-alt">
-            Also for macOS 13+:{' '}
-            <a href={outboundUrl(site.macArmUrl)} target="_blank" rel="noreferrer">
-              Apple Silicon
-            </a>{' '}
-            ·{' '}
-            <a href={outboundUrl(site.macIntelUrl)} target="_blank" rel="noreferrer">
-              Intel
-            </a>{' '}
-            ·{' '}
+            macOS 13+ build is unavailable in v{site.version}. There is no tested macOS download;
+            see{' '}
             <a href={outboundUrl(site.releasesUrl)} target="_blank" rel="noreferrer">
-              All releases
+              all releases
             </a>
+            .
           </p>
 
           <ul className="hero-trust">
-            <li>No account needed</li>
-            <li>No telemetry</li>
+            <li>No account for local core</li>
+            <li>No app or extension telemetry</li>
             <li>Works offline</li>
-            <li>Free core, no subscription</li>
+            <li>MIT core; optional Cloud credits</li>
           </ul>
 
           <div className="hero-launch">

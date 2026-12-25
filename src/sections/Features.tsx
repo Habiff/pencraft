@@ -43,7 +43,7 @@ export function Features() {
               </li>
               <li>
                 <CheckIcon />
-                The 2.1.1 candidate adds an in-field bubble to review fixes and preview optional AI drafts
+                Pencraft 2.1.3 adds an in-field bubble to review fixes and preview optional AI drafts
               </li>
               <li>
                 <CheckIcon />

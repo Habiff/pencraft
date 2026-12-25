@@ -5,19 +5,19 @@
 <p>
   <a href="https://github.com/Habiff/pencraft/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Habiff/pencraft?style=flat-square&labelColor=111413&color=17694f&label=release"></a>
   <a href="https://habiff.github.io/pencraft/"><img alt="Website: habiff.github.io/pencraft" src="https://img.shields.io/badge/website-habiff.github.io%2Fpencraft-17694f?style=flat-square&labelColor=111413"></a>
-  <a href="#install"><img alt="Platform: Windows and macOS" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS-17694f?style=flat-square&labelColor=111413"></a>
+  <a href="#install"><img alt="Platform: Windows app; macOS source included" src="https://img.shields.io/badge/platform-Windows%20app%20%7C%20macOS%20source-17694f?style=flat-square&labelColor=111413"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-111413?style=flat-square&labelColor=111413"></a>
   <a href="https://github.com/Habiff/pencraft/releases"><img alt="GitHub downloads" src="https://img.shields.io/github/downloads/Habiff/pencraft/total?style=flat-square&labelColor=111413&color=17694f"></a>
 </p>
 
-<img src="docs/assets/social-preview.png" alt="Pencraft, a product of habiff.si: Write your best, everywhere you type. Spelling, grammar and AI rewrites on Windows and macOS." width="100%">
+<img src="docs/assets/social-preview.png" alt="Pencraft, a product of habiff.si: Write your best, everywhere you type. Spelling, grammar and AI rewrites for Windows; macOS source included, no tested macOS build in v2.1.3." width="100%">
 
-**Pencraft** is an open-source, local-first writing assistant for Windows 10/11 and macOS 13+. Built-in checks run on your computer and suggest fixes you can accept in supported text fields. The 2.1.1 candidate adds the Pencraft bubble to review fixes and preview drafts from an optional AI provider. The download links below point to the latest stable release.
+**Pencraft** is an open-source, local-first writing assistant. Built-in checks run on your computer and suggest fixes you can accept in supported text fields. The latest public release, v2.1.3, includes the Pencraft bubble to review fixes and preview drafts from an optional AI provider. The source includes macOS code, but v2.1.3 has no macOS ZIP assets and no tested macOS download exists.
 
 - **Website:** [habiff.github.io/pencraft](https://habiff.github.io/pencraft/) · [Privacy policy](https://habiff.github.io/pencraft/privacy/)
-- **Download (Windows):** [Pencraft-Setup.exe](https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Setup.exe)
-- **Download (macOS):** [Apple Silicon (arm64)](https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-arm64.zip) · [Intel (x64)](https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-x64.zip)
-- **Browser extension:** [Chrome/Edge/Brave/Arc/Opera (Pencraft-Extension.zip)](https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Extension.zip) · [Firefox (Pencraft-Extension-Firefox.zip)](https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Extension-Firefox.zip) (also included in the app under `resources\extension` on Windows or `Contents/Resources/extension` on macOS)
+- **Download (Windows):** [Pencraft-Setup.exe v2.1.3](https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Setup.exe)
+- **Download (macOS):** **Unavailable in v2.1.3.** The latest release has no macOS ZIP assets and no tested macOS download exists. The source includes macOS code; see [Releases](https://github.com/Habiff/pencraft/releases) for status.
+- **Browser extension:** [Chrome/Edge/Brave/Arc/Opera (Pencraft-Extension.zip)](https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Extension.zip) · [Firefox (Pencraft-Extension-Firefox.zip)](https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Extension-Firefox.zip) (also included in the Windows app under `resources\extension`)
 - **Write tab and writing tools:** an editor inside the app with live checking, tone, readability, style advice, local originality and authorship views, and 26 AI writing tools. Your voice profile, style guide and snippets live in Settings. See [Write tab](#write-tab) below.
 - **Releases:** https://github.com/Habiff/pencraft/releases
 - **Source:** https://github.com/Habiff/pencraft
@@ -26,14 +26,14 @@
 | Offering | What it includes | Availability |
 | --- | --- | --- |
 | Free core | Desktop app, browser extension, local writing checks and your choice of AI provider | Available under MIT |
-| Pencraft Cloud | Optional hosted AI credits | Planned |
-| Pencraft Teams | Company features under a commercial license | Planned |
+| Pencraft Cloud | Optional hosted AI credits (GitHub sign-in, Stripe checkout) | Paid credits; optional |
+| Pencraft Teams | Company features under the commercial license in `ee/` | Separate commercial license; paid key for production use |
 
-> Neither build is code-signed yet. On Windows, SmartScreen may warn you the first time: choose **More info → Run anyway**. On macOS, right-click (or Control-click) Pencraft in Applications, choose **Open**, then **Open** again; the macOS builds are ad-hoc signed so Apple Silicon Macs can run them. Each release attaches SHA-256 files (`Pencraft-Setup.exe.sha256`, `Pencraft-mac-arm64.zip.sha256`, `Pencraft-mac-x64.zip.sha256`), and the Windows updater checks the installer hash before install.
+> The Windows installer is not code-signed yet. SmartScreen may warn you the first time: choose **More info → Run anyway**. The v2.1.3 release attaches SHA-256 files for `Pencraft-Setup.exe` and both extension zips. The latest release has no macOS ZIP assets; the macOS build-from-source steps below are not a tested public download. The Windows updater checks the installer hash before install.
 
 ## What Pencraft does
 
-The bubble and its AI drafting controls are part of the 2.1.1 candidate.
+The bubble and its AI drafting controls are part of Pencraft 2.1.3.
 
 1. **Checks while you type.** Focus a supported text box. About 280 ms after you stop typing (30 ms after a full stop, `!`, `?` or a new line), built-in checks run on your PC. On Windows, coloured underlines appear beneath the words that need attention. On macOS, the badge and the fix list carry the same suggestions.
 2. **Puts a bubble in the field.** The Pencraft bubble (the lime tile with the pen) sits in the corner of every text box Pencraft tracks, empty or not, and shows the number of fixes. Hover an underline (Windows) to open a fix card, or click the bubble to review every suggestion. Drag the bubble anywhere around the field; Pencraft remembers the spot for each app. Hover it to turn Pencraft off in that app or for an hour.
@@ -44,7 +44,7 @@ The bubble and its AI drafting controls are part of the 2.1.1 candidate.
 7. **Stays out of the way.** Pencraft lives in the tray. Pause all live checking or only the current app from the tray, or turn it off for an app from the bubble. A shortcut fallback (`Ctrl + Shift + Space` on selected text) remains available for apps where live checking is off or unsupported.
 8. **Keeps itself up to date.** The built-in updater in **Settings → Software updates** checks GitHub Releases. On Windows it downloads the official installer, verifies it against the published SHA-256, then starts the installer and closes Pencraft so the update can finish. On macOS it tells you when a new version is out and links to the release page. A quiet check also runs after launch, and the tray or menu bar shows a note when an update is waiting.
 
-Your text and settings stay on your PC unless you connect an AI provider or turn on optional Pencraft Cloud (GitHub sign-in; credits buy hosted AI: 500 for $5, 2,500 for $20). No telemetry, and built-in checks need no account and no subscription.
+Your settings and the local core stay on your PC. The local core — built-in checks plus local Light AI — needs no account and no subscription, and the app and browser extension send no telemetry. Optional hosted AI is separate: BYOK hosted AI sends text only to the provider you choose, and optional Pencraft Cloud (GitHub sign-in; credits buy hosted AI: 500 for $5, 2,500 for $20) sends text to Pencraft Cloud and its upstream model provider. The website uses Google Analytics via Google Tag Manager (see the privacy policy).
 
 > **How close is this to Grammarly?** See [`docs/grammarly-scope-matrix.md`](docs/grammarly-scope-matrix.md) for a capability-by-capability map of all 190 items in the Grammarly / Superhuman scope review. It lists what Pencraft builds, what is partial and what is not built (for example enterprise admin, SSO, mobile keyboards, connectors and a web-scale plagiarism index). The website has a [side-by-side comparison](https://habiff.github.io/pencraft/#compare) with sources for the Grammarly facts.
 
@@ -72,22 +72,18 @@ The Pencraft logo is a leaf pen drawn as one line in ink (`#111413`) on a lime t
 
 ## Install
 
-Requirements: Windows 10 or 11 (64-bit), or macOS 13 or newer (Apple Silicon or Intel).
+Requirements: Windows 10 or 11 (64-bit). macOS 13+ source code is included, but the latest public release v2.1.3 has no macOS ZIP assets and no tested macOS download exists.
 
 **Windows**
 
-1. Download [Pencraft-Setup.exe](https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Setup.exe) from GitHub Releases.
+1. Download [Pencraft-Setup.exe v2.1.3](https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Setup.exe) from GitHub Releases.
 2. Run it. If Windows SmartScreen warns about an unknown publisher, choose **More info → Run anyway**.
 3. Follow the installer. Pencraft starts after setup and shows a short first-run tour (four steps). You can reopen the tour later from **Settings → Shortcut, startup & tour → Take the tour**.
 4. Pencraft stays in the notification area (tray). Closing the window keeps live checking running; use **Quit Pencraft** in the tray menu to exit.
 
 **macOS**
 
-1. Download the zip for your Mac: [Pencraft-mac-arm64.zip](https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-arm64.zip) for Apple Silicon (M1 or newer) or [Pencraft-mac-x64.zip](https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-x64.zip) for Intel.
-2. Unzip it and move `Pencraft.app` to **Applications**.
-3. The app is not notarized by Apple yet. Right-click (or Control-click) **Pencraft** in Applications, choose **Open**, then **Open** again in the dialog. You only need to do this once per download. If macOS still blocks it, run `xattr -cr /Applications/Pencraft.app` in Terminal.
-4. The first time live checking starts, macOS asks for **Accessibility** access. Open **System Settings → Privacy & Security → Accessibility** and turn on **Pencraft**. The app then connects by itself; no restart is needed.
-5. Pencraft lives in the menu bar. Closing the window keeps live checking running; use **Quit Pencraft** in the menu bar menu to exit.
+**Unavailable in v2.1.3.** The latest release has no macOS ZIP assets and no tested macOS download exists. The source includes macOS code; see [Build from source](#build-from-source) and [Releases](https://github.com/Habiff/pencraft/releases) for status. Do not download older unverified zips.
 
 ## Use Pencraft
 
@@ -112,7 +108,7 @@ Requirements: Windows 10 or 11 (64-bit), or macOS 13 or newer (Apple Silicon or 
 
 The desktop app serves a local bridge on `127.0.0.1` (starting at port `47631`) that needs a per-install token.
 
-1. Keep Pencraft running. Get the extension in one of two ways: download [Pencraft-Extension.zip](https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Extension.zip) for Chrome, Edge, Brave, Arc and Opera (or [Pencraft-Extension-Firefox.zip](https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Extension-Firefox.zip) for Firefox) and unzip it, or use the `extension` folder that ships inside the app (`resources\extension` next to `Pencraft.exe` on Windows, `Contents/Resources/extension` inside `Pencraft.app` on macOS). **Settings → Browser extension → Open folder** opens it for you.
+1. Keep Pencraft running. Get the extension in one of two ways: download [Pencraft-Extension.zip v2.1.3](https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Extension.zip) for Chrome, Edge, Brave, Arc and Opera (or [Pencraft-Extension-Firefox.zip v2.1.3](https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Extension-Firefox.zip) for Firefox) and unzip it, or use the `extension` folder that ships inside the Windows app (`resources\extension` next to `Pencraft.exe`; source builds on macOS use `Contents/Resources/extension`). **Settings → Browser extension → Open folder** opens it for you.
 2. **Chrome or Edge:** open `chrome://extensions` (or `edge://extensions`), turn on **Developer mode**, click **Load unpacked** and choose the unzipped `pencraft-extension` folder (or `resources\extension`). **Firefox 121+:** unzip the Firefox build, open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on** and pick `manifest.json` inside the folder. The Firefox manifest is `manifest.firefox.json` in the source; the pack script uses it for the Firefox zip.
 3. In Pencraft, open **Settings → Browser extension** and click **Copy** for the local bridge token. **New token** revokes the old one.
 4. Click the Pencraft icon in the browser toolbar, paste the token and press **Save & connect**.
@@ -334,7 +330,7 @@ Assets excluded from git: `desktop/resources/pencraft-uia.exe`, `desktop/resourc
 
 ## Verification status
 
-The current source targets 2.1.1. The writing harness passes 32 checks, including stale corrections, AI request formatting and input limits. Provider checks use simulated responses. The site and desktop pass TypeScript checks.
+The current desktop and extension source targets 2.1.3; the site candidate is not deployed. The writing harness passes 32 checks, including stale corrections, AI request formatting and input limits. Provider checks use simulated responses. The site and desktop pass TypeScript checks.
 
 Before distributing a build, verify click, drag, correction, insertion and undo in real Windows and macOS editors. Test the unpacked extension in each supported browser. Signing, notarization and live provider checks are separate release steps.
 

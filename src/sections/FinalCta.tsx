@@ -11,12 +11,13 @@ export function FinalCta() {
     <section className="cta-band">
       <div className="container cta-inner">
         <div className="cta-copy">
-          <p className="kicker kicker-lime">Pencraft {site.version} · Windows &amp; macOS</p>
+          <p className="kicker kicker-lime">Pencraft {site.version} · Windows 10/11</p>
           <h2>
             Write your best, <em>everywhere you type.</em>
           </h2>
           <p className="cta-lead">
-            The MIT-licensed core is free for personal and business use. Built-in checks work offline without an account.
+            The MIT-licensed core outside ee/ is free for personal and business use; Pencraft Teams is commercial and
+            optional Pencraft Cloud credits are a separate paid service. Built-in checks work offline without an account.
           </p>
           <div className="cta-actions">
             <Button href={outboundUrl(site.windowsUrl)} variant="lime" size="lg">
@@ -26,18 +27,11 @@ export function FinalCta() {
             <StarButton size="lg" variant="secondary" />
           </div>
           <p className="cta-alt">
-            On a Mac?{' '}
-            <a href={outboundUrl(site.macArmUrl)} target="_blank" rel="noreferrer">
-              Apple Silicon
-            </a>{' '}
-            ·{' '}
-            <a href={outboundUrl(site.macIntelUrl)} target="_blank" rel="noreferrer">
-              Intel
-            </a>{' '}
-            ·{' '}
+            macOS build is not available in v{site.version}. See{' '}
             <a href={outboundUrl(site.releasesUrl)} target="_blank" rel="noreferrer">
-              All releases
+              all releases
             </a>
+            .
           </p>
           <ProductHuntBadge className="cta-ph" />
         </div>

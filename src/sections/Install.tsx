@@ -15,7 +15,7 @@ export function Install() {
               Ready in <em>a minute.</em>
             </>
           }
-          lead="A small download, a short first-run tour, and Pencraft waits in your tray or menu bar until you need it."
+          lead="A small Windows download, a short first-run tour, and Pencraft waits in your tray until you need it."
         />
 
         <div className="install-grid">
@@ -25,8 +25,9 @@ export function Install() {
               <span className="download-chip">Windows 10 / 11 · 64-bit</span>
             </div>
             <p className="download-lead">
-              Download the latest release from GitHub. The MIT-licensed core is free for everyone. No account needed, no
-              bundled model.
+              Download version {site.version} from GitHub. The MIT-licensed core outside ee/ is free for everyone;
+              Pencraft Teams is commercial and Pencraft Cloud credits are a separate paid hosted service. No account is
+              needed for local checks; no model is bundled.
             </p>
 
             <div className="download-actions">
@@ -35,17 +36,15 @@ export function Install() {
                 Download for Windows
               </Button>
               <div className="download-mac">
-                <span className="download-mac-label">macOS 13 or newer</span>
-                <div className="download-mac-buttons">
-                  <Button href={outboundUrl(site.macArmUrl)} variant="secondary" size="md">
-                    <DownloadIcon />
-                    Apple Silicon
-                  </Button>
-                  <Button href={outboundUrl(site.macIntelUrl)} variant="secondary" size="md">
-                    <DownloadIcon />
-                    Intel Mac
-                  </Button>
-                </div>
+                <span className="download-mac-label">macOS 13+ · unavailable in v{site.version}</span>
+                <p>
+                  The latest release has no macOS ZIP assets and no tested macOS download exists. The source includes
+                  macOS code; see{' '}
+                  <a href={outboundUrl(site.releasesUrl)} target="_blank" rel="noreferrer">
+                    all releases
+                  </a>{' '}
+                  for status.
+                </p>
               </div>
             </div>
 
@@ -53,15 +52,15 @@ export function Install() {
               <p>
                 <ShieldIcon />
                 <span>
-                  Pencraft is new and not yet code-signed. If SmartScreen or Gatekeeper warns you, choose{' '}
-                  <strong>More info → Run anyway</strong> on Windows, or right-click the app and choose{' '}
-                  <strong>Open</strong> on macOS. The file is the same one published on GitHub Releases.
+                  Pencraft is new and not yet code-signed. If SmartScreen warns you, choose{' '}
+                  <strong>More info → Run anyway</strong>. The file is the same one published on GitHub Releases.
                 </span>
               </p>
               <p>
                 <ShieldIcon />
                 <span>
-                  Each release publishes SHA-256 files for the Windows installer and both macOS zips.{' '}
+                  The v{site.version} release publishes SHA-256 files for the Windows installer and both extension zips.
+                  The latest release has no macOS ZIP assets.{' '}
                   <a href={outboundUrl(site.releasesUrl)} target="_blank" rel="noreferrer">
                     All releases &amp; checksums <ExternalIcon />
                   </a>

@@ -4,19 +4,17 @@ export const site = {
   brandLine: 'by habiff.si',
   title: 'Pencraft: open-source, private writing assistant',
   description:
-    'Pencraft is an open-source, private, local-first writing assistant for Windows and macOS. Built-in spelling, grammar and clarity checks run on your computer. Optional AI uses the engine you choose.',
+    'Pencraft is an open-source, private, local-first writing assistant. Built-in spelling, grammar and clarity checks run on your computer. The core is MIT-licensed; optional hosted AI is BYOK or Pencraft Cloud, and Pencraft Teams is commercial.',
   siteUrl: 'https://habiff.github.io/pencraft/',
-  version: '2.1.0',
+  version: '2.1.3',
   repoSlug: 'Habiff/pencraft',
   githubUrl: 'https://github.com/Habiff/pencraft',
   releasesUrl: 'https://github.com/Habiff/pencraft/releases',
-  windowsUrl: 'https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Setup.exe',
+  windowsUrl: 'https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Setup.exe',
   installerName: 'Pencraft-Setup.exe',
-  macArmUrl: 'https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-arm64.zip',
-  macIntelUrl: 'https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-x64.zip',
-  extensionUrl: 'https://github.com/Habiff/pencraft/tree/main/extension',
-  extensionDownloadUrl: 'https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Extension.zip',
-  firefoxExtensionUrl: 'https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Extension-Firefox.zip',
+  extensionUrl: 'https://github.com/Habiff/pencraft/tree/v2.1.3/extension',
+  extensionDownloadUrl: 'https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Extension.zip',
+  firefoxExtensionUrl: 'https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Extension-Firefox.zip',
   licenseUrl: 'https://github.com/Habiff/pencraft/blob/main/LICENSE',
   licensingUrl: 'https://github.com/Habiff/pencraft/blob/main/LICENSING.md',
   noticesUrl: 'https://github.com/Habiff/pencraft/blob/main/THIRD_PARTY_NOTICES.md',
@@ -64,40 +62,40 @@ export const compareRows: CompareRow[] = [
   {
     label: 'Price',
     pencraft:
-      'The MIT-licensed core is free for everyone, including companies.',
+      'The MIT-licensed core is free for everyone, including companies. Pencraft Cloud credits are a separate paid hosted service; Pencraft Teams has a commercial license.',
     grammarly:
       'Free plan with limits. Pro is a subscription: $12 per member per month billed annually, or $30 billed monthly (US pricing, December 2026).',
   },
   {
     label: 'Where text is processed',
     pencraft:
-      'On your PC. Built-in checks use Harper and Hunspell locally, and optional Light AI runs locally on your CPU. Text goes only to an AI provider you choose.',
+      'Built-in checks and Light AI run on your PC. BYOK hosted AI (your own provider account or API key) sends text only to that provider. Optional Pencraft Cloud sends text to Pencraft Cloud and its upstream model provider and uses credits.',
     grammarly:
       'In the cloud. Grammarly states that all components that process your data run in its private cloud platform; it is a cloud-based service.',
   },
   {
     label: 'Account required',
     pencraft:
-      'No Pencraft account. Browser sign-in is optional and only for your own AI provider (GitHub Copilot, Claude or ChatGPT).',
+      'No account for the local core. BYOK hosted AI uses your own provider account or key; optional Pencraft Cloud needs a GitHub sign-in; Pencraft Teams uses its commercial license.',
     grammarly: 'Yes. You create a Grammarly account to use it, including the Free plan.',
   },
   {
     label: 'Model choice',
     pencraft:
-      'Bring your own: a local model (Ollama, LM Studio and more), an API key, a Copilot, Claude or ChatGPT account, optional local Light AI, or built-in checks only.',
+      'Local models (Ollama, LM Studio), Light AI on Windows, your own AI account or API key (BYOK: GitHub Copilot, Claude, ChatGPT, an OpenAI-compatible endpoint), optional Pencraft Cloud hosted credits, or built-in checks only.',
     grammarly:
       'Grammarly’s own models. No bring-your-own model is listed; Enterprise adds BYOK encryption, not a choice of model.',
   },
   {
     label: 'Offline',
     pencraft:
-      'Yes. Spelling, grammar and clarity checks work with no internet connection, and optional Light AI runs offline on your CPU.',
+      'Yes. Built-in checks work offline. Local Light AI and local models also run offline. BYOK hosted AI and Pencraft Cloud need internet.',
     grammarly: 'No. Grammarly says it is an online application that needs a stable internet connection.',
   },
   {
     label: 'Source access',
     pencraft:
-      'The MIT-licensed core is public on GitHub. Read it, fork it or build it yourself.',
+      'The core outside ee/ is MIT-licensed and public on GitHub. Read it, fork it or build it yourself. Pencraft Teams in ee/ uses a separate commercial license; Pencraft Cloud is a separate paid hosted service.',
     grammarly: 'Proprietary, closed source.',
   },
 ]
@@ -197,37 +195,37 @@ export const howSteps: Step[] = [
 
 export const installSteps: Step[] = [
   {
-    title: 'Download the app',
-    body: 'On Windows, get Pencraft-Setup.exe. On macOS, choose Pencraft-mac-arm64.zip on Apple Silicon (M1 or newer) or Pencraft-mac-x64.zip on an Intel Mac. Both are on the latest GitHub release. The download is small: the AI model is not bundled.',
-    hint: 'Windows 10 or 11, 64-bit · macOS 13 or newer.',
+    title: 'Download the Windows app',
+    body: `On Windows 10/11 (64-bit), get Pencraft-Setup.exe from the v${site.version} GitHub release. The v${site.version} release has no macOS ZIP assets, so there is no tested macOS download. The AI model is not bundled.`,
+    hint: 'Windows 10 or 11, 64-bit. The source includes macOS code, but no packaged macOS build is in v2.1.3.',
   },
   {
     title: 'Pass the first-launch prompt',
-    body: 'Pencraft is new and not yet code-signed. On Windows, if SmartScreen says “Windows protected your PC”, click More info, then Run anyway. On macOS, right-click (or Control-click) Pencraft in Applications, choose Open, then Open again. The build is the same file on the GitHub release page.',
+    body: 'Pencraft is new and not yet code-signed. If SmartScreen says “Windows protected your PC”, click More info, then Run anyway. The installer is the same file on the GitHub release page.',
   },
   {
     title: 'Install it',
-    body: 'On Windows, run setup and keep the default folder or pick your own; no admin rights are needed. On macOS, unzip the download and move Pencraft to your Applications folder. Pencraft opens when the install finishes.',
-    hint: 'Pencraft runs from the menu bar on macOS and the system tray on Windows.',
+    body: 'Run setup and keep the default folder or pick your own; no admin rights are needed. Pencraft opens when the install finishes and waits in the system tray.',
+    hint: 'Pencraft runs from the system tray on Windows. There is no macOS build in v2.1.3.',
   },
   {
     title: 'Allow live checking',
-    body: 'On macOS, the first live check asks for Accessibility access. Open System Settings → Privacy & Security → Accessibility and turn on Pencraft; live checking then connects by itself. On Windows it works without extra permission.',
+    body: 'On Windows, live checking works without extra permission. The macOS source path uses Accessibility access, but the latest release has no macOS build to install.',
   },
   {
     title: 'Meet the first-run tour',
-    body: 'A short tour opens the first time. It shows live checking, the AI options and where settings live. You can replay the tour later from Settings in the app. Closing the window keeps Pencraft running in the tray or menu bar, so live checking stays on.',
+    body: 'A short tour opens the first time. It shows live checking, the AI options and where settings live. You can replay the tour later from Settings in the app. Closing the window keeps Pencraft running in the tray, so live checking stays on.',
   },
 ]
 
 export const uninstallSteps: Step[] = [
   {
     title: 'Open installed apps',
-    body: 'On Windows, open Start, then Settings → Apps → Installed apps (Apps & features on Windows 10). On macOS, open Applications and drag Pencraft to the Trash, then empty the Trash.',
+    body: 'On Windows, open Start, then Settings → Apps → Installed apps (Apps & features on Windows 10). If you run a macOS source build, drag Pencraft to the Trash and empty the Trash.',
   },
   {
     title: 'Uninstall Pencraft',
-    body: 'On Windows, find Pencraft in the list, open the menu next to it and choose Uninstall. Confirm the prompt and follow the uninstaller. On macOS, no uninstaller is needed.',
+    body: 'On Windows, find Pencraft in the list, open the menu next to it and choose Uninstall. Confirm the prompt and follow the uninstaller. macOS source builds need no uninstaller.',
   },
   {
     title: 'Remove local data (optional)',
@@ -292,27 +290,27 @@ export const faqs: FaqItem[] = [
   {
     question: 'Is Pencraft free?',
     answer:
-      'Yes. The MIT-licensed core is free to download and use, including at work. Pencraft Cloud and Pencraft Teams are planned paid offerings.',
+      'Yes. The MIT-licensed core outside ee/ is free to download and use, including at work. Pencraft Cloud is an optional paid hosted AI service with credits; Pencraft Teams in ee/ needs a separate commercial license.',
   },
   {
     question: 'Is my writing private?',
     answer:
-      'Built-in checks and Light AI run on your PC, with no account and no telemetry. Text is sent out only when you connect an AI provider yourself or turn on optional Pencraft Cloud (GitHub sign-in, credits for hosted AI); with built-in checks only, or with Turn AI off selected in the AI tab, nothing leaves your computer. Settings, your dictionary and progress data stay in your local data folder.',
+      'The local core — built-in checks plus local Light AI — needs no account and sends no telemetry. Text leaves your computer only when you choose a hosted engine: BYOK hosted AI sends text to the provider you pick, and optional Pencraft Cloud uses a GitHub sign-in and credits to send text to Pencraft Cloud and its upstream model provider. The app and browser extension send no telemetry; the website uses Google Analytics via Google Tag Manager (see the privacy policy). With built-in checks only, or Turn AI off selected in the AI tab, nothing leaves your computer. Settings, your dictionary and progress data stay in your local data folder.',
   },
   {
     question: 'How is Pencraft different from Grammarly?',
     answer:
-      'Pencraft covers the local core of Grammarly: live checking in any app, one-click fixes, a browser extension, tone, readability, writing goals, a personal dictionary, voice profile, snippets, a style guide, AI rewrites and chat, local originality and authorship views, and local progress insights. The bigger differences are that built-in checks run on your PC, there is no subscription, you can bring your own AI model or account, and the source is public. Pencraft does not build Grammarly’s cloud services: enterprise admin and SSO, mobile keyboards, connectors, an MCP layer, a web-scale plagiarism index or team analytics. The scope matrix lists each capability. Pencraft is not affiliated with Grammarly.',
+      'Pencraft covers the local core of Grammarly: live checking in any app, one-click fixes, a browser extension, tone, readability, writing goals, a personal dictionary, voice profile, snippets, a style guide, AI rewrites and chat, local originality and authorship views, and local progress insights. The bigger differences are that built-in checks run on your PC, the MIT-licensed core is free without a subscription, you can bring your own AI model or account (BYOK) or use optional Pencraft Cloud credits, and the core is public. Pencraft does not build Grammarly’s cloud services: enterprise admin and SSO, mobile keyboards, connectors, an MCP layer, a web-scale plagiarism index or team analytics. Pencraft Teams is a separate commercial module. The scope matrix lists each capability. Pencraft is not affiliated with Grammarly.',
   },
   {
     question: 'Which AI models can I use?',
     answer:
-      'You choose one engine at a time in the AI tab: built-in checks only (the default), Light AI on your CPU (llama.cpp with Qwen2.5 1.5B Instruct, about 1 GB, downloaded only when you ask), a browser sign-in to your own GitHub Copilot, Claude or ChatGPT account with no API key, a local server such as Ollama or LM Studio, or any OpenAI-compatible endpoint with your own API key. Pencraft also finds API keys already in your environment and lists installed AI apps.',
+      'You choose one engine at a time in the AI tab: built-in checks only (the default), Light AI on your CPU (llama.cpp with Qwen2.5 1.5B Instruct, about 1 GB, downloaded only when you ask), a browser sign-in to your own GitHub Copilot, Claude or ChatGPT account with no API key, a local server such as Ollama or LM Studio, any OpenAI-compatible endpoint with your own API key, or optional Pencraft Cloud hosted credits with GitHub sign-in (separate from BYOK). Pencraft also finds API keys already in your environment and lists installed AI apps.',
   },
   {
     question: 'Does Pencraft work on macOS and Linux?',
     answer:
-      'Pencraft ships for Windows 10/11 (64-bit) and macOS 13 or newer, on Apple Silicon and Intel Macs. Live checking works through Windows UI Automation on Windows and the Accessibility API on macOS. macOS shows the bubble and its suggestion list but no inline underlines. There is no Linux build. The source is public, so you can read or build it yourself.',
+      'The latest public release is v2.1.3 for Windows 10/11 (64-bit). The source includes a macOS 13+ app path (Apple Silicon and Intel) with Accessibility support, but the v2.1.3 release has no macOS ZIP assets and no tested macOS download exists. Do not use older unverified ZIPs; watch the releases page for a future tested macOS build. There is no Linux build. The MIT-licensed core is public, so you can read or build the source yourself.',
   },
   {
     question: 'What is the Pencraft bubble?',
@@ -327,12 +325,12 @@ export const faqs: FaqItem[] = [
   {
     question: 'Which apps does it work in?',
     answer:
-      'Live checking works in apps that expose their text to the system accessibility layer, such as Notepad, Word, Outlook, Teams, Pages, Mail and many others. On Windows, mistakes get coloured underlines in place. On both systems the Pencraft bubble sits in the field with the number of fixes. For web pages, load the included browser extension in Chrome, Edge, Brave, Arc, Opera or Firefox.',
+      'Live checking works in apps that expose their text to the system accessibility layer, such as Notepad, Word, Outlook, Teams and many others. On Windows, mistakes get coloured underlines in place and the Pencraft bubble sits in the field with the number of fixes. The macOS source path uses the bubble and suggestion list. For web pages, load the included browser extension in Chrome, Edge, Brave, Arc, Opera or Firefox.',
   },
   {
     question: 'Does it work offline?',
     answer:
-      'Yes. Built-in spelling, grammar and clarity checks run on your PC with Harper and Hunspell. No AI is needed for them, and the AI tab has a Turn AI off button that keeps AI off entirely. Light AI also runs offline after its one-time download.',
+      'Yes. Built-in spelling, grammar and clarity checks run on your PC with Harper and Hunspell. No AI is needed for them, and the AI tab has a Turn AI off button that keeps AI off entirely. Light AI also runs offline after its one-time download. BYOK hosted AI and Pencraft Cloud need internet.',
   },
   {
     question: 'Is the AI model included in the installer?',
@@ -347,12 +345,12 @@ export const faqs: FaqItem[] = [
   {
     question: 'Does Pencraft update itself?',
     answer:
-      'Yes. Open Settings → Software updates and choose Check for updates. Pencraft checks GitHub Releases. On Windows it downloads the official installer, checks it against the SHA-256 published with the release, then starts the installer and closes Pencraft so the update can finish. On macOS it tells you when a new version is out and links to the release page for the new zip. A quiet check also runs after the app starts, and the tray shows a note when an update is ready.',
+      'Yes. Open Settings → Software updates and choose Check for updates. Pencraft checks GitHub Releases. On Windows it downloads the official installer, checks it against the SHA-256 published with the release, then starts the installer and closes Pencraft so the update can finish. On macOS source builds it links to the release page; the v2.1.3 release has no macOS zip. A quiet check also runs after the app starts, and the tray shows a note when an update is ready.',
   },
   {
     question: 'Where do I get the browser extension?',
     answer:
-      'The extension is included in the installed app under resources\\extension (Windows) or Contents/Resources/extension (macOS). You can also download Pencraft-Extension.zip for Chrome, Edge, Brave, Arc and Opera, or Pencraft-Extension-Firefox.zip for Firefox, from the latest GitHub release and unzip it. For Chrome or Edge, open chrome://extensions or edge://extensions, turn on Developer mode, choose Load unpacked, pick the pencraft-extension folder, and paste your local bridge token from Pencraft Settings. For Firefox 121+, open about:debugging#/runtime/this-firefox, choose Load Temporary Add-on and pick manifest.json inside the Firefox folder.',
+      'The extension is included in the installed Windows app under resources\\extension. You can also download Pencraft-Extension.zip for Chrome, Edge, Brave, Arc and Opera, or Pencraft-Extension-Firefox.zip for Firefox, from the v2.1.3 GitHub release and unzip it. For Chrome or Edge, open chrome://extensions or edge://extensions, turn on Developer mode, choose Load unpacked, pick the pencraft-extension folder, and paste your local bridge token from Pencraft Settings. For Firefox 121+, open about:debugging#/runtime/this-firefox, choose Load Temporary Add-on and pick manifest.json inside the Firefox folder.',
   },
   {
     question: 'What is the Write tab?',
@@ -372,6 +370,6 @@ export const faqs: FaqItem[] = [
   {
     question: 'How do I uninstall Pencraft?',
     answer:
-      'On Windows, open Settings → Apps → Installed apps, find Pencraft and choose Uninstall. On macOS, drag Pencraft from Applications to the Trash. To remove settings, your dictionary and any downloaded Light AI files too, delete %APPDATA%\\Pencraft on Windows or ~/Library/Application Support/Pencraft on macOS.',
+      'On Windows, open Settings → Apps → Installed apps, find Pencraft and choose Uninstall. For a macOS source build, drag Pencraft from Applications to the Trash. To remove settings, your dictionary and any downloaded Light AI files too, delete %APPDATA%\\Pencraft on Windows or ~/Library/Application Support/Pencraft on macOS.',
   },
 ]

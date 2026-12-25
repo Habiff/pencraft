@@ -12,7 +12,7 @@ export function Uninstall() {
               Remove it cleanly. <em>Take your data too.</em>
             </>
           }
-          lead="No account to cancel and no phone call. These are the whole steps for Windows and macOS."
+          lead="No local account to cancel and no phone call. These are the whole steps for Windows; macOS source builds use the same local data cleanup."
         />
         <ol className="uninstall-grid">
           {uninstallSteps.map((step, index) => (

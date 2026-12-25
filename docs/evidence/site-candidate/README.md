@@ -1,0 +1,167 @@
+# Private site candidate — P0 public buyer path (2026-12-25)
+
+Status: **PRIVATE, NOT DEPLOYED.** Branch `private/site-buyer-path` in worktree
+`/workspace/chats/8842a9275d2b1914c4804c83/private-site-candidate` (base
+`0e4687980f90b222df7b7481d9e491d5342093a1`). No public push, merge, release,
+deploy or spend. The public site remains the live `gh-pages` build.
+
+## Verified public facts (not the private candidate)
+
+- Public live site source: `origin/review/pencraft-2.1` =
+  `0e4687980f90b222df7b7481d9e491d5342093a1` ("Site: GTM-WPLSMQC2 analytics +
+  download/cloud/PH/video dataLayer events").
+- `origin/gh-pages` = `1dc69c3dba29b5d745062f1fa9fde74fc41ae410` (live page
+  `public-github-verification/live-gh-pages.html`, sha256
+  `36dfada9a70c84ea6366a5290f47ad3878012a0f1c6af833c03863cb81f62638`; it
+  contains `GTM-WPLSMQC2`).
+- `origin/main` = `07a5818c21119ba33d89d75b5090a0e8162589ad` is stale: local
+  package/desktop/extension were 2.1.1. Do not use main as the site source.
+- Tag `v2.1.3` = `7902362d5912c2fe61040a5a895666877b7adaba`; release API
+  `tag_name=v2.1.3`, target `7902362...`, published 2026-12-24T20:44:09Z.
+  Desktop and extension manifests are 2.1.3.
+- Latest release assets only: Windows installer + checksum, Chromium extension
+  zip + checksum, Firefox extension zip + checksum. **No macOS assets.**
+  - `Pencraft-Setup.exe` size 216,590,550,
+    digest `sha256:fc777dbd4fb987132327fbb84a29c1c151a75d44e0ee91fb8ee86d3f19a2d0ab`.
+  - `Pencraft-Setup.exe.sha256` response content
+    `fc777dbd4fb987132327fbb84a29c1c151a75d44e0ee91fb8ee86d3f19a2d0ab  Pencraft-Setup.exe`
+    (file sha256 `967eaef8cd369a2bf0fee5279f9fdc7fd1f2bb1ec08e263be6cdb7546863783c`).
+  - `Pencraft-Extension.zip` size 37,744,
+    digest `sha256:0e5a456b73b9d49d01efd67a0f1b050de720a207509fd9301f71046b2611414b`;
+    manifest `Pencraft — writing assistant` version `2.1.3`, MV3
+    (extracted manifest sha256 `cad791f5ee618790eadf11da8bb49905518d6a29f20a908b20270285801416ae`).
+  - `Pencraft-Extension-Firefox.zip` size 37,796,
+    digest `sha256:533a4bc3c7b2132b3c8261b65c66b480c314fb5fceb1c86b69e74ca684490b0e`;
+    manifest version `2.1.3`, MV3
+    (extracted manifest sha256 `60090da6eb316f9817b158cc622f7a92b7feea10b000c0511332ef9cdf8176f0`).
+  - `releases/latest/download/Pencraft-mac-arm64.zip` and
+    `releases/latest/download/Pencraft-mac-x64.zip` return HTTP 404. Older
+    v2.1.0 Mac zips are stale and were not used.
+- API/tag/checksum/live evidence is preserved in
+  `public-github-verification/`.
+
+## What changed in the private site candidate
+
+- **Mac buyer path:** removed all Mac ZIP download links and claims; every
+  `Download for Windows` and extension link is pinned to the exact `v2.1.3`
+  assets; Hero, Install, Final CTA, Footer, README, Use Cases, Uninstall and
+  metadata clearly state macOS is unavailable in v2.1.3 because no tested
+  macOS artifacts exist. Brand (Pencraft logo/colors/type/layout) is preserved.
+- **Demo dispositions:** `LiveFixDemo` now tracks `pending | accepted |
+  dismissed | dictionary` separately. `Dismiss` and `Add to dictionary` no
+  longer remove/accept a suggestion: they stay in the reviewed count and the
+  sentence is unchanged. Summary counts accepted, dismissed and added to
+  dictionary separately. Only all-accepted shows `2 of 2 fixes accepted`,
+  `clean` and `All clear`; any dismissed/dictionary item shows `Reviewed` and
+  `Review complete.` with an explicit "not accepted; text was not changed"
+  note. Reset clears all disposition state.
+- **Privacy/Cloud/BYOK/telemetry/licensing copy:** distinguishes the MIT local
+  core (outside `ee/`), optional BYOK hosted AI (text sent only to the chosen
+  provider), optional Pencraft Cloud account + credits (GitHub sign-in, Stripe
+  Checkout, account identifier, upstream provider, sessionStorage), website
+  Google Tag Manager `GTM-WPLSMQC2` + Google Analytics events, and commercial
+  Pencraft Teams in `ee/`. Removed unqualified `No telemetry`, `No account
+  needed`, `Planned`, and "only Cloud sends text" contradictions from site,
+  privacy page, README, LICENSING and metadata.
+- Regression suite: `tests/site/run.mjs` (Playwright Chromium against
+  `vite preview`, port 4187) asserts the above and checks all public download
+  links/release page with HEAD requests. `package.json` exposes `test:site`.
+
+## Failing-before (base `0e46879`, unmodified live source)
+
+Command: `node tests/site/run.mjs` with Playwright Chromium on the base
+worktree. Result: **passed=17 failed=40**, exit 1.
+
+- `failing-before.log` sha256
+  `6e09b5884db9f5d74571438b5def5616c21e6f05d73183cdc5cb41c4318675fc`
+- `failing-before.json` sha256
+  `d8d2010c503a38cbd8323d4729218d6ea17c6b2dd0ea5866fdbabfbfd47bf68d`
+
+Representative base failures: Mac arm64/x64 download URLs HTTP 404; demo
+reported clean/count after Dismiss/Add dictionary; privacy/Cloud copy
+contradicted BYOK/Cloud/telemetry; JSON-LD said 2.1.0; README linked 404 Mac
+zips.
+
+## Passing-after (exact private candidate build)
+
+- `npm run typecheck` (site): exit 0.
+- `npm run build`: exit 0. Built outputs:
+  - `dist/index.html` sha256
+    `12afd3f0a9dedbd9944134f6497120d333256c463b43a0b1439a1c63212adf53`
+  - `dist/assets/index-BmeS3Pzx.js` sha256
+    `154031b5830748238aa4f27ee4476b70dd27c1f6fd8da870d28d44a74204a1fc`
+  - `dist/assets/index-BaIu3nt9.css` sha256
+    `2d9974101c6202f3b1020b0bbb4337465c099330213f35f3017202a336966dcd`
+- `node tests/site/run.mjs` against `vite preview`: **passed=57 failed=0**,
+  exit 0. `passing-after.log` sha256
+  `0e3df186079b5a4084c916b64354b8b85b3e93e5d9d4ddbbaf415052addfd88d`;
+  `passing-after.json` sha256
+  `de98677fdcb174f9440062f041fac99a2f4ede5563b6a5a360f0dd7efb81f0e3`;
+  test script sha256
+  `2367f55608d25741de016d93d51323c3829c664116b028ea9b7901a68f9fe5d1`.
+- Actual browser proof (Playwright Chromium, screenshots in this folder):
+  - `01-demo-dismissed-not-clean.png`: both suggestions dismissed; text still
+    `Teh quick brown fox jump over the lazy dog.`; pill `Reviewed`; summary
+    `0 accepted · 2 dismissed · 0 added to dictionary. 2 suggestions were not
+    accepted; the text was not changed for them.`; no clean claim.
+  - `02-demo-dictionary-not-clean.png`: `Teh` added to dictionary, `jump`
+    accepted; text `Teh quick brown fox jumps over the lazy dog.`; `Reviewed`;
+    `1 accepted · 0 dismissed · 1 added to dictionary`; no clean claim.
+  - `03-demo-all-accepted-clean.png`: both accepted; text
+    `The quick brown fox jumps over the lazy dog.`; `All clear`;
+    `2 of 2 fixes accepted. The sentence is clean.`
+  - `04-privacy-copy.png`: Privacy section shows local core, BYOK hosted AI,
+    Cloud account + credits, website Google Analytics/Google Tag Manager and
+    MIT core vs commercial Teams.
+  - `05-install-mac-unavailable.png`: Install section has only the Windows
+    v2.1.3 download; `MACOS 13+ · UNAVAILABLE IN V2.1.3` explains no macOS ZIP
+    assets and links all releases.
+  - `06-privacy-policy.png`: `/privacy/` policy with effective December 25,
+    2026 covers local core, extension, BYOK, Cloud account/credits, GitHub,
+    Stripe, account identifier, upstream provider, GTM/Google Analytics events,
+    MIT core and commercial Teams.
+  - Browser assertions also verified every download link and the releases page
+    returned HTTP 200, no Mac ZIP/Apple Silicon/Intel Mac anchors exist, all
+    `/download/` links are pinned to v2.1.3, JSON-LD reports `2.1.3`, GTM
+    `GTM-WPLSMQC2` + `dataLayer` events are present, and no page script errors
+    occurred.
+
+## Preserved native installer evidence (separate from the site candidate)
+
+Native candidate branch `candidate/2.2.0` commit
+`13d1c046a3e70372b475b3ade8a73eaded56b382` (local only, not pushed); full
+report in `pencraft-private/docs/evidence/native-windows/fixed-build17/`.
+
+- build16 preserved installer
+  `preserved-installers/Pencraft-Setup-build16.exe` sha256
+  `6b3700cc7279ea5523a8a502a09e24fa91fc9738e0b3fb94deeac83c88002851`
+  (216,645,606 bytes).
+- build17 final installer
+  `preserved-installers/Pencraft-Setup-build17.exe` sha256
+  `eeba2280821b04b55f10cddd54b0e2a95fd7f31d67fa9e0b6d3ea5ec8cc24a00`
+  (216,645,581 bytes).
+- build17 installed `app.asar` sha256
+  `e395318954268c28cc59791b28fa7f86eca342a58033a462bca6c3227f3e810d`;
+  installed sidecar `pencraft-uia.exe` sha256
+  `9f07c64f6699d42b33209e82c6185ad3edd9221946a907a28a04811fde553051`.
+- Build16 logs/report untouched; build17 is a focused re-verification of the
+  high-DPI fix plus exact artifact suites. No public candidate 2.2.0 claim.
+
+## Remaining genuine gaps
+
+- **macOS:** no v2.1.3 Mac ZIP assets exist; no Mac VM/testing available in
+  this session. Site now omits links and marks it unavailable; source build
+  steps are unverified on a Mac.
+- **Native limitations:** 150% DPI unsupported by the VM display (max 125%);
+  multi-monitor unsupported (one monitor/controller); Windows PowerShell ISE
+  script pane unsupported; keyboard activation of suggestion-card buttons is
+  unsupported by design (mouse and UIA InvokePattern pass); NuLL commit check
+  blocked by GitHub API 422 (no Gitea retry); build16-only suites were not
+  rerun on build17.
+- **Private site/live gaps:** this site candidate is not committed to public
+  branches, not deployed, and `gh-pages` remains the old live build. Live GTM
+  network delivery, Cloud GitHub OAuth, Stripe checkout, Cloud credits and
+  upstream provider calls were not exercised by a candidate deploy; the site
+  uses the existing public GTM container and production URLs.
+- The privacy policy is updated for this private candidate only; the live
+  GitHub Pages policy remains unchanged until an authorized deploy.

@@ -1,0 +1,59 @@
+FAIL  no macOS ZIP download links or Apple Silicon/Intel Mac download anchors — Apple Silicon -> https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-arm64.zip; Intel -> https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-x64.zip; Apple Silicon -> https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-arm64.zip; Intel Mac -> https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-x64.zip; Apple Silicon -> https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-arm64.zip; Intel -> https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-x64.zip
+FAIL  macOS build is clearly marked unavailable (not silently linked) — MACOS Private, local-first writing assistant
+FAIL  every Download for Windows link points to the exact v2.1.3 installer — https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Setup.exe; https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Setup.exe; https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Setup.exe
+FAIL  all GitHub download links are pinned to v2.1.3 assets — https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Setup.exe; https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-arm64.zip; https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-x64.zip; https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Extension.zip; https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Extension-Firefox.zip
+PASS  no stale v2.1.0 release links remain
+FAIL  no release download uses the ambiguous /releases/latest path — https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Setup.exe; https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Setup.exe; https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-arm64.zip; https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-x64.zip; https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Extension.zip; https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Extension-Firefox.zip; https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Setup.exe; https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-arm64.zip; https://github.com/Habiff/pencraft
+FAIL  Download for Windows uses the verified v2.1.3 installer URL — https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Setup.exe
+PASS  page makes no public candidate 2.2.0 claim
+FAIL  every published release/download link returns HTTP 200 — 200 https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Setup.exe | 404 https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-arm64.zip | 404 https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-mac-x64.zip | 200 https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Extension.zip | 200 https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Extension-Firefox.zip | 200 https://github.com/Habiff/pencraft/releases
+PASS  demo starts with two pending fixes and original sentence — 2 fixes | Teh quick brown fox jump over the lazy dog.
+PASS  dismissing both fixes keeps the sentence unchanged — Teh quick brown fox jump over the lazy dog.
+FAIL  dismissing both fixes reports 0 accepted and 2 dismissed — Nice writing. 2 of 2 fixes accepted. The sentence is clean. Reset demo
+FAIL  dismissing both fixes never says the sentence is clean or 2 of 2 accepted — Nice writing. 2 of 2 fixes accepted. The sentence is clean. Reset demo
+FAIL  reviewed-with-dismissals pill does not say All clear — All clear
+PASS  Reset demo restores the initial 2 pending fixes — Teh quick brown fox jump over the lazy dog. | 2 fixes
+PASS  Add to dictionary leaves the word unchanged while Accept fixes the other issue — Teh quick brown fox jumps over the lazy dog.
+FAIL  dictionary + accepted reports 1 accepted and 1 added to dictionary — Nice writing. 2 of 2 fixes accepted. The sentence is clean. Reset demo
+FAIL  dictionary + accepted never says the sentence is clean — Nice writing. 2 of 2 fixes accepted. The sentence is clean. Reset demo
+FAIL  dictionary-reviewed pill does not say All clear — All clear
+FAIL  dismiss + accepted reports 1 accepted and 1 dismissed, not clean — Nice writing. 2 of 2 fixes accepted. The sentence is clean. Reset demo
+PASS  accepting both fixes changes the sentence and reports 2 of 2 accepted, clean — The quick brown fox jumps over the lazy dog. | Nice writing. 2 of 2 fixes accepted. The sentence is clean. Reset demo
+PASS  accepting both fixes shows All clear on the pill — All clear
+PASS  Reset demo after completion restores pending state — Teh quick brown fox jump over the lazy dog. | 2 fixes
+FAIL  privacy section explains local core — missing
+FAIL  privacy section explains BYOK hosted AI — missing
+PASS  privacy section explains Pencraft Cloud — lt-in checks need no account and no server, and there is no telemetry. Optional Pencraft Cloud AI is the only part that sends text out, and only when you turn it on. 1 Type like you always do Open Notepad, Word, Outlook, Teams, Pages,
+FAIL  privacy section explains Cloud credits — missing
+PASS  privacy section explains GitHub sign-in —  AI · local ONLY IF YOU CHOOSE AN EXTERNAL AI ENGINE Your AI account or API key GitHub Copilot, Claude, ChatGPT, an API key, or a server you configure. Text goes from your PC to that provider only, never to Habiff. A model on 
+FAIL  privacy section explains Google Analytics — missing
+FAIL  privacy section explains Google Tag Manager — missing
+FAIL  privacy section explains Cloud account record — missing
+FAIL  privacy section drops "only Cloud sends text" contradiction — unt and no server, and there is no telemetry. Optional Pencraft Cloud AI is the only part that sends text out, and only when you turn it on. 1 Type like you alw
+FAIL  privacy section drops "no Pencraft account / no Habiff server" contradiction — 7.0.0.1. Nothing leaves the computer at all. No Pencraft account. No telemetry. No Habiff server. The browser extension talks only to Pencraft on 127.0.0.1 with a local token. 
+FAIL  privacy section drops "no account and no telemetry" contradiction — PRIVACY & HOW IT WORKS Your words stay on your PC. Built-in checks need no account and no server, and there is no telemetry. Optional Pencraft Cloud AI is the only part that se
+FAIL  hero trust says no account only for local core and qualifies telemetry — No account needed No telemetry Works offline Free core, no subscription
+FAIL  hero trust makes no unqualified "No account needed" claim — No account needed No telemetry Works offline Free core, no subscription
+FAIL  Cloud section explains optional account and credits — PENCRAFT CLOUD · OPTIONAL Hosted AI, paid with credits. Built-in checks are free and offline forever. If you want hosted AI writing tools without your own API key, sign in with GitHub and add credits. Credits work in the app and here. Sign in to see your balance and buy credits. Sign in with GitHub Buy 500 credits · $5
+FAIL  Cloud section distinguishes local core, BYOK and hosted Cloud — PENCRAFT CLOUD · OPTIONAL Hosted AI, paid with credits. Built-in checks are free and offline forever. If you want hosted AI writing tools without your own API key, sign in with GitHub and add credits. Credits work in the app and here. Sign in to see your balance and buy credits. Sign in with GitHub Buy 500 credits · $5.00 Buy 2,500 credits · $20.00 Checkout is handled by Stripe. AI requests send your text to Pencraft Cloud and use credits; built-in spelling and grammar checks never leave your co
+PASS  page loads actual GTM-WPLSMQC2 container and dataLayer — script=true dataLayer=true
+PASS  community/licensing copy distinguishes MIT core and commercial Teams — OPEN SOURCE & COMMUNITY Open source. Free for everyone. Read the code, build Pencraft yourself or contribute a fix. Free core, Cloud and Teams Offering What it includes Availability Free core Desktop app, browser extension and local writing checks Available under MIT Pencraft Cloud Optional hosted A
+FAIL  community table does not call Cloud or Teams merely Planned — er extension and local writing checks Available under MIT Pencraft Cloud Optional hosted AI credits Planned Pencraft Teams Company features under a commercial license Planned MIT License 
+FAIL  privacy policy explains local core — missing
+FAIL  privacy policy explains BYOK hosted AI — missing
+FAIL  privacy policy explains Pencraft Cloud — missing
+FAIL  privacy policy explains Cloud credits — missing
+FAIL  privacy policy explains GitHub sign-in — missing
+FAIL  privacy policy explains Stripe Checkout — missing
+FAIL  privacy policy explains account identifier — missing
+PASS  privacy policy explains Google Analytics — t, we keep that correspondence to help you. The Pencraft website uses Google Analytics via Google Tag Manager to count visits, downloads, and sign-ups in aggregate; this applies to the website only, never to the app or extensi
+PASS  privacy policy explains Google Tag Manager — spondence to help you. The Pencraft website uses Google Analytics via Google Tag Manager to count visits, downloads, and sign-ups in aggregate; this applies to the website only, never to the app or extension, and never includes 
+FAIL  privacy policy explains Cloud upstream provider — missing
+PASS  privacy policy explains MIT core — 4, 2026 · Contact: privacy@habiff.si Pencraft is a free, open-source (MIT) writing assistant by Habiff. The browser extension The browser extension checks text in web text fields by sending that text to the Pencra
+FAIL  privacy policy explains commercial license — missing
+FAIL  privacy policy drops "No account, no telemetry, no subscription" contradiction — mmar and clarity checks offline on your computer. There is no Pencraft account, no telemetry and no subscription. Optional AI features run only with an engine you choose: y
+FAIL  privacy policy describes website analytics as actual GTM events, not vague or absent — events= | ail support, we keep that correspondence to help you. The Pencraft website uses Google Analytics via Google Tag Manager to count visits, downloads, and sign-ups in aggregate; this applies to the website only, never to the app or extension, and never includes your writing. See the Habiff privacy policy. Your choices Remove the extension or uninstall the a
+FAIL  JSON-LD softwareVersion is the exact public v2.1.3 release — 2.1.0
+PASS  page has no uncaught script errors
+
+SITE BROWSER SUMMARY passed=17 failed=40

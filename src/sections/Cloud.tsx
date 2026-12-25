@@ -104,7 +104,7 @@ export function Cloud() {
         <SectionHead
           kicker="Pencraft Cloud · optional"
           title={<>Hosted AI, paid with <em>credits.</em></>}
-          lead="Built-in checks are free and offline forever. If you want hosted AI writing tools without your own API key, sign in with GitHub and add credits. Credits work in the app and here."
+          lead="Built-in checks and local Light AI are the free local core. Optional Pencraft Cloud is a separate paid hosted service: sign in with GitHub, buy credits, and use hosted AI without your own API key. BYOK hosted AI with your own provider account or key is separate and sends text only to that provider."
         />
         <div className="cloud-card">
           {acct ? (
@@ -142,8 +142,10 @@ export function Cloud() {
           </div>
           {error && <p role="alert">{error}</p>}
           <p className="cloud-note">
-            Checkout is handled by Stripe. AI requests send your text to Pencraft Cloud and use credits;
-            built-in spelling and grammar checks never leave your computer.
+            Checkout is handled by Stripe. AI requests send your text to Pencraft Cloud and its upstream model provider
+            and use credits; built-in spelling and grammar checks never leave your computer. Pencraft Cloud keeps an
+            account identifier, credit balance and payment records. BYOK hosted AI uses your own provider account or key
+            and is not part of Cloud billing.
           </p>
         </div>
       </div>

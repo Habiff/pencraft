@@ -6,7 +6,7 @@ import { outboundUrl } from '../lib/campaign'
 const extensionSteps = [
   {
     title: 'Get the extension',
-    body: 'It ships inside the installed app under resources\\extension (Windows) or Contents/Resources/extension (macOS). Or download a ready zip from the latest GitHub release.',
+    body: 'It ships inside the installed Windows app under resources\\extension. Or download a ready zip from the v2.1.3 GitHub release. macOS source builds use Contents/Resources/extension.',
   },
   {
     title: 'Load it in your browser',
@@ -33,7 +33,7 @@ export function UseCases() {
               Wherever words <em>matter.</em>
             </>
           }
-          lead="If you type it on Windows or macOS, Pencraft can help you clean it up before you send, submit or save."
+          lead="If you type it on Windows, Pencraft can help you clean it up before you send, submit or save."
         />
 
         <ul className="usecase-grid">
