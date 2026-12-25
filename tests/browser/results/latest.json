@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T15:12:47.200Z",
+  "generatedAt": "2026-12-25T17:48:55.010Z",
   "environment": {
     "chromium": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.0.0 Safari/537.36",
     "extensionVersion": "2.2.0",
@@ -46,7 +46,7 @@
     {
       "name": "popup shows the connected port",
       "pass": true,
-      "detail": "Connected to Pencraft on port 45429"
+      "detail": "Connected to Pencraft on port 38411"
     },
     {
       "name": "diagnostics copy produces a report",
@@ -376,7 +376,7 @@
     {
       "name": "extension reconnects after the bridge restarts",
       "pass": true,
-      "detail": "connections=4"
+      "detail": "connections=5"
     },
     {
       "name": "checks resume after reconnect",

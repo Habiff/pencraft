@@ -127,7 +127,10 @@ internal static class Program
             while ((line = Console.In.ReadLine()) != null)
             {
                 if (string.IsNullOrWhiteSpace(line)) continue;
-                ThreadPool.QueueUserWorkItem(_ => HandleLine(line));
+                // Capture this line per work item. A lambda that reads the shared
+                // loop variable can handle a later line twice and skip this one.
+                var queuedLine = line;
+                ThreadPool.QueueUserWorkItem(_ => HandleLine(queuedLine));
             }
         }
         catch
@@ -958,36 +961,12 @@ internal static class Program
             }
         }
         catch (Exception ex) { vpErr = ex.Message; }
-        if ((tpText != null && tpText.Length > 0) || valueText.Length > 0)
-            return tpText != null && tpText.Length > 0 ? CanonicalTextPattern(tpText) : valueText;
-        string nm = ""; string cl = ""; string dbg = "";
+        string nm = ""; string cl = "";
         try { nm = element.Current.Name ?? ""; cl = element.Current.ClassName ?? ""; } catch { }
-        try
-        {
-            var fresh = AutomationElement.FocusedElement;
-            if (fresh != null)
-            {
-                string fn = ""; string fc = ""; string freshText = "";
-                try { fn = fresh.Current.Name ?? ""; fc = fresh.Current.ClassName ?? ""; } catch { }
-                try
-                {
-                    if (fresh.TryGetCurrentPattern(TextPattern.Pattern, out var ftpObj) && ftpObj is TextPattern ftp)
-                        freshText = ftp.DocumentRange.GetText(MaxTextChars) ?? "";
-                }
-                catch (Exception ex) { freshText = "<err:" + ex.Message + ">"; }
-                bool same = false;
-                try { same = Automation.Compare(element, fresh); } catch { }
-                dbg = " compareFocused=" + same + " freshName=[" + fn + "] freshClass=[" + fc + "] freshLen=" + freshText.Length;
-                if (!same && freshText.Length > 0)
-                {
-                    Trace("readtext-fresh-used len=" + freshText.Length + " name=[" + fn + "]");
-                    return CanonicalTextPattern(freshText);
-                }
-            }
-        }
-        catch (Exception ex) { dbg = " focusErr=[" + ex.Message + "]"; }
-        Trace("readtext-empty tpSet=" + (tpText != null) + " tpErr=[" + tpErr + "] vpErr=[" + vpErr + "] name=[" + nm + "] class=[" + cl + "]" + dbg);
-        return tpText != null ? CanonicalTextPattern(tpText) : "";
+        // Only this element's own patterns may supply text. Never substitute
+        // another focused element: that could read a different field.
+        Trace("readtext-empty tpSet=" + (tpText != null) + " tpErr=[" + tpErr + "] vpErr=[" + vpErr + "] name=[" + nm + "] class=[" + cl + "]");
+        return "";
     }
 
     // RichEdit's TextPattern includes the final paragraph mark as a trailing '\r'
@@ -1507,17 +1486,26 @@ internal static class Program
     {
         try
         {
-            if (GetForegroundWindow() != IntPtr.Zero) return false;
+            if (GetForegroundWindow() != IntPtr.Zero) { _emptyFgSince = 0; return false; }
             var element = act.Element;
             if (element == null || element.Current.IsPassword || IsSensitiveField(element)) return false;
             var winFocus = FocusHwndOfWindow(act.TopHwnd);
-            if (act.ControlHwnd != IntPtr.Zero && winFocus == act.ControlHwnd) return true;
-            return element.Current.HasKeyboardFocus;
+            var sameField = (act.ControlHwnd != IntPtr.Zero && winFocus == act.ControlHwnd) || element.Current.HasKeyboardFocus;
+            if (!sameField) return false;
+            var now = Environment.TickCount64;
+            if (_emptyFgSince == 0) _emptyFgSince = now;
+            if (now - _emptyFgSince > 1000) return false;
+            return true;
         }
         catch
         {
             return false;
         }
+    }
+
+    private static bool FieldFocusOkForEdit(ActiveControl act)
+    {
+        return HasCurrentFieldFocus(act) || OwnOverlayOwnsFocus(act) || InvokeTransitionKeepsField(act);
     }
 
     private static bool HasCurrentFieldFocus(ActiveControl act)
@@ -1608,16 +1596,19 @@ internal static class Program
                 Trace("replace_span cid=" + cid + " target_mismatch want=" + wantField + "/" + wantHwnd + "/" + wantControl + " active=" + act.FieldId + "/" + act.TopHwndKey + "/" + act.ControlHwnd.ToInt64());
                 return ErrorResult("field_changed", "The active text field changed.");
             }
-            if (el.Current.IsPassword || IsSensitiveField(el) || (!HasCurrentFieldFocus(act) && !OwnOverlayOwnsFocus(act) && !InvokeTransitionKeepsField(act)))
+            var focusedNow = HasCurrentFieldFocus(act);
+            var ownsNow = OwnOverlayOwnsFocus(act);
+            var transitionNow = InvokeTransitionKeepsField(act);
+            if (el.Current.IsPassword || IsSensitiveField(el) || (!focusedNow && !ownsNow && !transitionNow))
             {
-                Trace("replace_span cid=" + cid + " field_changed matched=" + el.Current.IsPassword + "/" + IsSensitiveField(el) + " focus=" + HasCurrentFieldFocus(act) + " owns=" + OwnOverlayOwnsFocus(act) + " transition=" + InvokeTransitionKeepsField(act));
+                Trace("replace_span cid=" + cid + " field_changed matched=" + el.Current.IsPassword + "/" + IsSensitiveField(el) + " focus=" + focusedNow + " owns=" + ownsNow + " transition=" + transitionNow);
                 return ErrorResult("field_changed", "The active text field changed.");
             }
 
             // Clicking Pencraft's card can move UI Automation focus to the card
             // window. Put keyboard focus back on the tracked field before any
             // text is read, selected or typed. Never type into another app.
-            if (!HasCurrentFieldFocus(act) && !RestoreFieldFocus(act) && !HasCurrentFieldFocus(act))
+            if (!FieldFocusOkForEdit(act) && !RestoreFieldFocus(act) && !FieldFocusOkForEdit(act))
                 return ErrorResult("focus_failed", "Click the original text box and try again.");
 
             string current;
@@ -1653,8 +1644,8 @@ internal static class Program
                         }
                                                 range.Select();
                         Thread.Sleep(45);
-                        if (!HasCurrentFieldFocus(act)) RestoreFieldFocus(act);
-                        if (!HasCurrentFieldFocus(act))
+                        if (!FieldFocusOkForEdit(act)) RestoreFieldFocus(act);
+                        if (!FieldFocusOkForEdit(act))
                         {
                             // Do not fall through silently when the field lost focus:
                             // typing into another window is never acceptable.
@@ -1720,7 +1711,7 @@ internal static class Program
             // ValuePattern fallback for controls whose TextPattern cannot be changed.
             try
             {
-                if (el.Current.IsPassword || IsSensitiveField(el) || (!HasCurrentFieldFocus(act) && !OwnOverlayOwnsFocus(act) && !InvokeTransitionKeepsField(act)))
+                if (el.Current.IsPassword || IsSensitiveField(el) || !FieldFocusOkForEdit(act))
                     return ErrorResult("field_changed", "The active text field changed.");
                 if (el.TryGetCurrentPattern(ValuePattern.Pattern, out var vpObj) && vpObj is ValuePattern vp && !vp.Current.IsReadOnly)
                 {
@@ -1851,7 +1842,7 @@ internal static class Program
         {
             // A focus change in the middle of a replacement must stop the rest
             // of the input instead of typing it into another window.
-            if (!HasCurrentFieldFocus(act)) return false;
+            if (!FieldFocusOkForEdit(act)) return false;
             var count = Math.Min(chunkSize, inputs.Count - i);
             var chunk = inputs.GetRange(i, count).ToArray();
             if (SendInput((uint)count, chunk, Marshal.SizeOf<INPUT>()) != (uint)count) return false;

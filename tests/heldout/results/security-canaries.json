@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T15:12:59.677Z",
+  "generatedAt": "2026-12-25T17:49:05.981Z",
   "candidate": "private candidate 2.2.0 held-out security/privacy canaries",
   "runner": "tests/heldout/run-security.ts",
   "offlineEngine": "BuiltinChecker with English (Harper 3.2.0 + deterministic rules)",

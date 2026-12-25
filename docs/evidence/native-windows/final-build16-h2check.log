@@ -1,0 +1,7 @@
+﻿H2CHECK begin
+H2CHECK setup=True text=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+H2CHECK open1=True rect=8,150,336x198 buttons=[Accept]
+H2CHECK after1 exact=True closed=True text=[The quick brown fox jump over the lazy dog. Then teh cat sleep.] rect=
+H2CHECK open2=True rect=408,150,336x198 buttons=[Accept]
+H2CHECK after2 exact=True closed=True text=[The quick brown fox jump over the lazy dog. Then the cat sleep.]
+H2CHECK result=DONE

@@ -1770,7 +1770,12 @@ function reconcileHoverFromCursor() {
   if (!state || !state.active) return
   const cursor = screen.getCursorScreenPoint()
   const nextCard = cardIssueAtPoint(state, cursor)
-  const nextUnderline = nextCard ? null : issueAtPoint(state, cursor)
+  let nextUnderline: string | null = null
+  if (!nextCard && state.showInlineUnderlines && underlineWin && !underlineWin.isDestroyed() && underlineWin.isVisible()) {
+    const ub = underlineWin.getBounds()
+    if (cursor.x >= ub.x && cursor.x < ub.x + ub.width && cursor.y >= ub.y && cursor.y < ub.y + ub.height)
+      nextUnderline = issueAtPoint(state, cursor)
+  }
   if (nextUnderline === underlineHover && nextCard === cardHover) return
   trace('main', '-', 'hover:reconcile', { underlineHover: nextUnderline, cardHover: nextCard, cursor: [cursor.x, cursor.y] })
   underlineHover = nextUnderline

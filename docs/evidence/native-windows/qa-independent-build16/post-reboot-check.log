@@ -1,0 +1,6 @@
+﻿POSTREBOOT begin 2026-12-25T17:44:44.310Z
+POSTREBOOT procs=5 fixture=True
+POSTREBOOT action=mouse-accept exact=True closed=True undo=True text=[The quick brown fox jump over the lazy dog. Then teh cat sleep.]
+POSTREBOOT action=uia-fix invoked=[Fix sentence (2)] exact=True closed=True undo=True text=[The quick brown fox jumps over the lazy dog. Then teh cat sleep.]
+POSTREBOOT action=repeated inv1=[Fix sentence (2)] inv2=[Accept] first=True closed1=True second=True closed2=True undo1=True undo2=True text=[The quick brown fox jumps over the lazy dog. Then the cat sleep.]
+POSTREBOOT SUMMARY result=PASS actions=3 pass=3 fail=0
