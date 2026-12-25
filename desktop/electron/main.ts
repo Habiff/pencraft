@@ -931,7 +931,7 @@ let underlineHover: string | null = null
 let cardHover: string | null = null
 let cardHideTimer: NodeJS.Timeout | null = null
 
-function liveWindowOptions(width: number, height: number): Electron.BrowserWindowConstructorOptions {
+function liveWindowOptions(width: number, height: number, keepRendererActive = true): Electron.BrowserWindowConstructorOptions {
   return {
     width,
     height,
@@ -951,7 +951,7 @@ function liveWindowOptions(width: number, height: number): Electron.BrowserWindo
     roundedCorners: false,
     acceptFirstMouse: true,
     title: 'Pencraft',
-    webPreferences: { ...secureWebPreferences(), backgroundThrottling: false },
+    webPreferences: { ...secureWebPreferences(), ...(keepRendererActive ? { backgroundThrottling: false } : {}) },
   } as Electron.BrowserWindowConstructorOptions
 }
 
@@ -964,7 +964,12 @@ function ensureLiveWindow(kind: 'underline' | 'pill' | 'card'): Promise<BrowserW
   const file = kind === 'underline' ? 'underline.html' : kind === 'pill' ? 'pill.html' : 'card.html'
   const width = kind === 'card' ? CARD_WIDTH : kind === 'pill' ? BUBBLE_WIN_W : PILL_SIZE
   const height = kind === 'card' ? CARD_HEIGHT : kind === 'pill' ? BUBBLE_WIN_H : PILL_SIZE
-  const win = new BrowserWindow(liveWindowOptions(width, height))
+  // The card uses the default backgroundThrottling. Electron 45 has a Windows bug
+  // (electron/electron#56379) that needs both focusable:false and
+  // backgroundThrottling:false to hide the render-widget child after hide() and
+  // showInactive(). With only focusable:false the child stays visible and clicks
+  // arrive, and the card needs no resize workaround.
+  const win = new BrowserWindow(liveWindowOptions(width, height, kind !== 'card'))
   hardenWindow(win)
   win.setAlwaysOnTop(true, 'screen-saver')
   win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true })
@@ -1381,7 +1386,7 @@ async function focusOriginalField(hwnd: string, cid = '-'): Promise<boolean> {
   if (uia instanceof UiaClient && uia.running) {
     const started = Date.now()
     trace('main', cid, 'focus:uia-start', { hwnd })
-    const result = await uia.request<{ ok?: boolean; code?: string; error?: string }>('focus_field', { hwnd, cid }, 2500).catch((error: unknown) => {
+    const result = await uia.request<{ ok?: boolean; code?: string; error?: string }>('focus_field', { hwnd, cid }, 6000).catch((error: unknown) => {
       trace('main', cid, 'focus:uia-error', { hwnd, ms: Date.now() - started, error: error instanceof Error ? error.message : String(error) })
       return null
     })
@@ -1658,18 +1663,10 @@ async function updateCardWindow(state: LiveState) {
   win.setBounds({ x, y, width, height })
   win.webContents.send('live:state', state)
   if (!wasVisible) {
+    // No resize workaround is needed: the card window keeps the default
+    // backgroundThrottling so the Electron 45 hide/show child-window bug
+    // (electron/electron#56379) does not occur (see ensureLiveWindow).
     win.showInactive()
-    if (process.platform === 'win32') {
-      // Electron 45 Windows bug (electron/electron#56379): after hide() and
-      // show()/showInactive() on a window with focusable:false and
-      // backgroundThrottling:false, Chromium leaves the legacy render-widget
-      // child window hidden. Mouse down then hits the root HWND: the page gets
-      // no pointerdown/mousedown/click, only a stray pointerup. A 1 px resize
-      // after showing makes Chromium show the child again (verified on the VM:
-      // Chrome_RenderWidgetHostHWND hidden -> visible, clicks delivered again).
-      win.setBounds({ x, y, width: Math.max(1, width - 1), height })
-      win.setBounds({ x, y, width, height })
-    }
   }
   trace('main', '-', 'card:update', { activeIssueId: state.activeIssueId, wasVisible, visible: win.isVisible(), wcId: win.webContents.id, bounds: [x, y, width, height], hold: cardHolding })
 }
@@ -2476,10 +2473,26 @@ function setupIpc() {
   ipcMain.on('live:close-panel', () => {
     live?.closePanel()
   })
+  // Focus restoration can briefly clear and re-attach the tracked field (the
+  // sidecar treats a focus loss during overlay activation as a blur). Wait for
+  // the same field and suggestion to be attached again before acting.
+  const waitForSuggestion = async (issueId: unknown, wantHwnd: string, ms: number) => {
+    const deadline = Date.now() + ms
+    for (;;) {
+      const s = live?.getState()
+      if (s && s.active && s.hwnd && (!wantHwnd || s.hwnd === wantHwnd) && s.issues.some((item) => item.id === issueId)) return s
+      if (Date.now() >= deadline) return s ?? null
+      await new Promise((resolve) => setTimeout(resolve, 100))
+    }
+  }
   ipcMain.handle('live:accept', async (_event, issueId: unknown, cidArg: unknown) => {
     const cid = typeof cidArg === 'string' ? cidArg : '-'
-    const before = live?.getState()
-    const issue = before?.issues.find((item) => item.id === issueId)
+    let before = live?.getState()
+    let issue = before?.issues.find((item) => item.id === issueId)
+    if (live && (!before || !before.active || !issue) && activeFieldWindow) {
+      before = (await waitForSuggestion(issueId, activeFieldWindow, 1800)) ?? before
+      issue = before?.issues.find((item) => item.id === issueId)
+    }
     trace('main', cid, 'accept:enter', { issueId: typeof issueId === 'string' ? issueId : String(issueId), found: Boolean(issue), active: before?.active, activeIssueId: before?.activeIssueId, hwnd: before?.hwnd, activeFieldId, activeFieldWindow, senderIsCard: Boolean(cardWin && !cardWin.isDestroyed() && _event.sender === cardWin.webContents), cardVisible: Boolean(cardWin && !cardWin.isDestroyed() && cardWin.isVisible()) })
     if (typeof issueId !== 'string' || !live || !before) return { ok: false, error: 'That fix is no longer available.' }
     if (!issue || !before.active) { trace('main', cid, 'accept:reject', { reason: 'expired' }); return { ok: false, error: 'This suggestion expired.' } }
@@ -2494,8 +2507,17 @@ function setupIpc() {
     } else if (assistWin && !assistWin.isDestroyed() && assistWin.isFocused()) {
       if (!(await returnFocusToTarget())) { trace('main', cid, 'accept:reject', { reason: 'assist-focus' }); return { ok: false, error: 'Click the original field and try again.' } }
     }
-    if (activeFieldId !== field || live.getState().hwnd !== before.hwnd) {
-      trace('main', cid, 'accept:reject', { reason: 'field-changed', field, activeFieldId, hwnd: before.hwnd, now: live.getState().hwnd })
+    let nowState = live.getState()
+    if (activeFieldId !== field || !nowState.active || nowState.hwnd !== before.hwnd) {
+      const deadline = Date.now() + 2500
+      while (Date.now() < deadline && activeFieldId === field) {
+        await new Promise((resolve) => setTimeout(resolve, 100))
+        nowState = live.getState()
+        if (nowState.active && nowState.hwnd === before.hwnd) break
+      }
+    }
+    if (activeFieldId !== field || !nowState.active || nowState.hwnd !== before.hwnd) {
+      trace('main', cid, 'accept:reject', { reason: 'field-changed', field, activeFieldId, hwnd: before.hwnd, now: nowState.hwnd })
       return { ok: false, error: 'The active field changed.' }
     }
     setActionCid(cid)
@@ -2518,8 +2540,12 @@ function setupIpc() {
   })
   ipcMain.handle('live:accept-sentence', async (_event, issueId: unknown, cidArg: unknown) => {
     const cid = typeof cidArg === 'string' ? cidArg : '-'
-    const before = live?.getState()
-    const issue = before?.issues.find((item) => item.id === issueId)
+    let before = live?.getState()
+    let issue = before?.issues.find((item) => item.id === issueId)
+    if (live && (!before || !before.active || !issue) && activeFieldWindow) {
+      before = (await waitForSuggestion(issueId, activeFieldWindow, 1800)) ?? before
+      issue = before?.issues.find((item) => item.id === issueId)
+    }
     trace('main', cid, 'sentence:enter', { issueId: typeof issueId === 'string' ? issueId : String(issueId), found: Boolean(issue), active: before?.active, activeIssueId: before?.activeIssueId, hwnd: before?.hwnd, activeFieldId, activeFieldWindow, senderIsCard: Boolean(cardWin && !cardWin.isDestroyed() && _event.sender === cardWin.webContents), cardVisible: Boolean(cardWin && !cardWin.isDestroyed() && cardWin.isVisible()) })
     if (typeof issueId !== 'string' || !live || !before) return { ok: false, error: 'That fix is no longer available.' }
     if (!issue || !before.active) { trace('main', cid, 'sentence:reject', { reason: 'expired' }); return { ok: false, error: 'This suggestion expired.' } }
@@ -2535,8 +2561,17 @@ function setupIpc() {
       if (!(await returnFocusToTarget())) { trace('main', cid, 'sentence:reject', { reason: 'assist-focus' }); return { ok: false, error: 'Click the original field and try again.' } }
       await new Promise((resolve) => setTimeout(resolve, 120))
     }
-    if (activeFieldId !== field || live.getState().hwnd !== before.hwnd) {
-      trace('main', cid, 'sentence:reject', { reason: 'field-changed', field, activeFieldId, hwnd: before.hwnd, now: live.getState().hwnd })
+    let nowState = live.getState()
+    if (activeFieldId !== field || !nowState.active || nowState.hwnd !== before.hwnd) {
+      const deadline = Date.now() + 2500
+      while (Date.now() < deadline && activeFieldId === field) {
+        await new Promise((resolve) => setTimeout(resolve, 100))
+        nowState = live.getState()
+        if (nowState.active && nowState.hwnd === before.hwnd) break
+      }
+    }
+    if (activeFieldId !== field || !nowState.active || nowState.hwnd !== before.hwnd) {
+      trace('main', cid, 'sentence:reject', { reason: 'field-changed', field, activeFieldId, hwnd: before.hwnd, now: nowState.hwnd })
       return { ok: false, error: 'The active field changed.' }
     }
     setActionCid(cid)

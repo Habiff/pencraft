@@ -1,0 +1,111 @@
+ACTION seq=1 type=fixA-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=2 type=acceptB-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=3 type=acceptA-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=4 type=fixB-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=5 type=fixA-uia-invoke result=PASS invoked=[Fix sentence (2)] closed=True fixed=True undo=True
+ACTION seq=6 type=acceptB-uia-invoke result=PASS invoked=[Accept] closed=True fixed=True undo=True
+ACTION seq=7 type=fixA-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=8 type=acceptB-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=9 type=acceptA-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=10 type=fixB-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=11 type=fixA-uia-invoke result=PASS invoked=[Fix sentence (2)] closed=True fixed=True undo=True
+ACTION seq=12 type=acceptB-uia-invoke result=PASS invoked=[Accept] closed=True fixed=True undo=True
+ACTION seq=13 type=fixA-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=14 type=acceptB-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=15 type=acceptA-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=16 type=fixB-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=17 type=fixA-uia-invoke result=PASS invoked=[Fix sentence (2)] closed=True fixed=True undo=True
+ACTION seq=18 type=acceptB-uia-invoke result=PASS invoked=[Accept] closed=True fixed=True undo=True
+ACTION seq=19 type=fixA-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=20 type=acceptB-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=21 type=acceptA-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=22 type=fixB-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=23 type=fixA-uia-invoke result=PASS invoked=[Fix sentence (2)] closed=True fixed=True undo=True
+ACTION seq=24 type=acceptB-uia-invoke result=PASS invoked=[Accept] closed=True fixed=True undo=True
+ACTION seq=25 type=fixA-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=26 type=acceptB-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=27 type=acceptA-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=28 type=fixB-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=29 type=fixA-uia-invoke result=PASS invoked=[Fix sentence (2)] closed=True fixed=True undo=True
+ACTION seq=30 type=acceptB-uia-invoke result=PASS invoked=[Accept] closed=True fixed=True undo=True
+ACTION seq=31 type=fixA-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=32 type=acceptB-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=33 type=acceptA-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=34 type=fixB-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=35 type=fixA-uia-invoke result=PASS invoked=[Fix sentence (2)] closed=True fixed=True undo=True
+ACTION seq=36 type=acceptB-uia-invoke result=PASS invoked=[Accept] closed=True fixed=True undo=True
+ACTION seq=37 type=fixA-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=38 type=acceptB-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=39 type=acceptA-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=40 type=fixB-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=41 type=fixA-uia-invoke result=PASS invoked=[Fix sentence (2)] closed=True fixed=True undo=True
+ACTION seq=42 type=acceptB-uia-invoke result=PASS invoked=[Accept] closed=True fixed=True undo=True
+ACTION seq=43 type=fixA-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=44 type=acceptB-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=45 type=acceptA-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=46 type=fixB-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=47 type=fixA-uia-invoke result=PASS invoked=[Fix sentence (2)] closed=True fixed=True undo=True
+ACTION seq=48 type=acceptB-uia-invoke result=PASS invoked=[Accept] closed=True fixed=True undo=True
+ACTION seq=49 type=fixA-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=50 type=acceptB-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=51 type=acceptA-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=52 type=fixB-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=53 type=fixA-uia-invoke result=PASS invoked=[Fix sentence (2)] closed=True fixed=True undo=True
+ACTION seq=54 type=acceptB-uia-invoke result=PASS invoked=[Accept] closed=True fixed=True undo=True
+ACTION seq=55 type=fixA-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=56 type=acceptB-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=57 type=acceptA-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=58 type=fixB-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=59 type=fixA-uia-invoke result=PASS invoked=[Fix sentence (2)] closed=True fixed=True undo=True
+ACTION seq=60 type=acceptB-uia-invoke result=PASS invoked=[Accept] closed=True fixed=True undo=True
+ACTION seq=61 type=fixA-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=62 type=acceptB-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=63 type=acceptA-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=64 type=fixB-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=65 type=fixA-uia-invoke result=PASS invoked=[Fix sentence (2)] closed=True fixed=True undo=True
+ACTION seq=66 type=acceptB-uia-invoke result=PASS invoked=[Accept] closed=True fixed=True undo=True
+ACTION seq=67 type=fixA-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=68 type=acceptB-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=69 type=acceptA-mouse result=FAIL card-not-open underlineAtHover=False
+ACTION seq=70 type=fixB-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=71 type=fixA-uia-invoke result=PASS invoked=[Fix sentence (2)] closed=True fixed=True undo=True
+ACTION seq=72 type=acceptB-uia-invoke result=PASS invoked=[Accept] closed=True fixed=True undo=True
+ACTION seq=73 type=fixA-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=74 type=acceptB-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=75 type=acceptA-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=76 type=fixB-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=77 type=fixA-uia-invoke result=PASS invoked=[Fix sentence (2)] closed=True fixed=True undo=True
+ACTION seq=78 type=acceptB-uia-invoke result=PASS invoked=[Accept] closed=True fixed=True undo=True
+ACTION seq=79 type=fixA-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=80 type=acceptB-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=81 type=acceptA-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=82 type=fixB-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=83 type=fixA-uia-invoke result=PASS invoked=[Fix sentence (2)] closed=True fixed=True undo=True
+ACTION seq=84 type=acceptB-uia-invoke result=PASS invoked=[Accept] closed=True fixed=True undo=True
+ACTION seq=85 type=fixA-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=86 type=acceptB-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=87 type=acceptA-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=88 type=fixB-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=89 type=fixA-uia-invoke result=PASS invoked=[Fix sentence (2)] closed=True fixed=True undo=True
+ACTION seq=90 type=acceptB-uia-invoke result=PASS invoked=[Accept] closed=True fixed=True undo=True
+ACTION seq=91 type=fixA-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=92 type=acceptB-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=93 type=acceptA-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=94 type=fixB-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=95 type=fixA-uia-invoke result=PASS invoked=[Fix sentence (2)] closed=True fixed=True undo=True
+ACTION seq=96 type=acceptB-uia-invoke result=PASS invoked=[Accept] closed=True fixed=True undo=True
+ACTION seq=97 type=fixA-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=98 type=acceptB-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=99 type=acceptA-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=100 type=fixB-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=101 type=fixA-uia-invoke result=PASS invoked=[Fix sentence (2)] closed=True fixed=True undo=True
+ACTION seq=102 type=acceptB-uia-invoke result=FAIL invoked=[Accept] closed=True fixed=False undo=True
+ACTION seq=103 type=fixA-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=104 type=acceptB-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=105 type=acceptA-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=106 type=fixB-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=107 type=fixA-uia-invoke result=PASS invoked=[Fix sentence (2)] closed=True fixed=True undo=True
+ACTION seq=108 type=acceptB-uia-invoke result=PASS invoked=[Accept] closed=True fixed=True undo=True
+ACTION seq=109 type=fixA-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+ACTION seq=110 type=acceptB-mouse result=PASS act=clicked closed=True fixed=True other=True undo=True
+

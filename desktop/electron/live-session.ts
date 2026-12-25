@@ -92,6 +92,7 @@ export class LiveSession {
   private dismissed = new Set<string>()
   private paragraphCache = new Map<string, Issue[]>()
   private supportsUnderlines = false
+  private lastRectRectsAt = 0
   private uiaAvailable = false
   private offlineTimer: NodeJS.Timeout | null = null
   private aiTimer: NodeJS.Timeout | null = null
@@ -273,10 +274,22 @@ export class LiveSession {
       controlRect.y !== act.controlRect.y ||
       controlRect.width !== act.controlRect.width ||
       controlRect.height !== act.controlRect.height
+    const clipChanged =
+      Boolean(clipRect) &&
+      (clipRect!.x !== act.clipRect.x || clipRect!.y !== act.clipRect.y || clipRect!.width !== act.clipRect.width || clipRect!.height !== act.clipRect.height)
     act.controlRect = controlRect
     if (clipRect) act.clipRect = clipRect
-    if (changed) this.emit()
-    if (this.issues.length > 0) void this.updateRects(act.text)
+    if (changed || clipChanged) this.emit()
+    // Only a moved or resized control needs new underline rectangles. Asking for
+    // them on every rect poll cancelled the previous answer as stale and kept the
+    // sidecar busy while the text was static.
+    if (changed && this.issues.length > 0) {
+      const now = Date.now()
+      if (now - this.lastRectRectsAt >= 600) {
+        this.lastRectRectsAt = now
+        void this.updateRects(act.text)
+      }
+    }
   }
 
   /* ----------------------------- Checking ----------------------------- */
@@ -440,7 +453,29 @@ export class LiveSession {
     if (this.issues.length > 0) void this.updateRects(text)
   }
 
+  private rectInFlight = false
+  private rectQueued: string | null = null
+
+  // Coalesce rectangle requests: the sidecar answers one request at a time.
+  // Without this, fast typing queues one get_span_rects request per check and
+  // later action requests (focus_field) or hover rects wait behind the queue.
   private async updateRects(text: string) {
+    if (this.rectInFlight) {
+      this.rectQueued = text
+      return
+    }
+    this.rectInFlight = true
+    try {
+      await this.updateRectsOnce(text)
+    } finally {
+      this.rectInFlight = false
+      const next = this.rectQueued
+      this.rectQueued = null
+      if (next !== null && this.active && this.active.text === next) void this.updateRects(next)
+    }
+  }
+
+  private async updateRectsOnce(text: string) {
     const act = this.active
     if (!act) return
     const seq = ++this.rectSeq

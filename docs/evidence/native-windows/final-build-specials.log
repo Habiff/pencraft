@@ -1,0 +1,5 @@
+SPECIAL s2-protected-password result=PASS detail=underline-over-password=False card=False
+SPECIAL s3-repeated-corrections result=FAIL detail=second-card-not-open after1=True
+SPECIAL s4-focus-switch result=PASS detail=closed=True field-unchanged=True
+SPECIAL s5-cross-field result=PASS detail=closed1=True fixedB=True closed2=True fixedA=True
+

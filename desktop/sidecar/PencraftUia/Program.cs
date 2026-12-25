@@ -34,6 +34,7 @@ internal static class Program
     private static readonly HashSet<string> IgnoredProcesses = new(StringComparer.OrdinalIgnoreCase) { "pencraft.exe" };
 
     private static ActiveControl? _active;
+    private static readonly Dictionary<long, string> _fieldIds = new();
     // While Pencraft's own assist card has focus, keep tracking the field the
     // user was typing in so a draft can be inserted back into it.
     private static volatile bool _hold;
@@ -290,6 +291,13 @@ internal static class Program
                     ClearActiveLocked("blur");
                     return;
                 }
+                var winFocus = FocusHwndOfWindow(GetForegroundWindow());
+                if (act.ControlHwnd != IntPtr.Zero && winFocus != IntPtr.Zero && winFocus != act.ControlHwnd)
+                {
+                    Trace("poll win32-focus-moved fg=" + GetForegroundWindow().ToInt64() + " focus=" + winFocus.ToInt64() + " control=" + act.ControlHwnd.ToInt64());
+                    RefreshFocusLocked(true);
+                    return;
+                }
                 if (!el.Current.HasKeyboardFocus && !OwnOverlayHasFocus(act))
                 {
                     Trace("poll lost-focus fg=" + GetForegroundWindow().ToInt64() + " top=" + act.TopHwndKey);
@@ -447,7 +455,17 @@ internal static class Program
             }
 
             AutomationElement? focused = null;
-            try { focused = AutomationElement.FocusedElement; } catch { }
+            var winFocus = FocusHwndOfWindow(fg);
+            if (winFocus != IntPtr.Zero)
+            {
+                try
+                {
+                    var byHwnd = AutomationElement.FromHandle(winFocus);
+                    if (byHwnd != null && FindEditable(byHwnd) != null) focused = byHwnd;
+                }
+                catch { }
+            }
+            if (focused == null) { try { focused = AutomationElement.FocusedElement; } catch { } }
             if (focused == null)
             {
                 ClearActiveLocked("blur");
@@ -461,7 +479,7 @@ internal static class Program
                 // UI Automation focus when clicked while the app stays in the foreground.
                 // Keep tracking the app's field then, or a click on the bubble would end
                 // the session before the card opens.
-                if (_active != null && _active.TopHwndKey == fgKey) return;
+                if (_active != null) return;
                 ClearActiveLocked("blur");
                 return;
             }
@@ -517,10 +535,11 @@ internal static class Program
             if (!same)
             {
                 var previous = _active;
+                var fieldId = StableFieldId(ctrlHwnd.ToInt64());
                 _active = new ActiveControl
                 {
                     TopHwnd = fg,
-                    FieldId = Guid.NewGuid().ToString("N"),
+                    FieldId = fieldId,
                     ControlHwnd = ctrlHwnd,
                     TopHwndKey = fgKey,
                     Pid = pid,
@@ -1360,12 +1379,31 @@ internal static class Program
         return ErrorResult("focus_failed", "Click the original field and try again.");
     }
 
+    // The Win32 focus control of the foreground window is the ground truth for the
+    // caret. UIA focus data can stay stale on WinForms edit controls after focus is
+    // restored, which hid focus moves between fields of the same window.
+    private static IntPtr FocusHwndOfWindow(IntPtr top)
+    {
+        try
+        {
+            if (top == IntPtr.Zero) return IntPtr.Zero;
+            var tid = GetWindowThreadProcessId(top, out _);
+            if (tid == 0) return IntPtr.Zero;
+            var info = new GUITHREADINFO { cbSize = Marshal.SizeOf(typeof(GUITHREADINFO)) };
+            if (GetGUIThreadInfo(tid, ref info)) return info.hwndFocus;
+        }
+        catch { }
+        return IntPtr.Zero;
+    }
+
     private static bool HasCurrentFieldFocus(ActiveControl act)
     {
         try
         {
             var element = act.Element;
             if (element == null || GetForegroundWindow() != act.TopHwnd || element.Current.IsPassword) return false;
+            var winFocus = FocusHwndOfWindow(act.TopHwnd);
+            if (act.ControlHwnd != IntPtr.Zero && winFocus != IntPtr.Zero && winFocus == act.ControlHwnd) return true;
             var focused = AutomationElement.FocusedElement;
             if (focused == null) return false;
             var editable = FindEditable(focused);
@@ -1780,6 +1818,20 @@ internal static class Program
         catch { }
     }
 
+    // The field ID must stay the same while the same edit control is active.
+    // A new ID for the same control made pending card actions fail with
+    // "The active field changed." after focus was restored.
+    private static string StableFieldId(long controlHwnd)
+    {
+        if (!_fieldIds.TryGetValue(controlHwnd, out var id))
+        {
+            if (_fieldIds.Count > 512) _fieldIds.Clear();
+            id = Guid.NewGuid().ToString("N");
+            _fieldIds[controlHwnd] = id;
+        }
+        return id;
+    }
+
     private sealed class ActiveControl
     {
         public IntPtr TopHwnd { get; init; }
@@ -1804,6 +1856,19 @@ internal static class Program
     private delegate void WinEventDelegate(IntPtr hWinEventHook, uint eventType, IntPtr hwnd, int idObject, int idChild, uint dwEventThread, uint dwmsEventTime);
 
     [StructLayout(LayoutKind.Sequential)]
+    private struct GUITHREADINFO
+    {
+        public int cbSize;
+        public uint flags;
+        public IntPtr hwndActive;
+        public IntPtr hwndFocus;
+        public IntPtr hwndCapture;
+        public IntPtr hwndMenuOwner;
+        public IntPtr hwndMoveSize;
+        public IntPtr hwndCaret;
+        public RECT rcCaret;
+    }
+
     private struct RECT
     {
         public int Left;
@@ -1868,6 +1933,7 @@ internal static class Program
     [DllImport("user32.dll")]
     private static extern IntPtr GetForegroundWindow();
 
+    [DllImport("user32.dll")] private static extern bool GetGUIThreadInfo(uint idThread, ref GUITHREADINFO info);
     [DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr hWnd);
 
     [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);

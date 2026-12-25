@@ -1,4 +1,4 @@
-# Pencraft 2.2.0 private candidate: execution summary
+> **Latest (2026-12-25): final build `c2bfe15f...` results are in [`native-windows/final-build-results.md`](native-windows/final-build-results.md).** The text below describes the earlier state and is kept as history.\n\n# Pencraft 2.2.0 private candidate: execution summary
 
 Date: 2026-12-24. Branch: `candidate/2.2.0` (local clone only). Base: merge of
 live `main` (`287478c`) and release tag `v2.1.3` (`7902362`) at `57538de`, plus

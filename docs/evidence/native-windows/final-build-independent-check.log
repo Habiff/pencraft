@@ -1,0 +1,5 @@
+C1[2] PASS=True fixed=[The quick brown fox jumps over the lazy dog. Then teh cat sleep.] closed=True undo=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+C2 PASS=True fixed=[The quick brown fox jump over the lazy dog.] closed=True otherUnchanged=True undo=[Teh quick brown fox jump over the lazy dog.]
+C3[1] PASS=True invoked=[Fix sentence (2)] fixed=[The quick brown fox jumps over the lazy dog. Then teh cat sleep.] closed=True undo=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+C4 PASS=True underlineOverPassword=False card=False
+

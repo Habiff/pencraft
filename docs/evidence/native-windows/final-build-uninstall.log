@@ -1,0 +1,3 @@
+before uninstall exe=True uia=True
+uninstaller exit=0
+after uninstall dir=False exe=False

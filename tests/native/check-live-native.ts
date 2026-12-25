@@ -387,10 +387,10 @@ async function main() {
     assert.ok(fromCardAt > expiredAt, 'live:accept-sentence must detect the hover card sender')
     assert.ok(sentence.includes("if (fromCard && process.platform === 'win32')"))
     assert.ok(sentence.includes('await focusOriginalField(before.hwnd, cid)'))
-    assert.ok(main.includes("uia.request<{ ok?: boolean; code?: string; error?: string }>('focus_field', { hwnd, cid }, 2500)"), 'focus restore must use the running sidecar first')
+    assert.ok(main.includes("uia.request<{ ok?: boolean; code?: string; error?: string }>('focus_field', { hwnd, cid }, 6000)"), 'focus restore must use the running sidecar first')
     assert.ok(main.includes("helper?.run('focus', { hwnd }, 9000)"), 'the PowerShell helper is a slower fallback')
     assert.ok(findSource('sidecar/PencraftUia/Program.cs').includes('case "focus_field":'), 'the sidecar must answer focus_field')
-    const fieldCheckAt = sentence.indexOf('if (activeFieldId !== field || live.getState().hwnd !== before.hwnd)')
+    const fieldCheckAt = sentence.indexOf('let nowState = live.getState()')
     const acceptAt = sentence.indexOf('live.acceptSentence(issueId)')
     assert.ok(fieldCheckAt > fromCardAt, 'live:accept-sentence must check the active field after restoring focus')
     assert.ok(acceptAt > fieldCheckAt, 'live.acceptSentence must run after the sender and field checks')
@@ -410,15 +410,55 @@ async function main() {
     }
   })
 
-  await test('native-source: main.ts repairs the Electron Windows hide/show click bug on the card', () => {
+  await test('native-source: card window avoids the Electron Windows hide/show click bug (electron/electron#56379)', () => {
     const mainSrc = findSource('electron/main.ts')
-    const showAt = mainSrc.indexOf('win.showInactive()\n    if (process.platform === \'win32\')')
-    assert.ok(showAt >= 0, 'card re-show must run the Windows child-window repair after showInactive')
-    const repair = mainSrc.slice(showAt, mainSrc.indexOf('trace(\'main\', \'-\', \'card:update\''))
-    assert.ok(repair.includes('electron/electron#56379'), 'the repair must name the Electron bug it works around')
-    assert.ok(repair.includes('win.setBounds({ x, y, width: Math.max(1, width - 1), height })'), 'repair must shrink the shown card by 1 px')
-    assert.ok(repair.includes('win.setBounds({ x, y, width, height })'), 'repair must restore the card bounds')
-    assert.ok(repair.indexOf('win.showInactive()') < repair.indexOf('Math.max(1, width - 1)'), 'the resize must happen after showing')
+    assert.ok(mainSrc.includes('electron/electron#56379'), 'the card window options must name the Electron bug they avoid')
+    assert.ok(mainSrc.includes("function liveWindowOptions(width: number, height: number, keepRendererActive = true)"), 'liveWindowOptions must let the card keep default backgroundThrottling')
+    assert.ok(mainSrc.includes("...(keepRendererActive ? { backgroundThrottling: false } : {})"), 'backgroundThrottling:false must be opt-in per window')
+    assert.ok(mainSrc.includes("new BrowserWindow(liveWindowOptions(width, height, kind !== 'card'))"), 'the card must not disable backgroundThrottling')
+    assert.ok(!mainSrc.includes('Math.max(1, width - 1)'), 'no 1 px resize workaround may remain')
+    const showAt = mainSrc.indexOf('if (!wasVisible) {\n    // No resize workaround')
+    assert.ok(showAt >= 0, 'card re-show must use plain showInactive')
+    const tail = mainSrc.slice(showAt, mainSrc.indexOf("trace('main', '-', 'card:update'", showAt))
+    assert.ok(tail.includes('win.showInactive()'), 'card must still be shown inactive so focus stays in the field')
+    assert.ok(!tail.includes('setBounds'), 'card re-show must not resize the window')
+  })
+
+  await test('native-source: sidecar keeps one field ID per edit control across focus changes', () => {
+    const side = findSource('sidecar/PencraftUia/Program.cs')
+    assert.ok(side.includes('private static readonly Dictionary<long, string> _fieldIds = new();'), 'field IDs must be remembered per control')
+    assert.ok(side.includes('var fieldId = StableFieldId(ctrlHwnd.ToInt64());'), 'a new active control must reuse its stable field ID')
+    assert.ok(side.includes('private static string StableFieldId(long controlHwnd)'), 'StableFieldId helper must exist')
+    assert.ok(!side.includes('FieldId = Guid.NewGuid().ToString("N")'), 'a fresh field ID for the same control must not be created')
+  })
+
+  await test('native-source: sidecar tracks Win32 focus so field switches work when UIA focus is stale', () => {
+    const side = findSource('sidecar/PencraftUia/Program.cs')
+    assert.ok(side.includes('GetGUIThreadInfo(tid, ref info)'), 'sidecar must read the Win32 focus control of the foreground window')
+    assert.ok(side.includes('poll win32-focus-moved'), 'poll must switch fields when Win32 focus moves to another control')
+    assert.ok(side.includes('AutomationElement.FromHandle(winFocus)'), 'focus refresh must prefer the element for the Win32 focused control')
+    assert.ok(side.includes('winFocus == act.ControlHwnd) return true'), 'focus restore check must accept the Win32 focused control')
+    assert.ok(side.includes('if (_active != null) return;'), 'accessibility focus on an own overlay must keep the tracked field')
+    assert.ok(!side.includes('_active.TopHwndKey == fgKey) return;'), 'overlay focus must not clear the field when the overlay owns the foreground window')
+  })
+
+  await test('native-source: live actions wait for a briefly detached field to re-attach', () => {
+    const main = findSource('electron/main.ts')
+    assert.ok(main.includes('const waitForSuggestion = async (issueId: unknown, wantHwnd: string, ms: number) => {'), 'a helper must wait for the suggestion to re-attach')
+    assert.ok((main.match(/waitForSuggestion\(issueId, activeFieldWindow, 1800\)/g) ?? []).length === 2, 'accept and accept-sentence must wait for a transiently detached field')
+    assert.ok((main.match(/while \(Date\.now\(\) < deadline && activeFieldId === field\)/g) ?? []).length === 2, 'both actions must wait for the same field to re-attach after focus restore')
+    assert.ok((main.match(/!nowState\.active \|\| nowState\.hwnd !== before\.hwnd/g) ?? []).length >= 4, 'both actions must reject only after the wait when the field is truly gone')
+  })
+
+  await test('native-source: live-session coalesces span rectangle requests during fast typing', () => {
+    const live = findSource('electron/live-session.ts')
+    assert.ok(live.includes('private rectInFlight = false'), 'rect requests must be tracked as single-flight')
+    assert.ok(live.includes('if (this.rectInFlight) {\n      this.rectQueued = text\n      return\n    }'), 'new rect requests must queue only the latest text while one is in flight')
+    assert.ok(live.includes('if (changed && this.issues.length > 0) {'), 'rect polls must not ask for underline rectangles unless the control moved or resized')
+    assert.ok(live.includes('now - this.lastRectRectsAt >= 600'), 'rect-driven underline refreshes must be rate limited')
+    assert.ok(live.includes('if (next !== null && this.active && this.active.text === next) void this.updateRects(next)'), 'the latest queued rect request must run after the in-flight one')
+    const main = findSource('electron/main.ts')
+    assert.ok(main.includes("'focus_field', { hwnd, cid }, 6000"), 'focus_field must allow for a slow sidecar without failing a correct action')
   })
 
   await test('native-source: action trace is opt-in and never required for behavior', () => {

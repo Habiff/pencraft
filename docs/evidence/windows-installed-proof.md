@@ -1,4 +1,4 @@
-# Installed Windows proof: native corrections, undo and restart (candidate 2.2.0)
+> **Latest (2026-12-25): final build `c2bfe15f...` results are in [`native-windows/final-build-results.md`](native-windows/final-build-results.md).** The text below describes the earlier 2026-12-24 build and is kept as history.\n\n# Installed Windows proof: native corrections, undo and restart (candidate 2.2.0)
 
 Date: 2026-12-25. Branch `candidate/2.2.0`. Everything below was executed in an
 isolated QEMU/KVM virtual machine; the host desktop of the owner was not

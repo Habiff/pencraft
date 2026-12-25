@@ -1,0 +1,13 @@
+focus=True t=737ms
+fix-trial1 card=8,150,336x198 fg=True t=10774ms
+before-click at=hwnd=3474136 childClass=Chrome_RenderWidgetHostHWND childText=Chrome Legacy Window root=39060340 rootClass=Chrome_WidgetWin_1 rootTitle=Pencraft suggestion pid=8660 capture=0 t=12474ms
+children=hit=3474136 root=39060340 Chrome_WidgetWin_1 children: V 3474136 Chrome_RenderWidgetHostHWND 8,150,336x198; V 50791328 Intermediate D3D Window 8,150,336x198;  t=12486ms
+fix-trial1 card_left=False fg=True t=16582ms
+fix-trial1 text=[The quick brown fox jumps over the lazy dog. Then teh cat sleep.] t=17156ms
+fix-trial1 undo=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.] t=18613ms
+fix-trial2 card=8,150,336x198 fg=True t=28098ms
+before-click at=hwnd=3474136 childClass=Chrome_RenderWidgetHostHWND childText=Chrome Legacy Window root=39060340 rootClass=Chrome_WidgetWin_1 rootTitle=Pencraft suggestion pid=8660 capture=0 t=29780ms
+children=hit=3474136 root=39060340 Chrome_WidgetWin_1 children: V 3474136 Chrome_RenderWidgetHostHWND 8,150,336x198; V 50791328 Intermediate D3D Window 8,150,336x198;  t=29789ms
+fix-trial2 card_left=False fg=True t=33715ms
+fix-trial2 text=[The quick brown fox jumps over the lazy dog. Then teh cat sleep.] t=34204ms
+fix-trial2 undo=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.] t=35999ms
