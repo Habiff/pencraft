@@ -126,8 +126,8 @@ export interface PencraftApi {
     getState(): Promise<LiveState>
     onState(callback: (state: LiveState) => void): () => void
     onPanelState(callback: (state: LiveState | null) => void): () => void
-    accept(issueId: string, cid?: string): Promise<{ ok: boolean; error?: string }>
-    acceptSentence(issueId: string, cid?: string): Promise<{ ok: boolean; error?: string; count?: number }>
+    accept(issueId: string, cid?: string, expected?: { start: number; end: number; original: string; replacement: string }): Promise<{ ok: boolean; error?: string; text?: string }>
+    acceptSentence(issueId: string, cid?: string, expected?: { start: number; end: number; original: string; replacement: string }): Promise<{ ok: boolean; error?: string; count?: number; text?: string }>
     dismiss(issueId: string): Promise<{ ok: boolean }>
     addToDictionary(issueId: string): Promise<{ ok: boolean; error?: string }>
     hover(issueId: string | null): void

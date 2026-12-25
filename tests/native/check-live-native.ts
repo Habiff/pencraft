@@ -66,14 +66,17 @@ function makeIssue(id: string, original: string, replacement: string, category: 
 const RECT = { x: 0, y: 0, width: 200, height: 30 }
 
 class FakeUia extends EventEmitter {
-  replaceResult: { ok: boolean; code?: string; error?: string } = { ok: true }
-  replaceCalls: Array<{ start: number; end: number; expectedText: string; replacement: string }> = []
-  async replaceSpan(payload: { start: number; end: number; expectedText: string; replacement: string }) {
+  replaceResult: { ok: boolean; code?: string; error?: string; text?: string } = { ok: true }
+  replaceCalls: Array<{ start: number; end: number; expectedText: string; replacement: string; fieldId?: string; hwnd?: string; controlHwnd?: string }> = []
+  rectCalls: Array<Array<{ id: string; start: number; end: number; text?: string }>> = []
+  rects: Array<{ id: string; rects: Array<{ x: number; y: number; width: number; height: number }> }> = []
+  async replaceSpan(payload: { start: number; end: number; expectedText: string; replacement: string; fieldId?: string; hwnd?: string; controlHwnd?: string }) {
     this.replaceCalls.push(payload)
     return this.replaceResult
   }
-  async getSpanRects() {
-    return { rects: [] }
+  async getSpanRects(spans: Array<{ id: string; start: number; end: number; text?: string }>) {
+    this.rectCalls.push(spans)
+    return { rects: this.rects }
   }
   refresh() {}
 }
@@ -96,6 +99,7 @@ function makeSession() {
 function activeField(processName: string, text: string) {
   return {
     hwnd: 'h1',
+    fieldId: 'f1',
     controlHwnd: 'h1',
     processName,
     title: 'Untitled',
@@ -139,7 +143,8 @@ async function main() {
     live.coreIssues = [teh]
     const result = await session.accept('i1')
     assert.equal(result.ok, true, result.error)
-    assert.deepEqual(uia.replaceCalls, [{ start: 0, end: 3, expectedText: 'Teh', replacement: 'The' }])
+    assert.equal(result.text, 'The cat.')
+    assert.deepEqual(uia.replaceCalls, [{ start: 0, end: 3, expectedText: 'Teh', replacement: 'The', fieldId: 'f1', hwnd: 'h1', controlHwnd: 'h1' }])
     assert.equal(live.active.text, 'The cat.')
     assert.equal(live.issues.length, 0)
     session.dispose()
@@ -180,8 +185,9 @@ async function main() {
     const result = await session.acceptSentence('i1')
     assert.equal(result.ok, true, result.error)
     assert.equal(result.count, 2)
+    assert.equal(result.text, 'The cat jumps.')
     assert.equal(uia.replaceCalls.length, 1)
-    assert.deepEqual(uia.replaceCalls[0], { start: 0, end: 13, expectedText: 'Teh cat jump.', replacement: 'The cat jumps.' })
+    assert.deepEqual(uia.replaceCalls[0], { start: 0, end: 13, expectedText: 'Teh cat jump.', replacement: 'The cat jumps.', fieldId: 'f1', hwnd: 'h1', controlHwnd: 'h1' })
     assert.equal(live.active.text, 'The cat jumps.')
     session.dispose()
   })
@@ -211,6 +217,72 @@ async function main() {
     assert.match(movedResult.error ?? '', /text changed/i)
     assert.equal(moved.uia.replaceCalls.length, 0)
     moved.session.dispose()
+  })
+
+  await test('native-session: verified text_changed before the replace response keeps exact state and remaining issues', async () => {
+    const { session, uia, live } = makeSession()
+    live.active = activeField('Notepad.exe', 'Teh cat. Then teh dog.')
+    const first = makeIssue('i1', 'Teh', 'The', 'Spelling', 0)
+    const second = makeIssue('i2', 'teh', 'the', 'Spelling', 14)
+    live.issues = [first, second]
+    live.coreIssues = [first, second]
+    const originalReplace = uia.replaceSpan.bind(uia)
+    uia.replaceSpan = async (payload: any) => {
+      const result = await originalReplace(payload) as any
+      const current = live.active.text
+      const nextText = current.slice(0, payload.start) + payload.replacement + current.slice(payload.end)
+      // The sidecar emits the verified text_changed event before its response.
+      live.active.text = nextText
+      uia.emit('text_changed', { hwnd: 'h1', fieldId: 'f1', controlHwnd: 'h1', processName: 'Notepad.exe', text: nextText, controlRect: RECT, clipRect: RECT, supportsTextPattern: true })
+      return { ok: true, text: nextText }
+    }
+    const result = await session.acceptSentence('i1')
+    assert.equal(result.ok, true, result.error)
+    assert.equal(result.text, 'The cat. Then teh dog.')
+    assert.equal(live.active.text, 'The cat. Then teh dog.')
+    assert.equal(live.issues.length, 1)
+    assert.equal(live.issues[0].original, 'teh')
+    assert.equal(live.issues[0].start, 14)
+    assert.equal(live.issues[0].end, 17)
+    session.dispose()
+  })
+
+  await test('native-session: an external edit during replace is rejected, not guessed', async () => {
+    const { session, uia, live } = makeSession()
+    live.active = activeField('Notepad.exe', 'Teh cat. Then teh dog.')
+    const first = makeIssue('i1', 'Teh', 'The', 'Spelling', 0)
+    const second = makeIssue('i2', 'teh', 'the', 'Spelling', 14)
+    live.issues = [first, second]
+    live.coreIssues = [first, second]
+    uia.replaceSpan = async () => {
+      const nextText = 'The cat. Then teh dog. X'
+      live.active.text = nextText
+      uia.emit('text_changed', { hwnd: 'h1', fieldId: 'f1', controlHwnd: 'h1', processName: 'Notepad.exe', text: nextText, controlRect: RECT, clipRect: RECT, supportsTextPattern: true })
+      return { ok: true, text: nextText }
+    }
+    const result = await session.acceptSentence('i1')
+    assert.equal(result.ok, false)
+    assert.match(result.error ?? '', /text changed/i)
+    assert.equal(live.active.text, 'The cat. Then teh dog. X')
+    session.dispose()
+  })
+
+  await test('native-session: supportsTextPattern recovery refreshes underlines for unchanged text', async () => {
+    const { session, uia, settings, live } = makeSession()
+    settings.showInlineUnderlines = true
+    live.uiaAvailable = true
+    live.active = activeField('Notepad.exe', 'Teh cat.')
+    live.active.supportsTextPattern = false
+    const teh = makeIssue('i1', 'Teh', 'The', 'Spelling', 0)
+    live.issues = [teh]
+    live.coreIssues = [teh]
+    uia.rects = [{ id: 'i1', rects: [RECT] }]
+    live.handleText({ hwnd: 'h1', text: 'Teh cat.', supportsTextPattern: true, controlRect: RECT, clipRect: RECT })
+    await new Promise((resolve) => setTimeout(resolve, 25))
+    assert.equal(live.active.supportsTextPattern, true)
+    assert.equal(uia.rectCalls.length, 1)
+    assert.equal(live.issues[0].rects.length, 1)
+    session.dispose()
   })
 
   await test('native-session: acceptSentence falls back to accept for one issue and rejects stale text', async () => {
@@ -332,7 +404,9 @@ async function main() {
     assert.ok(program.includes('private static bool RestoreFieldFocus(ActiveControl act)'))
     assert.ok(program.includes('private static bool OwnOverlayOwnsFocus(ActiveControl act)'))
     assert.ok(program.includes('private static bool TrySetForeground(IntPtr hwnd)'))
-    assert.ok(program.includes('internal const string Version = "1.4.2";'))
+    assert.ok(program.includes('internal const string Version = "1.4.3";'))
+    assert.ok(replace.includes('target_mismatch'), 'replace_span must reject a different target field')
+    assert.ok(replace.includes('wantField.Length > 0 && act.FieldId != wantField'), 'replace_span must compare the stable field ID')
   })
 
   await test('native-source: Program.cs SendReplacement checks focus before each chunk', () => {
@@ -381,7 +455,7 @@ async function main() {
 
   await test('native-source: main.ts live:accept-sentence validates the card sender and restores focus', () => {
     const sentence = between(main, "ipcMain.handle('live:accept-sentence'", "ipcMain.handle('bubble:drag-start'", 'live:accept-sentence')
-    const expiredAt = sentence.indexOf("if (!issue || !before.active) { trace('main', cid, 'sentence:reject'")
+    const expiredAt = sentence.indexOf("trace('main', cid, 'sentence:reject', { reason: 'expired' })")
     assert.ok(expiredAt >= 0, 'live:accept-sentence must reject a missing or inactive issue')
     const fromCardAt = sentence.indexOf("const fromCard = cardWin && !cardWin.isDestroyed() && _event.sender === cardWin.webContents")
     assert.ok(fromCardAt > expiredAt, 'live:accept-sentence must detect the hover card sender')
@@ -391,7 +465,7 @@ async function main() {
     assert.ok(main.includes("helper?.run('focus', { hwnd }, 9000)"), 'the PowerShell helper is a slower fallback')
     assert.ok(findSource('sidecar/PencraftUia/Program.cs').includes('case "focus_field":'), 'the sidecar must answer focus_field')
     const fieldCheckAt = sentence.indexOf('let nowState = live.getState()')
-    const acceptAt = sentence.indexOf('live.acceptSentence(issueId)')
+    const acceptAt = sentence.indexOf('live.acceptSentence(actionId)')
     assert.ok(fieldCheckAt > fromCardAt, 'live:accept-sentence must check the active field after restoring focus')
     assert.ok(acceptAt > fieldCheckAt, 'live.acceptSentence must run after the sender and field checks')
     assert.ok(sentence.includes("return { ok: false, error: 'Click the original field and try again.' }"))
@@ -413,9 +487,10 @@ async function main() {
   await test('native-source: card window avoids the Electron Windows hide/show click bug (electron/electron#56379)', () => {
     const mainSrc = findSource('electron/main.ts')
     assert.ok(mainSrc.includes('electron/electron#56379'), 'the card window options must name the Electron bug they avoid')
-    assert.ok(mainSrc.includes("function liveWindowOptions(width: number, height: number, keepRendererActive = true)"), 'liveWindowOptions must let the card keep default backgroundThrottling')
-    assert.ok(mainSrc.includes("...(keepRendererActive ? { backgroundThrottling: false } : {})"), 'backgroundThrottling:false must be opt-in per window')
-    assert.ok(mainSrc.includes("new BrowserWindow(liveWindowOptions(width, height, kind !== 'card'))"), 'the card must not disable backgroundThrottling')
+    assert.ok(mainSrc.includes('function liveWindowOptions(width: number, height: number)'), 'liveWindowOptions must keep default backgroundThrottling for live overlays')
+    const liveOptions = between(mainSrc, 'function liveWindowOptions(width: number, height: number)', 'function ensureLiveWindow(', 'liveWindowOptions')
+    assert.ok(!liveOptions.includes('backgroundThrottling'), 'no live overlay may disable backgroundThrottling')
+    assert.ok(mainSrc.includes('new BrowserWindow(liveWindowOptions(width, height))'), 'live overlays must not disable backgroundThrottling')
     assert.ok(!mainSrc.includes('Math.max(1, width - 1)'), 'no 1 px resize workaround may remain')
     const showAt = mainSrc.indexOf('if (!wasVisible) {\n    // No resize workaround')
     assert.ok(showAt >= 0, 'card re-show must use plain showInactive')
@@ -444,10 +519,26 @@ async function main() {
 
   await test('native-source: live actions wait for a briefly detached field to re-attach', () => {
     const main = findSource('electron/main.ts')
-    assert.ok(main.includes('const waitForSuggestion = async (issueId: unknown, wantHwnd: string, ms: number) => {'), 'a helper must wait for the suggestion to re-attach')
-    assert.ok((main.match(/waitForSuggestion\(issueId, activeFieldWindow, 1800\)/g) ?? []).length === 2, 'accept and accept-sentence must wait for a transiently detached field')
+    assert.ok(main.includes('const waitForSuggestion = async (issueId: unknown, wantHwnd: string, ms: number, target: ExpectedTarget | null = null) => {'), 'a helper must wait for the suggestion to re-attach')
+    assert.ok((main.match(/waitForSuggestion\(issueId, activeFieldWindow, 1800, target\)/g) ?? []).length === 2, 'accept and accept-sentence must wait for a transiently detached field')
     assert.ok((main.match(/while \(Date\.now\(\) < deadline && activeFieldId === field\)/g) ?? []).length === 2, 'both actions must wait for the same field to re-attach after focus restore')
     assert.ok((main.match(/!nowState\.active \|\| nowState\.hwnd !== before\.hwnd/g) ?? []).length >= 4, 'both actions must reject only after the wait when the field is truly gone')
+    assert.ok(main.includes('interface ExpectedTarget'), 'actions must carry the expected target identity')
+    assert.ok(main.includes('const pinCardError = (hwnd: string, issueId: unknown, target: ExpectedTarget | null) =>'), 'failed actions must pin the card open with the error')
+    assert.ok((main.match(/verify-failed/g) ?? []).length >= 2, 'both actions must trace verification failures')
+    assert.ok(main.includes('Pencraft could not verify the final text. Check the field and undo if needed.'), 'a failed read-back must show an actionable error')
+    assert.ok(main.includes('const verified = result.ok && result.text === expectedText && live.getActiveText() === expectedText'), 'actions must require exact read-back text before reporting success')
+    assert.ok(main.includes('function displayState(state: LiveState): LiveState'), 'UIA physical rectangles must be converted to DIP before window placement')
+    assert.ok(main.includes('screen.screenToDipRect(null,'), 'physical rectangles must use Electron screenToDipRect')
+    assert.ok(main.includes('state = displayState(state)'), 'handleLiveState must convert UIA rectangles to DIP')
+    assert.ok(main.includes('function physicalToDipRect(rect: LiveRect): LiveRect'), 'physical-to-DIP helper must exist')
+    assert.ok(main.includes('cardPin = found.id'), 'a failed action must pin the issue id for the card')
+    assert.ok(main.includes('if (actionIssueId && state.activeIssueId !== actionIssueId && !pinningIssue &&'), 'an in-flight action must keep the card open')
+    assert.ok(findSource('electron/live-session.ts').includes('const committed = this.commitEdit('), 'accept paths must commit through exact read-back')
+    assert.ok(findSource('electron/live-session.ts').includes('private commitEdit('), 'commitEdit helper must exist')
+    assert.ok(findSource('src/renderer/card.tsx').includes('errorKeyRef'), 'the card must keep an error for the same pinned suggestion')
+    assert.ok(findSource('src/renderer/underline.tsx').includes('pointerRef'), 'the underline layer must resend hover after a state refresh')
+    assert.ok(findSource('src/renderer/underline.tsx').includes('hit !== hoveredRef.current'), 'hover resend must compare the current hit target')
   })
 
   await test('native-source: live-session coalesces span rectangle requests during fast typing', () => {
@@ -490,6 +581,37 @@ async function main() {
     assert.ok(!focusBody.includes('lock (Gate)'), 'focus_field must not hold Gate across UIA focus calls (VM stall)')
     assert.ok(focusBody.includes('want != act.TopHwndKey'), 'focus_field must reject a different top window')
     assert.ok(src.includes('private const uint SmtoAbortIfHung = 0x0002;'))
+  })
+
+  await test('native-source: Program.cs verifies exact replacement text and stable same-field focus', () => {
+    const side = findSource('sidecar/PencraftUia/Program.cs')
+    assert.ok(side.includes('private static string NormalizeNewlines(string value)'), 'newline normalization helper must exist')
+    assert.ok(side.includes('if (after == before.Substring(0, start) + replacement + before.Substring(end)) return true;'), 'VerifyReplaced must require exact prefix/replacement/suffix equality')
+    assert.ok(side.includes('return NormalizeNewlines(after) == normalized;'), 'VerifyReplaced must compare the full normalized document')
+    assert.ok(!side.includes('.Contains(normReplacement, StringComparison.Ordinal)'), 'the loose replacement-presence fallback must be gone')
+    assert.ok(side.includes('private static string RuntimeIdKey(AutomationElement el)'), 'runtime key helper must exist for controls without an HWND')
+    assert.ok(side.includes('var same = _active != null && _active.TopHwnd == fg && _active.Pid == pid &&'), 'same-field detection must compare stable identity first')
+    assert.ok(!side.includes('Automation.Compare(_active.Element, el) && _active.TopHwnd == fg'), 'same-field detection must not depend on a UIA proxy compare')
+    assert.ok(side.includes('["fieldId"] = act.FieldId,'), 'text_changed must carry the field ID')
+    assert.ok(side.includes('private static string CanonicalTextPattern(string text)'), 'TextPattern reads must canonicalize the terminal paragraph mark')
+    assert.ok(side.includes('return CanonicalTextPattern(tpText);'), 'ReadText must return canonical TextPattern text')
+    assert.ok(side.includes('valueText = vp.Current.Value ?? "";'), 'ReadText must fall back to ValuePattern when TextPattern is empty')
+    assert.ok(side.includes('private static long _emptyFgSince;'), 'empty-foreground grace timestamp must exist')
+    assert.ok(side.includes('if (tick - _emptyFgSince < 1000) return;'), 'empty foreground must keep a held field for a bounded grace period')
+    assert.ok(side.includes('private static bool InvokeTransitionKeepsField(ActiveControl act)'), 'UIA invoke transition helper must exist')
+    assert.ok(side.includes('&& !InvokeTransitionKeepsField(act)))'), 'replace guards must accept a focused field during the empty-foreground UIA invoke transition')
+    assert.ok(side.includes('return element.Current.HasKeyboardFocus;'), 'invoke transition must require real keyboard focus on the tracked element')
+    assert.ok(side.includes('The text did not change as expected. Pencraft will check it again.'), 'failed native read-back must return an error instead of retyping')
+  })
+
+  await test('native-source: main reconciles hover from the cursor when overlays appear under a still pointer', () => {
+    const src = findSource('electron/main.ts')
+    assert.ok(src.includes('function reconcileHoverFromCursor()'), 'cursor hover reconcile helper must exist')
+    assert.ok(src.includes('function issueAtPoint(state: LiveState, point'), 'main must hit-test issues at the cursor')
+    assert.ok(src.includes('function cardIssueAtPoint(state: LiveState, point'), 'main must hit-test the visible card at the cursor')
+    assert.ok(src.includes('const nextUnderline = nextCard ? null : issueAtPoint(state, cursor)'), 'card hover must take priority over underline hover under the pointer')
+    assert.ok(src.includes('setInterval(reconcileHoverFromCursor, 80).unref?.()'), 'hover reconciliation must poll while overlays can appear under a stationary pointer')
+    assert.ok(src.includes("win.setAlwaysOnTop(true, 'screen-saver')\n    win.moveTop()"), 'card must re-assert topmost after show')
   })
 
   await test('native-source: live-session.ts keeps the stale span guards', () => {

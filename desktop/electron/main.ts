@@ -23,6 +23,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { PencraftApi } from '../shared/api'
+import { fixedSentenceText, sentenceIssues } from '../shared/sentence.js'
 import {
   formatAccelerator,
   isOverlayReservedAccelerator,
@@ -930,8 +931,11 @@ let lastExtensionKey = ''
 let underlineHover: string | null = null
 let cardHover: string | null = null
 let cardHideTimer: NodeJS.Timeout | null = null
+let cardPin: string | null = null
+let actionIssueId: string | null = null
+let pinningIssue = false
 
-function liveWindowOptions(width: number, height: number, keepRendererActive = true): Electron.BrowserWindowConstructorOptions {
+function liveWindowOptions(width: number, height: number): Electron.BrowserWindowConstructorOptions {
   return {
     width,
     height,
@@ -951,7 +955,7 @@ function liveWindowOptions(width: number, height: number, keepRendererActive = t
     roundedCorners: false,
     acceptFirstMouse: true,
     title: 'Pencraft',
-    webPreferences: { ...secureWebPreferences(), ...(keepRendererActive ? { backgroundThrottling: false } : {}) },
+    webPreferences: { ...secureWebPreferences() },
   } as Electron.BrowserWindowConstructorOptions
 }
 
@@ -964,12 +968,13 @@ function ensureLiveWindow(kind: 'underline' | 'pill' | 'card'): Promise<BrowserW
   const file = kind === 'underline' ? 'underline.html' : kind === 'pill' ? 'pill.html' : 'card.html'
   const width = kind === 'card' ? CARD_WIDTH : kind === 'pill' ? BUBBLE_WIN_W : PILL_SIZE
   const height = kind === 'card' ? CARD_HEIGHT : kind === 'pill' ? BUBBLE_WIN_H : PILL_SIZE
-  // The card uses the default backgroundThrottling. Electron 45 has a Windows bug
-  // (electron/electron#56379) that needs both focusable:false and
-  // backgroundThrottling:false to hide the render-widget child after hide() and
-  // showInactive(). With only focusable:false the child stays visible and clicks
-  // arrive, and the card needs no resize workaround.
-  const win = new BrowserWindow(liveWindowOptions(width, height, kind !== 'card'))
+  // All live overlays (card, underline, pill) use the default backgroundThrottling.
+  // Electron 45 has a Windows bug (electron/electron#56379) that needs both
+  // focusable:false and backgroundThrottling:false to hide the render-widget child
+  // after hide() and showInactive(). With only focusable:false the child stays
+  // visible, so clicks, hover moves and the card all keep working, and no resize
+  // workaround is needed.
+  const win = new BrowserWindow(liveWindowOptions(width, height))
   hardenWindow(win)
   win.setAlwaysOnTop(true, 'screen-saver')
   win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true })
@@ -1047,6 +1052,31 @@ function intersectRect(a: LiveRect, b: LiveRect): LiveRect | null {
   const bottom = Math.min(a.y + a.height, b.y + b.height)
   if (right - x < 8 || bottom - y < 8) return null
   return { x, y, width: right - x, height: bottom - y }
+}
+
+// UI Automation reports physical pixels on Windows. Electron window bounds and
+// display work areas use DIP, so convert screen rectangles once at this boundary.
+function physicalToDipRect(rect: LiveRect): LiveRect {
+  if (process.platform !== 'win32') return rect
+  try {
+    const dip = screen.screenToDipRect(null, {
+      x: Math.round(rect.x),
+      y: Math.round(rect.y),
+      width: Math.max(1, Math.round(rect.width)),
+      height: Math.max(1, Math.round(rect.height)),
+    })
+    return { x: dip.x, y: dip.y, width: dip.width, height: dip.height }
+  } catch {
+    return rect
+  }
+}
+
+function displayState(state: LiveState): LiveState {
+  if (process.platform !== 'win32') return state
+  const controlRect = state.controlRect ? physicalToDipRect(state.controlRect) : null
+  const clipRect = state.clipRect ? physicalToDipRect(state.clipRect) : null
+  const issues = state.issues.map((issue) => ({ ...issue, rects: issue.rects.map(physicalToDipRect) }))
+  return { ...state, controlRect, clipRect, issues }
 }
 
 function relativeState(state: LiveState, origin: LiveRect): LiveState {
@@ -1667,6 +1697,10 @@ async function updateCardWindow(state: LiveState) {
     // backgroundThrottling so the Electron 45 hide/show child-window bug
     // (electron/electron#56379) does not occur (see ensureLiveWindow).
     win.showInactive()
+    // Re-assert the topmost level after every show so the card cannot sit
+    // behind a normal window during the first click after it appears.
+    win.setAlwaysOnTop(true, 'screen-saver')
+    win.moveTop()
   }
   trace('main', '-', 'card:update', { activeIssueId: state.activeIssueId, wasVisible, visible: win.isVisible(), wcId: win.webContents.id, bounds: [x, y, width, height], hold: cardHolding })
 }
@@ -1700,24 +1734,71 @@ function syncLivePanel(state: LiveState) {
   }
 }
 
+function pointInsideLiveRect(x: number, y: number, rect: { x: number; y: number; width: number; height: number }): boolean {
+  return x >= rect.x - 3 && x <= rect.x + rect.width + 3 && y >= rect.y - 2 && y <= rect.y + rect.height + 9
+}
+
+function issueAtPoint(state: LiveState, point: { x: number; y: number }): string | null {
+  if (!state.showInlineUnderlines) return null
+  let best: { id: string; distance: number } | null = null
+  for (const issue of state.issues) {
+    for (const rect of issue.rects) {
+      if (!pointInsideLiveRect(point.x, point.y, rect)) continue
+      const distance = Math.abs(point.y - (rect.y + rect.height))
+      if (!best || distance < best.distance) best = { id: issue.id, distance }
+    }
+  }
+  return best?.id ?? null
+}
+
+function cardIssueAtPoint(state: LiveState, point: { x: number; y: number }): string | null {
+  if (!state.activeIssueId || !cardWin || cardWin.isDestroyed() || !cardWin.isVisible()) return null
+  const b = cardWin.getBounds()
+  if (point.x < b.x || point.y < b.y || point.x >= b.x + b.width || point.y >= b.y + b.height) return null
+  return state.activeIssueId
+}
+
+/**
+ * Re-check hover from the real cursor position while a live field is active.
+ * Overlay windows can appear under a pointer that does not move again, and
+ * their first pointer event is then lost. This poll keeps underline hover and
+ * the card hover grace in sync so a stationary pointer still opens, keeps, and
+ * releases the card in the same way as a moving pointer.
+ */
+function reconcileHoverFromCursor() {
+  const state = lastLiveState
+  if (!state || !state.active) return
+  const cursor = screen.getCursorScreenPoint()
+  const nextCard = cardIssueAtPoint(state, cursor)
+  const nextUnderline = nextCard ? null : issueAtPoint(state, cursor)
+  if (nextUnderline === underlineHover && nextCard === cardHover) return
+  trace('main', '-', 'hover:reconcile', { underlineHover: nextUnderline, cardHover: nextCard, cursor: [cursor.x, cursor.y] })
+  underlineHover = nextUnderline
+  cardHover = nextCard
+  applyHover()
+}
+
 function applyHover() {
   if (cardHideTimer) clearTimeout(cardHideTimer)
   cardHideTimer = null
   if (!live) return
-  const next = underlineHover ?? cardHover ?? null
+  const hovered = underlineHover ?? cardHover ?? null
+  if (hovered && cardPin && hovered !== cardPin) cardPin = null
+  const next = hovered ?? actionIssueId ?? cardPin
   if (next) {
-    trace('main', '-', 'hover', { next, underlineHover, cardHover })
+    trace('main', '-', 'hover', { next, underlineHover, cardHover, cardPin, actionIssueId })
     live.setActiveIssue(next)
     return
   }
   cardHideTimer = setTimeout(() => {
     cardHideTimer = null
-    if (!underlineHover && !cardHover) live?.setActiveIssue(null)
+    if (!underlineHover && !cardHover && !actionIssueId && !cardPin) live?.setActiveIssue(null)
   }, 180)
   cardHideTimer.unref?.()
 }
 
 function handleLiveState(state: LiveState) {
+  state = displayState(state)
   lastLiveState = state
   const key = state.active ? `${state.hwnd}|${state.processName}` : ''
   if (key !== lastLiveActiveKey) {
@@ -1728,15 +1809,26 @@ function handleLiveState(state: LiveState) {
   if (!state.active) {
     underlineHover = null
     cardHover = null
+    cardPin = null
+    actionIssueId = null
     if (cardHolding) {
       cardHolding = false
       void syncFieldHold()
     }
     hideLiveWindows()
   } else {
-    if (!state.activeIssueId) {
-      underlineHover = null
-      cardHover = null
+    // Keep hover IDs while their issue still exists. Rebuilt issues change IDs,
+    // so clear only stale IDs instead of hiding an open or pinned card.
+    if (underlineHover && !state.issues.some((item) => item.id === underlineHover)) underlineHover = null
+    if (cardHover && !state.issues.some((item) => item.id === cardHover)) cardHover = null
+    if (cardPin && !state.issues.some((item) => item.id === cardPin)) cardPin = null
+    if (actionIssueId && state.activeIssueId !== actionIssueId && !pinningIssue &&
+        state.issues.some((item) => item.id === actionIssueId)) {
+      // Keep the suggestion card open while an action is running, even if the
+      // pointer leaves the card or the underline window.
+      pinningIssue = true
+      live?.setActiveIssue(actionIssueId)
+      pinningIssue = false
     }
     void updateUnderlineWindow(state)
     void updatePillWindow(state)
@@ -2467,6 +2559,7 @@ function setupIpc() {
     trace('main', '-', 'ipc:live:card-active', { id: cardHover })
     applyHover()
   })
+  setInterval(reconcileHoverFromCursor, 80).unref?.()
   ipcMain.on('live:open-panel', () => {
     live?.openPanel()
   })
@@ -2475,86 +2568,163 @@ function setupIpc() {
   })
   // Focus restoration can briefly clear and re-attach the tracked field (the
   // sidecar treats a focus loss during overlay activation as a blur). Wait for
-  // the same field and suggestion to be attached again before acting.
-  const waitForSuggestion = async (issueId: unknown, wantHwnd: string, ms: number) => {
+  // the same field and the same suggestion (by ID or exact span identity) before
+  // acting. Actions verify target identity, the exact replacement and the final
+  // read-back text; failures keep the card open with an actionable error.
+  interface ExpectedTarget { start: number; end: number; original: string; replacement: string }
+  const parseExpectedTarget = (raw: unknown): ExpectedTarget | null => {
+    if (!raw || typeof raw !== 'object') return null
+    const value = raw as Record<string, unknown>
+    const start = Number(value.start)
+    const end = Number(value.end)
+    if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end < start) return null
+    if (typeof value.original !== 'string' || typeof value.replacement !== 'string') return null
+    return { start, end, original: value.original, replacement: value.replacement }
+  }
+  const matchesTarget = (issue: { start: number; end: number; original: string; replacement: string }, target: ExpectedTarget | null) =>
+    !target || (issue.start === target.start && issue.end === target.end && issue.original === target.original && issue.replacement === target.replacement)
+  const findTargetIssue = (state: LiveState | null | undefined, id: unknown, target: ExpectedTarget | null) => {
+    if (!state) return null
+    if (typeof id === 'string') {
+      const byId = state.issues.find((item) => item.id === id)
+      if (byId) return matchesTarget(byId, target) ? byId : null
+    }
+    if (!target) return null
+    return state.issues.find((item) => matchesTarget(item, target)) ?? null
+  }
+  const waitForSuggestion = async (issueId: unknown, wantHwnd: string, ms: number, target: ExpectedTarget | null = null) => {
     const deadline = Date.now() + ms
     for (;;) {
       const s = live?.getState()
-      if (s && s.active && s.hwnd && (!wantHwnd || s.hwnd === wantHwnd) && s.issues.some((item) => item.id === issueId)) return s
+      if (s && s.active && s.hwnd && (!wantHwnd || s.hwnd === wantHwnd) && findTargetIssue(s, issueId, target)) return s
       if (Date.now() >= deadline) return s ?? null
       await new Promise((resolve) => setTimeout(resolve, 100))
     }
   }
-  ipcMain.handle('live:accept', async (_event, issueId: unknown, cidArg: unknown) => {
+  // Keep the card open on the same suggestion after a failed action so the error
+  // stays visible instead of silently hiding the card.
+  const pinCardError = (hwnd: string, issueId: unknown, target: ExpectedTarget | null) => {
+    const state = live?.getState()
+    if (!live || !state || !state.active || state.hwnd !== hwnd) return
+    const found = findTargetIssue(state, issueId, target)
+    if (!found) { cardPin = null; return }
+    cardPin = found.id
+    trace('main', '-', 'card:pin-error', { issueId: found.id })
+    live.setActiveIssue(found.id)
+  }
+  ipcMain.handle('live:accept', async (_event, issueId: unknown, cidArg: unknown, expectedArg?: unknown) => {
     const cid = typeof cidArg === 'string' ? cidArg : '-'
+    const target = parseExpectedTarget(expectedArg)
     let before = live?.getState()
-    let issue = before?.issues.find((item) => item.id === issueId)
+    let issue = findTargetIssue(before, issueId, target)
     if (live && (!before || !before.active || !issue) && activeFieldWindow) {
-      before = (await waitForSuggestion(issueId, activeFieldWindow, 1800)) ?? before
-      issue = before?.issues.find((item) => item.id === issueId)
+      before = (await waitForSuggestion(issueId, activeFieldWindow, 1800, target)) ?? before
+      issue = findTargetIssue(before, issueId, target)
     }
     trace('main', cid, 'accept:enter', { issueId: typeof issueId === 'string' ? issueId : String(issueId), found: Boolean(issue), active: before?.active, activeIssueId: before?.activeIssueId, hwnd: before?.hwnd, activeFieldId, activeFieldWindow, senderIsCard: Boolean(cardWin && !cardWin.isDestroyed() && _event.sender === cardWin.webContents), cardVisible: Boolean(cardWin && !cardWin.isDestroyed() && cardWin.isVisible()) })
     if (typeof issueId !== 'string' || !live || !before) return { ok: false, error: 'That fix is no longer available.' }
-    if (!issue || !before.active) { trace('main', cid, 'accept:reject', { reason: 'expired' }); return { ok: false, error: 'This suggestion expired.' } }
+    if (!issue || !before.active) {
+      trace('main', cid, 'accept:reject', { reason: 'expired' })
+      pinCardError(before.hwnd, issueId, target)
+      return { ok: false, error: 'This suggestion expired. Hover the marked word and try again.' }
+    }
+    if (!matchesTarget(issue, target)) {
+      trace('main', cid, 'accept:reject', { reason: 'stale-target' })
+      return { ok: false, error: 'That suggestion changed. Hover the word and try again.' }
+    }
     const field = activeFieldId
     const fromCard = cardWin && !cardWin.isDestroyed() && _event.sender === cardWin.webContents
     if (fromCard && process.platform === 'win32') {
       // Hover cards have no writer session. Restore the editor from this live suggestion.
       if (!field || before.hwnd !== activeFieldWindow || !(await focusOriginalField(before.hwnd, cid))) {
         trace('main', cid, 'accept:reject', { reason: 'focus', field, activeFieldWindow, hwnd: before.hwnd })
+        pinCardError(before.hwnd, issueId, target)
         return { ok: false, error: 'Click the original field and try again.' }
       }
     } else if (assistWin && !assistWin.isDestroyed() && assistWin.isFocused()) {
       if (!(await returnFocusToTarget())) { trace('main', cid, 'accept:reject', { reason: 'assist-focus' }); return { ok: false, error: 'Click the original field and try again.' } }
     }
     let nowState = live.getState()
-    if (activeFieldId !== field || !nowState.active || nowState.hwnd !== before.hwnd) {
-      const deadline = Date.now() + 2500
+    let currentIssue = findTargetIssue(nowState, issueId, target)
+    if (activeFieldId !== field || !nowState.active || nowState.hwnd !== before.hwnd || !currentIssue) {
+      const deadline = Date.now() + 3000
       while (Date.now() < deadline && activeFieldId === field) {
         await new Promise((resolve) => setTimeout(resolve, 100))
         nowState = live.getState()
-        if (nowState.active && nowState.hwnd === before.hwnd) break
+        currentIssue = findTargetIssue(nowState, issueId, target)
+        if (nowState.active && nowState.hwnd === before.hwnd && currentIssue) break
       }
     }
-    if (activeFieldId !== field || !nowState.active || nowState.hwnd !== before.hwnd) {
-      trace('main', cid, 'accept:reject', { reason: 'field-changed', field, activeFieldId, hwnd: before.hwnd, now: nowState.hwnd })
-      return { ok: false, error: 'The active field changed.' }
+    if (activeFieldId !== field || !nowState.active || nowState.hwnd !== before.hwnd || !currentIssue) {
+      const fieldGone = activeFieldId !== field || !nowState.active || nowState.hwnd !== before.hwnd
+      trace('main', cid, 'accept:reject', { reason: fieldGone ? 'field-changed' : 'issue-refreshed', field, activeFieldId, hwnd: before.hwnd, now: nowState.hwnd })
+      pinCardError(before.hwnd, issueId, target)
+      return { ok: false, error: fieldGone ? 'The active field changed.' : 'The field was refreshed. Hover the marked word and try again.' }
     }
+    const actionId = currentIssue.id
+    const beforeText = live.getActiveText()
+    if (beforeText.slice(currentIssue.start, currentIssue.end) !== currentIssue.original) {
+      trace('main', cid, 'accept:reject', { reason: 'span-stale', start: currentIssue.start, end: currentIssue.end })
+      pinCardError(before.hwnd, issueId, target)
+      return { ok: false, error: 'The text changed. Pencraft will check it again.' }
+    }
+    const expectedText = beforeText.slice(0, currentIssue.start) + currentIssue.replacement + beforeText.slice(currentIssue.end)
+    actionIssueId = actionId
+    cardPin = null
     setActionCid(cid)
-    trace('main', cid, 'accept:live-accept-start', { issueId })
-    const result = await live.accept(issueId)
-    trace('main', cid, 'accept:live-accept-result', { ok: result.ok, error: result.error, via: 'via' in result ? result.via : undefined })
-    if (result.ok) {
-      const item: HistoryItem = {
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-        at: Date.now(),
-        languageName: before.languageName || 'Text',
-        fixes: 1,
-        engineLabel: issue?.source === 'ai' ? 'Built-in + AI' : 'Built-in checks',
-      }
-      store.addHistory(item)
-      store.recordFixes(1, issue?.category)
-      broadcastState()
+    trace('main', cid, 'accept:live-accept-start', { issueId: actionId })
+    const result = await live.accept(actionId)
+    actionIssueId = null
+    trace('main', cid, 'accept:live-accept-result', { ok: result.ok, error: result.error, textMatch: result.text === expectedText, via: 'via' in result ? result.via : undefined })
+    const afterState = live.getState()
+    const verified = result.ok && result.text === expectedText && live.getActiveText() === expectedText &&
+      afterState.active && afterState.hwnd === before.hwnd && activeFieldId === field
+    if (!verified) {
+      const message = result.ok ? 'Pencraft could not verify the final text. Check the field and undo if needed.' : (result.error || 'Could not replace the text.')
+      trace('main', cid, 'accept:verify-failed', { ok: result.ok, resultText: result.text, expectedText, currentText: live.getActiveText() })
+      pinCardError(before.hwnd, actionId, { start: currentIssue.start, end: currentIssue.end, original: currentIssue.original, replacement: currentIssue.replacement })
+      return { ok: false, error: message }
     }
+    cardPin = null
+    const item: HistoryItem = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      at: Date.now(),
+      languageName: before.languageName || 'Text',
+      fixes: 1,
+      engineLabel: issue?.source === 'ai' ? 'Built-in + AI' : 'Built-in checks',
+    }
+    store.addHistory(item)
+    store.recordFixes(1, issue?.category)
+    broadcastState()
     return result
   })
-  ipcMain.handle('live:accept-sentence', async (_event, issueId: unknown, cidArg: unknown) => {
+  ipcMain.handle('live:accept-sentence', async (_event, issueId: unknown, cidArg: unknown, expectedArg?: unknown) => {
     const cid = typeof cidArg === 'string' ? cidArg : '-'
+    const target = parseExpectedTarget(expectedArg)
     let before = live?.getState()
-    let issue = before?.issues.find((item) => item.id === issueId)
+    let issue = findTargetIssue(before, issueId, target)
     if (live && (!before || !before.active || !issue) && activeFieldWindow) {
-      before = (await waitForSuggestion(issueId, activeFieldWindow, 1800)) ?? before
-      issue = before?.issues.find((item) => item.id === issueId)
+      before = (await waitForSuggestion(issueId, activeFieldWindow, 1800, target)) ?? before
+      issue = findTargetIssue(before, issueId, target)
     }
     trace('main', cid, 'sentence:enter', { issueId: typeof issueId === 'string' ? issueId : String(issueId), found: Boolean(issue), active: before?.active, activeIssueId: before?.activeIssueId, hwnd: before?.hwnd, activeFieldId, activeFieldWindow, senderIsCard: Boolean(cardWin && !cardWin.isDestroyed() && _event.sender === cardWin.webContents), cardVisible: Boolean(cardWin && !cardWin.isDestroyed() && cardWin.isVisible()) })
     if (typeof issueId !== 'string' || !live || !before) return { ok: false, error: 'That fix is no longer available.' }
-    if (!issue || !before.active) { trace('main', cid, 'sentence:reject', { reason: 'expired' }); return { ok: false, error: 'This suggestion expired.' } }
+    if (!issue || !before.active) {
+      trace('main', cid, 'sentence:reject', { reason: 'expired' })
+      pinCardError(before.hwnd, issueId, target)
+      return { ok: false, error: 'This suggestion expired. Hover the marked word and try again.' }
+    }
+    if (!matchesTarget(issue, target)) {
+      trace('main', cid, 'sentence:reject', { reason: 'stale-target' })
+      return { ok: false, error: 'That suggestion changed. Hover the word and try again.' }
+    }
     const field = activeFieldId
     const fromCard = cardWin && !cardWin.isDestroyed() && _event.sender === cardWin.webContents
     if (fromCard && process.platform === 'win32') {
       // Hover cards have no writer session. Restore the editor before fixing the sentence.
       if (!field || before.hwnd !== activeFieldWindow || !(await focusOriginalField(before.hwnd, cid))) {
         trace('main', cid, 'sentence:reject', { reason: 'focus', field, activeFieldWindow, hwnd: before.hwnd })
+        pinCardError(before.hwnd, issueId, target)
         return { ok: false, error: 'Click the original field and try again.' }
       }
     } else if (assistWin && !assistWin.isDestroyed() && assistWin.isFocused()) {
@@ -2562,34 +2732,66 @@ function setupIpc() {
       await new Promise((resolve) => setTimeout(resolve, 120))
     }
     let nowState = live.getState()
-    if (activeFieldId !== field || !nowState.active || nowState.hwnd !== before.hwnd) {
-      const deadline = Date.now() + 2500
+    let currentIssue = findTargetIssue(nowState, issueId, target)
+    if (activeFieldId !== field || !nowState.active || nowState.hwnd !== before.hwnd || !currentIssue) {
+      const deadline = Date.now() + 3000
       while (Date.now() < deadline && activeFieldId === field) {
         await new Promise((resolve) => setTimeout(resolve, 100))
         nowState = live.getState()
-        if (nowState.active && nowState.hwnd === before.hwnd) break
+        currentIssue = findTargetIssue(nowState, issueId, target)
+        if (nowState.active && nowState.hwnd === before.hwnd && currentIssue) break
       }
     }
-    if (activeFieldId !== field || !nowState.active || nowState.hwnd !== before.hwnd) {
-      trace('main', cid, 'sentence:reject', { reason: 'field-changed', field, activeFieldId, hwnd: before.hwnd, now: nowState.hwnd })
-      return { ok: false, error: 'The active field changed.' }
+    if (activeFieldId !== field || !nowState.active || nowState.hwnd !== before.hwnd || !currentIssue) {
+      const fieldGone = activeFieldId !== field || !nowState.active || nowState.hwnd !== before.hwnd
+      trace('main', cid, 'sentence:reject', { reason: fieldGone ? 'field-changed' : 'issue-refreshed', field, activeFieldId, hwnd: before.hwnd, now: nowState.hwnd })
+      pinCardError(before.hwnd, issueId, target)
+      return { ok: false, error: fieldGone ? 'The active field changed.' : 'The field was refreshed. Hover the marked word and try again.' }
     }
+    const actionId = currentIssue.id
+    const beforeText = live.getActiveText()
+    const sentence = sentenceIssues(beforeText, nowState.issues, currentIssue)
+    const span = sentence.issues.length > 1 ? sentence.span : { start: currentIssue.start, end: currentIssue.end }
+    const sentenceIssuesNow = sentence.issues.length > 1 ? sentence.issues : [currentIssue]
+    const sentenceStale = span.start < 0 || span.end > beforeText.length || span.end <= span.start ||
+      sentenceIssuesNow.some((item) => item.start < span.start || item.end > span.end || item.end <= item.start ||
+        beforeText.slice(item.start, item.end) !== item.original)
+    if (sentenceStale) {
+      trace('main', cid, 'sentence:reject', { reason: 'span-stale', start: span.start, end: span.end })
+      pinCardError(before.hwnd, issueId, target)
+      return { ok: false, error: 'The text changed. Pencraft will check it again.' }
+    }
+    const replacement = sentence.issues.length > 1
+      ? fixedSentenceText(beforeText, span, sentenceIssuesNow)
+      : currentIssue.replacement
+    const expectedText = beforeText.slice(0, span.start) + replacement + beforeText.slice(span.end)
+    actionIssueId = actionId
+    cardPin = null
     setActionCid(cid)
-    trace('main', cid, 'sentence:live-accept-start', { issueId })
-    const result = await live.acceptSentence(issueId)
-    trace('main', cid, 'sentence:live-accept-result', { ok: result.ok, error: result.error, count: result.count, via: 'via' in result ? result.via : undefined })
-    if (result.ok) {
-      const count = result.count ?? 1
-      store.addHistory({
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-        at: Date.now(),
-        languageName: before.languageName || 'Text',
-        fixes: count,
-        engineLabel: issue?.source === 'ai' ? 'Built-in + AI' : 'Built-in checks',
-      })
-      store.recordFixes(count, issue?.category)
-      broadcastState()
+    trace('main', cid, 'sentence:live-accept-start', { issueId: actionId })
+    const result = await live.acceptSentence(actionId)
+    actionIssueId = null
+    trace('main', cid, 'sentence:live-accept-result', { ok: result.ok, error: result.error, count: result.count, textMatch: result.text === expectedText, via: 'via' in result ? result.via : undefined })
+    const afterState = live.getState()
+    const verified = result.ok && result.text === expectedText && live.getActiveText() === expectedText &&
+      afterState.active && afterState.hwnd === before.hwnd && activeFieldId === field
+    if (!verified) {
+      const message = result.ok ? 'Pencraft could not verify the final text. Check the field and undo if needed.' : (result.error || 'Could not replace the text.')
+      trace('main', cid, 'sentence:verify-failed', { ok: result.ok, resultText: result.text, expectedText, currentText: live.getActiveText() })
+      pinCardError(before.hwnd, actionId, { start: currentIssue.start, end: currentIssue.end, original: currentIssue.original, replacement: currentIssue.replacement })
+      return { ok: false, error: message, count: 0 }
     }
+    cardPin = null
+    const count = result.count ?? 1
+    store.addHistory({
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      at: Date.now(),
+      languageName: before.languageName || 'Text',
+      fixes: count,
+      engineLabel: issue?.source === 'ai' ? 'Built-in + AI' : 'Built-in checks',
+    })
+    store.recordFixes(count, issue?.category)
+    broadcastState()
     return result
   })
   ipcMain.handle('bubble:drag-start', () => {

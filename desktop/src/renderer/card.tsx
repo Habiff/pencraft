@@ -26,6 +26,7 @@ function FixCard() {
   const busyRef = useRef('')
   const actionCidRef = useRef('')
   const stateRef = useRef<LiveState | null>(null)
+  const errorKeyRef = useRef('')
   busyRef.current = busy
   stateRef.current = state
 
@@ -36,8 +37,17 @@ function FixCard() {
       if (!alive) return
       trace('-', 'state', { instance: CARD_INSTANCE, active: next.active, activeIssueId: next.activeIssueId, issues: next.issues.length, sentence: next.sentenceIssueIds.length, sameIssue: next.activeIssueId === activeRef.current })
       setState(next)
+      const activeIssue = next.activeIssueId ? next.issues.find((item) => item.id === next.activeIssueId) : null
+      // Keep an error visible while the same suggestion is pinned after a failed
+      // action; clear it only when the card shows a different suggestion.
+      if (errorKeyRef.current) {
+        const issueKey = activeIssue ? `${activeIssue.original}|${activeIssue.start}|${activeIssue.end}|${activeIssue.replacement}` : ''
+        if (issueKey !== errorKeyRef.current) {
+          errorKeyRef.current = ''
+          setError('')
+        }
+      }
       if (next.activeIssueId !== activeRef.current) {
-        setError('')
         activeRef.current = next.activeIssueId
         if (next.activeIssueId) window.pencraft.live.setCardActive(next.activeIssueId)
       }
@@ -122,21 +132,31 @@ function FixCard() {
     busyRef.current = kind
     setBusy(kind)
     setError('')
+    errorKeyRef.current = ''
+    const issueKey = `${issue.original}|${issue.start}|${issue.end}|${issue.replacement}`
+    const expected = { start: issue.start, end: issue.end, original: issue.original, replacement: issue.replacement }
     const started = Date.now()
     try {
       if (kind === 'dictionary') {
         const res = await window.pencraft.live.addToDictionary(issue.id)
         trace(cid, 'action:dictionary:result', { ok: res.ok, error: res.error, ms: Date.now() - started })
-        if (!res.ok) setError(res.error || 'Could not add the word.')
+        if (!res.ok) {
+          errorKeyRef.current = issueKey
+          setError(res.error || 'Could not add the word.')
+        }
       } else {
-        const res: { ok: boolean; error?: string; count?: number } = kind === 'accept'
-          ? await window.pencraft.live.accept(issue.id, cid)
-          : await window.pencraft.live.acceptSentence(issue.id, cid)
+        const res: { ok: boolean; error?: string; count?: number; text?: string } = kind === 'accept'
+          ? await window.pencraft.live.accept(issue.id, cid, expected)
+          : await window.pencraft.live.acceptSentence(issue.id, cid, expected)
         trace(cid, `action:${kind}:result`, { ok: res.ok, error: res.error, count: res.count, ms: Date.now() - started })
-        if (!res.ok) setError(res.error || 'Could not replace the text.')
+        if (!res.ok) {
+          errorKeyRef.current = issueKey
+          setError(res.error || 'Could not replace the text.')
+        }
       }
     } catch (caught) {
       trace(cid, `action:${kind}:throw`, { error: caught instanceof Error ? caught.message : String(caught), ms: Date.now() - started })
+      errorKeyRef.current = issueKey
       setError(caught instanceof Error ? caught.message : kind === 'dictionary' ? 'Could not add the word.' : 'Could not replace the text.')
     } finally {
       trace(cid, `action:${kind}:finally`, { ms: Date.now() - started })

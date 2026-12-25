@@ -29,6 +29,7 @@ export interface LiveSessionDeps {
 
 interface ActiveField {
   hwnd: string
+  fieldId: string
   controlHwnd: string
   processName: string
   title: string
@@ -193,6 +194,7 @@ export class LiveSession {
     this.cancelTimers()
     this.active = {
       hwnd,
+      fieldId: typeof payload.fieldId === 'string' ? payload.fieldId : '',
       controlHwnd: typeof payload.controlHwnd === 'string' ? payload.controlHwnd : hwnd,
       processName,
       title: typeof payload.title === 'string' ? payload.title : '',
@@ -230,8 +232,16 @@ export class LiveSession {
     const clipRect = rectFrom(payload.clipRect)
     if (controlRect) act.controlRect = controlRect
     if (clipRect) act.clipRect = clipRect
+    // The sidecar reports the real TextPattern support on every text event. A
+    // first read can miss it and later recover; refresh it even when the text is
+    // unchanged so underlines are not hidden for the whole field.
+    const becameUnderlined = payload.supportsTextPattern === true && !act.supportsTextPattern
+    if (payload.supportsTextPattern === true) act.supportsTextPattern = true
     const incoming = typeof payload.text === 'string' ? payload.text.slice(0, MAX_LIVE_CHARS) : ''
-    if (incoming === act.text) return
+    if (incoming === act.text) {
+      if (becameUnderlined) this.rebuildIssues()
+      return
+    }
     act.text = incoming
     this.error = ''
     const wasAiPending = this.cancelAi()
@@ -527,7 +537,7 @@ export class LiveSession {
       // If none of the answers matched the current issues (the list was rebuilt
       // while the request was in flight), try again shortly so underlines and
       // repeated corrections do not stay hidden after an action.
-      if (!any && issueCount > 0 && matched === 0) this.scheduleRectRetry(text)
+      if (!any && issueCount > 0) this.scheduleRectRetry(text)
     } catch {
       // Underlines are optional; the pill and panel still work. Retry briefly.
       this.scheduleRectRetry(text)
@@ -609,7 +619,7 @@ export class LiveSession {
     return { ok: false, error }
   }
 
-  async accept(issueId: string): Promise<{ ok: boolean; error?: string }> {
+  async accept(issueId: string): Promise<{ ok: boolean; error?: string; text?: string }> {
     const act = this.active
     const issue = this.issues.find((item) => item.id === issueId)
     if (!act || !issue) return { ok: false, error: 'That fix is no longer available.' }
@@ -617,12 +627,18 @@ export class LiveSession {
         act.text.slice(issue.start, issue.end) !== issue.original) {
       return this.expireStale(act, 'The text changed. Pencraft will check it again.')
     }
+    const originalText = act.text
+    const beforeCore = this.coreIssues
+    const beforeAi = this.aiIssues
     try {
       const result = await this.deps.uia.replaceSpan({
         start: issue.start,
         end: issue.end,
         expectedText: issue.original,
         replacement: issue.replacement,
+        fieldId: act.fieldId,
+        hwnd: act.hwnd,
+        controlHwnd: act.controlHwnd,
       })
       if (!result.ok) {
         if (result.code === 'text_changed' || result.code === 'range_mismatch') {
@@ -633,30 +649,79 @@ export class LiveSession {
         return { ok: false, error: result.error || 'Could not replace the text.' }
       }
       this.recordFeedback(issue, 'accepted')
-      if (this.active !== act) return { ok: true }
-      const delta = issue.replacement.length - (issue.end - issue.start)
-      const newText = act.text.slice(0, issue.start) + issue.replacement + act.text.slice(issue.end)
-      act.text = newText
-      const shift = (item: Issue): Issue => {
-        if (item.end <= issue.start) return item
-        if (item.start >= issue.end) return { ...item, start: item.start + delta, end: item.end + delta }
-        return item
-      }
-      const replaceEnd = issue.start + issue.replacement.length
-      const survives = (item: Issue): boolean => !(item.start < replaceEnd && item.end > issue.start) || item.id === issue.id
-      this.coreIssues = this.coreIssues.filter((item) => item.id !== issue.id && survives(item)).map(shift)
-      this.aiIssues = this.aiIssues.filter((item) => item.id !== issue.id && survives(item)).map(shift)
-      this.paragraphCache.clear()
-      this.lastAiText = ''
-      this.aiText = ''
-      if (this.activeIssueId === issueId) this.activeIssueId = null
-      this.status = 'checking'
-      this.rebuildIssues()
-      this.scheduleOffline(newText, 420)
-      return { ok: true }
+      const committed = this.commitEdit(
+        act,
+        originalText,
+        beforeCore,
+        beforeAi,
+        { start: issue.start, end: issue.end },
+        issue.replacement,
+        new Set([issue.id]),
+      )
+      if (committed === null) return { ok: false, error: 'The text changed. Pencraft will check it again.' }
+      return { ok: true, text: committed }
     } catch (error) {
       return { ok: false, error: error instanceof Error ? error.message : 'Could not replace the text.' }
     }
+  }
+
+  /**
+   * Commit a replacement after the sidecar verified it. The sidecar emits the
+   * verified text_changed event before its replace response, so act.text may
+   * already hold the new text, still hold the old text, or hold a different
+   * external edit. Only the exact expected text counts as success. Remaining
+   * issues are re-anchored from the pre-edit snapshot and checked against the
+   * read-back text; stale ones are dropped. The fresh offline check then
+   * rebuilds the list for the new field revision, and updateRects refreshes
+   * the underlines so the next correction can open without retyping.
+   */
+  private commitEdit(
+    act: ActiveField,
+    originalText: string,
+    beforeCore: Issue[],
+    beforeAi: Issue[],
+    span: { start: number; end: number },
+    replacement: string,
+    fixedIds: Set<string>,
+  ): string | null {
+    const expected = originalText.slice(0, span.start) + replacement + originalText.slice(span.end)
+    if (this.active !== act) return expected
+    const current = act.text
+    if (current !== originalText && current !== expected) {
+      // Another edit landed during the replacement. Do not guess positions.
+      this.paragraphCache.clear()
+      this.coreIssues = []
+      this.aiIssues = []
+      this.activeIssueId = null
+      this.status = 'checking'
+      this.rebuildIssues()
+      this.scheduleOffline(current, 30)
+      return null
+    }
+    act.text = expected
+    const delta = replacement.length - (span.end - span.start)
+    const shift = (item: Issue): Issue => {
+      if (item.end <= span.start) return item
+      if (item.start >= span.end) return { ...item, start: item.start + delta, end: item.end + delta }
+      return item
+    }
+    const adjust = (list: Issue[]): Issue[] =>
+      list
+        .filter((item) => !fixedIds.has(item.id) && !(item.start < span.end && item.end > span.start))
+        .map(shift)
+        .filter((item) =>
+          item.start >= 0 && item.end >= item.start && item.end <= expected.length &&
+          expected.slice(item.start, item.end) === item.original)
+    this.coreIssues = adjust(beforeCore)
+    this.aiIssues = adjust(beforeAi)
+    this.paragraphCache.clear()
+    this.lastAiText = ''
+    this.aiText = ''
+    this.activeIssueId = null
+    this.status = 'checking'
+    this.rebuildIssues()
+    this.scheduleOffline(expected, 420)
+    return expected
   }
 
   private sentenceIssueIds(): string[] {
@@ -668,7 +733,7 @@ export class LiveSession {
 
   /** Apply every fix in the active issue's sentence as ONE replacement,
    *  so the host app sees a single edit (one undo step where supported). */
-  async acceptSentence(issueId: string): Promise<{ ok: boolean; error?: string; count?: number }> {
+  async acceptSentence(issueId: string): Promise<{ ok: boolean; error?: string; count?: number; text?: string }> {
     const act = this.active
     const issue = this.issues.find((item) => item.id === issueId)
     if (!act || !issue) return { ok: false, error: 'That fix is no longer available.' }
@@ -682,12 +747,18 @@ export class LiveSession {
         act.text.slice(item.start, item.end) === item.original)
     if (!fresh) return { ...this.expireStale(act, 'The text changed. Pencraft will check it again.'), count: 0 }
     const replacement = fixedSentenceText(act.text, span, issues)
+    const originalText = act.text
+    const beforeCore = this.coreIssues
+    const beforeAi = this.aiIssues
     try {
       const result = await this.deps.uia.replaceSpan({
         start: span.start,
         end: span.end,
-        expectedText: act.text.slice(span.start, span.end),
+        expectedText: originalText.slice(span.start, span.end),
         replacement,
+        fieldId: act.fieldId,
+        hwnd: act.hwnd,
+        controlHwnd: act.controlHwnd,
       })
       if (!result.ok) {
         if (result.code === 'text_changed' || result.code === 'range_mismatch') {
@@ -698,25 +769,17 @@ export class LiveSession {
         return { ok: false, error: result.error || 'Could not replace the text.' }
       }
       for (const item of issues) this.recordFeedback(item, 'accepted')
-      if (this.active !== act) return { ok: true, count: issues.length }
-      const newText = act.text.slice(0, span.start) + replacement + act.text.slice(span.end)
-      act.text = newText
-      const fixed = new Set(issues.map((item) => item.id))
-      const delta = replacement.length - (span.end - span.start)
-      const shift = (item: Issue): Issue =>
-        item.start >= span.end ? { ...item, start: item.start + delta, end: item.end + delta } : item
-      const survives = (item: Issue): boolean =>
-        !fixed.has(item.id) && !(item.start < span.end && item.end > span.start)
-      this.coreIssues = this.coreIssues.filter(survives).map(shift)
-      this.aiIssues = this.aiIssues.filter(survives).map(shift)
-      this.paragraphCache.clear()
-      this.lastAiText = ''
-      this.aiText = ''
-      this.activeIssueId = null
-      this.status = 'checking'
-      this.rebuildIssues()
-      this.scheduleOffline(newText, 420)
-      return { ok: true, count: issues.length }
+      const committed = this.commitEdit(
+        act,
+        originalText,
+        beforeCore,
+        beforeAi,
+        span,
+        replacement,
+        new Set(issues.map((item) => item.id)),
+      )
+      if (committed === null) return { ok: false, error: 'The text changed. Pencraft will check it again.', count: 0 }
+      return { ok: true, count: issues.length, text: committed }
     } catch (error) {
       return { ok: false, error: error instanceof Error ? error.message : 'Could not replace the text.' }
     }

@@ -1,41 +1,55 @@
 # Final candidate 2.2.0 Windows installed-build results (2026-12-25)
 
-Label: VERIFIED on the isolated Windows 11 VM (QEMU, user `tester`). No production change.
+Label: VERIFIED on the isolated Windows 11 VM (QEMU, user `tester`) unless a line says otherwise. No production change, merge, publish, or release was done.
+
+This report covers build14 only. Earlier results for `c2bfe15f`, `d75b2b43`, build9, build11, build12, and build13 are not carried forward as final-artifact evidence.
 
 ## Final artifact
-- Installer `desktop/release/Pencraft-Setup.exe`: sha256 `c2bfe15f9b4225ddf85a700245ca488fc7fd57f87575d86e5d8884c46605224f`, 216,643,998 bytes. This exact file was installed, uninstalled and reinstalled on the VM.
-- Sidecar `resources/pencraft-uia.exe`: sha256 `4b0034191f1700d3046b411ef803992f07aaddd664f140a4be3c5a75fe97fe50`, 65,896,420 bytes.
-- Trace is opt-in (`PENCRAFT_TRACE=1`), off in normal use.
+- Installer `desktop/release/Pencraft-Setup.exe`: sha256 `0da547920d9c74d7601b9c07277ece8939c0d87b0cf3d75dc00946b468098c45`, 216,647,270 bytes. One final installer was built from the worktree; this exact file was installed, uninstalled, and reinstalled on the VM.
+- Installed sidecar `resources/pencraft-uia.exe`: sha256 `ad5f9231a42097a37ecf7144535a5dd8b879a761606af64a190c8b50055e7f03`, 65,898,499 bytes.
+- Trace stays opt-in (`PENCRAFT_TRACE=1`), off in normal use.
 
-## Root causes found and fixed in this pass
-1. Electron 45 Windows bug `electron/electron#56379`: a `focusable:false` + `backgroundThrottling:false` window leaves `Chrome_RenderWidgetHostHWND` hidden after `hide()` + `showInactive()`, so later clicks hit the root HWND and no `click` reaches the card. Chosen fix: the card window keeps the default `backgroundThrottling` (`liveWindowOptions(..., kind !== 'card')`), so the bug condition is not met. Focus stays in the field (`focusable:false`, `showInactive()`), and there is no 1 px resize workaround and no flicker. Verified: child window visible on first and repeated shows, `WindowFromPoint` hits the child, card bounds exactly 336x198.
-2. Sidecar gave a new random field ID for the same edit control on every re-activation, so actions after focus restore were rejected with "The active field changed.". Fixed with stable field IDs per control (`StableFieldId`).
-3. `LiveSession` sent one `get_span_rects` request per check and per rect poll without coalescing, and a rect poll could cancel the previous answer as stale (busy sidecar, late or missing underlines). Fixed: single-flight rect requests with latest-text queue, and rect polls request rectangles only when the control rect changed, at most once per 600 ms.
-4. UIA focus on WinForms edit controls stays stale after focus restore, so the sidecar missed focus moves between Editor A and Editor B. Fixed: the sidecar reads the Win32 focus control (`GetGUIThreadInfo`), switches fields on Win32 focus moves, and prefers the element for the Win32 focused control.
-5. An own overlay taking UI Automation focus (card button invoked through `InvokePattern`) cleared the tracked field. Fixed: own-overlay focus keeps the tracked field.
-6. Focus restore can briefly clear and re-attach the tracked field; actions rejected during that gap. Fixed: actions wait up to 1.8 s for the suggestion to re-attach and up to 2.5 s for the same field after focus restore.
+## Defects fixed in this pass (from a6a9687)
+1. Consecutive corrections in the same unchanged field: stale-span/identity/supports-TextPattern refresh, stable field identity, and read-back/revision handling in `live-session.ts` and the sidecar. Repeated corrections without retyping now pass by mouse and by UIA.
+2. Intermittent UIA `InvokePattern` activation: during activation `GetForegroundWindow()` can return 0 briefly. The sidecar now keeps a held field through a 1000 ms empty-foreground grace and accepts the tracked field in the replacement guard only when the Win32 focus control or UIA keyboard focus is still on that same field (`InvokeTransitionKeepsField`). Any real foreground loss is still rejected. Failed native verification returns an actionable error instead of retrying a blind replacement.
+3. Hover miss: geometry/DPI/hit-testing showed the underline overlay can appear after the pointer arrived and then remain under a still pointer, so no pointer-move event reached the new window. Main now reconciles underline/card hover from the real cursor position every 80 ms, prioritizes the visible card over the underline under the pointer, and re-asserts the card topmost level after every show. The card still uses the default `backgroundThrottling` (the earlier Electron 45 bug fix is kept).
+4. Text read/verification: canonical TextPattern trailing-`\r` handling, ValuePattern fallback for controls whose TextPattern is empty, selection-layer exclusion, and exact `VerifyReplaced` checks. Verified Windows 11 Notepad RichEdit content and WinForms RichEdit/Edit fixture text.
 
-## Results on the final artifact c2bfe15f
-- `tests/native/check-live-native.ts`: 23 passed, 0 failed. `npx tsc --noEmit`: exit 0. `node scripts/run-tests.mjs`: 18 of 18 suites passed. `node scripts/check-versions.mjs`: 33 pass, 0 fail.
+## Results on the exact build14 artifact (all freshly executed)
+
+### Host suites (source checks, final worktree)
+Raw summary: `final-build14-host-suites.log`; raw browser/held-out logs: `final-build14-browser.log`, `final-build14-heldout.log`.
+- `npx tsc --noEmit`: exit 0.
+- `tests/native/check-live-native.ts`: 28 passed, 0 failed.
+- `node scripts/run-tests.mjs`: 18 of 18 suites passed.
+- `node scripts/check-versions.mjs`: 33 pass, 0 fail.
 - Browser extension matrix (`PENCRAFT_PLAYWRIGHT=/tmp/pw node tests/browser/run.mjs`): 76/76 checks passed, 0 failed.
-- Held-out corpus and security canaries (`sh tests/heldout/run.sh`): English P=1.00 R=1.00 F1=1.00, clean 64/64, all six languages P=1.00 R=1.00, security canaries 26/26 passed.
-- Direct action suite (`final-build-110-actions.log`): 110 sequential actions in one run on alternating fields across 6 types (Fix sentence and Accept by mouse on Editor A and B, Fix sentence and Accept by UIA `InvokePattern`), each with exact text readback, other-field check, card-closed check and Ctrl+Z restore. Result: 108 PASS, 2 FAIL. Failures: seq 69 `acceptA-mouse` card-not-open (single hover miss); seq 102 `acceptB-uia-invoke` closed card without applying the fix.
-- Special checks (`final-build-specials.log`): S2 protected password field PASS (no underline, no card); S4 focus switch closes card PASS; S5 Accept on B then Fix sentence on A PASS (cross-field, no retype). S3 repeated correction on the same field without retyping FAILED: after Fix sentence, hovering again did not open a card for the remaining issue. S1 stale typing has no log line (script write issue) and is NOT TESTED on this build.
-- Restart test (`final-build-restart-trial.log`): app restarted; two Fix sentence trials passed (child window visible, exact readback, card closed, one Ctrl+Z restored the base text).
-- Uninstall/reinstall (`final-build-uninstall.log`, `final-build-reinstall.log`): uninstaller exit 0, app dir removed; reinstall downloaded sha `c2bfe15f...`, installer exit 0, sidecar sha `4b003419...`, fixture found. After reinstall: trial x2 passed (`final-build-reinstall-trial.log`); 18-action suite 17 PASS, 1 FAIL (seq 6 `acceptB-uia-invoke` intermittent, `final-build-reinstall-18-actions.log`).
-- Independent subagent reproduction on the same installed build (`final-build-independent-check.log`): 2 consecutive mouse Fix sentence clicks on A PASS (exact readback, card closed, undo restored); Accept on B PASS (other editor unchanged, undo); UIA `InvokePattern` Fix sentence PASS on first attempt; protected Password field PASS (no underline, no card).
+- Held-out corpus and security canaries (`sh tests/heldout/run.sh`): exit 0; English P=1.00, R=1.00, F1=1.00, FP=0, missed=0, clean=64/64; security canaries 26/26 passed.
 
-## Known open issues on the final artifact
-- UIA `InvokePattern` actions fail intermittently (2 failures in 112 UIA invocations across runs: card closes, text not changed, error shown on card).
-- One hover miss in 110 mouse actions (`card-not-open`) on the slow VM.
-- Repeated correction without retyping (S3): the card did not open after Fix sentence; stale-typing check S1 not verified on this build.
-- NuLL commit `26657fd388c19fe22c75a971394315abcd457af5` is BLOCKED (private Gitea unreachable); not integrated or reviewed.
-- Release/merge not done. No production change.
+### Independent QA on the installed build14 (VERIFIED)
+Evidence folder: `qa-independent-build14/`; raw logs `qa1.log`..`qa4.log`, `qa_extra-run1.log`, `qa_extra-run2.log`, `qa_restart.log`, `qa_reinstall.log`, `post-reboot-check.log`; summary in `summary.md`. These scripts are independent of the main agent's `stress.ps1`, `hover.ps1`, and `specials3.ps1`. The prior QA pass was interrupted by a cloud runner restart during reinstall; an independent QA agent verified the completed raw logs, finished the reinstall, and ran the post-reboot check.
 
-## Follow-up build d75b2b43 (partial verification after audit)
-After the audit of commit 89d82e8, `LiveSession` got a bounded retry when span-rect answers match no current issue (the probable cause of the S3 failure) and a trailing refresh for throttled rect changes. New artifact installed on the VM:
-- Installer sha256 `d75b2b43d0eb14b5cbed5cbbe0cdbd087c258c7aad9cc0b251747585681e9241`, 216,644,395 bytes. Sidecar unchanged `4b0034191f1700d3046b411ef803992f07aaddd664f140a4be3c5a75fe97fe50`.
-- `npx tsc --noEmit` exit 0; native checks 23 passed, 0 failed.
-- `final-build-d75b2b43-specials.log`: S2 protected password PASS, S4 focus switch PASS, S5 cross-field PASS; S3 repeated corrections still FAIL (second card did not open after Fix sentence); S1 stale typing still has no log line (script did not record it; NOT TESTED).
-- NOT re-run on d75b2b43: 110-action suite, restart, uninstall/reinstall, browser/held-out (browser and held-out are unchanged by this Electron-only change; run-tests 18/18 was run on c2bfe15f).
-- Audit noted the earlier evidence text "112 UIA invocations": the logs show 43 logged UIA InvokePattern actions (36 in the 110-action run, 6 in the 18-action post-reinstall run, 1 in the independent check), with 2 failures. The independent check log file contains 4 lines (C1[2], C2, C3[1], C4); C1[1] was reported missing from that log file by the log writer issue, so the independent check file alone proves one of the two consecutive A clicks.
+- Mixed real GUI actions: 105/105 PASS, 0 fail, 0 hover misses. Breakdown: Accept mouse 29, Accept UIA InvokePattern 25, Fix sentence mouse 25, Fix sentence UIA InvokePattern 26. Every action checked exact text readback, card closed, and exact Ctrl+Z undo.
+- Edge interactions: 8/8 PASS in two runs (E1 stale typing, E2 field switch A to B, E3 protected password field with no underline/card/edit, E4 repeated mouse corrections, E5 repeated UIA corrections, E6 fast click, E7 delayed click, E8 delayed stale typing).
+- Restart: 2/2 cycles PASS, each with exact action and exact undo after restart. Process counts after start: 4 (cycle 1), 6 (cycle 2), 0 remaining before start.
+- Uninstall/reinstall with the exact installer: setup hash matched `0DA54792...098C45`, uninstaller exit 0 and app/sidecar/install folder removed; reinstall exit 0; installed sidecar hash matched `AD5F9231...E7F03`; post-reinstall mouse Accept exact with card closed and exact undo.
+- Post-reboot check: 3/3 PASS (mouse Accept, UIA Fix sentence, repeated correction with UIA Fix sentence then UIA Accept without retyping; all exact and undo exact).
+
+### Main-agent VM suites on build14 (VERIFIED)
+- UIA stress (`final-build14-stress.log`): 28/28 PASS, 0 fail, hoverMiss=0. 24 alternating mouse/UIA Accept and Fix sentence actions plus 4 repeated-correction sequences, each with exact readback and undo.
+- Special checks (`final-build14-specials.log`): S1 stale typing PASS, S2 protected password PASS, S3 repeated corrections PASS, S4 focus switch PASS, S5 cross-field PASS, S6 UIA Accept PASS.
+- Multiple errors in one field (`final-build14-h2check.log`): two sequential Accept actions in Editor A without retyping, both exact text and card closed; card geometry 336x198; hover card at 8,150 and second card at 408,150.
+- Real Windows editor matrix, Windows 11 Notepad (`final-build14-notepad.log`): 7/7 PASS, 0 fail, hoverMiss=0. Document class `RichEditD2DPT`, dpi 96, doc rect 162,231,948x430, underline rect matched; N1 mouse Accept exact+undo, N2 mouse Fix sentence exact+undo, N3 UIA Fix sentence exact+undo, N4 repeated corrections (UIA Fix sentence then hover `teh`, UIA/mouse Accept) exact+undo2.
+
+### Geometry, DPI, and hit-testing (VERIFIED)
+- Fixture: screen 1280x800, DPI 96; Editor A rect 68,115,990x195; hit-test at hover point returns RichEdit child HWND; card 336x198; underline window rect matches editor. Notepad: DPI 96, doc rect 162,231,948x430; hover point hits the document HWND; card 336x198; hover scan opens the card.
+- Default `backgroundThrottling` is kept for the card window. No 1 px resize workaround is used.
+- Stationary-pointer hover could fail before build14 (QA build13 E2 failed twice and E8 once). Build14 cursor reconciliation fixed it: QA build14 E2 and E8 passed in both edge runs, and all 105 mixed actions had 0 hover misses. One early-click miss occurred in the build13 independent run; build14 adds card topmost re-assert after show and QA build14 had 0 click misses, including fast click E6.
+
+## Real-editor limitation (explicit)
+- Windows PowerShell ISE 5.1 script pane: NOT SUPPORTED on this build. Probe on build12 showed the editor is an `Edit` class `WpfTextView` with hwnd 0; setup text pasted exactly and a .NET Framework UIA client read 63 characters via TextPattern, ValuePattern, and `FocusedElement`, but the installed .NET 8 sidecar read `textLen=0` from both patterns even on a fresh focused element (same element compare=True; the console `WpfTextView` was readable). No underline or card opened in ISE (I1-I3 0/3). The read path was not changed after that probe, so ISE was not re-run on build14. Notepad remains the verified representative real Windows editor; ISE is a documented gap, not a pass.
+
+## Remaining gaps / blocked items
+- NuLL commit `26657fd388c19fe22c75a971394315abcd457af5`: BLOCKED. The private Gitea is unreachable from this environment and no host/credentials are available. It was not integrated, cherry-picked, or reviewed; the private Gitea gap stays explicit.
+- Windows PowerShell ISE script pane: NOT SUPPORTED (evidence above).
+- No merge, publish, release, push, or production change was done.

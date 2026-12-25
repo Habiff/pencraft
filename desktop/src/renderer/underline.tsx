@@ -24,6 +24,7 @@ function UnderlineLayer() {
   const [state, setState] = useState<LiveState | null>(null)
   const stateRef = useRef<LiveState | null>(null)
   const hoveredRef = useRef<string | null>(null)
+  const pointerRef = useRef<{ x: number; y: number } | null>(null)
 
   useEffect(() => {
     let alive = true
@@ -35,6 +36,16 @@ function UnderlineLayer() {
       if (hoveredRef.current && !next.issues.some((issue) => issue.id === hoveredRef.current)) {
         hoveredRef.current = null
         window.pencraft.live.hover(null)
+      }
+      // A rebuilt issue list or a refreshed underline can change the hit target
+      // under a stationary pointer; resend hover so the card still opens.
+      const pointer = pointerRef.current
+      if (pointer && next.showInlineUnderlines) {
+        const hit = hitIssue(next.issues, pointer.x, pointer.y)
+        if (hit && hit !== hoveredRef.current) {
+          hoveredRef.current = hit
+          window.pencraft.live.hover(hit)
+        }
       }
     })
     void window.pencraft.live.getState().then((initial) => {
@@ -51,6 +62,7 @@ function UnderlineLayer() {
 
   useEffect(() => {
     const onMove = (event: PointerEvent) => {
+      pointerRef.current = { x: event.clientX, y: event.clientY }
       const current = stateRef.current
       if (!current || !current.showInlineUnderlines) return
       const next = hitIssue(current.issues, event.clientX, event.clientY)
@@ -59,6 +71,7 @@ function UnderlineLayer() {
       window.pencraft.live.hover(next)
     }
     const onLeave = () => {
+      pointerRef.current = null
       if (hoveredRef.current === null) return
       hoveredRef.current = null
       window.pencraft.live.hover(null)

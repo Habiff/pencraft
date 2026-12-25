@@ -19,7 +19,7 @@ namespace PencraftUia;
 
 internal static class Program
 {
-    internal const string Version = "1.4.2";
+    internal const string Version = "1.4.3";
     internal const int MaxTextChars = 20_000;
 
     private static readonly object Gate = new();
@@ -38,6 +38,7 @@ internal static class Program
     // While Pencraft's own assist card has focus, keep tracking the field the
     // user was typing in so a draft can be inserted back into it.
     private static volatile bool _hold;
+    private static long _emptyFgSince;
     private static string? _lastForeground = "";
     private static long _lastNullCheckTick;
     private static long _lastRectCheckTick;
@@ -288,7 +289,7 @@ internal static class Program
                 if (el == null) return;
                 if (el.Current.IsPassword || !el.Current.IsEnabled || IsSensitiveField(el))
                 {
-                    ClearActiveLocked("blur");
+                    ClearActiveLocked("blur", "poll-disabled password=" + SafeBool(() => el.Current.IsPassword) + " enabled=" + SafeBool(() => el.Current.IsEnabled) + " sensitive=" + IsSensitiveField(el));
                     return;
                 }
                 var winFocus = FocusHwndOfWindow(GetForegroundWindow());
@@ -419,9 +420,26 @@ internal static class Program
         try
         {
             var fg = GetForegroundWindow();
-            if (fg == IntPtr.Zero || !IsWindowVisible(fg))
+            if (fg == IntPtr.Zero)
             {
-                ClearActiveLocked("blur");
+                // An accessibility InvokePattern activation can briefly leave no
+                // foreground window while it routes the click. Keep the held field
+                // attached through that transition, but only for a short grace so a
+                // real loss of foreground still detaches.
+                if (_active != null)
+                {
+                    var tick = Environment.TickCount64;
+                    if (_emptyFgSince == 0) _emptyFgSince = tick;
+                    if (tick - _emptyFgSince < 1000) return;
+                }
+                _emptyFgSince = 0;
+                ClearActiveLocked("blur", "fg-invalid fg=0");
+                return;
+            }
+            _emptyFgSince = 0;
+            if (!IsWindowVisible(fg))
+            {
+                ClearActiveLocked("blur", "fg-hidden fg=" + fg.ToInt64());
                 return;
             }
             var fgKey = fg.ToInt64().ToString();
@@ -445,12 +463,12 @@ internal static class Program
                 // delivering its click. Keep only our own field overlays attached.
                 if (_active != null && WindowTitle(fg) is "Pencraft status" or "Pencraft writer" or "Pencraft suggestion")
                     return;
-                ClearActiveLocked("blur");
+                ClearActiveLocked("blur", "own-other title=[" + WindowTitle(fg) + "] class=[" + WindowClass(fg) + "] hold=" + _hold);
                 return;
             }
             if (IsIgnored(fgProc) || IsIgnoredProcess((int)fgPid))
             {
-                ClearActiveLocked("blur");
+                ClearActiveLocked("blur", "ignored-foreground proc=" + fgProc + " hold=" + _hold);
                 return;
             }
 
@@ -468,7 +486,7 @@ internal static class Program
             if (focused == null) { try { focused = AutomationElement.FocusedElement; } catch { } }
             if (focused == null)
             {
-                ClearActiveLocked("blur");
+                ClearActiveLocked("blur", "no-focused fg=" + fgKey + " title=[" + WindowTitle(fg) + "] winFocus=" + winFocus.ToInt64());
                 return;
             }
             int pid;
@@ -480,20 +498,21 @@ internal static class Program
                 // Keep tracking the app's field then, or a click on the bubble would end
                 // the session before the card opens.
                 if (_active != null) return;
-                ClearActiveLocked("blur");
+                ClearActiveLocked("blur", "own-followed-focus pid=" + pid + " fg=" + fgKey + " title=[" + WindowTitle(fg) + "]");
                 return;
             }
             // The focused element should belong to the foreground window.
             if (fgPid != 0 && (uint)pid != fgPid && !IsChildOfForeground(fg, focused))
             {
-                ClearActiveLocked("blur");
+                ClearActiveLocked("blur", "other-focus pid=" + pid + " fgPid=" + fgPid + " fg=" + fgKey + " title=[" + WindowTitle(fg) + "]");
                 return;
             }
 
             var editable = FindEditable(focused);
             if (editable == null)
             {
-                ClearActiveLocked("blur");
+                string ct = "?"; try { ct = focused.Current.ControlType?.ProgrammaticName ?? "?"; } catch { }
+                ClearActiveLocked("blur", "no-editable pid=" + pid + " type=" + ct + " title=[" + WindowTitle(fg) + "]");
                 return;
             }
 
@@ -509,7 +528,7 @@ internal static class Program
             }
             if (rectInfo == null)
             {
-                ClearActiveLocked("blur");
+                ClearActiveLocked("blur", "no-rect pid=" + pid + " title=[" + WindowTitle(fg) + "]");
                 return;
             }
 
@@ -522,7 +541,7 @@ internal static class Program
             }
             catch (ElementNotAvailableException)
             {
-                ClearActiveLocked("blur");
+                ClearActiveLocked("blur", "read-gone pid=" + pid + " title=[" + WindowTitle(fg) + "]");
                 return;
             }
 
@@ -530,8 +549,16 @@ internal static class Program
             var procName = ProcessName(pid);
             var title = WindowTitle(fg);
             var controlType = SafeControlType(el);
+            var runtimeKey = RuntimeIdKey(el);
 
-            var same = _active != null && Automation.Compare(_active.Element, el) && _active.TopHwnd == fg && _active.ControlHwnd == ctrlHwnd && _active.Pid == pid;
+            // Same field means the same top window, process and edit control. Do not
+            // rely on Automation.Compare: UIA proxies can be recreated while Win32
+            // focus stays in the same control, and a false mismatch emitted a fresh
+            // focus_changed that wiped the active suggestion and hid the card.
+            var same = _active != null && _active.TopHwnd == fg && _active.Pid == pid &&
+                ((_active.ControlHwnd != IntPtr.Zero || ctrlHwnd != IntPtr.Zero)
+                    ? _active.ControlHwnd == ctrlHwnd
+                    : (Automation.Compare(_active.Element, el) || (runtimeKey.Length > 0 && _active.RuntimeKey == runtimeKey)));
             if (!same)
             {
                 var previous = _active;
@@ -546,6 +573,7 @@ internal static class Program
                     ProcessName = procName,
                     Title = title,
                     Element = el,
+                    RuntimeKey = runtimeKey,
                     Text = text,
                     SupportsTextPattern = supportsTextPattern,
                     SupportTextPattern2 = SupportsTextPattern2(el),
@@ -555,7 +583,9 @@ internal static class Program
                     LastRectCheckTick = Environment.TickCount64,
                 };
                 _ = previous;
-                Trace("set-active hwnd=" + fgKey + " field=" + _active.FieldId + " control=" + ctrlHwnd.ToInt64() + " proc=" + procName + " textLen=" + text.Length);
+                string dbgName = ""; string dbgClass = "";
+                try { dbgName = el.Current.Name ?? ""; dbgClass = el.Current.ClassName ?? ""; } catch { }
+                Trace("set-active hwnd=" + fgKey + " field=" + _active.FieldId + " control=" + ctrlHwnd.ToInt64() + " proc=" + procName + " textLen=" + text.Length + " type=" + controlType + " name=[" + dbgName + "] class=[" + dbgClass + "]");
                 Emit("focus_changed", new Dictionary<string, object?>
                 {
                     ["hwnd"] = fgKey,
@@ -576,6 +606,7 @@ internal static class Program
 
             var active = _active!;
             active.Element = el;
+            active.RuntimeKey = runtimeKey;
             active.Title = title;
             active.ControlType = controlType;
             active.SupportsTextPattern = supportsTextPattern;
@@ -593,7 +624,7 @@ internal static class Program
         }
         catch (ElementNotAvailableException)
         {
-            ClearActiveLocked("blur");
+            ClearActiveLocked("blur", "element-gone");
         }
         catch (Exception ex)
         {
@@ -631,6 +662,8 @@ internal static class Program
         Emit("text_changed", new Dictionary<string, object?>
         {
             ["hwnd"] = act.TopHwndKey,
+            ["fieldId"] = act.FieldId,
+            ["controlHwnd"] = act.ControlHwnd.ToInt64().ToString(),
             ["processName"] = act.ProcessName,
             ["text"] = act.Text,
             ["controlRect"] = RectPayload(act.ControlRect),
@@ -654,11 +687,26 @@ internal static class Program
         lock (Gate) ClearActiveLocked(reason);
     }
 
-    private static void ClearActiveLocked(string reason)
+    private static bool SafeBool(Func<bool> read)
+    {
+        try { return read(); } catch { return false; }
+    }
+
+    private static string WindowClass(IntPtr hwnd)
+    {
+        try
+        {
+            var sb = new StringBuilder(128);
+            return GetClassName(hwnd, sb, sb.Capacity) > 0 ? sb.ToString() : "";
+        }
+        catch { return ""; }
+    }
+
+    private static void ClearActiveLocked(string reason, string? detail = null)
     {
         var act = _active;
         if (act == null) return;
-        Trace("clear-active reason=" + reason + " top=" + act.TopHwndKey + " field=" + act.FieldId);
+        Trace("clear-active reason=" + reason + (detail != null ? " detail=" + detail : "") + " top=" + act.TopHwndKey + " field=" + act.FieldId + " hold=" + _hold);
         _active = null;
         Emit(reason == "window_hidden" ? "window_hidden" : "blur", new Dictionary<string, object?>
         {
@@ -734,6 +782,14 @@ internal static class Program
             if (!element.Current.IsEnabled) return false;
             if (element.Current.IsPassword) return false;
             if (IsSensitiveField(element)) return false;
+            // WPF and WinUI editors expose a selection overlay as its own Edit
+            // element. It is never the text field; never attach to it.
+            try
+            {
+                var cls = element.Current.ClassName ?? "";
+                if (cls.IndexOf("SelectionLayer", StringComparison.OrdinalIgnoreCase) >= 0) return false;
+            }
+            catch { }
             var controlType = element.Current.ControlType;
             // Real caret only: a merely focusable container (chat page, message
             // history, background indicators) must never be checked.
@@ -874,27 +930,73 @@ internal static class Program
     private static string ReadText(AutomationElement element, out bool supportsTextPattern)
     {
         supportsTextPattern = false;
-        if (element.Current.IsPassword || IsSensitiveField(element)) return "";
+        if (element.Current.IsPassword || IsSensitiveField(element))
+        {
+            Trace("readtext-sensitive pwd=" + SafeBool(() => element.Current.IsPassword) + " sensitive=" + IsSensitiveField(element));
+            return "";
+        }
+        string? tpText = null;
+        string tpErr = "";
         try
         {
             if (element.TryGetCurrentPattern(TextPattern.Pattern, out var tpObj) && tpObj is TextPattern tp)
             {
                 supportsTextPattern = true;
-                string? text = null;
-                try { text = tp.DocumentRange.GetText(MaxTextChars); } catch { }
-                if (text != null) return text;
+                try { tpText = tp.DocumentRange.GetText(MaxTextChars); } catch (Exception ex) { tpErr = ex.Message; }
+                if (tpText != null && tpText.Length > 0) return CanonicalTextPattern(tpText);
             }
         }
-        catch { }
+        catch (Exception ex) { tpErr = ex.Message; }
+        string valueText = "";
+        string vpErr = "";
         try
         {
             if (element.TryGetCurrentPattern(ValuePattern.Pattern, out var vpObj) && vpObj is ValuePattern vp)
             {
-                return vp.Current.Value ?? "";
+                valueText = vp.Current.Value ?? "";
+                if (valueText.Length > 0) return valueText;
             }
         }
-        catch { }
-        return "";
+        catch (Exception ex) { vpErr = ex.Message; }
+        if ((tpText != null && tpText.Length > 0) || valueText.Length > 0)
+            return tpText != null && tpText.Length > 0 ? CanonicalTextPattern(tpText) : valueText;
+        string nm = ""; string cl = ""; string dbg = "";
+        try { nm = element.Current.Name ?? ""; cl = element.Current.ClassName ?? ""; } catch { }
+        try
+        {
+            var fresh = AutomationElement.FocusedElement;
+            if (fresh != null)
+            {
+                string fn = ""; string fc = ""; string freshText = "";
+                try { fn = fresh.Current.Name ?? ""; fc = fresh.Current.ClassName ?? ""; } catch { }
+                try
+                {
+                    if (fresh.TryGetCurrentPattern(TextPattern.Pattern, out var ftpObj) && ftpObj is TextPattern ftp)
+                        freshText = ftp.DocumentRange.GetText(MaxTextChars) ?? "";
+                }
+                catch (Exception ex) { freshText = "<err:" + ex.Message + ">"; }
+                bool same = false;
+                try { same = Automation.Compare(element, fresh); } catch { }
+                dbg = " compareFocused=" + same + " freshName=[" + fn + "] freshClass=[" + fc + "] freshLen=" + freshText.Length;
+                if (!same && freshText.Length > 0)
+                {
+                    Trace("readtext-fresh-used len=" + freshText.Length + " name=[" + fn + "]");
+                    return CanonicalTextPattern(freshText);
+                }
+            }
+        }
+        catch (Exception ex) { dbg = " focusErr=[" + ex.Message + "]"; }
+        Trace("readtext-empty tpSet=" + (tpText != null) + " tpErr=[" + tpErr + "] vpErr=[" + vpErr + "] name=[" + nm + "] class=[" + cl + "]" + dbg);
+        return tpText != null ? CanonicalTextPattern(tpText) : "";
+    }
+
+    // RichEdit's TextPattern includes the final paragraph mark as a trailing '\r'
+    // before an edit but can omit it after EM_REPLACESEL. Drop exactly one
+    // terminal paragraph mark so reads, span offsets and exact verification all
+    // use the same logical text; a real trailing newline is still preserved.
+    private static string CanonicalTextPattern(string text)
+    {
+        return text.Length > 0 && text[text.Length - 1] == '\r' ? text.Substring(0, text.Length - 1) : text;
     }
 
     private static bool SupportsTextPattern2(AutomationElement element)
@@ -1396,6 +1498,28 @@ internal static class Program
         return IntPtr.Zero;
     }
 
+    /// <summary>
+    /// UIA InvokePattern activation can briefly leave no foreground window while the
+    /// provider routes the click. The tracked field still owns keyboard focus during
+    /// that transition, so allow the edit; any real foreground loss is rejected.
+    /// </summary>
+    private static bool InvokeTransitionKeepsField(ActiveControl act)
+    {
+        try
+        {
+            if (GetForegroundWindow() != IntPtr.Zero) return false;
+            var element = act.Element;
+            if (element == null || element.Current.IsPassword || IsSensitiveField(element)) return false;
+            var winFocus = FocusHwndOfWindow(act.TopHwnd);
+            if (act.ControlHwnd != IntPtr.Zero && winFocus == act.ControlHwnd) return true;
+            return element.Current.HasKeyboardFocus;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     private static bool HasCurrentFieldFocus(ActiveControl act)
     {
         try
@@ -1462,8 +1586,11 @@ internal static class Program
         var end = root.TryGetProperty("end", out var e) && e.TryGetInt32(out var ev) ? ev : -1;
         var expected = root.TryGetProperty("expectedText", out var expectedProp) && expectedProp.ValueKind == JsonValueKind.String ? expectedProp.GetString() ?? "" : null;
         var replacement = root.TryGetProperty("replacement", out var rp) && rp.ValueKind == JsonValueKind.String ? rp.GetString() ?? "" : "";
+        var wantField = root.TryGetProperty("fieldId", out var wf) && wf.ValueKind == JsonValueKind.String ? wf.GetString() ?? "" : "";
+        var wantHwnd = root.TryGetProperty("hwnd", out var wh) && wh.ValueKind == JsonValueKind.String ? wh.GetString() ?? "" : "";
+        var wantControl = root.TryGetProperty("controlHwnd", out var wc) && wc.ValueKind == JsonValueKind.String ? wc.GetString() ?? "" : "";
         if (start < 0 || end < start || expected == null) return ErrorResult("bad_request", "Missing span information.");
-        Trace("replace_span cid=" + cid + " start=" + start + " end=" + end + " expectedLen=" + expected.Length + " replLen=" + replacement.Length + " hold=" + _hold);
+        Trace("replace_span cid=" + cid + " start=" + start + " end=" + end + " expectedLen=" + expected.Length + " replLen=" + replacement.Length + " hold=" + _hold + " target=" + wantField + "/" + wantHwnd + "/" + wantControl);
 
         lock (Gate)
         {
@@ -1471,9 +1598,19 @@ internal static class Program
             if (act == null) { Trace("replace_span cid=" + cid + " no_active_field"); return ErrorResult("no_active_field", "No active text field."); }
             var el = act.Element;
             if (el == null) { Trace("replace_span cid=" + cid + " no_element"); return ErrorResult("no_active_field", "No active text field."); }
-            if (el.Current.IsPassword || IsSensitiveField(el) || (!HasCurrentFieldFocus(act) && !OwnOverlayOwnsFocus(act)))
+            // Target identity: never write into a different field or control than
+            // the one the suggestion was computed for.
+            if ((wantField.Length > 0 || wantHwnd.Length > 0 || wantControl.Length > 0) &&
+                ((wantField.Length > 0 && act.FieldId != wantField) ||
+                 (wantHwnd.Length > 0 && act.TopHwndKey != wantHwnd) ||
+                 (wantControl.Length > 0 && act.ControlHwnd.ToInt64().ToString() != wantControl)))
             {
-                Trace("replace_span cid=" + cid + " field_changed matched=" + el.Current.IsPassword + "/" + IsSensitiveField(el) + " focus=" + HasCurrentFieldFocus(act) + " owns=" + OwnOverlayOwnsFocus(act));
+                Trace("replace_span cid=" + cid + " target_mismatch want=" + wantField + "/" + wantHwnd + "/" + wantControl + " active=" + act.FieldId + "/" + act.TopHwndKey + "/" + act.ControlHwnd.ToInt64());
+                return ErrorResult("field_changed", "The active text field changed.");
+            }
+            if (el.Current.IsPassword || IsSensitiveField(el) || (!HasCurrentFieldFocus(act) && !OwnOverlayOwnsFocus(act) && !InvokeTransitionKeepsField(act)))
+            {
+                Trace("replace_span cid=" + cid + " field_changed matched=" + el.Current.IsPassword + "/" + IsSensitiveField(el) + " focus=" + HasCurrentFieldFocus(act) + " owns=" + OwnOverlayOwnsFocus(act) + " transition=" + InvokeTransitionKeepsField(act));
                 return ErrorResult("field_changed", "The active text field changed.");
             }
 
@@ -1521,6 +1658,7 @@ internal static class Program
                         {
                             // Do not fall through silently when the field lost focus:
                             // typing into another window is never acceptable.
+                            Trace("replace_span cid=" + cid + " focus_failed hold=" + _hold + " active=" + (_active == null ? "none" : _active.FieldId));
                             return ErrorResult("focus_failed", "Click the original text box and try again.");
                         }
                         // Win32 edit controls (Edit, RichEdit, Windows 11 Notepad,
@@ -1538,12 +1676,16 @@ internal static class Program
                                 EmitTextChanged(act);
                                 return OkResult("native_edit", afterNative);
                             }
+                            // The native write was already sent. Never retype over it: if
+                            // the document changed (for example an undo raced the read-back)
+                            // report the result and resync instead of applying the fix twice.
                             if (afterNative != current)
                             {
                                 act.Text = afterNative;
                                 EmitTextChanged(act);
                                 return ErrorResult("verify_failed", "The text changed in an unexpected way. Pencraft will check it again.");
                             }
+                            return ErrorResult("verify_failed", "The text did not change as expected. Pencraft will check it again.");
                         }
                         var sent = SendReplacement(act, replacement);
                         Thread.Sleep(130);
@@ -1578,7 +1720,7 @@ internal static class Program
             // ValuePattern fallback for controls whose TextPattern cannot be changed.
             try
             {
-                if (el.Current.IsPassword || IsSensitiveField(el) || (!HasCurrentFieldFocus(act) && !OwnOverlayOwnsFocus(act)))
+                if (el.Current.IsPassword || IsSensitiveField(el) || (!HasCurrentFieldFocus(act) && !OwnOverlayOwnsFocus(act) && !InvokeTransitionKeepsField(act)))
                     return ErrorResult("field_changed", "The active text field changed.");
                 if (el.TryGetCurrentPattern(ValuePattern.Pattern, out var vpObj) && vpObj is ValuePattern vp && !vp.Current.IsReadOnly)
                 {
@@ -1604,20 +1746,18 @@ internal static class Program
         }
     }
 
+    private static string NormalizeNewlines(string value) => value.Replace("\r\n", "\n").Replace('\r', '\n');
+
+    // Exact read-back check: the whole document must equal the old prefix, the
+    // replacement and the old suffix. Line-ending representation may change,
+    // so a second check normalizes line endings on those exact three parts.
     private static bool VerifyReplaced(string before, int start, int end, string replacement, string after)
     {
         if (after == before) return false;
-        var normReplacement = replacement.Replace("\r\n", "\n").Replace('\r', '\n');
-        var normBefore = before.Replace("\r\n", "\n").Replace('\r', '\n');
-        var normAfter = after.Replace("\r\n", "\n").Replace('\r', '\n');
-        if (normAfter.Length != normBefore.Length - (end - start) + normReplacement.Length)
-        {
-            // Line endings can change representation after an edit; check the replacement presence instead.
-            return normReplacement.Length > 0 && normAfter.Contains(normReplacement, StringComparison.Ordinal) && !normAfter.Contains(before, StringComparison.Ordinal);
-        }
-        if (start > normAfter.Length) return false;
-        var len = Math.Min(normReplacement.Length, normAfter.Length - start);
-        return normAfter.Substring(start, len) == normReplacement.Substring(0, len);
+        if (start < 0 || end < start || end > before.Length) return false;
+        if (after == before.Substring(0, start) + replacement + before.Substring(end)) return true;
+        var normalized = NormalizeNewlines(before.Substring(0, start)) + NormalizeNewlines(replacement) + NormalizeNewlines(before.Substring(end));
+        return NormalizeNewlines(after) == normalized;
     }
 
     private static bool IsNativeEditControl(IntPtr hwnd)
@@ -1821,6 +1961,11 @@ internal static class Program
     // The field ID must stay the same while the same edit control is active.
     // A new ID for the same control made pending card actions fail with
     // "The active field changed." after focus was restored.
+    private static string RuntimeIdKey(AutomationElement el)
+    {
+        try { return string.Join(".", el.GetRuntimeId()); } catch { return ""; }
+    }
+
     private static string StableFieldId(long controlHwnd)
     {
         if (!_fieldIds.TryGetValue(controlHwnd, out var id))
@@ -1842,6 +1987,7 @@ internal static class Program
         public string ProcessName { get; set; } = "";
         public string Title { get; set; } = "";
         public AutomationElement? Element { get; set; }
+        public string RuntimeKey { get; set; } = "";
         public string Text { get; set; } = "";
         public bool SupportsTextPattern { get; set; }
         public bool SupportTextPattern2 { get; set; }

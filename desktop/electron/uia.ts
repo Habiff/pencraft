@@ -39,7 +39,7 @@ export interface LiveFieldClient {
   readonly running: boolean
   on(event: string, listener: UiaListener): void
   getSpanRects(spans: Array<{ id: string; start: number; end: number; text?: string }>): Promise<UiaRectsResult>
-  replaceSpan(payload: { start: number; end: number; expectedText: string; replacement: string }): Promise<UiaReplaceResult>
+  replaceSpan(payload: { start: number; end: number; expectedText: string; replacement: string; fieldId?: string; hwnd?: string; controlHwnd?: string }): Promise<UiaReplaceResult>
   refresh(): void
 }
 
@@ -246,7 +246,7 @@ export class UiaClient implements LiveFieldClient {
     return this.request<UiaRectsResult>('get_span_rects', { spans }, 2500)
   }
 
-  replaceSpan(payload: { start: number; end: number; expectedText: string; replacement: string; cid?: string }): Promise<UiaReplaceResult> {
+  replaceSpan(payload: { start: number; end: number; expectedText: string; replacement: string; fieldId?: string; hwnd?: string; controlHwnd?: string; cid?: string }): Promise<UiaReplaceResult> {
     if (!this.running) return Promise.resolve({ ok: false, error: 'The Windows assistant is not running.' })
     return this.request<UiaReplaceResult>('replace_span', { ...payload }, 7000).catch((error: unknown) => ({
       ok: false,
