@@ -7,7 +7,7 @@ desktop app sidebar uses. Run from the repository root:
     pip install cairosvg pillow fonttools playwright && python -m playwright install chromium
     python docs/brand/build.py
 
-Outputs: docs/brand/*.svg|png, the brand card (docs/brand/brand-card.png), the
+Outputs: docs/brand/*.svg|png, the
 desktop app and tray icons, the extension icons, the site favicon, touch icon
 and Open Graph image, and the GitHub social preview (docs/assets/social-preview.png).
 """
@@ -132,20 +132,19 @@ def main() -> None:
     touch = svg(180, 180, f'<rect width="180" height="180" fill="{LIME}"/>' + pen_group(39, 39, 102))
     png(touch, 180).convert('RGB').save(ROOT / 'public' / 'apple-touch-icon.png')
 
-    # Brand card, social preview and OG image are HTML pages rendered by Chromium.
+    # Social preview and OG image are HTML pages rendered by Chromium.
     from playwright.sync_api import sync_playwright
 
     with sync_playwright() as p:
         browser = p.chromium.launch()
         for html, out, w, h, scale in [
-            (BRAND / 'brand-card.html', BRAND / 'brand-card.png', 1600, 1200, 2),
             (BRAND / 'social-preview.html', ROOT / 'docs' / 'assets' / 'social-preview.png', 1280, 640, 1),
             (BRAND / 'og-image.html', ROOT / 'public' / 'og-image.png', 1200, 630, 1),
         ]:
             page = browser.new_page(viewport={'width': w, 'height': h}, device_scale_factor=scale)
             page.goto(html.as_uri())
             page.wait_for_timeout(400)
-            page.screenshot(path=str(out), full_page=out.name == 'brand-card.png')
+            page.screenshot(path=str(out), full_page=False)
             page.close()
         browser.close()
     for out in (ROOT / 'docs' / 'assets' / 'social-preview.png', ROOT / 'public' / 'og-image.png'):
