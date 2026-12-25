@@ -1,0 +1,21 @@
+VM display capability evidence (existing isolated Windows 11 QEMU VM)
+====================================================================
+
+Display mode enumeration (interactive tester session, DisplayConfig):
+  modes=1280x800 (only mode returned)
+  paths=1 adapter=20831/0 source=0 target=0
+  info=rc=0 min=0 cur=0 max=1 paths=1 adapter=20831/0 source=0 target=0
+
+Scale probes from 100% (relative=0):
+  set,1 -> set=rc=0 relative=1 source=0; info cur=1; fresh process dpi=120 (125%)
+  set,2 -> set=rc=0 relative=2 source=0; info cur=2 max=1; fresh process dpi=120 (stayed 125%)
+  set,0 -> info cur=0; fresh process dpi=96 (restored 100%)
+
+Result:
+  125% DPI: TESTED.
+  150% DPI: NOT SUPPORTED by this VM display (only 1280x800 mode; DisplayConfig max
+  scale step is 1 = 125%; relative=2 does not produce 144 DPI).
+
+Multi-monitor:
+  DisplayConfig paths=1; Win32_VideoController count=1; Win32_DesktopMonitor count=1.
+  Multi-monitor: NOT SUPPORTED by this VM (no second monitor/controller).

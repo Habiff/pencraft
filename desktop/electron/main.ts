@@ -1054,31 +1054,9 @@ function intersectRect(a: LiveRect, b: LiveRect): LiveRect | null {
   return { x, y, width: right - x, height: bottom - y }
 }
 
-// UI Automation reports physical pixels on Windows. Electron window bounds and
-// display work areas use DIP, so convert screen rectangles once at this boundary.
-function physicalToDipRect(rect: LiveRect): LiveRect {
-  if (process.platform !== 'win32') return rect
-  try {
-    const dip = screen.screenToDipRect(null, {
-      x: Math.round(rect.x),
-      y: Math.round(rect.y),
-      width: Math.max(1, Math.round(rect.width)),
-      height: Math.max(1, Math.round(rect.height)),
-    })
-    return { x: dip.x, y: dip.y, width: dip.width, height: dip.height }
-  } catch {
-    return rect
-  }
-}
-
-function displayState(state: LiveState): LiveState {
-  if (process.platform !== 'win32') return state
-  const controlRect = state.controlRect ? physicalToDipRect(state.controlRect) : null
-  const clipRect = state.clipRect ? physicalToDipRect(state.clipRect) : null
-  const issues = state.issues.map((issue) => ({ ...issue, rects: issue.rects.map(physicalToDipRect) }))
-  return { ...state, controlRect, clipRect, issues }
-}
-
+// The UIA sidecar converts physical UIA rectangles to DIPs once at its
+// boundary. Electron window bounds, display work areas and cursor coordinates
+// are all DIPs, so the live state is consumed unchanged here.
 function relativeState(state: LiveState, origin: LiveRect): LiveState {
   const rel = (rect: LiveRect): LiveRect => ({ x: rect.x - origin.x, y: rect.y - origin.y, width: rect.width, height: rect.height })
   return {
@@ -1803,7 +1781,6 @@ function applyHover() {
 }
 
 function handleLiveState(state: LiveState) {
-  state = displayState(state)
   lastLiveState = state
   const key = state.active ? `${state.hwnd}|${state.processName}` : ''
   if (key !== lastLiveActiveKey) {

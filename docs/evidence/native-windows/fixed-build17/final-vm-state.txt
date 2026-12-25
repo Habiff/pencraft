@@ -1,0 +1,9 @@
+Final VM state after restore to 100% DPI and app restart (2026-12-25)
+=====================================================================
+dpi=96
+info=rc=0 min=0 cur=0 max=1 paths=1 adapter=20831/0 source=0 target=0
+modes=1280x800
+load=RESTARTAPP procs=5 sidecar=1
+installed uia=9f07c64f6699d42b33209e82c6185ad3edd9221946a907a28a04811fde553051
+installed asar=e395318954268c28cc59791b28fa7f86eca342a58033a462bca6c3227f3e810d
+controllers=1 monitors=1
