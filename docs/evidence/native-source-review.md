@@ -4,6 +4,31 @@ Date: 2026-12-24. Private candidate working tree on branch `candidate/2.2.0`
 (baseline `463ddd7`). Linux sandbox only. **Pencraft was not installed or run on
 Windows or macOS.** Nothing in this file is installed-app evidence.
 
+> **Update 2026-12-25.** The final candidate was installed and run on an
+> isolated Windows 11 VM; see [`windows-installed-proof.md`](windows-installed-proof.md)
+> and [`checklist-evidence-matrix.md`](checklist-evidence-matrix.md). The body
+> below stays as the 2026-12-24 source review and as the source record for
+> macOS and for items not exercised on the VM.
+>
+> Final sidecar (win-x64, self-contained, 65,893,942 bytes, SHA-256
+> `2815936d656e0c3fdb87db297cdd6cf91530eb6c462c38499d473b387f945c54`, protocol
+> `Version = "1.4.2"`) adds two paths on top of the review below:
+> `focus_field` (sidecar-side focus restore, asked first by `main.ts`
+> `focusOriginalField()`, with the PowerShell helper as a 9,000 ms fallback)
+> and `native_edit` (`EM_SETSEL` + `EM_REPLACESEL(TRUE)` for Win32
+> Edit/RichEdit controls so one Ctrl+Z restores the prior text; other controls
+> keep the `TextPattern`/`SendInput` path). `tests/native/check-live-native.ts`
+> now has 16 stub/static checks, including these two paths.
+>
+> Status on the VM relative to the checklist below: P1-1 **PARTIAL**
+> (installer exit 0, upgrade over existing install, uninstall/reinstall on the
+> same profile; clean new-profile first run of the final build not repeated);
+> P1-2 **PARTIAL** (two WinForms controls and a label-named Password field;
+> other editors not tested); P1-3 **PARTIAL** (direct Fix sentence and Accept
+> plus one-step Ctrl+Z verified; AI insertion, IME, other apps not tested);
+> P1-4 **PARTIAL** (restart verified; pause and sidecar backoff synthetic
+> only); P1-5 **NOT TESTED**; P1-6 macOS **NOT TESTED**.
+
 Evidence labels: **SOURCE-CONFIRMED** (read in the source at the cited lines),
 **SOURCE FIX** (changed in this lane; compile and/or sandbox checks below),
 **SYNTHETIC HARNESS** (Node check with stubs on Linux), **NOT TESTED**, and

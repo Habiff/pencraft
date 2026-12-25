@@ -15,14 +15,23 @@ or publish.
   **NOT TESTED**, or **BLOCKED** (needs hardware/OS/keys/accounts/owner
   decision).
 - A source-only or synthetic result is never written up as installed-app proof.
-  Live OAuth, live Stripe payments, live Cloud deployment, Windows/macOS
-  installed tests, code signing and Firefox/Edge/Safari runs were not performed.
+  Live OAuth, live Stripe payments, live Cloud deployment, macOS installed
+  tests, real editors and screen readers, clean-profile first run of the final
+  build, code signing and real-site Firefox/Edge/Safari runs were not
+  performed. Windows install, native corrections and undo were run on an
+  isolated Windows 11 VM (see `windows-installed-proof.md`).
 
 ## Start here
 
 | File | What it records |
 | --- | --- |
-| [`execution-summary.md`](execution-summary.md) | P0–P7 status table, final verification log for the candidate head, blockers, known gaps and owner-only merge-to-live steps. |
+| [`execution-summary.md`](execution-summary.md) | P0–P7 status table, final verification log for the candidate head, blockers, known gaps and owner-only merge-to-live steps (see the 2026-12-25 update block for the final numbers). |
+| [`checklist-evidence-matrix.md`](checklist-evidence-matrix.md) | Final requirement-by-requirement matrix with label, evidence link and remaining limit; artifact SHA-256 values; NuLL Gitea blocker. |
+| [`windows-installed-proof.md`](windows-installed-proof.md), [`native-windows/`](native-windows/) | P1 | Isolated Windows 11 VM proof: direct hover-card Fix sentence after editing a field, direct Accept, one-step Ctrl+Z undo, label-protected field skipped, restart, uninstall/reinstall; logs and screenshots. |
+| [`heldout-corpus.md`](heldout-corpus.md) | P3 | Held-out corpus (202 rows) and security canaries: first-run defects, fixes, final 1.00 metrics. |
+| [`migration-upgrade-rollback.md`](migration-upgrade-rollback.md) | P4/P5/P6 | Settings, draft/workspace, credential, Cloud D1 migration, updater and rollback checks (44 checks). |
+| [`cloud-test-mode.md`](cloud-test-mode.md) | P5 | Local Worker + SQLite + fake Stripe/external test-mode flows (46 checks). |
+| [`browser-editor-matrix.md`](browser-editor-matrix.md) | P2 | Editor-type matrix in Chromium (183/183) and Firefox (41/41), fixes found and final zips. |
 | [`manifest-2026-12-24.md`](manifest-2026-12-24.md) | Pinned refs (`main` `287478c`, tag `v2.1.3` `7902362`, merge `57538de`, baseline candidate `463ddd7`), release assets and SHA-256 values, environment/tool versions, baseline checks. |
 | [`../grammarly-scope-matrix.md`](../grammarly-scope-matrix.md) | All 190 Scope IDs reconciled against the merged candidate source (25 Built, 71 Partial, 89 Not built, 5 N/A at baseline), with change list and verification limits. |
 | [`data-flow-and-privacy.md`](data-flow-and-privacy.md) | Trust boundaries, interfaces, data classes, storage locations, network egress table, user controls, privacy threat model and gaps. |
@@ -53,13 +62,18 @@ See [`execution-summary.md`](execution-summary.md) for the exact commands and
 outputs on the final candidate head. In short:
 
 - Site and desktop typechecks and builds pass.
-- `node scripts/run-tests.mjs`: 14 of 14 suites pass (check-versions 33,
+- `node scripts/run-tests.mjs`: **18 of 18 suites pass** (check-versions 33,
   desktop shared 9, Cloud Worker/Stripe 22, Cloud logging 3, v2-check 32,
   adaptive safety 27, workspace 133, credentials 12, native safety 10, pause
-  persistence 14, engine fixes 9, desktop Cloud client 5, egress 8, corpus
-  evaluation report).
-- `PENCRAFT_PLAYWRIGHT=/tmp/pw node tests/browser/run.mjs`: 76/76 checks pass
-  and extension zips are repacked at 2.2.0.
+  persistence 14, engine fixes 12, desktop Cloud client 5, egress 8, corpus
+  evaluation report, live-native 16, migration 44, cloud-testmode 46, held-out
+  corpus 202 rows).
+- `PENCRAFT_PLAYWRIGHT=/tmp/pw node tests/browser/run.mjs`: 76/76 checks pass;
+  the editor-type matrix adds Chromium 183/183 and Firefox 41/41
+  (`browser-editor-matrix.md`). Extension zips are repacked at 2.2.0.
+- Installed Windows 11 VM run: direct Fix sentence and Accept on the hover card,
+  one-step Ctrl+Z undo, restart and uninstall/reinstall verified
+  (`windows-installed-proof.md`).
 - Built site checked in Chromium at 1440/390/320 px: 40/40 checks pass; all ten
   pinned public release asset and checksum URLs return HTTP 200.
 

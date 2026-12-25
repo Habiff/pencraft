@@ -186,6 +186,10 @@ function isCorrect(checker: SpellChecker, word: string): boolean {
   return false
 }
 
+function collapseRepeats(value: string): string {
+  return value.replace(/(.)\1+/gu, '$1')
+}
+
 function suggestionFor(checker: SpellChecker, word: string): string | null {
   if (isCorrect(checker, word)) return null
   const candidates = checker.suggest(word)
@@ -200,10 +204,15 @@ function suggestionFor(checker: SpellChecker, word: string): string | null {
   // languages by one suggestion each but made Dutch worse, so the simpler
   // order stays. See docs/evidence/engine-fixes.md.)
   const first = word[0]?.toLowerCase() ?? ''
+  const collapsed = collapseRepeats(word.toLowerCase())
+  const repeatedLetter = collapsed.length < word.length
   usable.sort((a, b) => {
     const score = (value: string) =>
       (value[0]?.toLowerCase() === first ? 0 : 3) + (Math.abs(value.length - word.length) > 3 ? 1 : 0)
-    return score(a) - score(b)
+    // Only break exact score ties for a word with a repeated-letter typo: a
+    // candidate with the same collapsed form repairs it (errro → erro, not error).
+    const repair = (value: string) => (repeatedLetter && collapseRepeats(value.toLowerCase()) === collapsed ? 0 : 1)
+    return score(a) - score(b) || repair(a) - repair(b)
   })
   return usable[0]
 }

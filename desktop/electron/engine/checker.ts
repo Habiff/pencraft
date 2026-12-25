@@ -21,6 +21,12 @@ const NON_PROSE_PATTERNS: RegExp[] = [
   /(?:^|(?<=[\s("'`]))(?:[A-Za-z]:\\|~?\/|\.{1,2}\/)[^\s,;:!?)"'`]+/g,
   /`[^`\n]+`/g,
   /\b(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])[A-Za-z0-9][A-Za-z0-9_-]*\b/g,
+  // camelCase / PascalCase identifiers such as userId, timeoutMs, fetchJson, GitHub.
+  /\b(?:[a-z]+(?:[A-Z][a-z0-9]*)+|[A-Z][a-z0-9]+(?:[A-Z][a-z0-9]*)+)\b/g,
+  // snake_case keys and names.
+  /\b[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+\b/g,
+  // File names with a known code or document extension (config.yaml, notes.md).
+  /\b[\w-]+\.(?:ya?ml|jsonl?|toml|ini|conf|cfg|md|txt|csv|tsv|log|lock|mjs|cjs|js|jsx|tsx|ts|py|go|rs|kt|java|rb|php|cs|cpp|cc|hpp|h|sh|ps1|bat|cmd|scss|css|html?|xml|sql|env)\b/gi,
 ]
 
 function nonProseRanges(text: string): Array<[number, number]> {

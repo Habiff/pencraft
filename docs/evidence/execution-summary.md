@@ -18,6 +18,61 @@ release was published, the site was not deployed to `gh-pages`, Pencraft Cloud
 was not deployed, no Stripe charge or OAuth sign-in was made, no binary was
 signed and no external message was sent.
 
+## Update 2026-12-25 (final candidate head)
+
+The phase table and log below record the 2026-12-24 milestone. This block
+supersedes them where they differ. Parent commit `e42f5f7`; this update and its
+evidence are in the local child commit on `candidate/2.2.0`.
+
+- **Final artifacts** (built 2026-12-25 04:13–04:14 UTC; SHA-256):
+  `desktop/release/Pencraft-Setup.exe` 216,638,719 bytes
+  `85ed1c6e4f02b14c2d4e3b0dbe8f64ab13d12c3ccdd05340258c33343f801715`;
+  `desktop/resources/pencraft-uia.exe` 65,893,942 bytes
+  `2815936d656e0c3fdb87db297cdd6cf91530eb6c462c38499d473b387f945c54`;
+  `Pencraft-Extension.zip` 42,943 bytes
+  `9f1e9a58ecdbd6780db6648d6945612b38c20d3fb33e603fb626fd3ef596ec7b`;
+  `Pencraft-Extension-Firefox.zip` 43,059 bytes
+  `2a7aeab33432359ff56649d1434ab2eb82220541fe3f32fa24acd7ec425f58b9`.
+  Installer unsigned (**BLOCKED**: no keys).
+- **Windows VM proof (“installed” evidence).** Isolated QEMU/KVM Windows 11
+  Enterprise VM, host desktop untouched. Silent install exit 0, per-user
+  layout, hashes match. Direct hover-card **Fix sentence (2)** after editing a
+  field fixed `Teh quick brown fox jump over the lazy dog. Then teh cat sleep.`
+  to `The quick brown fox jumps over the lazy dog. Then teh cat sleep.` with no
+  floater click; one Ctrl+Z restored the exact prior text; focus stayed in the
+  field. Direct **Accept** in a Win32 Edit control changed only `Teh` → `The`
+  and one Ctrl+Z restored it. A field named Password produced no pill/underline.
+  Restart kept history (2 → 3) and live fixes worked. Uninstall `/S` removed
+  the exe (settings kept), reinstall `/S` exit 0 and the app worked. Details,
+  logs and screenshots: [`windows-installed-proof.md`](windows-installed-proof.md),
+  [`native-windows/`](native-windows/). Still **NOT TESTED**: real Word/Outlook/
+  Teams/Slack/VS Code/browsers, masked password boxes, IME, screen readers,
+  high-DPI, clean-profile first run of the final build, mid-flight partial
+  writes/focus loss on the VM.
+- **Hover-card and undo fixes.** Sidecar `focus_field` (fast focus restore;
+  PowerShell helper only as 9 s fallback), `native_edit` (`EM_SETSEL` +
+  `EM_REPLACESEL(TRUE)` as one undo step), card-origin validation in
+  `main.ts`, stale guards in `live-session.ts`, `onMouseDown preventDefault` in
+  `card.tsx`. **NuLL commit `26657fd388c19fe22c75a971394315abcd457af5` via
+  private Gitea: BLOCKED** (host and credentials not reachable from the
+  sandbox); the equivalent fix was implemented directly and is not a reviewed
+  diff of that commit.
+- **Tests.** `node scripts/run-tests.mjs`: **18 of 18 suites passed** —
+  check-versions 33; desktop shared; cloud/stripe + worker; cloud logging 3;
+  `v2-check` 32; adaptive 27; workspace 133; credentials 12; native safety 10;
+  pause 14; engine fixes **12**; desktop Cloud client 5; egress 8; corpus
+  evaluation report; **live-native 16**; **migration 44**; **cloud-testmode
+  46**; **held-out corpus 202 rows** (final metrics 1.00/1.00/1.00, clean
+  100 %, security canaries 26/26, after three defects the first held-out run
+  exposed). New evidence: [`heldout-corpus.md`](heldout-corpus.md),
+  [`migration-upgrade-rollback.md`](migration-upgrade-rollback.md),
+  [`cloud-test-mode.md`](cloud-test-mode.md),
+  [`browser-editor-matrix.md`](browser-editor-matrix.md) (Chromium 183/183,
+  Firefox 41/41, old browser suite 76/76).
+- **Requirement matrix.** [`checklist-evidence-matrix.md`](checklist-evidence-matrix.md)
+  lists every requirement with its label and remaining limit. P7 remains
+  design-only; no live deployment, spending or publication.
+
 ## Phase status
 
 | Phase | Status | What was done | Main limits |

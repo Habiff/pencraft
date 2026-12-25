@@ -1,0 +1,43 @@
+# Native live-card harness
+
+**Status: SYNTHETIC HARNESS.** This lane runs on Linux without Windows, UI
+Automation, Electron or the installer. It does not prove real Windows
+behaviour.
+
+`check-live-native.ts` covers two things:
+
+- `LiveSession` with a stub UiaClient: exact single accept, fresh sentence
+  accept, stale single and sentence spans rejected without a `replaceSpan`
+  call, `handleText` dropping moved or changed issues while keeping valid
+  ones, and `setActiveIssue` rejecting stale ids.
+- Static source checks for the Windows focus fix: `Program.cs` restores field
+  focus before typing, checks focus before each `SendInput` chunk, replaces
+  spans in Win32 Edit/RichEdit controls through one undoable `EM_REPLACESEL`
+  (so one Ctrl+Z restores the prior text), and answers `focus_field` in the
+  sidecar; `main.ts` keeps the card hold, validates `live:accept-sentence`
+  for the hover card and restores focus through the sidecar first (the
+  PowerShell helper is only a slower fallback); `card.tsx` keeps focus off
+  the Fix sentence and Dismiss buttons; `live-session.ts` keeps the stale
+  span guards.
+
+## Run
+
+From `desktop/`:
+
+```sh
+npx esbuild ../tests/native/check-live-native.ts --bundle --platform=node --format=esm \
+  --outfile=scripts/.check-live-native.mjs \
+  --external:harper.js --external:harper.js/* --external:hunspell-asm --external:diff
+node scripts/.check-live-native.mjs
+```
+
+Or from the repository root, register this one line in
+`scripts/run-tests.mjs` next to the other `bundleAndRun` calls:
+
+```js
+bundleAndRun('tests/native/live-native', '../tests/native/check-live-native.ts')
+```
+
+Real Windows proof (installer, native Accept/Fix sentence/undo, focus, stale
+targets, partial writes, protected fields, keyboard and restart) needs the
+isolated Windows VM lane and is not part of this harness.

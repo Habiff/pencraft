@@ -1,0 +1,14 @@
+{"id":"EN-HX-01","dialect":"en-CA","register":"dialect","suite":"dialect-probe","text":"The cheque for the deposit was mailed to our office in Toronto.","expected":[],"notes":"Canadian English: cheque."}
+{"id":"EN-HX-02","dialect":"en-CA","register":"dialect","suite":"dialect-probe","text":"She asked for a copy of the licence before the inspection.","expected":[],"notes":"Canadian English: licence."}
+{"id":"EN-HX-03","dialect":"en-CA","register":"dialect","suite":"dialect-probe","text":"The colour of the new logo matches the autumn brochure.","expected":[],"notes":"Canadian English: colour."}
+{"id":"EN-HX-04","dialect":"en-AU","register":"dialect","suite":"dialect-probe","text":"We travelled to Melbourne by train and stayed near the harbour.","expected":[],"notes":"Australian English: travelled, harbour."}
+{"id":"EN-HX-05","dialect":"en-AU","register":"dialect","suite":"dialect-probe","text":"The organisation will hold its annual meeting in Brisbane next month.","expected":[],"notes":"Australian English: organisation."}
+{"id":"EN-HX-06","dialect":"en-AU","register":"dialect","suite":"dialect-probe","text":"Please bring your driver's licence and a copy of the programme.","expected":[],"notes":"Australian English: licence, programme."}
+{"id":"EN-HX-07","dialect":"en-IN","register":"dialect","suite":"dialect-probe","text":"The cheque was issued by the bank after we submitted the form.","expected":[],"notes":"Indian English: cheque."}
+{"id":"EN-HX-08","dialect":"en-IN","register":"dialect","suite":"dialect-probe","text":"The company's headquarters are in Bengaluru and it plans to open an office in Pune.","expected":[],"notes":"Indian place names."}
+{"id":"EN-HX-09","dialect":"en-IN","register":"dialect","suite":"dialect-probe","text":"We need to finalise the contract before the festival holidays begin.","expected":[],"notes":"Indian English: finalise."}
+{"id":"EN-HX-10","dialect":"en","register":"clean","suite":"dialect-probe","text":"Ngozi and Siobhan presented the findings to Xiaojun and Priyanka.","expected":[],"notes":"Proper names."}
+{"id":"EN-HX-11","dialect":"en","register":"code","suite":"dialect-probe","text":"Set the timeoutMs value to 1500 and call fetchJson with the new options.","expected":[],"notes":"Code identifiers in prose."}
+{"id":"EN-HX-12","dialect":"en","register":"code","suite":"dialect-probe","text":"The log line shows GET /api/v2/orders returned 503 during the deploy.","expected":[],"notes":"HTTP method and path."}
+{"id":"EN-HX-13","dialect":"en","register":"code","suite":"dialect-probe","text":"Update the snake_case key in config.yaml and restart the worker.","expected":[],"notes":"Config key and file name."}
+{"id":"EN-HX-14","dialect":"en","register":"clean","suite":"dialect-probe","text":"The invoice from the Kraków office was posted on 28 February.","expected":[],"notes":"Proper name with diacritics."}

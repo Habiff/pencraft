@@ -126,12 +126,14 @@ function FixCard() {
             {busy === 'accept' ? 'Fixing…' : 'Accept'}
           </button>
           {sentenceIssues.length > 1 && (
-            <button type="button" className="btn btn-accent" onClick={() => void acceptSentence()} disabled={Boolean(busy)}>
+            <button type="button" className="btn btn-accent" onMouseDown={event => event.preventDefault()}
+              onClick={() => void acceptSentence()} disabled={Boolean(busy)}>
               {busy === 'sentence' ? <Loader2 className="spin" /> : <Check />}
               {busy === 'sentence' ? 'Fixing…' : `Fix sentence (${sentenceIssues.length})`}
             </button>
           )}
-          <button type="button" className="btn btn-ghost" onClick={() => void dismiss()} disabled={Boolean(busy)}>
+          <button type="button" className="btn btn-ghost" onMouseDown={event => event.preventDefault()}
+            onClick={() => void dismiss()} disabled={Boolean(busy)}>
             Dismiss
           </button>
           {issue.category === 'Spelling' && (

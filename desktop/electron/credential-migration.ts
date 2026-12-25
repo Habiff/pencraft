@@ -41,18 +41,18 @@ export function isLegacySecret(value: unknown): value is string {
 }
 
 /**
- * Decode a legacy `b64:` value. Returns null for empty or malformed values so
- * a damaged entry is skipped instead of being re-encrypted as garbage.
+ * Decode a legacy `b64:` value (base64 alphabet only). Non-canonical padding or
+ * length is accepted the same way the runtime read fallback in main.ts
+ * makeCrypto() accepts it (`Buffer.from(payload, 'base64')`), so a working
+ * secret such as `b64:YWJj=` is upgraded instead of skipped. Payloads with
+ * characters outside the base64 alphabet, or that decode to no text, return
+ * null and stay untouched.
  */
 export function decodeLegacySecret(value: string): string | null {
   if (!isLegacySecret(value)) return null
   const payload = value.slice(LEGACY_PREFIX.length)
-  if (!payload || payload.length % 4 === 1 || !/^[A-Za-z0-9+/]+={0,2}$/.test(payload)) return null
-  const bytes = Buffer.from(payload, 'base64')
-  if (bytes.length === 0) return null
-  // Reject non-canonical base64 (for example stray trailing bits).
-  if (bytes.toString('base64').replace(/=+$/, '') !== payload.replace(/=+$/, '')) return null
-  const text = bytes.toString('utf8')
+  if (!payload || !/^[A-Za-z0-9+/]+={0,2}$/.test(payload)) return null
+  const text = Buffer.from(payload, 'base64').toString('utf8')
   return text.length > 0 ? text : null
 }
 

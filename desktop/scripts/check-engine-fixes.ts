@@ -127,6 +127,70 @@ async function main() {
     assert.ok(!got.some((item) => /INV/i.test(item)), got.join(' | '))
   })
 
+  await test('checker: harmful punctuation, code identifiers, titles and names are not flagged', async () => {
+    const clean = [
+      'Our script exports a CSV file with columns for date, amount and currency.',
+      'The parser, the scheduler and the storage layer are tested.',
+      'I have copied Mr. Novak on this message so he has the latest version.',
+      'Ngozi and Siobhan presented the findings to Xiaojun and Priyanka.',
+      'Call getUserProfile(userId, includeRoles) and store the result in the cache.',
+      'Set the timeoutMs value to 1500 and call fetchJson with the new options.',
+      'Update the snake_case key in config.yaml and restart the worker.',
+      'The researcher received a DOI for the paper in 2024.',
+    ]
+    for (const text of clean) {
+      const result = await english(text)
+      assert.deepEqual(result.issues, [], `${text} -> ${pairs(result.issues).join(' | ')}`)
+    }
+  })
+
+  await test('checker: common English misspellings get the right suggestion', async () => {
+    const cases: Array<[string, string, string]> = [
+      ['I am writting to confirm the shipment.', 'writting', 'writing'],
+      ['Let me know if thier are questions.', 'thier', 'there'],
+      ['I have thier address on file.', 'thier', 'their'],
+      ['I hope it will be usefull for your team.', 'usefull', 'useful'],
+      ['We need to alocate the cost.', 'alocate', 'allocate'],
+      ['It took six monthes.', 'monthes', 'months'],
+      ['The study found a strong corelation.', 'corelation', 'correlation'],
+      ['It covers quantative studies.', 'quantative', 'quantitative'],
+      ['The branch name matchs the pattern.', 'matchs', 'matches'],
+      ['I realy enjoyed the movie.', 'realy', 'really'],
+      ['Could you pass me them books on the shelf?', 'them', 'those'],
+    ]
+    for (const [text, original, replacement] of cases) {
+      const result = await english(text)
+      assert.ok(result.issues.some((issue) => issue.original === original && issue.replacement === replacement), `${text} -> ${pairs(result.issues).join(' | ')}`)
+    }
+  })
+
+  await test('checker: agreement, do-support, there is, to much and less rules are narrow', async () => {
+    const cases: Array<[string, string, string]> = [
+      ['The report did not seen the light of day.', 'seen', 'see'],
+      ['The author argue that the method works.', 'argue', 'argues'],
+      ['The findings is clear.', 'is', 'are'],
+      ['Everyone love a good story.', 'love', 'loves'],
+      ['These functions needs a review.', 'needs', 'need'],
+      ['The instructions says to restart.', 'says', 'say'],
+      ['Our tests covers the parser and the storage layer.', 'covers', 'cover'],
+      ['There is a few problems left.', 'is', 'are'],
+      ['The cake was delicious, but we ate to much of it.', 'to', 'too'],
+      ['We have less chairs than before.', 'less', 'fewer'],
+    ]
+    for (const [text, original, replacement] of cases) {
+      const result = await english(text)
+      assert.ok(result.issues.some((issue) => issue.original === original && issue.replacement === replacement), `${text} -> ${pairs(result.issues).join(' | ')}`)
+    }
+    for (const text of [
+      'The limitations of this study include the short follow-up period and small sample size.',
+      'We need access to much of the data before the audit.',
+      'The series covers both methods in detail.',
+    ]) {
+      const result = await english(text)
+      assert.deepEqual(result.issues, [], `${text} -> ${pairs(result.issues).join(' | ')}`)
+    }
+  })
+
   /* ---------------------------------- German pack ---------------------------------- */
 
   await test('spelling: German capitalized nouns are checked mid-sentence', async () => {

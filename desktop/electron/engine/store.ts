@@ -357,9 +357,17 @@ export class Store {
       const insights = sanitizeInsights(raw.insights)
       this.data = { settings, custom: validCustom, account: validAccount, history, extensionToken, insights }
     } catch {
-      // Corrupt file: keep a backup and start fresh.
+      // Corrupt file: keep the newest copy at .broken and archive older
+      // backups as .broken.1, .broken.2, ... so a later corrupt file never
+      // overwrites the first one.
       try {
-        renameSync(this.file, `${this.file}.broken`)
+        const broken = `${this.file}.broken`
+        if (existsSync(broken)) {
+          let archive = `${broken}.1`
+          for (let n = 2; existsSync(archive) && n < 10_000; n++) archive = `${broken}.${n}`
+          renameSync(broken, archive)
+        }
+        renameSync(this.file, broken)
       } catch {
         // ignore
       }

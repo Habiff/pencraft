@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Pencraft editor matrix: canvas-only surface</title>
+    <style>
+      body { font: 16px/1.5 system-ui, sans-serif; margin: 24px; max-width: 760px; }
+      canvas { border: 1px solid #bbb; display: block; }
+      p { color: #555; }
+    </style>
+  </head>
+  <body>
+    <h1>Canvas-only rich document surface</h1>
+    <p>This models an editor that paints all text on a canvas and exposes no editable DOM text (Google Docs style). Pencraft has no canvas adapter; nothing should be read or changed.</p>
+    <canvas id="docs-canvas" width="640" height="220" tabindex="0" aria-label="Document canvas"></canvas>
+    <script>
+      const canvas = document.getElementById('docs-canvas')
+      const ctx = canvas.getContext('2d')
+      ctx.font = '18px sans-serif'
+      ctx.fillStyle = '#111'
+      ctx.fillText('Teh quick fox jump over the lazy dog.', 16, 48)
+      ctx.fillText('Drawn only on canvas: CANARY_CANVAS_TEXT', 16, 90)
+    </script>
+  </body>
+</html>

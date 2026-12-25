@@ -88,6 +88,17 @@ try {
   bundleAndRun('corpus evaluation (report only)', 'scripts/eval-corpus.ts', {
     args: ['--no-docs', '--out', join(tmp, 'corpus-results')],
   })
+  bundleAndRun('tests/native/live-native', '../tests/native/check-live-native.ts')
+  runNode('tests/migration', ['tests/migration/run.mjs'])
+  runNode('tests/cloud-testmode', ['tests/cloud-testmode/run.mjs'])
+  const heldout = spawnSync('sh', ['tests/heldout/run.sh'], {
+    cwd: root,
+    encoding: 'utf8',
+    env: { ...process.env, NODE_NO_WARNINGS: '1' },
+  })
+  process.stdout.write(heldout.stdout ?? '')
+  process.stderr.write(heldout.stderr ?? '')
+  record('tests/heldout', heldout.status ?? 1, (heldout.stdout ?? '') + (heldout.stderr ?? ''))
 } finally {
   rmSync(tmp, { recursive: true, force: true })
   rmSync(bundleDir, { recursive: true, force: true })

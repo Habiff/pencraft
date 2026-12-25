@@ -1,0 +1,228 @@
+{
+  "generatedAt": "2026-12-25T03:05:00.448Z",
+  "status": "TESTED (real Firefox, headless, temporary add-on; see harnessDeviations)",
+  "browser": "Firefox (WebDriver BiDi)",
+  "extension": {
+    "source": "exact built zip desktop/release/Pencraft-Extension-Firefox.zip, extracted, installed as a temporary add-on via WebDriver BiDi webExtension.install",
+    "zipSha256": "969281619051c1678d41fe0fa4cea2180bfbd01ae9ee8d533dd24bc2151922ca",
+    "manifestVersion": "2.2.0",
+    "filesInZip": 11
+  },
+  "harnessDeviations": [
+    "WebDriver BiDi does not allow navigating to moz-extension:// pages, so the popup storage form could not be used to set the token/port. A test-only background script (fx-test-config.js) injects the mock bridge port and token into chrome.storage.local in the temporary copy.",
+    "The first run uses the exact shipped Firefox manifest (including its content_security_policy connect-src for ws://127.0.0.1:* and http://127.0.0.1:*). The behaviour run uses the same temporary copy with only fx-test-config.js added to background.scripts.",
+    "Firefox real-site runs (Gmail, Google Docs, Notion, Slack web, Outlook web), Firefox iframes, popup UI, keyboard-only, viewport and screen-reader checks were NOT run in Firefox here; Chromium results cover those fixtures only. Synthetic local fixtures only; mock bridge on 127.0.0.1."
+  ],
+  "totals": {
+    "checks": 41,
+    "passed": 41,
+    "failed": 0
+  },
+  "results": [
+    {
+      "name": "Firefox zip SHA-256 recorded",
+      "pass": true,
+      "detail": "969281619051c1678d41fe0fa4cea2180bfbd01ae9ee8d533dd24bc2151922ca"
+    },
+    {
+      "name": "Firefox zip manifest is the gecko build at 2.2.0",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Firefox zip background uses background.scripts (event page)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Firefox zip manifest allows the local bridge WebSocket in extension_pages CSP",
+      "pass": true,
+      "detail": "script-src 'self'; object-src 'self'; connect-src 'self' ws://127.0.0.1:* http://127.0.0.1:*"
+    },
+    {
+      "name": "Firefox version recorded",
+      "pass": true,
+      "detail": "162.0.1"
+    },
+    {
+      "name": "shipped manifest: extension content script loads in Firefox",
+      "pass": true,
+      "detail": "{\"bubble\":true,\"count\":\"2\",\"dot\":false}"
+    },
+    {
+      "name": "shipped manifest: background WebSocket reaches the local mock bridge",
+      "pass": true,
+      "detail": "connections=1"
+    },
+    {
+      "name": "shipped manifest: suggestions appear without a CSP change",
+      "pass": true,
+      "detail": "{\"bubble\":true,\"count\":\"2\",\"dot\":false}"
+    },
+    {
+      "name": "Firefox editor run: background WebSocket reaches the local mock bridge",
+      "pass": true,
+      "detail": "connections=1"
+    },
+    {
+      "name": "Firefox textarea: one overlay host and one bubble (no duplicate)",
+      "pass": true,
+      "detail": "{\"hosts\":1,\"bubbles\":1,\"spelling\":1,\"grammar\":1}"
+    },
+    {
+      "name": "Firefox textarea: underlines drawn for spelling and grammar",
+      "pass": true,
+      "detail": "{\"hosts\":1,\"bubbles\":1,\"spelling\":1,\"grammar\":1}"
+    },
+    {
+      "name": "Firefox textarea: hover card shows Accept, Fix sentence and Dismiss",
+      "pass": true,
+      "detail": "Spelling Built-in Teh → The Did you mean the definite article? 2 fixes in this sentence Teh → The · "
+    },
+    {
+      "name": "Firefox textarea: direct Accept from hover card changes only the target span",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Firefox textarea: Accept reports one spelling fix",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Firefox textarea: Undo after Accept restores the exact original text",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Firefox textarea: direct Fix sentence applies every fix in the sentence",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Firefox textarea: Fix sentence reports two fixes",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Firefox textarea: one Undo after Fix sentence restores the exact original text",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Firefox textarea: Add to dictionary sends the word and clears the suggestion",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Firefox textarea: backslash opens the snippet picker",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Firefox textarea: typing filters the snippet picker",
+      "pass": true,
+      "detail": "items=1"
+    },
+    {
+      "name": "Firefox textarea: Enter inserts the chosen snippet",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Firefox contenteditable: single Accept changes only the target span",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Firefox contenteditable: single Accept leaves surrounding characters byte-identical (raw textContent)",
+      "pass": true,
+      "detail": "\"The quick brown fox jump over the lazy dog.\""
+    },
+    {
+      "name": "Firefox contenteditable: single Accept preserves bold, italic and link",
+      "pass": true,
+      "detail": "The <b>quick</b> brown <i>fox</i> jump over the <a href=\"#lazy\">lazy</a> dog."
+    },
+    {
+      "name": "Firefox contenteditable: Undo after Accept restores the exact original text",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Firefox contenteditable: Undo restores exact original HTML",
+      "pass": true,
+      "detail": "Teh <b>quick</b> brown <i>fox</i> jump over the <a href=\"#lazy\">lazy</a> dog."
+    },
+    {
+      "name": "Firefox contenteditable: Fix sentence changes the whole sentence",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Firefox contenteditable: Fix sentence preserves bold, italic and link",
+      "pass": true,
+      "detail": "The <b>quick</b> brown <i>fox</i> jumps over the <a href=\"#lazy\">lazy</a> dog."
+    },
+    {
+      "name": "Firefox contenteditable: Undo after Fix sentence restores the original text",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Firefox Gmail-like compose: ghost placeholder text is never sent to the bridge",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Firefox Gmail-like compose: real compose text is checked",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Firefox secure field #pw is never checked and shows no bubble",
+      "pass": true,
+      "detail": "bubble=0"
+    },
+    {
+      "name": "Firefox secure field #otp is never checked and shows no bubble",
+      "pass": true,
+      "detail": "bubble=0"
+    },
+    {
+      "name": "Firefox secure field #card is never checked and shows no bubble",
+      "pass": true,
+      "detail": "bubble=0"
+    },
+    {
+      "name": "Firefox secure field #cepass is never checked and shows no bubble",
+      "pass": true,
+      "detail": "bubble=0"
+    },
+    {
+      "name": "Firefox canvas-only surface: canvas text is never read or sent",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Firefox canvas-only surface: no bubble is shown",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Firefox stale: delayed old check release count",
+      "pass": true,
+      "detail": "released=1"
+    },
+    {
+      "name": "Firefox stale: old check result does not replace the newer suggestion",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Firefox stale: card shows the current fix, not the old text",
+      "pass": true,
+      "detail": "Spelling Built-in recieve → receive Did you mean to spell “recieve” this way? Accept Dismi"
+    }
+  ]
+}

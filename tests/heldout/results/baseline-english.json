@@ -1,0 +1,580 @@
+{
+  "generatedAt": "2026-12-25T04:33:22.429Z",
+  "candidate": "private candidate 2.2.0 (engine tuned after the merged v2.1.3 baseline)",
+  "evaluator": "desktop/scripts/eval-corpus.ts",
+  "corpus": {
+    "mainPassages": 126,
+    "passagesWithIssues": 62,
+    "cleanControls": 64,
+    "expectedIssues": 62,
+    "dialectProbes": 14,
+    "files": {
+      "dialect-controls.jsonl": {
+        "passages": 14,
+        "withIssues": 0,
+        "clean": 14
+      },
+      "heldout-clean.jsonl": {
+        "passages": 64,
+        "withIssues": 0,
+        "clean": 64
+      },
+      "heldout-issues.jsonl": {
+        "passages": 62,
+        "withIssues": 62,
+        "clean": 0
+      }
+    }
+  },
+  "matching": {
+    "original": "normalized quotes, dashes, ellipsis and whitespace; case-insensitive; equal spans or one span inside the other",
+    "replacement": "same normalization, case-insensitive; optional accept list allowed; reported separately as suggestion accuracy",
+    "category": "not required for a match; category agreement reported separately",
+    "scoring": "detection = same original span flagged, whatever the suggestion; false positive = actual issue not matched to any gold issue; missed = gold issue not flagged",
+    "duplicates": "one-to-one greedy match; an exact-suggestion match is preferred before an overlapping span with a different suggestion"
+  },
+  "overall": {
+    "expected": 62,
+    "detected": 62,
+    "missed": 0,
+    "falsePositives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "suggestionExact": 62,
+    "suggestionAccuracy": 1,
+    "categoryAgreement": 0.9194,
+    "cleanControls": {
+      "total": 64,
+      "passed": 64,
+      "withFalseFlags": 0,
+      "falseFlagRate": 0
+    }
+  },
+  "byCategory": {
+    "Spelling": {
+      "expected": 26,
+      "detected": 26,
+      "matched": 26,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "suggestionExact": 26,
+      "suggestionAccuracy": 1,
+      "categoryAgreement": 1
+    },
+    "Grammar": {
+      "expected": 26,
+      "detected": 26,
+      "matched": 26,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "suggestionExact": 26,
+      "suggestionAccuracy": 1,
+      "categoryAgreement": 0.8462
+    },
+    "Clarity": {
+      "expected": 7,
+      "detected": 7,
+      "matched": 7,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "suggestionExact": 7,
+      "suggestionAccuracy": 1,
+      "categoryAgreement": 1
+    },
+    "Style": {
+      "expected": 3,
+      "detected": 3,
+      "matched": 3,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "suggestionExact": 3,
+      "suggestionAccuracy": 1,
+      "categoryAgreement": 0.6667
+    }
+  },
+  "byRegister": {
+    "email": {
+      "entries": 20,
+      "withIssues": 10,
+      "clean": 10,
+      "detected": 10,
+      "exact": 10,
+      "fp": 0,
+      "missed": 0
+    },
+    "business": {
+      "entries": 20,
+      "withIssues": 10,
+      "clean": 10,
+      "detected": 10,
+      "exact": 10,
+      "fp": 0,
+      "missed": 0
+    },
+    "accounting": {
+      "entries": 10,
+      "withIssues": 4,
+      "clean": 6,
+      "detected": 4,
+      "exact": 4,
+      "fp": 0,
+      "missed": 0
+    },
+    "legal": {
+      "entries": 10,
+      "withIssues": 4,
+      "clean": 6,
+      "detected": 4,
+      "exact": 4,
+      "fp": 0,
+      "missed": 0
+    },
+    "academic": {
+      "entries": 16,
+      "withIssues": 8,
+      "clean": 8,
+      "detected": 8,
+      "exact": 8,
+      "fp": 0,
+      "missed": 0
+    },
+    "casual": {
+      "entries": 16,
+      "withIssues": 8,
+      "clean": 8,
+      "detected": 8,
+      "exact": 8,
+      "fp": 0,
+      "missed": 0
+    },
+    "code": {
+      "entries": 8,
+      "withIssues": 0,
+      "clean": 8,
+      "detected": 0,
+      "exact": 0,
+      "fp": 0,
+      "missed": 0
+    },
+    "technical": {
+      "entries": 18,
+      "withIssues": 10,
+      "clean": 8,
+      "detected": 10,
+      "exact": 10,
+      "fp": 0,
+      "missed": 0
+    },
+    "mixed": {
+      "entries": 8,
+      "withIssues": 8,
+      "clean": 0,
+      "detected": 8,
+      "exact": 8,
+      "fp": 0,
+      "missed": 0
+    }
+  },
+  "dialectProbes": {
+    "byDialect": {
+      "en-CA": {
+        "cases": 3,
+        "cleanCases": 3,
+        "cleanWithFalseFlags": 3,
+        "falsePositives": 3
+      },
+      "en-AU": {
+        "cases": 3,
+        "cleanCases": 3,
+        "cleanWithFalseFlags": 3,
+        "falsePositives": 5
+      },
+      "en-IN": {
+        "cases": 3,
+        "cleanCases": 3,
+        "cleanWithFalseFlags": 2,
+        "falsePositives": 2
+      },
+      "en": {
+        "cases": 5,
+        "cleanCases": 5,
+        "cleanWithFalseFlags": 0,
+        "falsePositives": 0
+      }
+    },
+    "results": [
+      {
+        "id": "EN-HX-01",
+        "dialect": "en-CA",
+        "engineDialect": "en",
+        "text": "The cheque for the deposit was mailed to our office in Toronto.",
+        "expected": [],
+        "actual": [
+          {
+            "original": "cheque",
+            "replacement": "cheese",
+            "category": "Spelling",
+            "note": "Did you mean to spell “cheque“ this way?"
+          }
+        ],
+        "detected": 0,
+        "exact": 0,
+        "missed": 0,
+        "falsePositives": [
+          {
+            "original": "cheque",
+            "replacement": "cheese",
+            "category": "Spelling",
+            "note": "Did you mean to spell “cheque“ this way?"
+          }
+        ],
+        "falseNegatives": []
+      },
+      {
+        "id": "EN-HX-02",
+        "dialect": "en-CA",
+        "engineDialect": "en",
+        "text": "She asked for a copy of the licence before the inspection.",
+        "expected": [],
+        "actual": [
+          {
+            "original": "licence",
+            "replacement": "license",
+            "category": "Spelling",
+            "note": "Did you mean to spell “licence“ this way?"
+          }
+        ],
+        "detected": 0,
+        "exact": 0,
+        "missed": 0,
+        "falsePositives": [
+          {
+            "original": "licence",
+            "replacement": "license",
+            "category": "Spelling",
+            "note": "Did you mean to spell “licence“ this way?"
+          }
+        ],
+        "falseNegatives": []
+      },
+      {
+        "id": "EN-HX-03",
+        "dialect": "en-CA",
+        "engineDialect": "en",
+        "text": "The colour of the new logo matches the autumn brochure.",
+        "expected": [],
+        "actual": [
+          {
+            "original": "colour",
+            "replacement": "color",
+            "category": "Spelling",
+            "note": "Did you mean to spell “colour“ this way?"
+          }
+        ],
+        "detected": 0,
+        "exact": 0,
+        "missed": 0,
+        "falsePositives": [
+          {
+            "original": "colour",
+            "replacement": "color",
+            "category": "Spelling",
+            "note": "Did you mean to spell “colour“ this way?"
+          }
+        ],
+        "falseNegatives": []
+      },
+      {
+        "id": "EN-HX-04",
+        "dialect": "en-AU",
+        "engineDialect": "en",
+        "text": "We travelled to Melbourne by train and stayed near the harbour.",
+        "expected": [],
+        "actual": [
+          {
+            "original": "travelled",
+            "replacement": "traveled",
+            "category": "Spelling",
+            "note": "Did you mean to spell “travelled“ this way?"
+          },
+          {
+            "original": "harbour",
+            "replacement": "harbor",
+            "category": "Spelling",
+            "note": "Did you mean to spell “harbour“ this way?"
+          }
+        ],
+        "detected": 0,
+        "exact": 0,
+        "missed": 0,
+        "falsePositives": [
+          {
+            "original": "travelled",
+            "replacement": "traveled",
+            "category": "Spelling",
+            "note": "Did you mean to spell “travelled“ this way?"
+          },
+          {
+            "original": "harbour",
+            "replacement": "harbor",
+            "category": "Spelling",
+            "note": "Did you mean to spell “harbour“ this way?"
+          }
+        ],
+        "falseNegatives": []
+      },
+      {
+        "id": "EN-HX-05",
+        "dialect": "en-AU",
+        "engineDialect": "en",
+        "text": "The organisation will hold its annual meeting in Brisbane next month.",
+        "expected": [],
+        "actual": [
+          {
+            "original": "organisation",
+            "replacement": "organization",
+            "category": "Spelling",
+            "note": "Did you mean to spell “organisation“ this way?"
+          }
+        ],
+        "detected": 0,
+        "exact": 0,
+        "missed": 0,
+        "falsePositives": [
+          {
+            "original": "organisation",
+            "replacement": "organization",
+            "category": "Spelling",
+            "note": "Did you mean to spell “organisation“ this way?"
+          }
+        ],
+        "falseNegatives": []
+      },
+      {
+        "id": "EN-HX-06",
+        "dialect": "en-AU",
+        "engineDialect": "en",
+        "text": "Please bring your driver's licence and a copy of the programme.",
+        "expected": [],
+        "actual": [
+          {
+            "original": "licence",
+            "replacement": "license",
+            "category": "Spelling",
+            "note": "Did you mean to spell “licence“ this way?"
+          },
+          {
+            "original": "programme",
+            "replacement": "programmed",
+            "category": "Spelling",
+            "note": "Did you mean to spell “programme“ this way?"
+          }
+        ],
+        "detected": 0,
+        "exact": 0,
+        "missed": 0,
+        "falsePositives": [
+          {
+            "original": "licence",
+            "replacement": "license",
+            "category": "Spelling",
+            "note": "Did you mean to spell “licence“ this way?"
+          },
+          {
+            "original": "programme",
+            "replacement": "programmed",
+            "category": "Spelling",
+            "note": "Did you mean to spell “programme“ this way?"
+          }
+        ],
+        "falseNegatives": []
+      },
+      {
+        "id": "EN-HX-07",
+        "dialect": "en-IN",
+        "engineDialect": "en",
+        "text": "The cheque was issued by the bank after we submitted the form.",
+        "expected": [],
+        "actual": [
+          {
+            "original": "cheque",
+            "replacement": "cheese",
+            "category": "Spelling",
+            "note": "Did you mean to spell “cheque“ this way?"
+          }
+        ],
+        "detected": 0,
+        "exact": 0,
+        "missed": 0,
+        "falsePositives": [
+          {
+            "original": "cheque",
+            "replacement": "cheese",
+            "category": "Spelling",
+            "note": "Did you mean to spell “cheque“ this way?"
+          }
+        ],
+        "falseNegatives": []
+      },
+      {
+        "id": "EN-HX-08",
+        "dialect": "en-IN",
+        "engineDialect": "en",
+        "text": "The company's headquarters are in Bengaluru and it plans to open an office in Pune.",
+        "expected": [],
+        "actual": [],
+        "detected": 0,
+        "exact": 0,
+        "missed": 0,
+        "falsePositives": [],
+        "falseNegatives": []
+      },
+      {
+        "id": "EN-HX-09",
+        "dialect": "en-IN",
+        "engineDialect": "en",
+        "text": "We need to finalise the contract before the festival holidays begin.",
+        "expected": [],
+        "actual": [
+          {
+            "original": "finalise",
+            "replacement": "finalize",
+            "category": "Spelling",
+            "note": "Did you mean to spell “finalise“ this way?"
+          }
+        ],
+        "detected": 0,
+        "exact": 0,
+        "missed": 0,
+        "falsePositives": [
+          {
+            "original": "finalise",
+            "replacement": "finalize",
+            "category": "Spelling",
+            "note": "Did you mean to spell “finalise“ this way?"
+          }
+        ],
+        "falseNegatives": []
+      },
+      {
+        "id": "EN-HX-10",
+        "dialect": "en",
+        "engineDialect": "en",
+        "text": "Ngozi and Siobhan presented the findings to Xiaojun and Priyanka.",
+        "expected": [],
+        "actual": [],
+        "detected": 0,
+        "exact": 0,
+        "missed": 0,
+        "falsePositives": [],
+        "falseNegatives": []
+      },
+      {
+        "id": "EN-HX-11",
+        "dialect": "en",
+        "engineDialect": "en",
+        "text": "Set the timeoutMs value to 1500 and call fetchJson with the new options.",
+        "expected": [],
+        "actual": [],
+        "detected": 0,
+        "exact": 0,
+        "missed": 0,
+        "falsePositives": [],
+        "falseNegatives": []
+      },
+      {
+        "id": "EN-HX-12",
+        "dialect": "en",
+        "engineDialect": "en",
+        "text": "The log line shows GET /api/v2/orders returned 503 during the deploy.",
+        "expected": [],
+        "actual": [],
+        "detected": 0,
+        "exact": 0,
+        "missed": 0,
+        "falsePositives": [],
+        "falseNegatives": []
+      },
+      {
+        "id": "EN-HX-13",
+        "dialect": "en",
+        "engineDialect": "en",
+        "text": "Update the snake_case key in config.yaml and restart the worker.",
+        "expected": [],
+        "actual": [],
+        "detected": 0,
+        "exact": 0,
+        "missed": 0,
+        "falsePositives": [],
+        "falseNegatives": []
+      },
+      {
+        "id": "EN-HX-14",
+        "dialect": "en",
+        "engineDialect": "en",
+        "text": "The invoice from the Kraków office was posted on 28 February.",
+        "expected": [],
+        "actual": [],
+        "detected": 0,
+        "exact": 0,
+        "missed": 0,
+        "falsePositives": [],
+        "falseNegatives": []
+      }
+    ]
+  },
+  "falsePositives": [],
+  "falseNegatives": [],
+  "suggestionMisses": [],
+  "latencyMs": {
+    "coldFirstCheck": 1623.37,
+    "warmP50": 4.4,
+    "warmP95": 8.48,
+    "warmMean": 20.28,
+    "warmMin": 3.17,
+    "warmMax": 1893.06,
+    "samples": 126,
+    "method": "nearest-rank percentile over one check per passage after a warm-up check; cold value is the first check in the process"
+  },
+  "sampleOutput": {
+    "id": "EN-HI-01",
+    "register": "email",
+    "dialect": "en",
+    "text": "Hi Priya, I definately need the revised quote before Thursday.",
+    "expected": [
+      {
+        "original": "definately",
+        "replacement": "definitely",
+        "category": "Spelling",
+        "tag": "typo"
+      }
+    ],
+    "actual": [
+      {
+        "original": "definately",
+        "replacement": "definitely",
+        "category": "Spelling",
+        "note": "The word is “definitely”."
+      }
+    ],
+    "actualCategoryRaw": [
+      "Spelling"
+    ],
+    "matched": 1,
+    "latencyMs": 8.461151999999856,
+    "notes": []
+  }
+}

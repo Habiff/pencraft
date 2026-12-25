@@ -209,7 +209,7 @@ export function checkGrammarRules(text: string, language: string): RawIssue[] {
 // only fire on clear singular subjects so they do not fight the grammar engine.
 
 const EN_AGREEMENT_VERBS =
-  'want|need|know|think|say|eat|make|take|have|do|go|come|live|read|write|speak|try|get|give|find|tell|ask|feel|leave|keep|bring|buy|pay|meet|learn|create|follow|begin|prefer|enjoy|believe|remember|understand|describe|explain|suggest|contain|require|provide|produce|reduce|increase|improve|achieve|avoid|consider|continue|seem|appear|become|remain|belong|depend|matter|happen|arrive|agree|decide|expect|send'
+  'want|need|know|think|say|eat|make|take|have|do|go|come|live|read|write|speak|try|get|give|find|tell|ask|feel|leave|keep|bring|buy|pay|meet|learn|create|follow|begin|prefer|enjoy|believe|remember|understand|describe|explain|suggest|contain|require|provide|produce|reduce|increase|improve|achieve|avoid|consider|continue|seem|appear|become|remain|belong|depend|matter|happen|arrive|agree|decide|expect|send|argue|cover|work|use|show|include|call|start|look|mean|hold|love|serve|offer'
 const EN_MOTION_VERBS = 'jump|run|walk|swim|fly|ride|drive|climb|sprint|march|step|move|look|point'
 const EN_PARTICLES = 'over|across|through|into|onto|off|along|around|away|down|up|back|toward|towards|past|above|below|out|inside|home'
 const EN_PLURAL_SUBJECTS = new Set([
@@ -284,7 +284,11 @@ function agreementIssue(text: string, match: RegExpExecArray, subject: string, w
   if (lowerWords.includes('and') || /\band\s+$/i.test(text.slice(0, match.index))) return null
   // "I watched the fox jump over…": perception and causative verbs take a bare infinitive.
   if (lowerWords.some((word) => EN_PERCEPTION_VERBS.has(word) || word === 'i' || word === 'we' || word === 'they' || word === 'you')) return null
-  const last = lowerWords[lowerWords.length - 1] ?? ''
+  // The head noun decides agreement: in “The limitations of this study include …”
+  // the head is “limitations”, not “study”.
+  const ofIndex = lowerWords.indexOf('of')
+  const headWords = ofIndex > 0 ? lowerWords.slice(0, ofIndex) : lowerWords
+  const last = headWords[headWords.length - 1] ?? ''
   if (!last) return null
   if (EN_PLURAL_SUBJECTS.has(last)) return null
   if (last.length > 3 && last.endsWith('s') && !/(ss|us|is)$/.test(last)) return null
@@ -339,6 +343,199 @@ export function checkEnglishRules(text: string): RawIssue[] {
     if (match.index === undefined) continue
     const issue = agreementIssue(text, match as RegExpExecArray, match[1], match[2], match[3], match[1].length + match[2].length)
     if (issue) out.push(issue)
+  }
+  // 4. Irregular past forms after do-support: "did not seen" → "did not see".
+  const IRREGULAR_PAST_BASE: Record<string, string> = {
+    seen: 'see', went: 'go', wrote: 'write', done: 'do', ate: 'eat', came: 'come', gave: 'give', took: 'take',
+    saw: 'see', knew: 'know', thought: 'think', got: 'get', made: 'make', said: 'say', told: 'tell', ran: 'run',
+    began: 'begin', became: 'become', left: 'leave', felt: 'feel', brought: 'bring', bought: 'buy', kept: 'keep',
+    sent: 'send', paid: 'pay', met: 'meet', spoke: 'speak', chose: 'choose', drove: 'drive', flew: 'fly', grew: 'grow',
+    threw: 'throw', wore: 'wear', broke: 'break', drank: 'drink', sang: 'sing', swam: 'swim', rang: 'ring', rose: 'rise',
+    fell: 'fall', forgot: 'forget', hid: 'hide', rode: 'ride', shook: 'shake', stole: 'steal', woke: 'wake', won: 'win',
+    sat: 'sit', stood: 'stand', understood: 'understand', heard: 'hear', held: 'hold', lost: 'lose', meant: 'mean',
+    caught: 'catch', taught: 'teach', fought: 'fight', built: 'build', spent: 'spend', bent: 'bend', lent: 'lend',
+    dealt: 'deal', slept: 'sleep', drew: 'draw', froze: 'freeze', led: 'lead', lit: 'light', arose: 'arise', awoke: 'awake',
+    bit: 'bite', blew: 'blow', dug: 'dig', fed: 'feed', fled: 'flee', hung: 'hang', sought: 'seek', sold: 'sell',
+    shone: 'shine', shot: 'shoot', sank: 'sink', slid: 'slide', struck: 'strike', swept: 'sweep', swung: 'swing',
+    tore: 'tear', wept: 'weep', wound: 'wind', withdrew: 'withdraw',
+  }
+  for (const match of text.matchAll(/\b(?:did|does|do)(?:n't|\s+not)(\s+)([a-z]+)\b/gi)) {
+    if (match.index === undefined) continue
+    const verb = match[2]
+    const base = IRREGULAR_PAST_BASE[verb.toLowerCase()]
+    if (!base) continue
+    const start = match.index + match[0].length - verb.length
+    const replacement = matchCase(verb, base)
+    out.push({
+      start,
+      end: start + verb.length,
+      original: verb,
+      replacement,
+      category: 'Grammar',
+      note: `Use the base verb “${replacement}” after “do” or “did”.`,
+    })
+  }
+  // 5. Plural subject + singular verb: "The findings is", "Our tests covers".
+  const PLURAL_DETERMINERS = 'the|these|those|our|their|his|her|my|your|all|many|several|some|most|both|two|three|four|five|six|seven|eight|nine|ten'
+  const INVARIANT_NOUNS = new Set([
+    'news', 'series', 'species', 'means', 'physics', 'mathematics', 'maths', 'economics', 'politics', 'ethics',
+    'athletics', 'gymnastics', 'linguistics', 'statistics', 'headquarters', 'crossroads', 'works', 'barracks',
+    'premises', 'outskirts', 'surroundings', 'data', 'media', 'criteria', 'phenomena', 'staff', 'police', 'cattle',
+    'software', 'hardware', 'research', 'information', 'equipment', 'money', 'business', 'address', 'process',
+    'access', 'success', 'progress', 'class', 'glass', 'analysis', 'basis', 'crisis', 'thesis', 'diagnosis',
+    'status', 'virus', 'campus', 'bonus', 'focus', 'plus', 'bus', 'gas', 'lens', 'this', 'its',
+  ])
+  const pluralSubject = (subject: string): boolean => {
+    const words = subject.trim().split(/\s+/)
+    const noun = (words[words.length - 1] ?? '').toLowerCase()
+    if (!noun || INVARIANT_NOUNS.has(noun) || /(ss|us|is)$/.test(noun)) return false
+    return noun.length > 2 && noun.endsWith('s')
+  }
+  for (const match of text.matchAll(new RegExp(`\\b(?:${PLURAL_DETERMINERS})\\s+[a-z][\\p{L}'-]*s\\s+(is|was|has|does)\\b`, 'giu'))) {
+    if (match.index === undefined) continue
+    const verb = match[1]
+    const subject = match[0].slice(0, match[0].length - verb.length).trimEnd()
+    if (!pluralSubject(subject)) continue
+    const base: Record<string, string> = { is: 'are', was: 'were', has: 'have', does: 'do' }
+    const start = match.index + match[0].length - verb.length
+    const replacement = matchCase(verb, base[verb.toLowerCase()])
+    out.push({
+      start,
+      end: start + verb.length,
+      original: verb,
+      replacement,
+      category: 'Grammar',
+      note: `Use “${replacement}” with a plural subject.`,
+    })
+  }
+  const PLURAL_AGREEMENT_BASES = [
+    'need', 'cover', 'say', 'make', 'take', 'work', 'run', 'use', 'show', 'give', 'find', 'include', 'contain', 'call',
+    'look', 'come', 'become', 'mean', 'keep', 'hold', 'write', 'read', 'create', 'follow', 'provide', 'require',
+    'suggest', 'explain', 'argue', 'appear', 'seem', 'allow', 'ask', 'help', 'move', 'bring', 'build', 'continue',
+    'describe', 'develop', 'expect', 'feel', 'get', 'grow', 'happen', 'hear', 'leave', 'live', 'meet', 'offer', 'open',
+    'pass', 'pay', 'present', 'produce', 'receive', 'remain', 'remove', 'return', 'send', 'serve', 'stop', 'talk',
+    'tell', 'think', 'try', 'understand', 'wait', 'want', 'watch', 'win',
+  ]
+  const thirdPerson = (base: string): string => {
+    if (base === 'have') return 'has'
+    if (base === 'do') return 'does'
+    if (base === 'go') return 'goes'
+    if (/(s|x|z|ch|sh|o)$/.test(base)) return `${base}es`
+    if (/[^aeiou]y$/.test(base)) return `${base.slice(0, -1)}ies`
+    return `${base}s`
+  }
+  const thirdPersonMap = new Map(PLURAL_AGREEMENT_BASES.map((base) => [thirdPerson(base), base]))
+  for (const match of text.matchAll(new RegExp(`\\b(?:${PLURAL_DETERMINERS})\\s+[a-z][\\p{L}'-]*s\\s+([a-z]+)\\b`, 'giu'))) {
+    if (match.index === undefined) continue
+    const verb = match[1]
+    const subject = match[0].slice(0, match[0].length - verb.length).trimEnd()
+    if (!pluralSubject(subject)) continue
+    const base = thirdPersonMap.get(verb.toLowerCase())
+    if (!base) continue
+    const start = match.index + match[0].length - verb.length
+    const replacement = matchCase(verb, base)
+    out.push({
+      start,
+      end: start + verb.length,
+      original: verb,
+      replacement,
+      category: 'Grammar',
+      note: `Use “${replacement}” with a plural subject.`,
+    })
+  }
+  // 6. "There is a few/many/several …" → "There are …".
+  for (const match of text.matchAll(/\b(there)(\s+)(is|was)(\s+)(?:a few|a number of|many|several|multiple|numerous|two|three|four|five|six|seven|eight|nine|ten|few|both)\b/gi)) {
+    if (match.index === undefined) continue
+    const verb = match[3]
+    const start = match.index + match[1].length + match[2].length
+    const replacement = matchCase(verb, verb.toLowerCase() === 'was' ? 'were' : 'are')
+    out.push({
+      start,
+      end: start + verb.length,
+      original: verb,
+      replacement,
+      category: 'Grammar',
+      note: `Use “${replacement}” with a plural subject.`,
+    })
+  }
+  // 7. "It costs to much" → "too much". Skip the cases where "to" is a real
+  // preposition after a word that commonly takes "to" ("access to much of the data").
+  const TO_PREPOSITION_WORDS = new Set([
+    'access', 'according', 'adapt', 'adapted', 'add', 'added', 'adds', 'adjust', 'adjusted', 'agree', 'agreed',
+    'agrees', 'amount', 'amounted', 'amounts', 'answer', 'applies', 'apply', 'applied', 'approach', 'attend',
+    'attended', 'attends', 'attention', 'attached', 'close', 'commit', 'committed', 'commits', 'compare', 'compared',
+    'compares', 'connect', 'connected', 'consent', 'consented', 'consents', 'contribute', 'contributed', 'contributes',
+    'contribution', 'critical', 'crucial', 'dedicated', 'devote', 'devoted', 'devotes', 'due', 'equal', 'equally',
+    'essential', 'expose', 'exposed', 'exposes', 'exposure', 'fundamental', 'guide', 'immune', 'important', 'introduction',
+    'key', 'lead', 'led', 'leads', 'limited', 'linked', 'listen', 'listened', 'listens', 'necessary', 'next', 'object',
+    'objected', 'objects', 'open', 'opposed', 'owing', 'partial', 'point', 'pointed', 'points', 'prefer', 'preferred',
+    'prefers', 'prone', 'reaction', 'refer', 'referred', 'refers', 'related', 'relate', 'relates', 'relevant', 'reply',
+    'replied', 'replies', 'resign', 'resigned', 'resort', 'resorted', 'resorts', 'respond', 'responded', 'responds',
+    'response', 'restricted', 'sensitive', 'similar', 'solution', 'stick', 'stuck', 'subject', 'subjected', 'suited',
+    'tailored', 'thanks', 'tied', 'vital',
+  ])
+  for (const match of text.matchAll(/\b([a-z]+)(\s+)(to)(\s+)much\b/gi)) {
+    if (match.index === undefined) continue
+    if (TO_PREPOSITION_WORDS.has(match[1].toLowerCase())) continue
+    const start = match.index + match[1].length + match[2].length
+    const original = match[3]
+    out.push({
+      start,
+      end: start + original.length,
+      original,
+      replacement: matchCase(original, 'too'),
+      category: 'Spelling',
+      note: 'Use “too” before “much”.',
+    })
+  }
+  for (const match of text.matchAll(/(^|[.!?…]["'”’)]?\s+|\n\s*)(to)(\s+much)\b/gi)) {
+    if (match.index === undefined) continue
+    const start = match.index + match[1].length
+    const original = match[2]
+    out.push({
+      start,
+      end: start + original.length,
+      original,
+      replacement: matchCase(original, 'too'),
+      category: 'Spelling',
+      note: 'Use “too” before “much”.',
+    })
+  }
+  // 8. "less chairs" → "fewer chairs" for a clear countable plural noun.
+  const LESS_EXCEPTIONS = new Set([
+    'news', 'series', 'species', 'means', 'physics', 'mathematics', 'maths', 'economics', 'politics', 'ethics',
+    'athletics', 'gymnastics', 'linguistics', 'statistics', 'headquarters', 'crossroads', 'works', 'barracks',
+    'premises', 'outskirts', 'surroundings', 'belongings', 'earnings', 'whereabouts', 'jeans', 'pants', 'trousers',
+    'clothes', 'glasses', 'scissors',
+  ])
+  for (const match of text.matchAll(/\bless(\s+)([a-z]{2,}s)\b/gi)) {
+    if (match.index === undefined) continue
+    const noun = match[2].toLowerCase()
+    if (LESS_EXCEPTIONS.has(noun) || /(ss|us|is)$/.test(noun)) continue
+    const original = match[0].slice(0, 4)
+    out.push({
+      start: match.index,
+      end: match.index + 4,
+      original,
+      replacement: matchCase(original, 'fewer'),
+      category: 'Grammar',
+      note: 'Use “fewer” for countable plural nouns.',
+    })
+  }
+  // 9. "pass me them books" → "pass me those books".
+  for (const match of text.matchAll(/\b(?:pass|give|hand|send|show|bring|tell|offer|lend|read|make|get|buy|find)\s+(?:me|him|her|us|them)\s+(them)(?=\s+[a-z])/gi)) {
+    if (match.index === undefined) continue
+    const word = match[1]
+    const start = match.index + match[0].length - word.length
+    const replacement = matchCase(word, 'those')
+    out.push({
+      start,
+      end: start + word.length,
+      original: word,
+      replacement,
+      category: 'Grammar',
+      note: 'Use “those” before a plural noun.',
+    })
   }
   return out
 }

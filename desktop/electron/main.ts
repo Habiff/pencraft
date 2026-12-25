@@ -633,6 +633,11 @@ async function initServices(): Promise<void> {
     activeFieldId = typeof p.fieldId === 'string' ? p.fieldId : ''
     activeFieldWindow = typeof p.hwnd === 'string' ? p.hwnd : ''
   })
+  uia.on('ready', () => {
+    // A restarted helper starts without a hold; restore it if a card or writer is open.
+    fieldHoldSent = null
+    void syncFieldHold()
+  })
   live = new LiveSession({
     uia,
     getSettings: () => store.getSettings(),
@@ -1334,13 +1339,36 @@ let activeFieldWindow = ''
 let inserting = false
 let assistTarget: { fieldId: string; hwnd: string; processName: string; title: string } | null = null
 let assistHolding = false
+let cardHolding = false
+let fieldHoldSent: boolean | null = null
 
-async function setFieldHold(on: boolean) {
-  if (assistHolding === on) return
-  assistHolding = on
+/** Keep the Windows helper tracking the field while the writer or the hover
+ *  card holds focus. The hold stays while either surface needs it. */
+async function syncFieldHold(force = false) {
+  const on = assistHolding || cardHolding
+  if (!force && fieldHoldSent === on) return
+  fieldHoldSent = on
   if (uia instanceof UiaClient && uia.running) {
     await uia.request('hold', { hold: on }, 2000).catch(() => undefined)
   }
+}
+
+async function setFieldHold(on: boolean) {
+  assistHolding = on
+  await syncFieldHold()
+}
+
+/** Give keyboard focus back to the tracked field before a hover-card action.
+ *  The running sidecar answers in milliseconds; the PowerShell helper is only
+ *  a fallback when the sidecar is down, because a fresh PowerShell process can
+ *  take longer than the click timeout on a slow or busy machine. */
+async function focusOriginalField(hwnd: string): Promise<boolean> {
+  if (uia instanceof UiaClient && uia.running) {
+    const result = await uia.request<{ ok?: boolean }>('focus_field', { hwnd }, 2500).catch(() => null)
+    if (result) return result.ok === true
+  }
+  const fallback = await helper?.run('focus', { hwnd }, 9000).catch(() => ({ ok: false }) as HelperResult)
+  return Boolean(fallback?.ok)
 }
 
 function ensureAssistWindow(): Promise<BrowserWindow> {
@@ -1575,6 +1603,10 @@ async function insertFromAssist(input: { text?: unknown; mode?: unknown }) {
 async function updateCardWindow(state: LiveState) {
   const issue = state.activeIssueId ? state.issues.find((item) => item.id === state.activeIssueId) : null
   const visible = Boolean(issue) && state.active && !state.panelOpen
+  if (cardHolding !== visible) {
+    cardHolding = visible
+    void syncFieldHold()
+  }
   if (!visible || !issue) {
     if (cardWin && !cardWin.isDestroyed() && cardWin.isVisible()) cardWin.hide()
     return
@@ -1652,6 +1684,10 @@ function handleLiveState(state: LiveState) {
   if (!state.active) {
     underlineHover = null
     cardHover = null
+    if (cardHolding) {
+      cardHolding = false
+      void syncFieldHold()
+    }
     hideLiveWindows()
   } else {
     if (!state.activeIssueId) {
@@ -2397,8 +2433,7 @@ function setupIpc() {
     const fromCard = cardWin && !cardWin.isDestroyed() && _event.sender === cardWin.webContents
     if (fromCard && process.platform === 'win32') {
       // Hover cards have no writer session. Restore the editor from this live suggestion.
-      if (!field || before.hwnd !== activeFieldWindow || !helper?.supported ||
-          !(await helper.run('focus', { hwnd: before.hwnd }, 5000)).ok) {
+      if (!field || before.hwnd !== activeFieldWindow || !(await focusOriginalField(before.hwnd))) {
         return { ok: false, error: 'Click the original field and try again.' }
       }
     } else if (assistWin && !assistWin.isDestroyed() && assistWin.isFocused()) {
@@ -2426,9 +2461,20 @@ function setupIpc() {
     if (typeof issueId !== 'string' || !live) return { ok: false, error: 'That fix is no longer available.' }
     const before = live.getState()
     const issue = before.issues.find((item) => item.id === issueId)
-    if (assistWin && !assistWin.isDestroyed() && assistWin.isFocused()) {
-      await returnFocusToTarget()
+    if (!issue || !before.active) return { ok: false, error: 'This suggestion expired.' }
+    const field = activeFieldId
+    const fromCard = cardWin && !cardWin.isDestroyed() && _event.sender === cardWin.webContents
+    if (fromCard && process.platform === 'win32') {
+      // Hover cards have no writer session. Restore the editor before fixing the sentence.
+      if (!field || before.hwnd !== activeFieldWindow || !(await focusOriginalField(before.hwnd))) {
+        return { ok: false, error: 'Click the original field and try again.' }
+      }
+    } else if (assistWin && !assistWin.isDestroyed() && assistWin.isFocused()) {
+      if (!(await returnFocusToTarget())) return { ok: false, error: 'Click the original field and try again.' }
       await new Promise((resolve) => setTimeout(resolve, 120))
+    }
+    if (activeFieldId !== field || live.getState().hwnd !== before.hwnd) {
+      return { ok: false, error: 'The active field changed.' }
     }
     const result = await live.acceptSentence(issueId)
     if (result.ok) {

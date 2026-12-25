@@ -1,0 +1,6 @@
+{"id":"FR-01","language":"fr","text":"Le rapport est prêt, mais il manque encore la signatuer du directeur.","expected":[{"original":"signatuer","replacement":"signature","category":"Spelling","tag":"typo"}]}
+{"id":"FR-02","language":"fr","text":"Nous devons envoyer la factture avant lundi.","expected":[{"original":"factture","replacement":"facture","category":"Spelling","tag":"typo"}]}
+{"id":"FR-03","language":"fr","text":"Elle a oublié son parapluie dans le burau.","expected":[{"original":"burau","replacement":"bureau","category":"Spelling","tag":"typo"}]}
+{"id":"FR-04","language":"fr","text":"Il à rendez-vous chez le médecin demain.","expected":[{"original":"Il à","replacement":"Il a","category":"Grammar","tag":"avoir"}]}
+{"id":"FR-05","language":"fr","text":"Le train arrive à huit heures et le quai est indiqué sur le billet.","expected":[]}
+{"id":"FR-06","language":"fr","text":"Les enfants jouent dans le jardin pendant que nous préparons le dîner.","expected":[]}

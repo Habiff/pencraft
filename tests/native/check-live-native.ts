@@ -1,0 +1,430 @@
+// SYNTHETIC HARNESS for the Windows live-card stale-target guards and the
+// focus-restore source invariants. This does not run Windows, UI Automation,
+// Electron or the installer. It exercises LiveSession with a stub UiaClient
+// and reads the Windows sources as text.
+//
+// Bundle and run from desktop/:
+//   npx esbuild ../tests/native/check-live-native.ts --bundle --platform=node --format=esm \
+//     --outfile=scripts/.check-live-native.mjs \
+//     --external:harper.js --external:harper.js/* --external:hunspell-asm --external:diff
+//   node scripts/.check-live-native.mjs
+// Or from the repository root with `node scripts/run-tests.mjs` after the suite
+// is registered there.
+
+import assert from 'node:assert/strict'
+import { EventEmitter } from 'node:events'
+import { existsSync, readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+
+import { LiveSession } from '../../desktop/electron/live-session'
+import type { AdaptiveSettings, Issue, IssueCategory, Settings } from '../../desktop/shared/types'
+
+let passed = 0
+let failed = 0
+
+async function test(name: string, fn: () => void | Promise<void>) {
+  try {
+    await fn()
+    passed += 1
+    console.log(`ok   ${name}`)
+  } catch (error) {
+    failed += 1
+    console.error(`FAIL ${name}: ${error instanceof Error ? error.stack || error.message : String(error)}`)
+  }
+}
+
+function makeSettings(adaptive: AdaptiveSettings): Settings {
+  return {
+    shortcut: 'CommandOrControl+Shift+Space',
+    launchAtLogin: false,
+    autoAiOnCapture: false,
+    autoDetectLanguage: true,
+    defaultLanguage: 'auto',
+    enabledLanguages: ['en'],
+    engineMode: 'offline',
+    lightThreads: 1,
+    lightIdleMinutes: 15,
+    liveCheckingEnabled: true,
+    pausedApps: [],
+    pausedUntil: {},
+    personalDictionary: [],
+    showFloatingPill: true,
+    showInlineUnderlines: false,
+    tourCompleted: true,
+    writingPreferences: { categories: ['Spelling', 'Grammar', 'Clarity', 'Style', 'Tone'], longSentenceWords: 25, goal: 'general' },
+    styleRules: [],
+    snippets: [],
+    voice: { documentTone: 'match', messageTone: 'match', role: '', audience: '', traits: '', sample: '' },
+    adaptive,
+  }
+}
+
+function makeIssue(id: string, original: string, replacement: string, category: IssueCategory, start: number): Issue {
+  return { id, start, end: start + original.length, original, replacement, category, note: '', source: 'builtin' }
+}
+
+const RECT = { x: 0, y: 0, width: 200, height: 30 }
+
+class FakeUia extends EventEmitter {
+  replaceResult: { ok: boolean; code?: string; error?: string } = { ok: true }
+  replaceCalls: Array<{ start: number; end: number; expectedText: string; replacement: string }> = []
+  async replaceSpan(payload: { start: number; end: number; expectedText: string; replacement: string }) {
+    this.replaceCalls.push(payload)
+    return this.replaceResult
+  }
+  async getSpanRects() {
+    return { rects: [] }
+  }
+  refresh() {}
+}
+
+function makeSession() {
+  const uia = new FakeUia()
+  const settings = makeSettings({ enabled: false, entries: [] })
+  const session = new LiveSession({
+    uia: uia as any,
+    getSettings: () => settings,
+    checkOffline: async () => ({ issues: [], languageName: 'English (US)' }),
+    resolveAiEndpoint: async () => null,
+    isExtensionCovered: () => false,
+    addDictionaryWord: () => [],
+    onState: () => {},
+  })
+  return { session, uia, settings, live: session as any }
+}
+
+function activeField(processName: string, text: string) {
+  return {
+    hwnd: 'h1',
+    controlHwnd: 'h1',
+    processName,
+    title: 'Untitled',
+    text,
+    controlRect: RECT,
+    clipRect: RECT,
+    supportsTextPattern: true,
+  }
+}
+
+function textChange(text: string) {
+  return { hwnd: 'h1', processName: 'Notepad.exe', text, controlRect: RECT, clipRect: RECT, supportsTextPattern: true }
+}
+
+function findSource(relativeToDesktop: string): string {
+  const candidates = [
+    resolve(process.cwd(), relativeToDesktop),
+    resolve(process.cwd(), 'desktop', relativeToDesktop),
+  ]
+  const found = candidates.find((candidate) => existsSync(candidate))
+  if (!found) throw new Error(`Run from desktop/ or the repository root: ${relativeToDesktop} was not found.`)
+  return readFileSync(found, 'utf8')
+}
+
+function between(source: string, start: string, end: string, label: string): string {
+  const from = source.indexOf(start)
+  assert.ok(from >= 0, `${label}: start marker not found: ${start}`)
+  const to = source.indexOf(end, from + start.length)
+  assert.ok(to > from, `${label}: end marker not found: ${end}`)
+  return source.slice(from, to)
+}
+
+async function main() {
+  /* ----------------------------- LiveSession ----------------------------- */
+
+  await test('native-session: accept sends the exact span for a matching issue', async () => {
+    const { session, uia, live } = makeSession()
+    live.active = activeField('Notepad.exe', 'Teh cat.')
+    const teh = makeIssue('i1', 'Teh', 'The', 'Spelling', 0)
+    live.issues = [teh]
+    live.coreIssues = [teh]
+    const result = await session.accept('i1')
+    assert.equal(result.ok, true, result.error)
+    assert.deepEqual(uia.replaceCalls, [{ start: 0, end: 3, expectedText: 'Teh', replacement: 'The' }])
+    assert.equal(live.active.text, 'The cat.')
+    assert.equal(live.issues.length, 0)
+    session.dispose()
+  })
+
+  await test('native-session: accept rejects a stale issue and does not call replaceSpan', async () => {
+    const changed = makeSession()
+    changed.live.active = activeField('Notepad.exe', 'Tah cat.')
+    const staleChanged = makeIssue('i1', 'Teh', 'The', 'Spelling', 0)
+    changed.live.issues = [staleChanged]
+    changed.live.coreIssues = [staleChanged]
+    const changedResult = await changed.session.accept('i1')
+    assert.equal(changedResult.ok, false)
+    assert.match(changedResult.error ?? '', /text changed/i)
+    assert.equal(changed.uia.replaceCalls.length, 0)
+    assert.equal(changed.live.active.text, 'Tah cat.')
+    changed.session.dispose()
+
+    const moved = makeSession()
+    moved.live.active = activeField('Notepad.exe', 'X Teh cat.')
+    const staleMoved = makeIssue('i1', 'Teh', 'The', 'Spelling', 0)
+    moved.live.issues = [staleMoved]
+    moved.live.coreIssues = [staleMoved]
+    const movedResult = await moved.session.accept('i1')
+    assert.equal(movedResult.ok, false)
+    assert.match(movedResult.error ?? '', /text changed/i)
+    assert.equal(moved.uia.replaceCalls.length, 0)
+    moved.session.dispose()
+  })
+
+  await test('native-session: acceptSentence sends one span for a fresh sentence', async () => {
+    const { session, uia, live } = makeSession()
+    live.active = activeField('Notepad.exe', 'Teh cat jump.')
+    const teh = makeIssue('i1', 'Teh', 'The', 'Spelling', 0)
+    const jump = makeIssue('i2', 'jump', 'jumps', 'Grammar', 8)
+    live.issues = [teh, jump]
+    live.coreIssues = [teh, jump]
+    const result = await session.acceptSentence('i1')
+    assert.equal(result.ok, true, result.error)
+    assert.equal(result.count, 2)
+    assert.equal(uia.replaceCalls.length, 1)
+    assert.deepEqual(uia.replaceCalls[0], { start: 0, end: 13, expectedText: 'Teh cat jump.', replacement: 'The cat jumps.' })
+    assert.equal(live.active.text, 'The cat jumps.')
+    session.dispose()
+  })
+
+  await test('native-session: acceptSentence rejects stale sentence spans and does not call replaceSpan', async () => {
+    const changed = makeSession()
+    changed.live.active = activeField('Notepad.exe', 'Tah cat jump.')
+    const teh = makeIssue('i1', 'Teh', 'The', 'Spelling', 0)
+    const jump = makeIssue('i2', 'jump', 'jumps', 'Grammar', 8)
+    changed.live.issues = [teh, jump]
+    changed.live.coreIssues = [teh, jump]
+    const changedResult = await changed.session.acceptSentence('i1')
+    assert.equal(changedResult.ok, false)
+    assert.equal(changedResult.count, 0)
+    assert.match(changedResult.error ?? '', /text changed/i)
+    assert.equal(changed.uia.replaceCalls.length, 0)
+    assert.equal(changed.live.active.text, 'Tah cat jump.')
+    changed.session.dispose()
+
+    const moved = makeSession()
+    moved.live.active = activeField('Notepad.exe', 'X Teh cat jump.')
+    moved.live.issues = [teh, jump]
+    moved.live.coreIssues = [teh, jump]
+    const movedResult = await moved.session.acceptSentence('i1')
+    assert.equal(movedResult.ok, false)
+    assert.equal(movedResult.count, 0)
+    assert.match(movedResult.error ?? '', /text changed/i)
+    assert.equal(moved.uia.replaceCalls.length, 0)
+    moved.session.dispose()
+  })
+
+  await test('native-session: acceptSentence falls back to accept for one issue and rejects stale text', async () => {
+    const fresh = makeSession()
+    fresh.live.active = activeField('Notepad.exe', 'Teh cat.')
+    const teh = makeIssue('i1', 'Teh', 'The', 'Spelling', 0)
+    fresh.live.issues = [teh]
+    fresh.live.coreIssues = [teh]
+    const freshResult = await fresh.session.acceptSentence('i1')
+    assert.equal(freshResult.ok, true, freshResult.error)
+    assert.equal(freshResult.count, 1)
+    assert.equal(fresh.uia.replaceCalls.length, 1)
+    fresh.session.dispose()
+
+    const stale = makeSession()
+    stale.live.active = activeField('Notepad.exe', 'X Teh cat.')
+    stale.live.issues = [makeIssue('i1', 'Teh', 'The', 'Spelling', 0)]
+    stale.live.coreIssues = [makeIssue('i1', 'Teh', 'The', 'Spelling', 0)]
+    const staleResult = await stale.session.acceptSentence('i1')
+    assert.equal(staleResult.ok, false)
+    assert.equal(staleResult.count, 0)
+    assert.match(staleResult.error ?? '', /text changed/i)
+    assert.equal(stale.uia.replaceCalls.length, 0)
+    stale.session.dispose()
+  })
+
+  await test('native-session: handleText drops issues whose original text moved or changed and clears the active issue', async () => {
+    const moved = makeSession()
+    moved.live.active = activeField('Notepad.exe', 'Teh cat.')
+    const tehMoved = makeIssue('i1', 'Teh', 'The', 'Spelling', 0)
+    moved.live.issues = [tehMoved]
+    moved.live.coreIssues = [tehMoved]
+    moved.live.activeIssueId = 'i1'
+    moved.uia.emit('text_changed', textChange('X Teh cat.'))
+    assert.equal(moved.live.active.text, 'X Teh cat.')
+    assert.deepEqual(moved.live.issues, [])
+    assert.deepEqual(moved.live.coreIssues, [])
+    assert.equal(moved.live.getState().activeIssueId, null)
+    moved.session.dispose()
+
+    const changed = makeSession()
+    changed.live.active = activeField('Notepad.exe', 'Teh cat.')
+    const tehChanged = makeIssue('i1', 'Teh', 'The', 'Spelling', 0)
+    changed.live.issues = [tehChanged]
+    changed.live.coreIssues = [tehChanged]
+    changed.live.activeIssueId = 'i1'
+    changed.uia.emit('text_changed', textChange('Tah cat.'))
+    assert.equal(changed.live.active.text, 'Tah cat.')
+    assert.deepEqual(changed.live.issues, [])
+    assert.deepEqual(changed.live.coreIssues, [])
+    assert.equal(changed.live.getState().activeIssueId, null)
+    changed.session.dispose()
+  })
+
+  await test('native-session: handleText keeps an issue whose span is unchanged', async () => {
+    const { session, uia, live } = makeSession()
+    live.active = activeField('Notepad.exe', 'Teh cat.')
+    const teh = makeIssue('i1', 'Teh', 'The', 'Spelling', 0)
+    live.issues = [teh]
+    live.coreIssues = [teh]
+    live.activeIssueId = 'i1'
+    uia.emit('text_changed', textChange('Teh cat!'))
+    assert.equal(live.active.text, 'Teh cat!')
+    assert.equal(live.issues.length, 1)
+    assert.equal(live.issues[0].id, 'i1')
+    assert.equal(live.getState().activeIssueId, 'i1')
+    session.dispose()
+  })
+
+  await test('native-session: setActiveIssue accepts a valid id and rejects a stale id', async () => {
+    const { session, live } = makeSession()
+    live.active = activeField('Notepad.exe', 'Teh cat.')
+    const teh = makeIssue('i1', 'Teh', 'The', 'Spelling', 0)
+    live.issues = [teh]
+    live.coreIssues = [teh]
+    session.setActiveIssue('i1')
+    assert.equal(session.getState().activeIssueId, 'i1')
+    session.setActiveIssue(null)
+    assert.equal(session.getState().activeIssueId, null)
+
+    const stale = makeSession()
+    stale.live.active = activeField('Notepad.exe', 'Tah cat.')
+    stale.live.issues = [makeIssue('i1', 'Teh', 'The', 'Spelling', 0)]
+    stale.live.coreIssues = stale.live.issues
+    stale.session.setActiveIssue('i1')
+    assert.equal(stale.session.getState().activeIssueId, null)
+    stale.session.dispose()
+    session.dispose()
+  })
+
+  /* ------------------------- Source invariants ------------------------- */
+
+  const program = findSource('sidecar/PencraftUia/Program.cs')
+
+  await test('native-source: Program.cs restores field focus before typing and never skips the send silently', () => {
+    const replace = between(
+      program,
+      'private static Dictionary<string, object?> HandleReplaceSpan(JsonElement root)',
+      'private static bool VerifyReplaced(',
+      'HandleReplaceSpan',
+    )
+    assert.ok(replace.includes('OwnOverlayOwnsFocus(act)'), 'HandleReplaceSpan must accept Pencraft overlay focus')
+    const guardAt = replace.indexOf('if (!HasCurrentFieldFocus(act) && !RestoreFieldFocus(act) && !HasCurrentFieldFocus(act))')
+    assert.ok(guardAt >= 0, 'HandleReplaceSpan must restore field focus before it reads or types')
+    assert.ok(replace.includes('return ErrorResult("focus_failed"'), 'a lost focus must return focus_failed')
+    const sendAt = replace.indexOf('SendReplacement(act, replacement)')
+    assert.ok(sendAt > guardAt, 'SendReplacement must come after the focus restore and guard')
+    assert.ok(replace.includes('if (!HasCurrentFieldFocus(act)) RestoreFieldFocus(act);'), 'focus is checked again after selecting the range')
+    assert.equal(
+      replace.includes('if (HasCurrentFieldFocus(act)) SendReplacement(replacement);'),
+      false,
+      'the old silent skip before typing must be gone',
+    )
+    assert.equal(
+      program.includes('(!HasCurrentFieldFocus(act) && !OwnOverlayHasFocus(act))'),
+      false,
+      'the old overlay guard must be replaced by OwnOverlayOwnsFocus',
+    )
+    assert.ok(program.includes('private static bool RestoreFieldFocus(ActiveControl act)'))
+    assert.ok(program.includes('private static bool OwnOverlayOwnsFocus(ActiveControl act)'))
+    assert.ok(program.includes('private static bool TrySetForeground(IntPtr hwnd)'))
+    assert.ok(program.includes('internal const string Version = "1.4.2";'))
+  })
+
+  await test('native-source: Program.cs SendReplacement checks focus before each chunk', () => {
+    const send = between(
+      program,
+      'private static bool SendReplacement(ActiveControl act, string replacement)',
+      'private static void AddKey(',
+      'SendReplacement',
+    )
+    const loopAt = send.indexOf('for (var i = 0; i < inputs.Count; i += chunkSize)')
+    assert.ok(loopAt >= 0, 'SendReplacement must keep its chunk loop')
+    const focusAt = send.indexOf('if (!HasCurrentFieldFocus(act)) return false;')
+    assert.ok(focusAt > loopAt, 'SendReplacement must check focus inside the chunk loop')
+    const inputAt = send.indexOf('SendInput(')
+    assert.ok(inputAt > focusAt, 'SendReplacement must check focus before SendInput')
+    assert.ok(send.includes('!= (uint)count) return false;'), 'SendReplacement must report a rejected SendInput')
+    assert.ok(send.includes('return true;'))
+  })
+
+  await test('native-source: Program.cs can bring the target window back without stealing from another app', () => {
+    const own = between(program, 'private static bool OwnOverlayOwnsFocus(ActiveControl act)', 'private static bool TrySetForeground(IntPtr hwnd)', 'OwnOverlayOwnsFocus')
+    assert.ok(own.includes('if (fg == act.TopHwnd) return OwnOverlayHasFocus(act);'))
+    assert.ok(own.includes('OwnPids.Contains((int)fgPid)'))
+    assert.ok(own.includes('return _hold || title is "Pencraft suggestion" or "Pencraft status" or "Pencraft writer";'))
+    const restore = between(program, 'private static bool RestoreFieldFocus(ActiveControl act)', 'private static bool IsIgnoredProcess(int pid)', 'RestoreFieldFocus')
+    assert.ok(restore.includes('if (!OwnOverlayOwnsFocus(act)) return false;'), 'RestoreFieldFocus must refuse when another app is in front')
+    assert.ok(restore.includes('el.SetFocus();'))
+    assert.ok(program.includes('[DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr hWnd);'))
+  })
+
+  const main = findSource('electron/main.ts')
+
+  await test('native-source: main.ts keeps a card hold while the hover card is visible', () => {
+    assert.ok(main.includes('let cardHolding = false'))
+    const sync = between(main, 'async function syncFieldHold(force = false)', 'async function setFieldHold(on: boolean)', 'syncFieldHold')
+    assert.ok(sync.includes('const on = assistHolding || cardHolding'))
+    assert.ok(sync.includes("uia.request('hold', { hold: on }"))
+    const update = between(main, 'async function updateCardWindow(state: LiveState)', 'function positionLivePanel(', 'updateCardWindow')
+    assert.ok(update.includes('if (cardHolding !== visible)'))
+    assert.ok(update.includes('cardHolding = visible'))
+    assert.ok(update.includes('void syncFieldHold()'))
+    const state = between(main, 'function handleLiveState(state: LiveState)', 'function positionOverlay(', 'handleLiveState')
+    assert.ok(state.includes('cardHolding = false'))
+    assert.ok(state.includes('void syncFieldHold()'))
+  })
+
+  await test('native-source: main.ts live:accept-sentence validates the card sender and restores focus', () => {
+    const sentence = between(main, "ipcMain.handle('live:accept-sentence'", "ipcMain.handle('bubble:drag-start'", 'live:accept-sentence')
+    const expiredAt = sentence.indexOf("if (!issue || !before.active) return { ok: false, error: 'This suggestion expired.' }")
+    assert.ok(expiredAt >= 0, 'live:accept-sentence must reject a missing or inactive issue')
+    const fromCardAt = sentence.indexOf("const fromCard = cardWin && !cardWin.isDestroyed() && _event.sender === cardWin.webContents")
+    assert.ok(fromCardAt > expiredAt, 'live:accept-sentence must detect the hover card sender')
+    assert.ok(sentence.includes("if (fromCard && process.platform === 'win32')"))
+    assert.ok(sentence.includes('await focusOriginalField(before.hwnd)'))
+    assert.ok(main.includes("uia.request<{ ok?: boolean }>('focus_field', { hwnd }, 2500)"), 'focus restore must use the running sidecar first')
+    assert.ok(main.includes("helper?.run('focus', { hwnd }, 9000)"), 'the PowerShell helper is a slower fallback')
+    assert.ok(findSource('sidecar/PencraftUia/Program.cs').includes('case "focus_field":'), 'the sidecar must answer focus_field')
+    const fieldCheckAt = sentence.indexOf('if (activeFieldId !== field || live.getState().hwnd !== before.hwnd)')
+    const acceptAt = sentence.indexOf('live.acceptSentence(issueId)')
+    assert.ok(fieldCheckAt > fromCardAt, 'live:accept-sentence must check the active field after restoring focus')
+    assert.ok(acceptAt > fieldCheckAt, 'live.acceptSentence must run after the sender and field checks')
+    assert.ok(sentence.includes("return { ok: false, error: 'Click the original field and try again.' }"))
+  })
+
+  await test('native-source: card.tsx Fix sentence and Dismiss keep focus off the card buttons', () => {
+    const card = findSource('src/renderer/card.tsx')
+    assert.ok(card.includes('Fix sentence (${sentenceIssues.length})'))
+    assert.match(card, /onMouseDown=\{event => event\.preventDefault\(\)\}\s+onClick=\{\(\) => void acceptSentence\(\)\}/)
+    assert.match(card, /onMouseDown=\{event => event\.preventDefault\(\)\}\s+onClick=\{\(\) => void dismiss\(\)\}/)
+  })
+
+  await test('native-source: Program.cs replaces spans in Win32 edit controls as one undo step', () => {
+    const src = findSource('sidecar/PencraftUia/Program.cs')
+    assert.ok(src.includes('TryNativeEditReplace(act, replacement)'), 'replace must try the native edit path first')
+    assert.ok(src.indexOf('TryNativeEditReplace(act, replacement)') < src.indexOf('var sent = SendReplacement(act, replacement)'))
+    assert.ok(src.includes('0x00C2 /* EM_REPLACESEL */'), 'native path must use EM_REPLACESEL')
+    assert.ok(src.includes('new IntPtr(1)'), 'EM_REPLACESEL must allow undo (wParam TRUE)')
+    assert.ok(src.includes('GetClassName(hwnd, sb, sb.Capacity)'), 'only Edit/RichEdit class windows use the native path')
+    assert.ok(src.includes('OkResult("native_edit", afterNative)'), 'native path must verify and report the new text')
+  })
+
+  await test('native-source: live-session.ts keeps the stale span guards', () => {
+    const sessionSrc = findSource('electron/live-session.ts')
+    assert.ok(sessionSrc.includes('const stillMatches = (issue: Issue): boolean =>'))
+    assert.ok(sessionSrc.includes('incoming.slice(issue.start, issue.end) === issue.original'))
+    assert.ok(sessionSrc.includes('private expireStale(act: ActiveField, error: string)'))
+    assert.ok(sessionSrc.includes('act.text.slice(issue.start, issue.end) !== issue.original'))
+    assert.ok(sessionSrc.includes('const fresh = span.start >= 0 && span.end <= act.text.length && span.end > span.start &&'))
+  })
+
+  console.log(`\n${passed} passed, ${failed} failed`)
+  process.exit(failed > 0 ? 1 : 0)
+}
+
+void main()

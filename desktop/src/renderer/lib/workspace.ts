@@ -369,8 +369,14 @@ export function loadWorkspace(storage: StorageLike | null = browserStorage(), no
         parsed = cleanWorkspace(json, now)
         if (parsed && Array.isArray((json as Record<string, unknown>).docs)) {
           const sourceDocs = (json as Record<string, unknown>).docs as unknown[]
-          if (parsed.docs.length < sourceDocs.length) {
-            // Some entries were unusable. Keep the original data before continuing.
+          const oversized = sourceDocs.some((item) => {
+            if (!item || typeof item !== 'object' || Array.isArray(item)) return false
+            const content = (item as Record<string, unknown>).content
+            return typeof content === 'string' && content.length > MAX_STORED_CHARS
+          })
+          if (parsed.docs.length < sourceDocs.length || oversized) {
+            // Some entries were unusable, or an entry was cut at the storage
+            // cap. Keep the original data before continuing.
             try {
               storage?.setItem(CORRUPT_BACKUP_KEY, raw)
               corruptBackup = true
@@ -404,8 +410,10 @@ export function loadWorkspace(storage: StorageLike | null = browserStorage(), no
 
   let workspace: WorkspaceState
   let migratedLegacy = false
-  if (parsed && parsed.docs.length > 0) {
-    workspace = parsed
+  if (parsed) {
+    // A saved workspace key is authoritative even when it holds zero
+    // documents: never bring the old single draft back over it.
+    workspace = parsed.docs.length > 0 ? parsed : freshWorkspace(now)
   } else if (legacy !== null && legacy.trim().length > 0) {
     const doc = makeDocument(
       { title: 'My draft', content: legacy.slice(0, MAX_STORED_CHARS), tags: ['migrated'] },

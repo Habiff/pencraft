@@ -73,7 +73,7 @@ async function main() {
   const originalWarn = console.warn
   const originalError = console.error
 
-  await check('legacy prefix and strict base64 decoding', () => {
+  await check('legacy prefix and lenient base64 decoding (same as the read fallback)', () => {
     assert.equal(isLegacySecret('b64:YWJj'), true)
     assert.equal(isLegacySecret('enc:YWJj'), false)
     assert.equal(isLegacySecret(null), false)
@@ -82,8 +82,12 @@ async function main() {
     assert.equal(decodeLegacySecret('b64:'), null)
     assert.equal(decodeLegacySecret('b64:!!!'), null)
     assert.equal(decodeLegacySecret('b64:A'), null)
-    assert.equal(decodeLegacySecret('b64:YWJ'), null, 'bad padding must not decode')
-    assert.equal(decodeLegacySecret('b64:YWJj='), null, 'over-padded value must not decode')
+    // Non-canonical base64 alphabet values decode like main.ts makeCrypto(),
+    // so a readable secret such as b64:YWJj= is upgraded. Junk is skipped.
+    assert.equal(decodeLegacySecret('b64:YWJ'), 'ab')
+    assert.equal(decodeLegacySecret('b64:YWJj='), 'abc')
+    assert.equal(decodeLegacySecret('b64:YWJj==='), null)
+    assert.equal(decodeLegacySecret('b64:!!!not-base64!!!'), null)
     assert.equal(decodeLegacySecret('b64:YQ=='), 'a')
     assert.equal(decodeLegacySecret('enc:YWJj'), null)
   })

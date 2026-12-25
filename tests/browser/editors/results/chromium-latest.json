@@ -1,0 +1,937 @@
+{
+  "generatedAt": "2026-12-25T03:05:48.921Z",
+  "browser": "Chromium (Playwright channel chromium, headless)",
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.0.0 Safari/537.36",
+  "extension": {
+    "source": "exact built zip desktop/release/Pencraft-Extension.zip, unpacked to a temporary folder and loaded with --load-extension",
+    "zipSha256": "56c9702a8366d68cf419507a322280a58f32fec25bf3c96e75f1f6ad27bb150c",
+    "firefoxZipSha256": "969281619051c1678d41fe0fa4cea2180bfbd01ae9ee8d533dd24bc2151922ca",
+    "manifestVersion": "2.2.0",
+    "filesInZip": 11,
+    "zipMatchesSource": true,
+    "mismatches": []
+  },
+  "harness": "mock local bridge on 127.0.0.1 (tests/browser/editors/run-chromium.mjs); synthetic local fixture pages only; no real accounts or external sites",
+  "totals": {
+    "checks": 183,
+    "passed": 183,
+    "failed": 0
+  },
+  "results": [
+    {
+      "name": "Chromium zip SHA-256 recorded",
+      "pass": true,
+      "detail": "56c9702a8366d68cf419507a322280a58f32fec25bf3c96e75f1f6ad27bb150c"
+    },
+    {
+      "name": "Firefox zip SHA-256 recorded",
+      "pass": true,
+      "detail": "969281619051c1678d41fe0fa4cea2180bfbd01ae9ee8d533dd24bc2151922ca"
+    },
+    {
+      "name": "every file in the built Chromium zip matches extension/ source",
+      "pass": true,
+      "detail": "11 files identical"
+    },
+    {
+      "name": "Chromium zip contains the 2.2.0 manifest",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "textarea: one overlay host and one bubble (no duplicate)",
+      "pass": true,
+      "detail": "hosts=1 bubbles=1"
+    },
+    {
+      "name": "textarea: underlines drawn for spelling and grammar",
+      "pass": true,
+      "detail": "{\"spelling\":1,\"grammar\":1}"
+    },
+    {
+      "name": "textarea: hover card shows the spelling fix",
+      "pass": true,
+      "detail": "Spelling\nBuilt-in\nTeh\n→\nThe\nDid you mean the definite article?\n2 fixes in this sentence\nTe"
+    },
+    {
+      "name": "textarea: hover card offers Accept, Fix sentence and Dismiss",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "textarea: direct Accept from hover card changes only the target span",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "textarea: Undo after Accept restores the exact original text",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "textarea: hover card offers Fix sentence for two issues",
+      "pass": true,
+      "detail": "Spelling\nBuilt-in\nTeh\n→\nThe\nDid you mean the definite article?\n2 fixes in this sentence\nTeh → The · jump → jumps\nAccept\nFix sentence (2)\nDis"
+    },
+    {
+      "name": "textarea: direct Fix sentence from hover card applies every fix in the sentence",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "textarea: Fix sentence reports two fixes to the bridge",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "textarea: one Undo after Fix sentence restores the exact original text",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "textarea: caret sits right after the accepted replacement",
+      "pass": true,
+      "detail": "{\"start\":3,\"end\":3}"
+    },
+    {
+      "name": "textarea: Dismiss removes the suggestion without changing text",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "textarea: Add to dictionary sends the word and clears the suggestion",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "textarea: Escape closes the snippet picker and restores the backslash",
+      "pass": true,
+      "detail": "\"\\\\\""
+    },
+    {
+      "name": "textarea: Enter inserts the chosen snippet",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "input: one overlay host and one bubble (no duplicate)",
+      "pass": true,
+      "detail": "hosts=1 bubbles=1"
+    },
+    {
+      "name": "input: underlines drawn for spelling and grammar",
+      "pass": true,
+      "detail": "{\"spelling\":1,\"grammar\":1}"
+    },
+    {
+      "name": "input: hover card shows the spelling fix",
+      "pass": true,
+      "detail": "Spelling\nBuilt-in\nTeh\n→\nThe\nDid you mean the definite article?\n2 fixes in this sentence\nTe"
+    },
+    {
+      "name": "input: hover card offers Accept, Fix sentence and Dismiss",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "input: direct Accept from hover card changes only the target span",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "input: Undo after Accept restores the exact original text",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "input: hover card offers Fix sentence for two issues",
+      "pass": true,
+      "detail": "Spelling\nBuilt-in\nTeh\n→\nThe\nDid you mean the definite article?\n2 fixes in this sentence\nTeh → The · jump → jumps\nAccept\nFix sentence (2)\nDis"
+    },
+    {
+      "name": "input: direct Fix sentence from hover card applies every fix in the sentence",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "input: Fix sentence reports two fixes to the bridge",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "input: one Undo after Fix sentence restores the exact original text",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "input: snippet picker inserts a snippet",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "react textarea: Accept updates both the DOM value and React state",
+      "pass": true,
+      "detail": "state=The quick fox jump over the lazy dog."
+    },
+    {
+      "name": "react textarea: Undo restores both the DOM value and React state",
+      "pass": true,
+      "detail": "state=Teh quick fox jump over the lazy dog."
+    },
+    {
+      "name": "react textarea: Fix sentence updates DOM and React state",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "react textarea: Undo after Fix sentence restores React state",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "react input: Accept updates DOM and React state",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "react input: Undo restores DOM and React state",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "rich contenteditable: one overlay host and one bubble (no duplicate)",
+      "pass": true,
+      "detail": "hosts=1 bubbles=1"
+    },
+    {
+      "name": "rich contenteditable: underlines drawn for spelling and grammar",
+      "pass": true,
+      "detail": "{\"spelling\":1,\"grammar\":1}"
+    },
+    {
+      "name": "rich contenteditable: hover card shows the spelling fix",
+      "pass": true,
+      "detail": "Spelling\nBuilt-in\nTeh\n→\nThe\nDid you mean the definite article?\n2 fixes in this sentence\nTe"
+    },
+    {
+      "name": "rich contenteditable: hover card offers Accept, Fix sentence and Dismiss",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "rich contenteditable: direct Accept from hover card changes only the target span",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "rich contenteditable: single Accept preserves inline formatting (bold, italic, link)",
+      "pass": true,
+      "detail": "The <b>quick</b> brown <i>fox</i> jump over the <a href=\"#lazy\">lazy</a> dog."
+    },
+    {
+      "name": "rich contenteditable: Undo after Accept restores the exact original text",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "rich contenteditable: Undo after Accept restores exact original HTML",
+      "pass": true,
+      "detail": "Teh <b>quick</b> brown <i>fox</i> jump over the <a href=\"#lazy\">lazy</a> dog."
+    },
+    {
+      "name": "rich contenteditable: hover card offers Fix sentence for two issues",
+      "pass": true,
+      "detail": "Spelling\nBuilt-in\nTeh\n→\nThe\nDid you mean the definite article?\n2 fixes in this sentence\nTeh → The · jump → jumps\nAccept\nFix sentence (2)\nDis"
+    },
+    {
+      "name": "rich contenteditable: direct Fix sentence from hover card applies every fix in the sentence",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "rich contenteditable: Fix sentence reports two fixes to the bridge",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "rich contenteditable: Fix sentence preserves inline formatting (bold, italic, link)",
+      "pass": true,
+      "detail": "The <b>quick</b> brown <i>fox</i> jumps over the <a href=\"#lazy\">lazy</a> dog."
+    },
+    {
+      "name": "rich contenteditable: one Undo after Fix sentence restores the exact original text",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "rich contenteditable: Undo after Fix sentence restores exact original HTML",
+      "pass": true,
+      "detail": "Teh <b>quick</b> brown <i>fox</i> jump over the <a href=\"#lazy\">lazy</a> dog."
+    },
+    {
+      "name": "gmail-like compose: fixture starts with the expected text",
+      "pass": true,
+      "detail": "Teh quick fox jump over the lazy dog."
+    },
+    {
+      "name": "gmail-like compose: one overlay host and one bubble (no duplicate)",
+      "pass": true,
+      "detail": "hosts=1 bubbles=1"
+    },
+    {
+      "name": "gmail-like compose: underlines drawn for spelling and grammar",
+      "pass": true,
+      "detail": "{\"spelling\":1,\"grammar\":1}"
+    },
+    {
+      "name": "gmail-like compose: hover card shows the spelling fix",
+      "pass": true,
+      "detail": "Spelling\nBuilt-in\nTeh\n→\nThe\nDid you mean the definite article?\n2 fixes in this sentence\nTe"
+    },
+    {
+      "name": "gmail-like compose: hover card offers Accept, Fix sentence and Dismiss",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "gmail-like compose: direct Accept from hover card changes only the target span",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "gmail-like compose: Undo after Accept restores the exact original text",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "gmail-like compose: hover card offers Fix sentence for two issues",
+      "pass": true,
+      "detail": "Spelling\nBuilt-in\nTeh\n→\nThe\nDid you mean the definite article?\n2 fixes in this sentence\nTeh → The · jump → jumps\nAccept\nFix sentence (2)\nDis"
+    },
+    {
+      "name": "gmail-like compose: direct Fix sentence from hover card applies every fix in the sentence",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "gmail-like compose: Fix sentence reports two fixes to the bridge",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "gmail-like compose: one Undo after Fix sentence restores the exact original text",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "gmail-like compose: ghost/placeholder text is never sent to the bridge",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "gmail-like compose: snippet picker does not open in contenteditable (documented limit)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "slack-like composer: fixture starts with the expected text",
+      "pass": true,
+      "detail": "Teh quick fox jump over the lazy dog."
+    },
+    {
+      "name": "slack-like composer: one overlay host and one bubble (no duplicate)",
+      "pass": true,
+      "detail": "hosts=1 bubbles=1"
+    },
+    {
+      "name": "slack-like composer: underlines drawn for spelling and grammar",
+      "pass": true,
+      "detail": "{\"spelling\":1,\"grammar\":1}"
+    },
+    {
+      "name": "slack-like composer: hover card shows the spelling fix",
+      "pass": true,
+      "detail": "Spelling\nBuilt-in\nTeh\n→\nThe\nDid you mean the definite article?\n2 fixes in this sentence\nTe"
+    },
+    {
+      "name": "slack-like composer: hover card offers Accept, Fix sentence and Dismiss",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "slack-like composer: direct Accept from hover card changes only the target span",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "slack-like composer: Undo after Accept restores the exact original text",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "slack-like composer: hover card offers Fix sentence for two issues",
+      "pass": true,
+      "detail": "Spelling\nBuilt-in\nTeh\n→\nThe\nDid you mean the definite article?\n2 fixes in this sentence\nTeh → The · jump → jumps\nAccept\nFix sentence (2)\nDis"
+    },
+    {
+      "name": "slack-like composer: direct Fix sentence from hover card applies every fix in the sentence",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "slack-like composer: Fix sentence reports two fixes to the bridge",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "slack-like composer: one Undo after Fix sentence restores the exact original text",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "slack-like composer: snippet picker does not open in contenteditable (documented limit)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "outlook-like compose: fixture starts with the expected text",
+      "pass": true,
+      "detail": "Teh quick fox jump over the lazy dog."
+    },
+    {
+      "name": "outlook-like compose: one overlay host and one bubble (no duplicate)",
+      "pass": true,
+      "detail": "hosts=1 bubbles=1"
+    },
+    {
+      "name": "outlook-like compose: underlines drawn for spelling and grammar",
+      "pass": true,
+      "detail": "{\"spelling\":1,\"grammar\":1}"
+    },
+    {
+      "name": "outlook-like compose: hover card shows the spelling fix",
+      "pass": true,
+      "detail": "Spelling\nBuilt-in\nTeh\n→\nThe\nDid you mean the definite article?\n2 fixes in this sentence\nTe"
+    },
+    {
+      "name": "outlook-like compose: hover card offers Accept, Fix sentence and Dismiss",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "outlook-like compose: direct Accept from hover card changes only the target span",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "outlook-like compose: Undo after Accept restores the exact original text",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "outlook-like compose: hover card offers Fix sentence for two issues",
+      "pass": true,
+      "detail": "Spelling\nBuilt-in\nTeh\n→\nThe\nDid you mean the definite article?\n2 fixes in this sentence\nTeh → The · jump → jumps\nAccept\nFix sentence (2)\nDis"
+    },
+    {
+      "name": "outlook-like compose: direct Fix sentence from hover card applies every fix in the sentence",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "outlook-like compose: Fix sentence reports two fixes to the bridge",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "outlook-like compose: one Undo after Fix sentence restores the exact original text",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "outlook-like compose: snippet picker does not open in contenteditable (documented limit)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "prosemirror-like editor: fixture starts with the expected text",
+      "pass": true,
+      "detail": "Teh quick fox jump over the lazy dog."
+    },
+    {
+      "name": "prosemirror-like editor: one overlay host and one bubble (no duplicate)",
+      "pass": true,
+      "detail": "hosts=1 bubbles=1"
+    },
+    {
+      "name": "prosemirror-like editor: underlines drawn for spelling and grammar",
+      "pass": true,
+      "detail": "{\"spelling\":1,\"grammar\":1}"
+    },
+    {
+      "name": "prosemirror-like editor: hover card shows the spelling fix",
+      "pass": true,
+      "detail": "Spelling\nBuilt-in\nTeh\n→\nThe\nDid you mean the definite article?\n2 fixes in this sentence\nTe"
+    },
+    {
+      "name": "prosemirror-like editor: hover card offers Accept, Fix sentence and Dismiss",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "prosemirror-like editor: direct Accept from hover card changes only the target span",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "prosemirror-like editor: Undo after Accept restores the exact original text",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "prosemirror-like editor: hover card offers Fix sentence for two issues",
+      "pass": true,
+      "detail": "Spelling\nBuilt-in\nTeh\n→\nThe\nDid you mean the definite article?\n2 fixes in this sentence\nTeh → The · jump → jumps\nAccept\nFix sentence (2)\nDis"
+    },
+    {
+      "name": "prosemirror-like editor: direct Fix sentence from hover card applies every fix in the sentence",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "prosemirror-like editor: Fix sentence reports two fixes to the bridge",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "prosemirror-like editor: one Undo after Fix sentence restores the exact original text",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "prosemirror-like editor: ghost/placeholder text is never sent to the bridge",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "prosemirror-like editor: snippet picker does not open in contenteditable (documented limit)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "plaintext-only contenteditable: fixture starts with the expected text",
+      "pass": true,
+      "detail": "Teh quick fox jump over the lazy dog."
+    },
+    {
+      "name": "plaintext-only contenteditable: one overlay host and one bubble (no duplicate)",
+      "pass": true,
+      "detail": "hosts=1 bubbles=1"
+    },
+    {
+      "name": "plaintext-only contenteditable: underlines drawn for spelling and grammar",
+      "pass": true,
+      "detail": "{\"spelling\":1,\"grammar\":1}"
+    },
+    {
+      "name": "plaintext-only contenteditable: hover card shows the spelling fix",
+      "pass": true,
+      "detail": "Spelling\nBuilt-in\nTeh\n→\nThe\nDid you mean the definite article?\n2 fixes in this sentence\nTe"
+    },
+    {
+      "name": "plaintext-only contenteditable: hover card offers Accept, Fix sentence and Dismiss",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "plaintext-only contenteditable: direct Accept from hover card changes only the target span",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "plaintext-only contenteditable: Undo after Accept restores the exact original text",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "plaintext-only contenteditable: hover card offers Fix sentence for two issues",
+      "pass": true,
+      "detail": "Spelling\nBuilt-in\nTeh\n→\nThe\nDid you mean the definite article?\n2 fixes in this sentence\nTeh → The · jump → jumps\nAccept\nFix sentence (2)\nDis"
+    },
+    {
+      "name": "plaintext-only contenteditable: direct Fix sentence from hover card applies every fix in the sentence",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "plaintext-only contenteditable: Fix sentence reports two fixes to the bridge",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "plaintext-only contenteditable: one Undo after Fix sentence restores the exact original text",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "plaintext-only contenteditable: snippet picker does not open in contenteditable (documented limit)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "aria combobox: Accept changes only the target span",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "aria combobox: Undo restores original text",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "aria combobox: Fix sentence applies both fixes",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "shadow DOM: textarea inside an open shadow root is detected and checked",
+      "pass": true,
+      "detail": "bubble count 2"
+    },
+    {
+      "name": "shadow DOM: Accept changes the field inside the shadow root",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "shadow DOM: Undo restores the field inside the shadow root",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "same-origin iframe: hover card appears in the frame",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "same-origin iframe: Accept changes the frame textarea",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "same-origin iframe: Undo restores the frame textarea",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "cross-origin iframe: frame gets its own single overlay and bubble",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "cross-origin iframe: hover card shows the fix",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "cross-origin iframe: Accept changes the frame textarea",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "cross-origin iframe: Fix sentence applies in a contenteditable frame",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "cross-origin iframe: Undo restores the contenteditable frame text",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "canvas: canvas painting is never read or sent to the bridge",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "canvas: typed keys on the canvas are not treated as an editor field",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "canvas: no bubble is shown for a canvas-only surface",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "secure: ordinary control field is still checked",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "secure field #pw is never checked and shows no bubble",
+      "pass": true,
+      "detail": "clean"
+    },
+    {
+      "name": "secure field #otp is never checked and shows no bubble",
+      "pass": true,
+      "detail": "clean"
+    },
+    {
+      "name": "secure field #card is never checked and shows no bubble",
+      "pass": true,
+      "detail": "clean"
+    },
+    {
+      "name": "secure field #cardname is never checked and shows no bubble",
+      "pass": true,
+      "detail": "clean"
+    },
+    {
+      "name": "secure field #cardplain is never checked and shows no bubble",
+      "pass": true,
+      "detail": "clean"
+    },
+    {
+      "name": "secure field #cvvplain is never checked and shows no bubble",
+      "pass": true,
+      "detail": "clean"
+    },
+    {
+      "name": "secure field #otpplain is never checked and shows no bubble",
+      "pass": true,
+      "detail": "clean"
+    },
+    {
+      "name": "secure field #passplain is never checked and shows no bubble",
+      "pass": true,
+      "detail": "clean"
+    },
+    {
+      "name": "secure field #ro is never checked and shows no bubble",
+      "pass": true,
+      "detail": "clean"
+    },
+    {
+      "name": "secure field #dis is never checked and shows no bubble",
+      "pass": true,
+      "detail": "clean"
+    },
+    {
+      "name": "secure field #rota is never checked and shows no bubble",
+      "pass": true,
+      "detail": "clean"
+    },
+    {
+      "name": "secure field #ariaro is never checked and shows no bubble",
+      "pass": true,
+      "detail": "clean"
+    },
+    {
+      "name": "secure field #ariadis is never checked and shows no bubble",
+      "pass": true,
+      "detail": "clean"
+    },
+    {
+      "name": "secure field #cepass is never checked and shows no bubble",
+      "pass": true,
+      "detail": "clean"
+    },
+    {
+      "name": "secure field #taotp is never checked and shows no bubble",
+      "pass": true,
+      "detail": "clean"
+    },
+    {
+      "name": "secure field #wrapped is never checked and shows no bubble",
+      "pass": true,
+      "detail": "clean"
+    },
+    {
+      "name": "secure: no canary from any protected field reached the bridge",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "stale: delayed old check response was released after the newer one",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "stale: old check result does not replace the newer suggestions",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "stale: card shows the fix for the current text, not the old text",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "stale accept: a changed field is never overwritten by an old span",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "stale accept: no fix is reported for a rejected stale span",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "stale accept: accepting after the fresh check changes only the current span",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "focus switch: old field keeps its own text",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "focus switch: new field becomes the active editable target",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "focus switch: old review panel is closed on the focus change",
+      "pass": true,
+      "detail": "open=0"
+    },
+    {
+      "name": "keyboard: Tab from a field moves to the bubble and keeps its suggestions",
+      "pass": true,
+      "detail": "{\"active\":\"pencraft-extension-root\",\"focusedInBubble\":true,\"bubble\":true,\"count\":\"2\"}"
+    },
+    {
+      "name": "keyboard: bubble is a focusable button",
+      "pass": true,
+      "detail": "btile"
+    },
+    {
+      "name": "keyboard: Enter on the focused bubble opens the review panel and keeps the field session",
+      "pass": true,
+      "detail": "{\"panelOpen\":true,\"bubble\":true,\"count\":\"2\"}"
+    },
+    {
+      "name": "keyboard: review panel Accept button is focusable",
+      "pass": true,
+      "detail": "Accept"
+    },
+    {
+      "name": "keyboard: Enter on the focused panel Accept button applies the fix",
+      "pass": true,
+      "detail": "The quick fox jump."
+    },
+    {
+      "name": "keyboard: Escape closes the review panel without ending the field session",
+      "pass": true,
+      "detail": "{\"panelOpen\":false,\"bubble\":true,\"count\":\"2\"}"
+    },
+    {
+      "name": "keyboard: Escape in the AI box closes the panel and keeps the field session",
+      "pass": true,
+      "detail": "{\"panelOpen\":false,\"bubble\":true,\"count\":\"2\",\"active\":\"ta\"}"
+    },
+    {
+      "name": "keyboard: Tab moves to the next field when there are no suggestions",
+      "pass": true,
+      "detail": "inp"
+    },
+    {
+      "name": "viewport 320: bubble stays inside the viewport",
+      "pass": true,
+      "detail": "{\"x\":254,\"y\":261,\"width\":32,\"height\":32}"
+    },
+    {
+      "name": "viewport 320: fix card stays inside the viewport",
+      "pass": true,
+      "detail": "{\"x\":8,\"y\":14,\"width\":304,\"height\":197.921875}"
+    },
+    {
+      "name": "viewport 320: review panel stays inside the viewport",
+      "pass": true,
+      "detail": "{\"x\":8,\"y\":72,\"width\":304,\"height\":560}"
+    },
+    {
+      "name": "viewport 320: extension overlay adds no horizontal page overflow",
+      "pass": true,
+      "detail": "overflow=0"
+    },
+    {
+      "name": "viewport 390: bubble stays inside the viewport",
+      "pass": true,
+      "detail": "{\"x\":324,\"y\":261,\"width\":32,\"height\":32}"
+    },
+    {
+      "name": "viewport 390: fix card stays inside the viewport",
+      "pass": true,
+      "detail": "{\"x\":8,\"y\":14,\"width\":320,\"height\":197.921875}"
+    },
+    {
+      "name": "viewport 390: review panel stays inside the viewport",
+      "pass": true,
+      "detail": "{\"x\":8,\"y\":276,\"width\":360,\"height\":560}"
+    },
+    {
+      "name": "viewport 390: extension overlay adds no horizontal page overflow",
+      "pass": true,
+      "detail": "overflow=0"
+    },
+    {
+      "name": "viewport 1440: bubble stays inside the viewport",
+      "pass": true,
+      "detail": "{\"x\":742,\"y\":213,\"width\":32,\"height\":32}"
+    },
+    {
+      "name": "viewport 1440: fix card stays inside the viewport",
+      "pass": true,
+      "detail": "{\"x\":8,\"y\":203,\"width\":320,\"height\":197.921875}"
+    },
+    {
+      "name": "viewport 1440: review panel stays inside the viewport",
+      "pass": true,
+      "detail": "{\"x\":414,\"y\":253,\"width\":360,\"height\":560}"
+    },
+    {
+      "name": "viewport 1440: extension overlay adds no horizontal page overflow",
+      "pass": true,
+      "detail": "overflow=0"
+    },
+    {
+      "name": "site 320: no horizontal overflow",
+      "pass": true,
+      "detail": "320 > 320"
+    },
+    {
+      "name": "site 320: page heading and live demo are present with styles loaded",
+      "pass": true,
+      "detail": "{\"scrollWidth\":320,\"innerWidth\":320,\"h1\":true,\"demo\":true,\"css\":\"Manrope, ui-sans-serif, system-ui, -apple-system, \\\"Segoe UI\\\", sans-serif\"}"
+    },
+    {
+      "name": "site 390: no horizontal overflow",
+      "pass": true,
+      "detail": "390 > 390"
+    },
+    {
+      "name": "site 390: page heading and live demo are present with styles loaded",
+      "pass": true,
+      "detail": "{\"scrollWidth\":390,\"innerWidth\":390,\"h1\":true,\"demo\":true,\"css\":\"Manrope, ui-sans-serif, system-ui, -apple-system, \\\"Segoe UI\\\", sans-serif\"}"
+    },
+    {
+      "name": "site 1440: no horizontal overflow",
+      "pass": true,
+      "detail": "1440 > 1440"
+    },
+    {
+      "name": "site 1440: page heading and live demo are present with styles loaded",
+      "pass": true,
+      "detail": "{\"scrollWidth\":1440,\"innerWidth\":1440,\"h1\":true,\"demo\":true,\"css\":\"Manrope, ui-sans-serif, system-ui, -apple-system, \\\"Segoe UI\\\", sans-serif\"}"
+    },
+    {
+      "name": "no uncaught page errors in any fixture",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

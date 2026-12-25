@@ -1,0 +1,533 @@
+{
+  "generatedAt": "2026-12-25T04:33:24.233Z",
+  "candidate": "private candidate 2.2.0 (engine tuned after the merged v2.1.3 baseline)",
+  "evaluator": "desktop/scripts/eval-corpus.ts",
+  "languages": {
+    "es": {
+      "language": "es",
+      "packInstalled": true,
+      "passages": 6,
+      "expectedIssues": 4,
+      "cleanControls": 2,
+      "cleanPassed": 2,
+      "cleanWithFlags": 0,
+      "detected": 4,
+      "exact": 4,
+      "fp": 0,
+      "missed": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "suggestionAccuracy": 1,
+      "byCategory": {
+        "Spelling": {
+          "expected": 3,
+          "detected": 3,
+          "missed": 0,
+          "suggestionExact": 3,
+          "falsePositives": 0,
+          "recall": 1,
+          "precision": 1,
+          "suggestionAccuracy": 1
+        },
+        "Grammar": {
+          "expected": 1,
+          "detected": 1,
+          "missed": 0,
+          "suggestionExact": 1,
+          "falsePositives": 0,
+          "recall": 1,
+          "precision": 1,
+          "suggestionAccuracy": 1
+        }
+      },
+      "latencyMs": {
+        "p50": 0.2,
+        "p95": 15.18,
+        "mean": 3.88,
+        "samples": 6
+      },
+      "failures": [],
+      "cleanFalsePositives": [],
+      "sampleOutputs": [
+        {
+          "id": "ES-01",
+          "text": "El informe está listo, pero falta la firmma del gerente.",
+          "actual": [
+            {
+              "original": "firmma",
+              "replacement": "firma",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ]
+        },
+        {
+          "id": "ES-02",
+          "text": "Necesitamos confirmar la direccion antes del viernes.",
+          "actual": [
+            {
+              "original": "direccion",
+              "replacement": "dirección",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ]
+        }
+      ]
+    },
+    "fr": {
+      "language": "fr",
+      "packInstalled": true,
+      "passages": 6,
+      "expectedIssues": 4,
+      "cleanControls": 2,
+      "cleanPassed": 2,
+      "cleanWithFlags": 0,
+      "detected": 4,
+      "exact": 4,
+      "fp": 0,
+      "missed": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "suggestionAccuracy": 1,
+      "byCategory": {
+        "Spelling": {
+          "expected": 3,
+          "detected": 3,
+          "missed": 0,
+          "suggestionExact": 3,
+          "falsePositives": 0,
+          "recall": 1,
+          "precision": 1,
+          "suggestionAccuracy": 1
+        },
+        "Grammar": {
+          "expected": 1,
+          "detected": 1,
+          "missed": 0,
+          "suggestionExact": 1,
+          "falsePositives": 0,
+          "recall": 1,
+          "precision": 1,
+          "suggestionAccuracy": 1
+        }
+      },
+      "latencyMs": {
+        "p50": 0.21,
+        "p95": 325.06,
+        "mean": 92.43,
+        "samples": 6
+      },
+      "failures": [],
+      "cleanFalsePositives": [],
+      "sampleOutputs": [
+        {
+          "id": "FR-01",
+          "text": "Le rapport est prêt, mais il manque encore la signatuer du directeur.",
+          "actual": [
+            {
+              "original": "signatuer",
+              "replacement": "signature",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ]
+        },
+        {
+          "id": "FR-02",
+          "text": "Nous devons envoyer la factture avant lundi.",
+          "actual": [
+            {
+              "original": "factture",
+              "replacement": "facture",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ]
+        }
+      ]
+    },
+    "de": {
+      "language": "de",
+      "packInstalled": true,
+      "passages": 6,
+      "expectedIssues": 3,
+      "cleanControls": 3,
+      "cleanPassed": 3,
+      "cleanWithFlags": 0,
+      "detected": 3,
+      "exact": 3,
+      "fp": 0,
+      "missed": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "suggestionAccuracy": 1,
+      "byCategory": {
+        "Spelling": {
+          "expected": 3,
+          "detected": 3,
+          "missed": 0,
+          "suggestionExact": 3,
+          "falsePositives": 0,
+          "recall": 1,
+          "precision": 1,
+          "suggestionAccuracy": 1
+        },
+        "Grammar": {
+          "expected": 0,
+          "detected": 0,
+          "missed": 0,
+          "suggestionExact": 0,
+          "falsePositives": 0,
+          "recall": null,
+          "precision": null,
+          "suggestionAccuracy": null
+        }
+      },
+      "latencyMs": {
+        "p50": 0.12,
+        "p95": 27.51,
+        "mean": 9.79,
+        "samples": 6
+      },
+      "failures": [],
+      "cleanFalsePositives": [],
+      "sampleOutputs": [
+        {
+          "id": "DE-01",
+          "text": "Ich habe vieleicht den Schlüssel vergessen.",
+          "actual": [
+            {
+              "original": "vieleicht",
+              "replacement": "vielleicht",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ]
+        },
+        {
+          "id": "DE-02",
+          "text": "Das ist eine interesante Frage für die ganze Gruppe.",
+          "actual": [
+            {
+              "original": "interesante",
+              "replacement": "interessante",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ]
+        }
+      ]
+    },
+    "pt": {
+      "language": "pt",
+      "packInstalled": true,
+      "passages": 6,
+      "expectedIssues": 4,
+      "cleanControls": 2,
+      "cleanPassed": 2,
+      "cleanWithFlags": 0,
+      "detected": 4,
+      "exact": 4,
+      "fp": 0,
+      "missed": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "suggestionAccuracy": 1,
+      "byCategory": {
+        "Spelling": {
+          "expected": 3,
+          "detected": 3,
+          "missed": 0,
+          "suggestionExact": 3,
+          "falsePositives": 0,
+          "recall": 1,
+          "precision": 1,
+          "suggestionAccuracy": 1
+        },
+        "Grammar": {
+          "expected": 1,
+          "detected": 1,
+          "missed": 0,
+          "suggestionExact": 1,
+          "falsePositives": 0,
+          "recall": 1,
+          "precision": 1,
+          "suggestionAccuracy": 1
+        }
+      },
+      "latencyMs": {
+        "p50": 0.23,
+        "p95": 90.68,
+        "mean": 25.6,
+        "samples": 6
+      },
+      "failures": [],
+      "cleanFalsePositives": [],
+      "sampleOutputs": [
+        {
+          "id": "PT-01",
+          "text": "Voçê já terminou o relatório mensal?",
+          "actual": [
+            {
+              "original": "Voçê",
+              "replacement": "Você",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ]
+        },
+        {
+          "id": "PT-02",
+          "text": "Precisamos de mais atênção aos detalhes do contrato.",
+          "actual": [
+            {
+              "original": "atênção",
+              "replacement": "atenção",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ]
+        }
+      ]
+    },
+    "it": {
+      "language": "it",
+      "packInstalled": true,
+      "passages": 6,
+      "expectedIssues": 3,
+      "cleanControls": 3,
+      "cleanPassed": 3,
+      "cleanWithFlags": 0,
+      "detected": 3,
+      "exact": 3,
+      "fp": 0,
+      "missed": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "suggestionAccuracy": 1,
+      "byCategory": {
+        "Spelling": {
+          "expected": 2,
+          "detected": 2,
+          "missed": 0,
+          "suggestionExact": 2,
+          "falsePositives": 0,
+          "recall": 1,
+          "precision": 1,
+          "suggestionAccuracy": 1
+        },
+        "Grammar": {
+          "expected": 1,
+          "detected": 1,
+          "missed": 0,
+          "suggestionExact": 1,
+          "falsePositives": 0,
+          "recall": 1,
+          "precision": 1,
+          "suggestionAccuracy": 1
+        }
+      },
+      "latencyMs": {
+        "p50": 0.13,
+        "p95": 26.54,
+        "mean": 8.44,
+        "samples": 6
+      },
+      "failures": [],
+      "cleanFalsePositives": [],
+      "sampleOutputs": [
+        {
+          "id": "IT-01",
+          "text": "Il rapporto è pronto, ma manca ancora la firmma del direttore.",
+          "actual": [
+            {
+              "original": "firmma",
+              "replacement": "firma",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ]
+        },
+        {
+          "id": "IT-02",
+          "text": "Lui e stato impegnato tutto il giorno.",
+          "actual": [
+            {
+              "original": "Lui e stato",
+              "replacement": "Lui è stato",
+              "category": "Grammar",
+              "note": "Use “è” (it is) instead of “e” (and)."
+            }
+          ]
+        }
+      ]
+    },
+    "nl": {
+      "language": "nl",
+      "packInstalled": true,
+      "passages": 6,
+      "expectedIssues": 3,
+      "cleanControls": 3,
+      "cleanPassed": 3,
+      "cleanWithFlags": 0,
+      "detected": 3,
+      "exact": 3,
+      "fp": 0,
+      "missed": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "suggestionAccuracy": 1,
+      "byCategory": {
+        "Spelling": {
+          "expected": 2,
+          "detected": 2,
+          "missed": 0,
+          "suggestionExact": 2,
+          "falsePositives": 0,
+          "recall": 1,
+          "precision": 1,
+          "suggestionAccuracy": 1
+        },
+        "Grammar": {
+          "expected": 1,
+          "detected": 1,
+          "missed": 0,
+          "suggestionExact": 1,
+          "falsePositives": 0,
+          "recall": 1,
+          "precision": 1,
+          "suggestionAccuracy": 1
+        }
+      },
+      "latencyMs": {
+        "p50": 0.17,
+        "p95": 106.6,
+        "mean": 18.38,
+        "samples": 6
+      },
+      "failures": [],
+      "cleanFalsePositives": [],
+      "sampleOutputs": [
+        {
+          "id": "NL-01",
+          "text": "Het rapport is klaar, maar de handtekenig van de directeur ontbreekt.",
+          "actual": [
+            {
+              "original": "handtekenig",
+              "replacement": "handtekening",
+              "category": "Spelling",
+              "note": "Spelling suggestion from the installed dictionary."
+            }
+          ]
+        },
+        {
+          "id": "NL-02",
+          "text": "Hij word morgen verwacht op het kantoor.",
+          "actual": [
+            {
+              "original": "Hij word",
+              "replacement": "Hij wordt",
+              "category": "Grammar",
+              "note": "Use “wordt” with hij, zij, het, jij, je or u."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "summary": {
+    "es": {
+      "passages": 6,
+      "expected": 4,
+      "detected": 4,
+      "missed": 0,
+      "fp": 0,
+      "precision": 1,
+      "recall": 1,
+      "suggestionAccuracy": 1,
+      "cleanPassed": 2,
+      "cleanControls": 2,
+      "packInstalled": true
+    },
+    "fr": {
+      "passages": 6,
+      "expected": 4,
+      "detected": 4,
+      "missed": 0,
+      "fp": 0,
+      "precision": 1,
+      "recall": 1,
+      "suggestionAccuracy": 1,
+      "cleanPassed": 2,
+      "cleanControls": 2,
+      "packInstalled": true
+    },
+    "de": {
+      "passages": 6,
+      "expected": 3,
+      "detected": 3,
+      "missed": 0,
+      "fp": 0,
+      "precision": 1,
+      "recall": 1,
+      "suggestionAccuracy": 1,
+      "cleanPassed": 3,
+      "cleanControls": 3,
+      "packInstalled": true
+    },
+    "pt": {
+      "passages": 6,
+      "expected": 4,
+      "detected": 4,
+      "missed": 0,
+      "fp": 0,
+      "precision": 1,
+      "recall": 1,
+      "suggestionAccuracy": 1,
+      "cleanPassed": 2,
+      "cleanControls": 2,
+      "packInstalled": true
+    },
+    "it": {
+      "passages": 6,
+      "expected": 3,
+      "detected": 3,
+      "missed": 0,
+      "fp": 0,
+      "precision": 1,
+      "recall": 1,
+      "suggestionAccuracy": 1,
+      "cleanPassed": 3,
+      "cleanControls": 3,
+      "packInstalled": true
+    },
+    "nl": {
+      "passages": 6,
+      "expected": 3,
+      "detected": 3,
+      "missed": 0,
+      "fp": 0,
+      "precision": 1,
+      "recall": 1,
+      "suggestionAccuracy": 1,
+      "cleanPassed": 3,
+      "cleanControls": 3,
+      "packInstalled": true
+    }
+  },
+  "unsupportedLanguageProbes": [],
+  "mixedScriptProbes": [],
+  "limits": [
+    "Synthetic, project-authored sentences; no native-speaker review was possible in this environment.",
+    "Packs are the pinned wooorm/dictionaries files fetched by desktop/scripts/fetch-assets.mjs (es, fr, de, pt, it, nl).",
+    "Grammar rules are the small deterministic rule set for Spanish, French, Italian, Portuguese and Dutch; German has no language-specific grammar rules.",
+    "Language is forced per file (not auto-detected) so spelling and rule recall are measured without detection noise."
+  ]
+}

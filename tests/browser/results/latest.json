@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T23:55:48.930Z",
+  "generatedAt": "2026-12-25T03:06:53.202Z",
   "environment": {
     "chromium": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.0.0 Safari/537.36",
     "extensionVersion": "2.2.0",
@@ -46,7 +46,7 @@
     {
       "name": "popup shows the connected port",
       "pass": true,
-      "detail": "Connected to Pencraft on port 44185"
+      "detail": "Connected to Pencraft on port 46073"
     },
     {
       "name": "diagnostics copy produces a report",

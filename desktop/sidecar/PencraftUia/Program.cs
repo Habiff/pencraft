@@ -19,7 +19,7 @@ namespace PencraftUia;
 
 internal static class Program
 {
-    internal const string Version = "1.4.1";
+    internal const string Version = "1.4.2";
     internal const int MaxTextChars = 20_000;
 
     private static readonly object Gate = new();
@@ -962,6 +962,89 @@ internal static class Program
         }
     }
 
+    /// <summary>True when Pencraft's own card, pill, panel or writer window is in front of the tracked field.</summary>
+    private static bool OwnOverlayOwnsFocus(ActiveControl act)
+    {
+        try
+        {
+            if (act.Element == null || !IsWindowVisible(act.TopHwnd)) return false;
+            var fg = GetForegroundWindow();
+            if (fg == act.TopHwnd) return OwnOverlayHasFocus(act);
+            GetWindowThreadProcessId(fg, out var fgPid);
+            if (!OwnPids.Contains((int)fgPid) && !IsIgnored(ProcessName((int)fgPid))) return false;
+            var title = WindowTitle(fg);
+            return _hold || title is "Pencraft suggestion" or "Pencraft status" or "Pencraft writer";
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static bool TrySetForeground(IntPtr hwnd)
+    {
+        try
+        {
+            if (GetForegroundWindow() == hwnd) return true;
+            if (!IsWindowVisible(hwnd)) return false;
+            if (IsIconic(hwnd)) ShowWindow(hwnd, 9);
+            var fg = GetForegroundWindow();
+            uint pid;
+            var fgThread = fg != IntPtr.Zero ? GetWindowThreadProcessId(fg, out pid) : 0;
+            var curThread = GetCurrentThreadId();
+            if (fgThread != 0 && fgThread != curThread) AttachThreadInput(curThread, fgThread, true);
+            try
+            {
+                // A tap of Alt releases the Windows foreground lock for this switch.
+                keybd_event(0x12, 0, 0, UIntPtr.Zero);
+                keybd_event(0x12, 0, 2, UIntPtr.Zero);
+                BringWindowToTop(hwnd);
+                SetForegroundWindow(hwnd);
+            }
+            finally
+            {
+                if (fgThread != 0 && fgThread != curThread) AttachThreadInput(curThread, fgThread, false);
+            }
+            for (var i = 0; i < 10; i++)
+            {
+                if (GetForegroundWindow() == hwnd) return true;
+                Thread.Sleep(20);
+            }
+            return GetForegroundWindow() == hwnd;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Put keyboard focus back on the tracked field after the user clicked
+    /// Pencraft's own non-activating card. Never takes focus from another app.
+    /// </summary>
+    private static bool RestoreFieldFocus(ActiveControl act)
+    {
+        try
+        {
+            if (HasCurrentFieldFocus(act)) return true;
+            if (!OwnOverlayOwnsFocus(act)) return false;
+            var el = act.Element;
+            if (el == null || !IsWindowVisible(act.TopHwnd)) return false;
+            if (GetForegroundWindow() != act.TopHwnd && !TrySetForeground(act.TopHwnd)) return false;
+            try { el.SetFocus(); } catch { }
+            for (var i = 0; i < 10; i++)
+            {
+                Thread.Sleep(20);
+                if (HasCurrentFieldFocus(act)) return true;
+            }
+            return HasCurrentFieldFocus(act);
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     private static bool IsIgnoredProcess(int pid)
     {
         try { return OwnPids.Contains(pid); } catch { return false; }
@@ -1093,6 +1176,9 @@ internal static class Program
                     _hold = root.TryGetProperty("hold", out var holdEl) && holdEl.ValueKind == JsonValueKind.True;
                     if (!_hold) ScheduleFocus();
                     RespondOk(id, new Dictionary<string, object?> { ["ok"] = true, ["hold"] = _hold });
+                    break;
+                case "focus_field":
+                    RespondOk(id, HandleFocusField(root));
                     break;
                 case "get_span_rects":
                     RespondOk(id, HandleSpanRects(root));
@@ -1229,6 +1315,25 @@ internal static class Program
         return new Dictionary<string, object?> { ["rects"] = results, ["active"] = true };
     }
 
+    /// <summary>
+    /// Fast native check for the hover card: confirm the tracked field still
+    /// has keyboard focus, or restore it from Pencraft's own non-activating
+    /// overlay. Runs inside the sidecar so the card never waits on a new
+    /// PowerShell process (which takes seconds on a cold or busy machine).
+    /// </summary>
+    private static Dictionary<string, object?> HandleFocusField(JsonElement root)
+    {
+        var act = _active;
+        if (act == null || act.Element == null) return ErrorResult("no_field", "Click the original field and try again.");
+        if (root.TryGetProperty("hwnd", out var hwndEl) && hwndEl.ValueKind == JsonValueKind.String)
+        {
+            var want = hwndEl.GetString() ?? "";
+            if (want.Length > 0 && want != act.TopHwndKey) return ErrorResult("field_changed", "The active field changed.");
+        }
+        if (HasCurrentFieldFocus(act) || RestoreFieldFocus(act)) return new Dictionary<string, object?> { ["ok"] = true };
+        return ErrorResult("focus_failed", "Click the original field and try again.");
+    }
+
     private static bool HasCurrentFieldFocus(ActiveControl act)
     {
         try
@@ -1301,8 +1406,14 @@ internal static class Program
             if (act == null) return ErrorResult("no_active_field", "No active text field.");
             var el = act.Element;
             if (el == null) return ErrorResult("no_active_field", "No active text field.");
-            if (el.Current.IsPassword || IsSensitiveField(el) || (!HasCurrentFieldFocus(act) && !OwnOverlayHasFocus(act)))
+            if (el.Current.IsPassword || IsSensitiveField(el) || (!HasCurrentFieldFocus(act) && !OwnOverlayOwnsFocus(act)))
                 return ErrorResult("field_changed", "The active text field changed.");
+
+            // Clicking Pencraft's card can move UI Automation focus to the card
+            // window. Put keyboard focus back on the tracked field before any
+            // text is read, selected or typed. Never type into another app.
+            if (!HasCurrentFieldFocus(act) && !RestoreFieldFocus(act) && !HasCurrentFieldFocus(act))
+                return ErrorResult("focus_failed", "Click the original text box and try again.");
 
             string current;
             bool useTp;
@@ -1335,10 +1446,40 @@ internal static class Program
                         {
                             return ErrorResult("range_mismatch", "That span could not be selected safely.");
                         }
-                        range.Select();
+                                                range.Select();
                         Thread.Sleep(45);
-                        if (HasCurrentFieldFocus(act)) SendReplacement(replacement);
+                        if (!HasCurrentFieldFocus(act)) RestoreFieldFocus(act);
+                        if (!HasCurrentFieldFocus(act))
+                        {
+                            // Do not fall through silently when the field lost focus:
+                            // typing into another window is never acceptable.
+                            return ErrorResult("focus_failed", "Click the original text box and try again.");
+                        }
+                        // Win32 edit controls (Edit, RichEdit, Windows 11 Notepad,
+                        // WinForms RichTextBox): replace through the control itself so
+                        // the fix is one undo step. Typed keys merge with earlier typing
+                        // in RichEdit, and Ctrl+Z would erase the writer's draft.
+                        if (TryNativeEditReplace(act, replacement))
+                        {
+                            Thread.Sleep(110);
+                            var afterNative = ReadText(el, out _);
+                            if (VerifyReplaced(current, start, end, replacement, afterNative))
+                            {
+                                act.Text = afterNative;
+                                act.SupportsTextPattern = true;
+                                EmitTextChanged(act);
+                                return OkResult("native_edit", afterNative);
+                            }
+                            if (afterNative != current)
+                            {
+                                act.Text = afterNative;
+                                EmitTextChanged(act);
+                                return ErrorResult("verify_failed", "The text changed in an unexpected way. Pencraft will check it again.");
+                            }
+                        }
+                        var sent = SendReplacement(act, replacement);
                         Thread.Sleep(130);
+
                         var after = ReadText(el, out _);
                         if (VerifyReplaced(current, start, end, replacement, after))
                         {
@@ -1355,6 +1496,8 @@ internal static class Program
                             EmitTextChanged(act);
                             return ErrorResult("verify_failed", "The text changed in an unexpected way. Pencraft will check it again.");
                         }
+                        if (!sent)
+                            return ErrorResult("send_failed", "Pencraft could not type the fix into this field.");
                         // The control ignored the keys and the text is unchanged; try the ValuePattern fallback below.
                     }
                     catch (Exception tpEx)
@@ -1367,7 +1510,7 @@ internal static class Program
             // ValuePattern fallback for controls whose TextPattern cannot be changed.
             try
             {
-                if (el.Current.IsPassword || IsSensitiveField(el) || (!HasCurrentFieldFocus(act) && !OwnOverlayHasFocus(act)))
+                if (el.Current.IsPassword || IsSensitiveField(el) || (!HasCurrentFieldFocus(act) && !OwnOverlayOwnsFocus(act)))
                     return ErrorResult("field_changed", "The active text field changed.");
                 if (el.TryGetCurrentPattern(ValuePattern.Pattern, out var vpObj) && vpObj is ValuePattern vp && !vp.Current.IsReadOnly)
                 {
@@ -1409,7 +1552,45 @@ internal static class Program
         return normAfter.Substring(start, len) == normReplacement.Substring(0, len);
     }
 
-    private static void SendReplacement(string replacement)
+    private static bool IsNativeEditControl(IntPtr hwnd)
+    {
+        if (hwnd == IntPtr.Zero) return false;
+        try
+        {
+            var sb = new StringBuilder(128);
+            if (GetClassName(hwnd, sb, sb.Capacity) <= 0) return false;
+            var cls = sb.ToString();
+            return cls.IndexOf("edit", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Replace the selected span in a Win32 Edit/RichEdit control with
+    /// EM_REPLACESEL(wParam = TRUE). The control records it as its own undo
+    /// action, so one Ctrl+Z restores the text from before the fix. Other
+    /// apps keep the typed-key path below.
+    /// </summary>
+    private static bool TryNativeEditReplace(ActiveControl act, string replacement)
+    {
+        try
+        {
+            var hwnd = act.ControlHwnd;
+            if (!IsNativeEditControl(hwnd)) return false;
+            var text = replacement.Replace("\r\n", "\n").Replace('\r', '\n');
+            SendMessage(hwnd, 0x00C2 /* EM_REPLACESEL */, new IntPtr(1), text.Replace("\n", "\r\n"));
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static bool SendReplacement(ActiveControl act, string replacement)
     {
         var inputs = new List<INPUT>();
         var text = replacement.Replace("\r\n", "\n").Replace('\r', '\n');
@@ -1442,10 +1623,14 @@ internal static class Program
         const int chunkSize = 40;
         for (var i = 0; i < inputs.Count; i += chunkSize)
         {
+            // A focus change in the middle of a replacement must stop the rest
+            // of the input instead of typing it into another window.
+            if (!HasCurrentFieldFocus(act)) return false;
             var count = Math.Min(chunkSize, inputs.Count - i);
             var chunk = inputs.GetRange(i, count).ToArray();
-            SendInput((uint)count, chunk, Marshal.SizeOf<INPUT>());
+            if (SendInput((uint)count, chunk, Marshal.SizeOf<INPUT>()) != (uint)count) return false;
         }
+        return true;
     }
 
     private static void AddKey(List<INPUT> list, ushort vk, ushort scan, bool up)
@@ -1619,6 +1804,18 @@ internal static class Program
     [DllImport("user32.dll")]
     private static extern IntPtr GetForegroundWindow();
 
+    [DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+    [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+
+    [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr hWnd);
+
+    [DllImport("user32.dll")] private static extern bool BringWindowToTop(IntPtr hWnd);
+
+    [DllImport("user32.dll")] private static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool fAttach);
+
+    [DllImport("user32.dll")] private static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, UIntPtr dwExtraInfo);
+
     [DllImport("user32.dll")]
     private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
 
@@ -1636,6 +1833,12 @@ internal static class Program
 
     [DllImport("user32.dll")]
     private static extern IntPtr GetAncestor(IntPtr hwnd, uint gaFlags);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern IntPtr SendMessage(IntPtr hWnd, uint msg, IntPtr wParam, string lParam);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetClassName(IntPtr hWnd, StringBuilder lpClassName, int nMaxCount);
 
     [DllImport("user32.dll")]
     private static extern uint GetDpiForWindow(IntPtr hwnd);

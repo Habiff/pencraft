@@ -1,0 +1,6 @@
+{"id":"IT-01","language":"it","text":"Il rapporto è pronto, ma manca ancora la firmma del direttore.","expected":[{"original":"firmma","replacement":"firma","category":"Spelling","tag":"typo"}]}
+{"id":"IT-02","language":"it","text":"Lui e stato impegnato tutto il giorno.","expected":[{"original":"Lui e stato","replacement":"Lui è stato","category":"Grammar","tag":"accent"}]}
+{"id":"IT-03","language":"it","text":"Qual'è il tuo numero di telefono?","expected":[{"original":"Qual'è","replacement":"Qual è","category":"Spelling","tag":"apostrophe"}]}
+{"id":"IT-04","language":"it","text":"La riunione è stata spostata a giovedì prossimo.","expected":[]}
+{"id":"IT-05","language":"it","text":"Abbiamo bisogno di una nuova sedia per l'ufficio.","expected":[]}
+{"id":"IT-06","language":"it","text":"Il treno arriva alle otto e la banchina è affollata.","expected":[]}

@@ -8,7 +8,7 @@ Production is the `pencraft-cloud` Worker + `pencraft-cloud` D1 at `https://penc
 
 ## Test environment
 
-Use the Cloudflare `cf` CLI from this directory. Use the dedicated `pencraft-cloud-test` Worker and the `pencraft-cloud-test` D1 database. Apply every migration in [migrations/](migrations/) in filename order (`0001_cloud.sql`, then `0002_billing_reversals.sql`) before sending requests to the Worker. Production needs the same migrations applied before deploying this source; `0002` adds the PaymentIntent and reversal columns used for automatic full-refund and dispute credit reversal.
+Use the Cloudflare `cf` CLI from this directory. Use the dedicated `pencraft-cloud-test` Worker and the `pencraft-cloud-test` D1 database. Apply every migration in [migrations/](migrations/) in filename order (`0001_cloud.sql`, then `0002_billing_reversals.sql`) before sending requests to the Worker. Production needs the same migrations applied before deploying this source; `0002` adds the PaymentIntent and reversal columns used for automatic full-refund and dispute credit reversal. `0002` does not backfill PaymentIntents for purchases created before it: those purchases stay manual reconciliation (see Refunds and disputes).
 
 For non-billable accounting tests, set `PENCRAFT_SIMULATED_UPSTREAM=1` on the isolated test Worker (or deploy [simulated-upstream.mjs](simulated-upstream.mjs) as its own Worker and point `PENCRAFT_UPSTREAM_URL` at it) with a dummy `UPSTREAM_API_KEY`. Simulated mode calls no model provider, must never be set outside the test environment, and evidence from it must be labeled simulated.
 
@@ -41,7 +41,7 @@ A request reserves credits before it reaches the proxy. The reservation uses UTF
 
 ### Refunds and disputes
 
-The fulfillment webhook stores the Checkout PaymentIntent on the purchase. `charge.refunded` reverses the purchased credits once when the charge is fully refunded (`refunded: true` and `amount_refunded >= amount`). `charge.dispute.created` reverses the purchased credits once for a real dispute; warning-only inquiries (`status` starting with `warning_`) are ignored. `purchases.reversed_at` and `reversal_kind` make redelivered events idempotent. If the credits were already spent, the account balance can go negative: `GET /v1/account` still shows `0`, and new chat requests return `402`.
+The fulfillment webhook stores the Checkout PaymentIntent on the purchase. `charge.refunded` reverses the purchased credits once when the charge is fully refunded (`refunded: true` and `amount_refunded >= amount`). `charge.dispute.created` reverses the purchased credits once for a real dispute; warning-only inquiries (`status` starting with `warning_`) are ignored. `purchases.reversed_at` and `reversal_kind` make redelivered events idempotent. The reversal trigger subtracts credits only when `paid_at` is set, so an unpaid purchase never lowers a balance. If the credits were already spent, the account balance can go negative: `GET /v1/account` still shows `0`, and new chat requests return `402`.
 
 These cases are **not** changed automatically and still need operator reconciliation in D1:
 

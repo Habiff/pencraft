@@ -232,15 +232,28 @@ export class LiveSession {
     this.error = ''
     const wasAiPending = this.cancelAi()
     this.cancelOfflineTimer()
+    // A suggestion is only valid while its exact source text still sits at its
+    // old offsets. Drop anything the edit moved or changed right away so a
+    // click on a stale card never applies the wrong span to the new text.
+    const stillMatches = (issue: Issue): boolean =>
+      issue.start >= 0 && issue.end >= issue.start && issue.end <= incoming.length &&
+      incoming.slice(issue.start, issue.end) === issue.original
+    const dropped = this.issues.some((issue) => !stillMatches(issue))
+    if (dropped) {
+      this.coreIssues = this.coreIssues.filter(stillMatches)
+      this.aiIssues = this.aiIssues.filter(stillMatches)
+      this.issues = this.issues.filter(stillMatches)
+      if (this.activeIssueId && !this.issues.some((issue) => issue.id === this.activeIssueId)) this.activeIssueId = null
+    }
     const hadStaleAi = this.aiText !== '' && this.aiText !== incoming
     if (hadStaleAi) {
       this.aiText = ''
       this.aiIssues = []
       this.issues = this.issues.filter((issue) => issue.source !== 'ai')
-      this.coreIssues = this.coreIssues.filter((issue) => issue.end <= incoming.length)
+      this.coreIssues = this.coreIssues.filter(stillMatches)
       if (this.activeIssueId && !this.issues.some((issue) => issue.id === this.activeIssueId)) this.activeIssueId = null
     }
-    if (wasAiPending || hadStaleAi) {
+    if (wasAiPending || hadStaleAi || dropped) {
       this.status = this.issues.length > 0 ? 'ready' : 'clean'
       this.emit()
     }
@@ -516,10 +529,21 @@ export class LiveSession {
 
   /* ----------------------------- User actions ----------------------------- */
 
+  private expireStale(act: ActiveField, error: string): { ok: false; error: string } {
+    this.paragraphCache.clear()
+    const seq = ++this.checkSeq
+    void this.runOffline(act.text, seq)
+    return { ok: false, error }
+  }
+
   async accept(issueId: string): Promise<{ ok: boolean; error?: string }> {
     const act = this.active
     const issue = this.issues.find((item) => item.id === issueId)
     if (!act || !issue) return { ok: false, error: 'That fix is no longer available.' }
+    if (issue.start < 0 || issue.end < issue.start || issue.end > act.text.length ||
+        act.text.slice(issue.start, issue.end) !== issue.original) {
+      return this.expireStale(act, 'The text changed. Pencraft will check it again.')
+    }
     try {
       const result = await this.deps.uia.replaceSpan({
         start: issue.start,
@@ -580,6 +604,10 @@ export class LiveSession {
       const single = await this.accept(issueId)
       return { ...single, count: single.ok ? 1 : 0 }
     }
+    const fresh = span.start >= 0 && span.end <= act.text.length && span.end > span.start &&
+      issues.every((item) => item.start >= span.start && item.end <= span.end && item.end > item.start &&
+        act.text.slice(item.start, item.end) === item.original)
+    if (!fresh) return { ...this.expireStale(act, 'The text changed. Pencraft will check it again.'), count: 0 }
     const replacement = fixedSentenceText(act.text, span, issues)
     try {
       const result = await this.deps.uia.replaceSpan({
@@ -650,7 +678,10 @@ export class LiveSession {
   }
 
   setActiveIssue(issueId: string | null) {
-    const next = issueId && this.issues.some((issue) => issue.id === issueId) ? issueId : null
+    const act = this.active
+    const next = issueId && act && this.issues.some((issue) =>
+      issue.id === issueId && issue.end <= act.text.length && act.text.slice(issue.start, issue.end) === issue.original,
+    ) ? issueId : null
     if (next === this.activeIssueId) return
     this.activeIssueId = next
     this.emit()

@@ -69,6 +69,9 @@
   let sitePrefsReady = false
   let drag = null
   let menuOpen = false
+  let bubbleWrap = null
+  let bubbleTile = null
+  let bubblePos = { x: 0, y: 0 }
   let assistEl = null
   let assistParts = null
   let savedSel = null
@@ -692,6 +695,26 @@
 
   /* ------------------------------ Apply fixes ------------------------------ */
 
+  const IS_FIREFOX = /\bFirefox\//.test(navigator.userAgent || '')
+
+  // Read one raw character from the editable's text map. extractEditable keeps
+  // a 1:1 offset map even when it normalizes non-breaking spaces for checks.
+  function rawCharAt(el, index) {
+    const { map } = extractEditable(el)
+    for (const entry of map) {
+      if (index >= entry.start && index < entry.end) {
+        const raw = entry.node.nodeValue || ''
+        const offset = index - entry.start
+        return { node: entry.node, offset, char: raw[offset] || '' }
+      }
+    }
+    return null
+  }
+
+  function escapeHtmlText(text) {
+    return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  }
+
   function applyIssue(issue) {
     if (!active) return false
     const el = active.el
@@ -708,6 +731,29 @@
       selection.removeAllRanges()
       selection.addRange(range)
       let ok = false
+      if (IS_FIREFOX) {
+        // Firefox turns a plain space after insertText into U+00A0. When the
+        // span ends before a plain space in the same text node, include that
+        // space in one insertHTML edit: the space stays regular and the browser
+        // still records a single undo step.
+        const last = rawCharAt(el, issue.end - 1)
+        const next = rawCharAt(el, issue.end)
+        if (last && next && next.node === last.node && next.char === ' ' && next.offset === last.offset + 1) {
+          const wide = rangeFromMap(map, issue.start, issue.end + 1)
+          if (wide) {
+            selection.removeAllRanges()
+            selection.addRange(wide)
+            try {
+              ok = document.execCommand('insertHTML', false, escapeHtmlText(issue.replacement) + ' ')
+            } catch {
+              ok = false
+            }
+            if (ok) return true
+            selection.removeAllRanges()
+            selection.addRange(range)
+          }
+        }
+      }
       try {
         ok = document.execCommand('insertText', false, issue.replacement)
       } catch {
@@ -805,6 +851,39 @@
     }
     return { span, issues: picked }
   }
+  // Build replacement HTML for a sentence that spans inline elements. Text
+  // nodes keep their parent elements, so bold, italic and links survive.
+  // Returns null when the span cannot be mapped node-for-node.
+  function buildSentenceHtml(map, frag, span, group) {
+    const relevant = map.filter((entry) => entry.end > span.start && entry.start < span.end)
+    if (!relevant.length) return null
+    const cloneTexts = []
+    const walker = document.createTreeWalker(frag, NodeFilter.SHOW_TEXT)
+    while (walker.nextNode()) cloneTexts.push(walker.currentNode)
+    if (cloneTexts.length !== relevant.length) return null
+    for (let i = 0; i < relevant.length; i++) {
+      const entry = relevant[i]
+      const node = cloneTexts[i]
+      const base = Math.max(entry.start, span.start)
+      const expectedLength = Math.min(entry.end, span.end) - base
+      const items = group
+        .filter((item) => item.start >= entry.start && item.start >= span.start && item.end <= entry.end && item.end <= span.end)
+        .sort((a, b) => b.start - a.start)
+      let text = node.nodeValue || ''
+      if (text.length !== expectedLength) return null
+      for (const item of items) {
+        const localStart = item.start - base
+        const localEnd = item.end - base
+        if (localStart < 0 || localEnd > text.length || localEnd < localStart) return null
+        text = text.slice(0, localStart) + item.replacement + text.slice(localEnd)
+      }
+      node.nodeValue = text
+    }
+    const holder = document.createElement('div')
+    holder.appendChild(frag)
+    return holder.innerHTML
+  }
+
   function acceptSentence(issue) {
     if (!active) return false
     const { span, issues: group } = sentenceGroup(issue)
@@ -813,8 +892,61 @@
     for (const item of [...group].sort((a, b) => b.start - a.start)) {
       replacement = replacement.slice(0, item.start - span.start) + item.replacement + replacement.slice(item.end - span.start)
     }
-    // One range replacement = one undo step in the page where supported.
-    if (!applyIssue({ start: span.start, end: span.end, replacement })) return false
+    let applied = false
+    if (active.kind === 'ce') {
+      const el = active.el
+      let mode = 'single'
+      let html = null
+      let range = null
+      try {
+        const { map } = extractEditable(el)
+        range = rangeFromMap(map, span.start, span.end)
+        if (range) {
+          const frag = range.cloneContents()
+          if (frag.querySelector('*')) {
+            // The span covers inline elements. Replace it as one HTML edit so
+            // the elements stay and the browser keeps a single undo step.
+            html = buildSentenceHtml(map, frag, span, group)
+            mode = html != null ? 'markup' : 'steps'
+          }
+        }
+      } catch {
+        mode = 'single'
+      }
+      if (mode === 'markup' && html != null && range) {
+        try {
+          el.focus({ preventScroll: true })
+          const selection = window.getSelection()
+          if (selection) {
+            selection.removeAllRanges()
+            selection.addRange(range)
+            applied = document.execCommand('insertHTML', false, html)
+          }
+        } catch {
+          applied = false
+        }
+        if (!applied) mode = 'steps'
+      }
+      if (!applied && mode === 'single') {
+        // Plain text span: one range replacement keeps one undo step.
+        applied = applyIssue({ start: span.start, end: span.end, replacement })
+      }
+      if (!applied && mode === 'steps') {
+        // Markup could not be rebuilt (blocks, placeholders): apply the fixes
+        // right to left so each edit stays inside its own text node.
+        let okAll = true
+        for (const item of [...group].sort((a, b) => b.start - a.start)) {
+          if (!applyIssue(item)) {
+            okAll = false
+            break
+          }
+        }
+        applied = okAll
+      }
+    } else {
+      applied = applyIssue({ start: span.start, end: span.end, replacement })
+    }
+    if (!applied) return false
     safeSend({ type: 'pc-fix-accepted', count: group.length, category: issue.category })
     hoverIssueId = null
     const textAfter = readText()
@@ -1478,6 +1610,16 @@
   function updateAssist() {
     if (!assistEl || !assistParts) return
     const p = assistParts
+    // Rebuilding the list must not drop keyboard focus inside the panel.
+    const focusedInList = ui?.shadow?.activeElement
+    let restoreFocus = null
+    if (focusedInList instanceof Element && p.list.contains(focusedInList)) {
+      const row = focusedInList.closest('.row')
+      restoreFocus = {
+        rowIndex: row ? Array.from(p.list.children).indexOf(row) : -1,
+        label: (focusedInList.textContent || '').trim(),
+      }
+    }
     const hasText = Boolean(currentText.trim())
     p.reviewCount.textContent = String(issues.length)
     p.reviewCount.className = `a-count${issues.length ? ' on' : ''}`
@@ -1494,6 +1636,18 @@
         err.style.display = 'none'
         row.append(...buildIssueContent(issue, err), err)
         p.list.append(row)
+      }
+    }
+    if (restoreFocus) {
+      const row = restoreFocus.rowIndex >= 0 ? p.list.children[restoreFocus.rowIndex] : null
+      const pool = row ? Array.from(row.querySelectorAll('button')) : Array.from(p.list.querySelectorAll('button'))
+      const target = pool.find((button) => (button.textContent || '').trim() === restoreFocus.label)
+      if (target) {
+        try {
+          target.focus({ preventScroll: true })
+        } catch {
+          // ignore
+        }
       }
     }
     p.writeHead.textContent = hasText ? 'Rewrite with AI' : 'Write with AI'
@@ -1593,11 +1747,9 @@
     assistEl.style.top = `${Math.round(y)}px`
   }
 
-  function buildBubble(control) {
-    const pos = pillPosition(control)
+  function ensureBubble() {
+    if (bubbleWrap) return
     const wrap = h('div', 'bwrap')
-    if (pos.y + PEN_SIZE + 30 > window.innerHeight) wrap.classList.add('ctls-above')
-    if (pos.x < 30) wrap.classList.add('ctls-right')
     const ctls = h('div', 'bctls')
     const power = h('button', 'bctl')
     power.type = 'button'
@@ -1623,31 +1775,13 @@
     ctls.append(power, gear)
     const tile = h('button', 'btile')
     tile.type = 'button'
-    tile.innerHTML = PEN_SVG
-    const checking = issues.length === 0 && (offlinePending || aiPending)
-    let label
-    if (!bridgeConnected) {
-      tile.append(h('span', 'bdot'))
-      label = 'Pencraft is not connected. Open the Pencraft app.'
-    } else if (checkError) {
-      tile.append(h('span', 'bdot warn'))
-      label = checkError
-    } else if (issues.length > 0) {
-      tile.append(h('span', 'bcount', issues.length > 99 ? '99+' : String(issues.length)))
-      label = `${issues.length} suggestion${issues.length === 1 ? '' : 's'}. Click to review or write with AI.`
-    } else {
-      if (checking) tile.classList.add('checking')
-      label = 'Pencraft. Click to write or rewrite with AI. Drag to move.'
-    }
-    tile.title = label
-    tile.setAttribute('aria-label', label)
     tile.addEventListener('mousedown', prevent)
     tile.addEventListener('pointerdown', (event) => {
       if (event.button !== 0) return
       prevent(event)
       saveSelection()
       const start = bubbleOffsets[SITE] || { dx: 0, dy: 0 }
-      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, dx: start.dx, dy: start.dy, moved: false, wrap, baseX: pos.x, baseY: pos.y }
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, dx: start.dx, dy: start.dy, moved: false, wrap, baseX: bubblePos.x, baseY: bubblePos.y }
       try {
         tile.setPointerCapture(event.pointerId)
       } catch {
@@ -1695,9 +1829,109 @@
       if (drag && drag.id === event.pointerId) drag = null
     })
     wrap.append(tile, ctls)
-    layer.appendChild(wrap)
+    bubbleWrap = wrap
+    bubbleTile = tile
+  }
+
+  // Update the single bubble node in place. Rebuilding the button on every
+  // render would drop keyboard focus and end the field session.
+  function updateBubble(control) {
+    ensureBubble()
+    const pos = pillPosition(control)
+    bubblePos = pos
+    const wrap = bubbleWrap
+    const tile = bubbleTile
+    wrap.classList.toggle('ctls-above', pos.y + PEN_SIZE + 30 > window.innerHeight)
+    wrap.classList.toggle('ctls-right', pos.x < 30)
+    tile.className = 'btile'
+    tile.textContent = ''
+    tile.innerHTML = PEN_SVG
+    const checking = issues.length === 0 && (offlinePending || aiPending)
+    let label
+    if (!bridgeConnected) {
+      tile.append(h('span', 'bdot'))
+      label = 'Pencraft is not connected. Open the Pencraft app.'
+    } else if (checkError) {
+      tile.append(h('span', 'bdot warn'))
+      label = checkError
+    } else if (issues.length > 0) {
+      tile.append(h('span', 'bcount', issues.length > 99 ? '99+' : String(issues.length)))
+      label = `${issues.length} suggestion${issues.length === 1 ? '' : 's'}. Click to review or write with AI.`
+    } else {
+      if (checking) tile.classList.add('checking')
+      label = 'Pencraft. Click to write or rewrite with AI. Drag to move.'
+    }
+    tile.title = label
+    tile.setAttribute('aria-label', label)
     wrap.style.left = `${Math.round(pos.x)}px`
     wrap.style.top = `${Math.round(pos.y)}px`
+    if (!wrap.isConnected) ui.shadow.appendChild(wrap)
+    return pos
+  }
+
+  function scheduleRender() {
+    if (renderQueued) return
+    renderQueued = true
+    requestAnimationFrame(() => {
+      renderQueued = false
+      render()
+    })
+  }
+
+  function render() {
+    if (!ui) return
+    // Keep the bubble node alive while it is being dragged.
+    if (drag) return
+    if (hoverCard && (!active || siteOff || panelOpen || !active.el.isConnected ||
+        !issues.some(item => item === hoverCard.issue && item.id === hoverIssueId))) {
+      hoverCard.node.remove()
+      hoverCard = null
+    }
+    underlay.textContent = ''
+    layer.textContent = ''
+    measured.clear()
+    if (!active || !active.el || !active.el.isConnected || siteOff) {
+      if (bubbleWrap?.isConnected) bubbleWrap.remove()
+      if (assistEl) assistEl.classList.remove('open')
+      return
+    }
+    const el = active.el
+    const control = el.getBoundingClientRect()
+    if (control.width < 4 || control.height < 4 || control.right <= 0 || control.bottom <= 0 || control.left >= window.innerWidth || control.top >= window.innerHeight) {
+      hoverCard?.node.remove()
+      hoverCard = null
+      if (bubbleWrap?.isConnected) bubbleWrap.remove()
+      if (assistEl) assistEl.classList.remove('open')
+      return
+    }
+
+    let ceData = null
+    if (active.kind === 'ce') {
+      ceData = extractEditable(el)
+      // Keep currentText in sync if the page changed the text without an input event.
+      const fresh = ceData.text.slice(0, MAX_CHARS)
+      if (fresh !== currentText && !offlinePending && !offlineTimer) textChanged(fresh)
+    }
+
+    for (const issue of bridgeConnected ? issues : []) {
+      const rects =
+        active.kind === 'input'
+          ? inputRects(el, currentText, issue.start, issue.end)
+          : ceRects(ceData.map, issue.start, issue.end, control)
+      if (rects.length) measured.set(issue.id, rects)
+      for (const rect of rects) {
+        const inSentence = hoverIssueId && hoverIssueId !== issue.id
+          && sentenceGroup(issues.find((item) => item.id === hoverIssueId) || issue).issues.some((item) => item.id === issue.id)
+        const line = h('span', `ul ${issue.category}${hoverIssueId === issue.id ? ' active' : inSentence ? ' sentence' : ''}`)
+        line.style.left = `${rect.x}px`
+        line.style.top = `${rect.y + rect.height + 1}px`
+        line.style.width = `${Math.max(4, rect.width)}px`
+        underlay.appendChild(line)
+      }
+    }
+
+    const pillPos = updateBubble(control)
+
     if (menuOpen) {
       const menu = h('div', 'bmenu')
       const item = (label, fn) => {
@@ -1728,74 +1962,11 @@
       layer.appendChild(menu)
       const mw = menu.offsetWidth || 210
       const mh = menu.offsetHeight || 90
-      menu.style.left = `${Math.round(clamp(pos.x + 32 - mw, 6, window.innerWidth - mw - 6))}px`
-      let my = pos.y - mh - 8
-      if (my < 6) my = pos.y + 40
+      menu.style.left = `${Math.round(clamp(pillPos.x + 32 - mw, 6, window.innerWidth - mw - 6))}px`
+      let my = pillPos.y - mh - 8
+      if (my < 6) my = pillPos.y + 40
       menu.style.top = `${Math.round(my)}px`
     }
-    return pos
-  }
-
-  function scheduleRender() {
-    if (renderQueued) return
-    renderQueued = true
-    requestAnimationFrame(() => {
-      renderQueued = false
-      render()
-    })
-  }
-
-  function render() {
-    if (!ui) return
-    // Keep the bubble node alive while it is being dragged.
-    if (drag) return
-    if (hoverCard && (!active || siteOff || panelOpen || !active.el.isConnected ||
-        !issues.some(item => item === hoverCard.issue && item.id === hoverIssueId))) {
-      hoverCard.node.remove()
-      hoverCard = null
-    }
-    underlay.textContent = ''
-    layer.textContent = ''
-    measured.clear()
-    if (!active || !active.el || !active.el.isConnected || siteOff) {
-      if (assistEl) assistEl.classList.remove('open')
-      return
-    }
-    const el = active.el
-    const control = el.getBoundingClientRect()
-    if (control.width < 4 || control.height < 4 || control.right <= 0 || control.bottom <= 0 || control.left >= window.innerWidth || control.top >= window.innerHeight) {
-      hoverCard?.node.remove()
-      hoverCard = null
-      if (assistEl) assistEl.classList.remove('open')
-      return
-    }
-
-    let ceData = null
-    if (active.kind === 'ce') {
-      ceData = extractEditable(el)
-      // Keep currentText in sync if the page changed the text without an input event.
-      const fresh = ceData.text.slice(0, MAX_CHARS)
-      if (fresh !== currentText && !offlinePending && !offlineTimer) textChanged(fresh)
-    }
-
-    for (const issue of bridgeConnected ? issues : []) {
-      const rects =
-        active.kind === 'input'
-          ? inputRects(el, currentText, issue.start, issue.end)
-          : ceRects(ceData.map, issue.start, issue.end, control)
-      if (rects.length) measured.set(issue.id, rects)
-      for (const rect of rects) {
-        const inSentence = hoverIssueId && hoverIssueId !== issue.id
-          && sentenceGroup(issues.find((item) => item.id === hoverIssueId) || issue).issues.some((item) => item.id === issue.id)
-        const line = h('span', `ul ${issue.category}${hoverIssueId === issue.id ? ' active' : inSentence ? ' sentence' : ''}`)
-        line.style.left = `${rect.x}px`
-        line.style.top = `${rect.y + rect.height + 1}px`
-        line.style.width = `${Math.max(4, rect.width)}px`
-        underlay.appendChild(line)
-      }
-    }
-
-    const pillPos = buildBubble(control)
 
     if (showTone && tone && tone.confidence >= 0.35 && tone.key !== 'neutral') {
       const badge = h('div', 'tone-badge')
@@ -2054,6 +2225,40 @@
   document.addEventListener(
     'keydown',
     (event) => {
+      if (event.key === 'Escape' && host && host.shadowRoot && event.composedPath().includes(host)) {
+        const target = event.composedPath()[0]
+        // The AI box has its own Escape handler that closes the panel and refocuses the field.
+        if (target instanceof Element && (target.tagName === 'TEXTAREA' || target.tagName === 'INPUT') && assistEl && assistEl.contains(target)) return
+        if (panelOpen) {
+          event.preventDefault()
+          event.stopPropagation()
+          closeAssist(true)
+        } else if (bubbleWrap && bubbleWrap.contains(target)) {
+          event.preventDefault()
+          event.stopPropagation()
+          if (active && active.el.isConnected) {
+            try {
+              active.el.focus({ preventScroll: true })
+            } catch {
+              // ignore
+            }
+          }
+        }
+        return
+      }
+      // Tab from a field with suggestions moves to the bubble instead of
+      // jumping to the next field and dropping the suggestions.
+      if (event.key === 'Tab' && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey &&
+          active && host && issues.length > 0 && bridgeConnected && !panelOpen && !snippetPicker && !menuOpen) {
+        const focused = focusedElement()
+        const inField = focused === active.el || (active.kind === 'ce' && focused instanceof Node && active.el.contains(focused))
+        if (inField && bubbleTile && bubbleWrap?.isConnected) {
+          event.preventDefault()
+          event.stopPropagation()
+          bubbleTile.focus({ preventScroll: true })
+        }
+        return
+      }
       if (!snippetPicker || event.key !== 'Escape') return
       event.preventDefault()
       event.stopPropagation()
