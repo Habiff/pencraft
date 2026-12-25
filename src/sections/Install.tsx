@@ -25,8 +25,9 @@ export function Install() {
               <span className="download-chip">Windows 10 / 11 · 64-bit</span>
             </div>
             <p className="download-lead">
-              Download version {site.version} from GitHub. The MIT-licensed core is free for everyone. No account needed,
-              no bundled model.
+              Download version {site.version} for Windows from GitHub. macOS builds are on version {site.macVersion}, the
+              latest release with macOS zips. The MIT-licensed core is free for everyone. No account needed, no bundled
+              model.
             </p>
 
             <div className="download-actions">
@@ -35,7 +36,7 @@ export function Install() {
                 Download for Windows
               </Button>
               <div className="download-mac">
-                <span className="download-mac-label">macOS 13 or newer</span>
+                <span className="download-mac-label">macOS 13 or newer · v{site.macVersion}</span>
                 <div className="download-mac-buttons">
                   <Button href={outboundUrl(site.macArmUrl)} variant="secondary" size="md">
                     <DownloadIcon />
@@ -61,7 +62,19 @@ export function Install() {
               <p>
                 <ShieldIcon />
                 <span>
-                  Each release publishes SHA-256 files for the Windows installer and both macOS zips.{' '}
+                  Each release publishes SHA-256 files. Pinned checksums:{' '}
+                  <a href={outboundUrl(site.windowsShaUrl)} target="_blank" rel="noreferrer">
+                    Windows v{site.version} <ExternalIcon />
+                  </a>
+                  ,{' '}
+                  <a href={outboundUrl(site.macArmShaUrl)} target="_blank" rel="noreferrer">
+                    macOS arm64 v{site.macVersion} <ExternalIcon />
+                  </a>
+                  ,{' '}
+                  <a href={outboundUrl(site.macIntelShaUrl)} target="_blank" rel="noreferrer">
+                    macOS Intel v{site.macVersion} <ExternalIcon />
+                  </a>
+                  .{' '}
                   <a href={outboundUrl(site.releasesUrl)} target="_blank" rel="noreferrer">
                     All releases &amp; checksums <ExternalIcon />
                   </a>

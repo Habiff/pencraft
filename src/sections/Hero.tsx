@@ -36,7 +36,7 @@ export function Hero() {
           </div>
 
           <p className="hero-alt">
-            Also for macOS 13+:{' '}
+            Also for macOS 13+ (v{site.macVersion}):{' '}
             <a href={outboundUrl(site.macArmUrl)} target="_blank" rel="noreferrer">
               Apple Silicon
             </a>{' '}

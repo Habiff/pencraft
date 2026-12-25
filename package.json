@@ -1,6 +1,6 @@
 {
   "name": "pencraft-site",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "private": true,
   "description": "Pencraft website (static site for GitHub Pages)",
   "author": "habiff.si",
@@ -10,7 +10,9 @@
     "dev": "vite",
     "build": "vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/run-tests.mjs",
+    "test:browser": "node tests/browser/run.mjs"
   },
   "dependencies": {
     "react": "^19.2.0",

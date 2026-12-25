@@ -56,12 +56,17 @@ function splitSentence(text: string): string[] {
 export function LiveFixDemo() {
   const [tokens, setTokens] = useState<string[]>(() => splitSentence(SENTENCE))
   const [open, setOpen] = useState<IssueId[]>(ALL_OPEN)
+  const [accepted, setAccepted] = useState<IssueId[]>([])
+  const [dismissed, setDismissed] = useState<IssueId[]>([])
   const [active, setActive] = useState<IssueId | null>('teh')
 
   const activeIssue = active && open.includes(active) ? ISSUE_BY_ID[active] : null
   const activeIndex = activeIssue ? open.indexOf(activeIssue.id) : -1
-  const isClear = open.length === 0
-  const fixedCount = ISSUES.length - open.length
+  const reviewed = open.length === 0
+  const allAccepted = accepted.length === ISSUES.length
+  const isClear = reviewed && allAccepted
+  const fixedCount = accepted.length
+  const untouched = accepted.length === 0 && dismissed.length === 0 && active === 'teh'
 
   function nextOpen(remaining: IssueId[], after: IssueId | null): IssueId | null {
     if (remaining.length === 0) return null
@@ -78,12 +83,14 @@ export function LiveFixDemo() {
     setTokens((current) => current.map((token) => (token === issue.word ? issue.replacement : token)))
     const remaining = open.filter((item) => item !== id)
     setOpen(remaining)
+    setAccepted((current) => (current.includes(id) ? current : [...current, id]))
     setActive((current) => (current === id ? nextOpen(remaining, id) : current))
   }
 
   function dismiss(id: IssueId) {
     const remaining = open.filter((item) => item !== id)
     setOpen(remaining)
+    setDismissed((current) => (current.includes(id) ? current : [...current, id]))
     setActive((current) => (current === id ? nextOpen(remaining, id) : current))
   }
 
@@ -95,11 +102,19 @@ export function LiveFixDemo() {
   function reset() {
     setTokens(splitSentence(SENTENCE))
     setOpen(ALL_OPEN)
+    setAccepted([])
+    setDismissed([])
     setActive('teh')
   }
 
+  const pillLabel = isClear
+    ? 'All clear. Use Reset to try the demo again.'
+    : reviewed
+      ? `Review finished with ${accepted.length} of ${ISSUES.length} fixes accepted and ${dismissed.length} dismissed. ${dismissed.length} issue${dismissed.length === 1 ? ' still remains' : 's still remain'} in the sentence. Use Reset to try again.`
+      : `${open.length} ${open.length === 1 ? 'fix' : 'fixes'} waiting. Review the next one.`
+
   return (
-    <div className="live-demo">
+    <div className="live-demo" data-demo-state={isClear ? 'clear' : reviewed ? 'reviewed' : 'open'}>
       <div className="demo-window">
         <div className="demo-bar" aria-hidden>
           <span className="demo-np">N</span>
@@ -116,16 +131,19 @@ export function LiveFixDemo() {
             type="button"
             className={`demo-pill${isClear ? ' is-clear' : ''}`}
             onClick={cycleActive}
-            aria-label={
-              isClear
-                ? 'All clear. Use Reset to try the demo again.'
-                : `${open.length} ${open.length === 1 ? 'fix' : 'fixes'} waiting. Review the next one.`
-            }
+            aria-label={pillLabel}
           >
             {isClear ? (
               <>
                 <CheckIcon className="demo-pill-check" />
                 All clear
+              </>
+            ) : reviewed ? (
+              <>
+                <span className="demo-pill-count">
+                  {fixedCount}/{ISSUES.length}
+                </span>{' '}
+                fixed
               </>
             ) : (
               <>
@@ -199,13 +217,26 @@ export function LiveFixDemo() {
             ) : (
               <div className="demo-clear">
                 <span className="demo-clear-mark" aria-hidden>
-                  <CheckIcon />
+                  {isClear ? <CheckIcon /> : <BookIcon />}
                 </span>
                 <div>
-                  <strong>Nice writing.</strong>
-                  <span>
-                    {fixedCount} of {ISSUES.length} fixes accepted. The sentence is clean.
-                  </span>
+                  {isClear ? (
+                    <>
+                      <strong>Nice writing.</strong>
+                      <span>
+                        {fixedCount} of {ISSUES.length} fixes accepted. The sentence is clean.
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <strong>Review finished.</strong>
+                      <span>
+                        {fixedCount} of {ISSUES.length} fixes accepted. {dismissed.length} dismissed, so{' '}
+                        {dismissed.length === 1 ? '1 issue still remains' : `${dismissed.length} issues still remain`} in the
+                        sentence.
+                      </span>
+                    </>
+                  )}
                 </div>
                 <button type="button" className="fix-btn ghost" onClick={reset}>
                   Reset demo
@@ -227,7 +258,7 @@ export function LiveFixDemo() {
           Interactive demo · sample sentence
         </span>
         <span className="demo-engine">Real Pencraft output (Harper)</span>
-        <button type="button" className="demo-reset" onClick={reset} disabled={isClear || (fixedCount === 0 && active === 'teh')}>
+        <button type="button" className="demo-reset" onClick={reset} disabled={untouched}>
           Reset
         </button>
       </div>

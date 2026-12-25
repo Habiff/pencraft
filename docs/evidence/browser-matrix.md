@@ -2,7 +2,7 @@
 
 Date: 24 December 2026
 
-Candidate: private branch `candidate/2.2.0`, base commit `463ddd7` plus the working changes listed at the end of this file. The extension manifest still says version `2.1.3`; the candidate version bump to `2.2.0` is a later integration step. Repack the zips and regenerate the hashes below after that bump.
+Candidate: private branch `candidate/2.2.0`, base commit `463ddd7` plus the working changes listed at the end of this file. The extension manifests now say version `2.2.0`; the zips were repacked after the bump and the hashes below are current for the private candidate.
 
 ## Status
 
@@ -92,12 +92,12 @@ node tests/browser/run.mjs
 
 ## Packaging evidence
 
-Built with `cd desktop && npm run pack:extension` from the candidate tree (extension manifest version 2.1.3):
+Built with `cd desktop && npm run pack:extension` from the candidate tree after the version bump (extension manifest version 2.2.0):
 
 | File | Size | SHA-256 |
 | --- | --- | --- |
-| `desktop/release/Pencraft-Extension.zip` | 40,827 bytes | `27c66604fd664189632ed13cfa3032b7fd70899aff0e4b1056406948bc739182` |
-| `desktop/release/Pencraft-Extension-Firefox.zip` | 40,879 bytes | `5a29e806e9320172ce67f04959eb94e31891e08675f0663bf6e9cb36ed9eb879` |
+| `desktop/release/Pencraft-Extension.zip` | 40,827 bytes | `af22dc7e219cc06ea30ae3eca8c6c3f4574ba7b2709e21dbe76ae611bd2a5d53` |
+| `desktop/release/Pencraft-Extension-Firefox.zip` | 40,878 bytes | `91b9157870791426e9dc3a7d3b59247f50f07edf738cc78d6ddf7734dbd0e580` |
 
 - Each zip has 11 entries under `pencraft-extension/` and no mismatches against the files in `extension/` plus `LICENSE`. The Firefox zip replaces `manifest.json` with the contents of `extension/manifest.firefox.json`.
 - The Chromium manifest keeps `permissions: ["storage"]`, `host_permissions: ["http://127.0.0.1/*"]`, and one content script on `http://*/*` and `https://*/*`.
@@ -112,10 +112,10 @@ Tested extension file hashes (SHA-256):
 | `extension/popup.js` | `bfed372e05f970bb0b61c4a9e2508fc691a5c91069ca0fd9d78b82ef2df56136` |
 | `extension/popup.html` | `bbcb1d399700efcb58e604dfc459255901d4c3a9214207e9162eae6b4dcae310` |
 | `extension/popup.css` | `3061e67dc4d4110ff9e10216bce1cc11ae3b99ce57e40f557621d3b4e10a77da` |
-| `extension/manifest.json` | `cad791f5ee618790eadf11da8bb49905518d6a29f20a908b20270285801416ae` |
-| `extension/manifest.firefox.json` | `60090da6eb316f9817b158cc622f7a92b7feea10b000c0511332ef9cdf8176f0` |
+| `extension/manifest.json` | `4b8d1f6ca02432d5f77bda904e1eaa38a57aca5e6cca76197a571d2b01e4bb1a` |
+| `extension/manifest.firefox.json` | `485155871426f6f6f5a2b301299f36a2c3c3e2dc259774cd6946b6da6acdd5b3` |
 
-The zips and hashes become stale when the lead bumps the manifests to `2.2.0`; run `npm run pack:extension` and update this table then.
+These are local candidate zips, not store submissions and not release assets. The 76/76 run was repeated after the bump against the unpacked `extension/` directory with manifest 2.2.0.
 
 ## Limits and remaining gaps
 

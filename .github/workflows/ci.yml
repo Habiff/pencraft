@@ -41,6 +41,22 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
 
+  tests:
+    name: Offline test suites
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+        working-directory: desktop
+      - run: npm run fetch:assets
+        working-directory: desktop
+      - run: node scripts/run-tests.mjs
+
   desktop-core-only:
     name: Desktop build without enterprise sources
     runs-on: ubuntu-latest

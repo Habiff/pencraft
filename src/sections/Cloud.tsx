@@ -101,7 +101,7 @@ export function Cloud() {
         <SectionHead
           kicker="Pencraft Cloud · optional"
           title={<>Hosted AI, paid with <em>credits.</em></>}
-          lead="Built-in checks are free and offline forever. If you want hosted AI writing tools without your own API key, sign in with GitHub and add credits. Credits work in the app and here."
+          lead="Built-in checks are free and offline. Optional Pencraft Cloud offers hosted AI writing without your own API key: sign in with GitHub and add credits. Cloud is separate from the MIT core."
         />
         <div className="cloud-card">
           {acct ? (
@@ -140,7 +140,8 @@ export function Cloud() {
           {error && <p role="alert">{error}</p>}
           <p className="cloud-note">
             Checkout is handled by Stripe. AI requests send your text to Pencraft Cloud and use credits;
-            built-in spelling and grammar checks never leave your computer.
+            built-in spelling and grammar checks never leave your computer. Signing in keeps a session token in this
+            browser tab only.
           </p>
         </div>
       </div>

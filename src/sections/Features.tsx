@@ -90,9 +90,11 @@ export function Features() {
               A focused editor with <em>26 writing tools.</em>
             </h3>
             <p className="feature-body">
-              Open <strong>Write</strong> for a quiet editor with live checks, word count, reading time, readability,
-              tone, style advice, a local AI-style estimate and an originality check. Pick a tool, run it on your
-              draft, then replace, append or copy the result. Your voice profile and style guide go with every request.
+              Open <strong>Write</strong> for a quiet editor and local document library with live checks, word count,
+              reading time, readability, tone, style advice, a local AI-style estimate and an originality check. Keep
+              several documents with search and tags, save snapshots, and export or import plain text, Markdown or a
+              JSON backup. Pick a tool, run it on your draft, then replace, append or copy the result. Your voice profile
+              and style guide go with every request.
             </p>
             <ul className="feature-list">
               <li>
@@ -105,7 +107,11 @@ export function Features() {
               </li>
               <li>
                 <CheckIcon />
-                Optional local authorship tracking: typed, pasted or inserted with AI
+                Local document library with search, tags, snapshots and backup (plain text and Markdown)
+              </li>
+              <li>
+                <CheckIcon />
+                Opt-in local writing log per document: typed, pasted or inserted with AI
               </li>
               <li>
                 <CheckIcon />
@@ -142,8 +148,8 @@ export function Features() {
             </h3>
             <p className="feature-body">
               Pencraft never bundles a model or downloads one without asking. Built-in checks run offline. When you
-              want more, use Light AI on your CPU (Windows), sign in to an AI account you already pay for, or connect a
-              local model or API key. Only one engine is active at a time.
+              want more, use Light AI on your CPU (Windows), sign in to an AI account you already pay for, connect a
+              local model or API key, or buy optional Pencraft Cloud credits. Only one engine is active at a time.
             </p>
             <div className="ai-points">
               <div className="ai-point">

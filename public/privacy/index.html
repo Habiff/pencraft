@@ -88,13 +88,14 @@
         <p>The browser extension checks text in web text fields by sending that text to the Pencraft desktop app running on your own computer (127.0.0.1) over a local connection protected by a token you paste in. The extension communicates with the local desktop app. If you request an AI action, the desktop app processes it with your selected engine. Connection details and extension preferences are stored in your browser's extension storage.</p>
 
         <h2>The desktop app</h2>
-        <p>The desktop app runs its built-in spelling, grammar and clarity checks offline on your computer. Offline checks require no account or subscription. Optional Pencraft Cloud uses GitHub sign-in and Stripe Checkout for credit purchases. Cloud keeps an account identifier and a record of credits and payments. Optional AI features run only with an engine you choose: your own provider account or key, or a local model. If you use a hosted AI provider, text processed with that feature goes to that provider under its terms.</p>
+        <p>The desktop app runs its built-in spelling, grammar and clarity checks offline on your computer. Offline checks require no account or subscription. Optional AI features run only with an engine you choose: your own provider account or key, a local model, or Pencraft Cloud. If you use a hosted AI provider, text processed with that feature goes to that provider under its terms.</p>
+        <p>Optional Pencraft Cloud uses GitHub sign-in (OAuth) and Stripe Checkout for credit purchases. When you use Cloud, Pencraft Cloud processes the text you send to its AI tools, keeps an account identifier (your GitHub user ID and login) and a record of credits, payments, refunds and disputes. Pencraft Cloud runs on Cloudflare Workers with a D1 database; Stripe receives payment and billing details under its own terms. Signing in on the Pencraft website keeps a session token in that browser tab only. In the desktop app, AI keys, account tokens and the Cloud session token are kept on your computer and encrypted with the system keystore where available.</p>
 
         <h2>What we collect</h2>
-        <p>Nothing through the extension or the offline app. If you email support, we keep that correspondence to help you. The Pencraft website may use privacy-respecting aggregate analytics as described in the <a href="https://habiff.si/legal/privacy/">Habiff privacy policy</a>.</p>
+        <p>Nothing through the extension or the offline app. The Pencraft website is a static site with no backend, no cookies and no analytics. Pencraft Cloud stores only what is needed for sign-in, credits and billing as described above. If you email support, we keep that correspondence to help you. Other Habiff sites are covered by the <a href="https://habiff.si/legal/privacy/">Habiff privacy policy</a>.</p>
 
         <h2>Your choices</h2>
-        <p>Remove the extension or uninstall the app at any time; rotate the local bridge token in Pencraft Settings to revoke extension access; turn AI off entirely.</p>
+        <p>Remove the extension or uninstall the app at any time; rotate the local bridge token in Pencraft Settings to revoke extension access; turn AI off entirely; sign out of Pencraft Cloud; delete local AI history and writing logs in the app. Built-in checks never send text anywhere.</p>
 
         <h2>Changes</h2>
         <p>Material changes will be posted at this URL with a new effective date.</p>

@@ -11,7 +11,7 @@ export function FinalCta() {
     <section className="cta-band">
       <div className="container cta-inner">
         <div className="cta-copy">
-          <p className="kicker kicker-lime">Pencraft {site.version} · Windows &amp; macOS</p>
+          <p className="kicker kicker-lime">Pencraft {site.version} · Windows &amp; browser extension</p>
           <h2>
             Ready to <em>check a draft?</em>
           </h2>
@@ -26,7 +26,7 @@ export function FinalCta() {
             <StarButton size="lg" variant="secondary" />
           </div>
           <p className="cta-alt">
-            On a Mac?{' '}
+            On a Mac? Latest macOS build (v{site.macVersion}):{' '}
             <a href={outboundUrl(site.macArmUrl)} target="_blank" rel="noreferrer">
               Apple Silicon
             </a>{' '}

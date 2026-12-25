@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Pencraft \u2014 writing assistant",
-  "version": "2.1.3",
+  "version": "2.2.0",
   "description": "Live spelling, grammar, tone and snippets with the Pencraft desktop app. MIT-licensed core. Optional AI uses your configured provider.",
   "permissions": [
     "storage"

@@ -4,20 +4,29 @@ export const site = {
   brandLine: 'by habiff.si',
   title: 'Pencraft: open-source, private writing assistant',
   description:
-    'Pencraft is an open-source, private, local-first writing assistant for Windows and macOS. Built-in spelling, grammar and clarity checks run on your computer. Optional AI uses the engine you choose.',
+    'Pencraft is an open-source, private, local-first writing assistant for Windows and macOS. Built-in spelling, grammar and clarity checks run on your computer. Optional AI uses the engine you choose, including optional Pencraft Cloud credits.',
   siteUrl: 'https://habiff.github.io/pencraft/',
-  version: '2.1.0',
+  // Latest public release (Windows, extension zips and checksums).
+  version: '2.1.3',
+  // Latest public release that includes macOS zips (v2.1.3 has none).
+  macVersion: '2.1.0',
   repoSlug: 'Habiff/pencraft',
   githubUrl: 'https://github.com/Habiff/pencraft',
   releasesUrl: 'https://github.com/Habiff/pencraft/releases',
-  releaseUrl: 'https://github.com/Habiff/pencraft/releases/tag/v2.1.0',
-  windowsUrl: 'https://github.com/Habiff/pencraft/releases/download/v2.1.0/Pencraft-Setup.exe',
+  releaseUrl: 'https://github.com/Habiff/pencraft/releases/tag/v2.1.3',
+  windowsUrl: 'https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Setup.exe',
+  windowsShaUrl: 'https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Setup.exe.sha256',
   installerName: 'Pencraft-Setup.exe',
+  macReleaseUrl: 'https://github.com/Habiff/pencraft/releases/tag/v2.1.0',
   macArmUrl: 'https://github.com/Habiff/pencraft/releases/download/v2.1.0/Pencraft-mac-arm64.zip',
+  macArmShaUrl: 'https://github.com/Habiff/pencraft/releases/download/v2.1.0/Pencraft-mac-arm64.zip.sha256',
   macIntelUrl: 'https://github.com/Habiff/pencraft/releases/download/v2.1.0/Pencraft-mac-x64.zip',
+  macIntelShaUrl: 'https://github.com/Habiff/pencraft/releases/download/v2.1.0/Pencraft-mac-x64.zip.sha256',
   extensionUrl: 'https://github.com/Habiff/pencraft/tree/main/extension',
-  extensionDownloadUrl: 'https://github.com/Habiff/pencraft/releases/download/v2.1.0/Pencraft-Extension.zip',
-  firefoxExtensionUrl: 'https://github.com/Habiff/pencraft/releases/download/v2.1.0/Pencraft-Extension-Firefox.zip',
+  extensionDownloadUrl: 'https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Extension.zip',
+  extensionShaUrl: 'https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Extension.zip.sha256',
+  firefoxExtensionUrl: 'https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Extension-Firefox.zip',
+  firefoxExtensionShaUrl: 'https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Extension-Firefox.zip.sha256',
   licenseUrl: 'https://github.com/Habiff/pencraft/blob/main/LICENSE',
   licensingUrl: 'https://github.com/Habiff/pencraft/blob/main/LICENSING.md',
   noticesUrl: 'https://github.com/Habiff/pencraft/blob/main/THIRD_PARTY_NOTICES.md',
@@ -71,7 +80,7 @@ export const compareRows: CompareRow[] = [
   {
     label: 'Where text is processed',
     pencraft:
-      'On your PC. Built-in checks use Harper and Hunspell locally, and optional Light AI (Windows) runs on your CPU. Text goes out only to an AI provider you choose.',
+      'On your PC. Built-in checks use Harper and Hunspell locally, and optional Light AI (Windows) runs on your CPU. Text goes out only to the AI engine you choose: your provider, a local model, or optional Pencraft Cloud.',
     grammarly:
       'In the cloud. Grammarly describes itself as a cloud-based service that processes your data on its own private cloud platform.',
   },
@@ -84,7 +93,7 @@ export const compareRows: CompareRow[] = [
   {
     label: 'Model choice',
     pencraft:
-      'Bring your own: a local model (Ollama, LM Studio and more), an API key, a Copilot, Claude or ChatGPT account, Light AI on Windows, or built-in checks only.',
+      'Bring your own: a local model (Ollama, LM Studio and more), an API key, a Copilot, Claude or ChatGPT account, Light AI on Windows, optional Pencraft Cloud credits, or built-in checks only.',
     grammarly:
       'Grammarly’s own models. Its plans list no bring-your-own model; Enterprise adds BYOK encryption keys, not a choice of model.',
   },
@@ -199,7 +208,7 @@ export const howSteps: Step[] = [
 export const installSteps: Step[] = [
   {
     title: 'Download the app',
-    body: 'On Windows, get Pencraft-Setup.exe. On macOS, choose Pencraft-mac-arm64.zip on Apple Silicon (M1 or newer) or Pencraft-mac-x64.zip on an Intel Mac. All three are on the v2.1.0 GitHub release. No AI model is bundled; the downloads are about 165 MB (Mac) and 215 MB (Windows).',
+    body: 'On Windows, get Pencraft-Setup.exe from the v2.1.3 GitHub release. On macOS, choose Pencraft-mac-arm64.zip on Apple Silicon (M1 or newer) or Pencraft-mac-x64.zip on an Intel Mac from the v2.1.0 release, the latest release with macOS builds. No AI model is bundled; the downloads are about 165 MB (Mac) and 215 MB (Windows).',
     hint: 'Windows 10 or 11, 64-bit · macOS 13 or newer.',
   },
   {
@@ -301,6 +310,11 @@ export const faqs: FaqItem[] = [
       'Built-in checks and Light AI run on your PC, with no account and no telemetry. Text is sent out only when you connect an AI provider yourself or turn on optional Pencraft Cloud (GitHub sign-in, credits for hosted AI); with built-in checks only, or with Turn AI off selected in the AI tab, nothing leaves your computer. Settings, your dictionary and progress data stay in your local data folder.',
   },
   {
+    question: 'What is Pencraft Cloud?',
+    answer:
+      'Pencraft Cloud is optional hosted AI paid with credits: 500 credits for $5 or 2,500 credits for $20 in the current Cloud configuration. Sign in with GitHub in the AI tab (or on this site) and buy credits through Stripe. AI tools and Cloud requests send text to Pencraft Cloud and use credits. Built-in checks stay free and offline, and you can use your own AI provider instead.'
+  },
+  {
     question: 'How is Pencraft different from Grammarly?',
     answer:
       'Pencraft is an open-source Grammarly alternative for Windows and macOS. It checks spelling and grammar offline in supported fields. You can review the code, use your own AI provider or skip AI entirely.',
@@ -308,17 +322,17 @@ export const faqs: FaqItem[] = [
   {
     question: 'Which AI models can I use?',
     answer:
-      'You choose one engine at a time in the AI tab: built-in checks only (the default), Light AI on your CPU in the Windows app (llama.cpp with Qwen2.5 1.5B Instruct, about 1.1 GB, downloaded only when you ask), a browser sign-in to your own GitHub Copilot, Claude or ChatGPT account with no API key, a local server such as Ollama or LM Studio, or any OpenAI-compatible endpoint with your own API key. Pencraft also finds API keys already in your environment and lists installed AI apps.',
+      'You choose one engine at a time in the AI tab: built-in checks only (the default), Light AI on your CPU in the Windows app (llama.cpp with Qwen2.5 1.5B Instruct, about 1.1 GB, downloaded only when you ask), optional Pencraft Cloud credits (GitHub sign-in, paid packs), a browser sign-in to your own GitHub Copilot, Claude or ChatGPT account with no API key, a local server such as Ollama or LM Studio, or any OpenAI-compatible endpoint with your own API key. Pencraft also finds API keys already in your environment and lists installed AI apps.',
   },
   {
     question: 'Does Pencraft work on macOS and Linux?',
     answer:
-      'Pencraft ships for Windows 10/11 (64-bit) and macOS 13 or newer, on Apple Silicon and Intel Macs. Live checking works through Windows UI Automation on Windows and the Accessibility API on macOS. On macOS there are no inline underlines: the bubble shows the fix count, and Cmd+Shift+Space checks selected text. Light AI is Windows only for now. There is no Linux build.',
+      'Pencraft ships for Windows 10/11 (64-bit) and macOS 13 or newer, on Apple Silicon and Intel Macs. The v2.1.3 release has the Windows installer and browser extension zips; the latest release with macOS zips is v2.1.0. Live checking works through Windows UI Automation on Windows and the Accessibility API on macOS. On macOS there are no inline underlines: the bubble shows the fix count, and Cmd+Shift+Space checks selected text. Light AI is Windows only for now. There is no Linux build.',
   },
   {
     question: 'What is the Pencraft bubble?',
     answer:
-      'The bubble shows the suggestion count in supported fields. The 2.1.1 preview adds a lime pen even in empty fields. In the desktop app, point at an underlined word to review a fix. In the browser extension, click the bubble to accept or dismiss suggestions or to have your AI write or rewrite the field; you see the draft first. You can also drag it aside or turn it off for a site. Without an AI engine, the bubble still shows built-in suggestions.',
+      'The bubble shows the suggestion count in supported fields, with a lime pen even in empty fields. In the desktop app, point at an underlined word to review a fix; every fix in that sentence lights up so you can apply them all in one click. In the browser extension, click the bubble to accept or dismiss suggestions or to have your AI write or rewrite the field; you see the draft first. You can also drag it aside or turn it off for a site. Without an AI engine, the bubble still shows built-in suggestions.',
   },
   {
     question: 'Do I have to select text or copy and paste?',
@@ -358,12 +372,17 @@ export const faqs: FaqItem[] = [
   {
     question: 'What is the Write tab?',
     answer:
-      'The Write tab is a focused editor inside Pencraft. It checks text as you write, shows word counts, reading time, readability, tone and style advice for your writing goal, and gives you 26 AI writing tools: improve, shorten, expand, simplify, tone rewrites, humanize, draft, reply, email, titles, outline, brainstorm, summarize, key points, meeting notes, translate, explain, reader reactions, grade and a custom instruction. You can also chat with the AI about your draft, compare it with reference text you paste in, and track authorship locally. The draft stays on your PC.',
+      'The Write tab is a focused editor and local document library inside Pencraft. Keep several documents with search and tags, save snapshots and restore or compare them, and export or import plain text, Markdown or a JSON backup. It checks the first 20,000 characters as you write, shows word counts, reading time, readability, tone and style advice for your writing goal, and gives you 26 AI writing tools: improve, shorten, expand, simplify, tone rewrites, humanize, draft, reply, email, titles, outline, brainstorm, summarize, key points, meeting notes, translate, explain, reader reactions, grade and a custom instruction. You can also chat with the AI about your draft, compare it with reference text you paste in, and keep an opt-in local writing log per document. Documents stay on your PC.',
+  },
+  {
+    question: 'Does Pencraft learn from my fixes?',
+    answer:
+      'Only if you turn on Adaptive writing in Settings. It is off by default and kept on this PC. Pencraft counts fixes you accept or dismiss for each app without storing your text. After three matching decisions with a clear majority, an accepted fix becomes guidance for AI rewrites in that app, and a repeatedly dismissed suggestion is hidden in that app. Your style guide always takes priority. You can delete one entry, copy the learned data as JSON or reset all of it.',
   },
   {
     question: 'Can I use my own style guide, voice and snippets?',
     answer:
-      'Yes. In Settings you can set preferred terms (for example utilize → use) that appear as style suggestions and guide AI rewrites, choose a writing goal, pick tones for documents and messages, describe your role and audience, paste a writing sample, and save text snippets. In the browser extension, type a backslash at the start of a word to open the snippet picker, or use a symbol shortcut such as ;addr to expand as you type. Snippets work in text areas and text inputs; contenteditable pages such as Gmail message bodies and Google Docs do not expand snippets.',
+      'Yes. In Settings you can set preferred terms (for example utilize → use) that appear as style suggestions and guide AI rewrites, choose a writing goal, pick tones for documents and messages, describe your role and audience, paste a writing sample, and save text snippets. The browser extension includes a snippet picker: type a backslash at the start of a word in a text area or text input to search snippets, or use a symbol shortcut such as ;addr to expand as you type. Contenteditable pages such as Gmail message bodies and Google Docs do not expand snippets.',
   },
   {
     question: 'Does Pencraft include tone, readability and AI detection?',

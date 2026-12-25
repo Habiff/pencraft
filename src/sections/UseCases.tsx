@@ -63,6 +63,17 @@ export function UseCases() {
                 Extension source
               </a>
             </div>
+            <p className="faint" style={{ fontSize: 12, marginTop: 10 }}>
+              Side-load the zips from release v{site.version}. Checksums:{' '}
+              <a href={outboundUrl(site.extensionShaUrl)} target="_blank" rel="noreferrer">
+                Chromium
+              </a>{' '}
+              ·{' '}
+              <a href={outboundUrl(site.firefoxExtensionShaUrl)} target="_blank" rel="noreferrer">
+                Firefox
+              </a>
+              . Tested with Chromium 161 on a local test bridge only; Firefox and real sites are untested in this candidate.
+            </p>
           </div>
           <ol className="ext-steps">
             {extensionSteps.map((step) => (

@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-24T22:43:36.779Z",
+  "generatedAt": "2026-12-24T23:55:48.930Z",
   "environment": {
     "chromium": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.0.0 Safari/537.36",
-    "extensionVersion": "2.1.3",
+    "extensionVersion": "2.2.0",
     "playwright": "see tests/browser/README.md",
     "platform": "linux",
     "note": "Headless Chromium loaded the unpacked extension with --load-extension. Mock local bridge on 127.0.0.1. Synthetic text only."
@@ -16,7 +16,7 @@
     {
       "name": "popup shows the extension version",
       "pass": true,
-      "detail": "2.1.3"
+      "detail": "2.2.0"
     },
     {
       "name": "popup starts without a saved token",
@@ -46,7 +46,7 @@
     {
       "name": "popup shows the connected port",
       "pass": true,
-      "detail": "Connected to Pencraft on port 38215"
+      "detail": "Connected to Pencraft on port 44185"
     },
     {
       "name": "diagnostics copy produces a report",
@@ -376,7 +376,7 @@
     {
       "name": "extension reconnects after the bridge restarts",
       "pass": true,
-      "detail": "connections=4"
+      "detail": "connections=5"
     },
     {
       "name": "checks resume after reconnect",
