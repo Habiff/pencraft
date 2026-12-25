@@ -27,7 +27,7 @@
 | --- | --- | --- |
 | Free core | Desktop app, browser extension, local writing checks and your choice of AI provider | Available under MIT |
 | Pencraft Cloud | Optional hosted AI credits (Cloudflare Worker, D1, Stripe) | Source in [`cloud/`](cloud/); live deployment not tested here |
-| Pencraft Teams | Company features under a commercial license | Design only ([`docs/expansion/teams-and-admin.md`](docs/expansion/teams-and-admin.md)) |
+| Pencraft Teams | Source-only module in `ee/` (offline licence, managed policy flags, shared style guide); no server, admin console, SSO or SCIM | See [`ee/ROADMAP.md`](ee/ROADMAP.md) and [`docs/expansion/teams-and-admin.md`](docs/expansion/teams-and-admin.md) |
 
 > No build is code-signed yet. On Windows, SmartScreen may warn you the first time: choose **More info → Run anyway**. On macOS, right-click (or Control-click) Pencraft in Applications, choose **Open**, then **Open** again; the macOS builds are ad-hoc signed so Apple Silicon Macs can run them. Each release attaches SHA-256 files for the Windows installer, both macOS zips and both extension zips. The Windows updater checks the installer hash before install, and accepts downloads from GitHub hosts only.
 
@@ -127,7 +127,7 @@ New in 2.0 for the extension:
 - **Tone indicator:** for text with a detected tone, a small emoji chip appears beside the count pill and in the review panel. Turn it off in the extension popup under **Show tone indicator**.
 - **Insights:** accepting a fix in the extension counts toward your local 7-day progress in the app.
 
-The extension popup also shows whether the local bridge is connected. When the extension reports a focused field, the desktop app stands down for that browser window so you do not see two overlays. The extension talks only to the Pencraft app on `127.0.0.1`; it makes no cloud calls itself. It handles top-frame pages only, and the AI pass runs only when an AI engine is selected in the desktop app.
+The extension popup also shows whether the local bridge is connected. When the extension reports a focused field, the desktop app stands down for that browser window so you do not see two overlays. The extension talks only to the Pencraft app on `127.0.0.1`; it makes no cloud calls itself. It handles pages and sub-frames (`all_frames: true`), and the AI pass runs only when an AI engine is selected in the desktop app.
 
 ### Write tab
 
@@ -144,7 +144,7 @@ Open **Write** in the app sidebar. Documents and snapshots are kept in the local
   - **Understand:** Summarize, Key points, Meeting notes, Translate, Explain.
   - **Specialist:** Reader reactions, Grade, Custom.
 
-  Each tool sends the editor text (up to 8,000 characters; longer text is marked as truncated) to your selected AI engine with a focused instruction, your voice profile and your style-guide terms. Results can replace the editor text, append to it, or be copied. Nothing is sent while no AI engine is selected.
+  Each tool sends the editor text (up to 8,000 characters; longer text is marked as truncated) to your selected AI engine with a focused instruction, your voice profile and your style-guide terms. Results can replace the editor text, append to it, or be copied. No draft text is sent while no AI engine is selected.
 - **Chat about this text:** ask questions or request changes. The assistant sees the editor text as context. Each chat is stateless on the provider side: the app sends the last 12 turns with every request; clearing the chat removes them. The app records no chat history to disk.
 - **Originality check (local):** paste reference text (a source, an earlier draft) and compare. It marks shared runs of five or more words, shows coverage and passages, and says clearly that it does not search the web.
 - **Authorship and writing log (local, opt-in):** turn on tracking to classify text added in the window as typed, pasted or inserted with AI. It shows counts and a bar, and **Copy report** copies a short report to the clipboard. Each document keeps its own log; counts start when tracking is turned on, deletions and applied fixes are not attributed, and nothing is shared automatically.
@@ -269,7 +269,7 @@ npm run dist:mac             # packs release/Pencraft-mac-x64.zip and release/Pe
 
 ### Website
 
-The website in this repository is a static React + Vite site published on GitHub Pages at **https://habiff.github.io/pencraft/**. The marketing site has no backend, no analytics and no cookies. Pencraft Cloud (GitHub sign-in, credits and Stripe) runs on a separate Cloudflare Worker in `cloud/`; this candidate did not deploy it and the site's Cloud section says so when no Cloud origin is configured.
+The website in this repository is a static React + Vite site published on GitHub Pages at **https://habiff.github.io/pencraft/**. The marketing site has no backend, no analytics and no cookies. Pencraft Cloud (GitHub sign-in, credits and Stripe) runs on a separate Cloudflare Worker in `cloud/`; its GitHub sign-in sets a short-lived HttpOnly `__Host-pencraft_oauth` cookie, and this candidate did not deploy it and the site's Cloud section says so when no Cloud origin is configured.
 
 ```sh
 npm install
@@ -359,7 +359,7 @@ Assets excluded from git: `desktop/resources/pencraft-uia.exe`, `desktop/resourc
 The current source targets 2.2.0 (private candidate, unreleased). Everything below was run on Linux on 2026-12-24 and is listed in [`docs/evidence/execution-summary.md`](docs/evidence/execution-summary.md).
 
 - **Passing here:** site and desktop typechecks and builds; `scripts/check-versions.mjs`; desktop shared tests (9); `v2-check` (32); adaptive safety (27); workspace (133); credentials (12); native safety source review (10); pause persistence (14); engine fixes (9); Cloud Worker and Stripe mocked tests (22); Cloud logging (3); desktop Cloud client (5); offline egress and AI caps (8); headless Chromium extension checks (76/76 on a mocked local bridge); built-site checks in Chromium (40/40, including the fixed interactive demo and privacy page).
-- **Baseline and corpus:** the built-in checker scores precision 1.00, recall 1.00, F1 1.00 on the English QA corpus (223 passages, 85 clean controls, 172/172 suggestions) and matches all 312 multilingual cases; regional dialect flags remain. See [`docs/evidence/benchmark.md`](docs/evidence/benchmark.md) and [`docs/evidence/multilingual.md`](docs/evidence/multilingual.md).
+- **Baseline and corpus:** the built-in checker scores precision 1.00, recall 1.00, F1 1.00 on the English QA corpus (223 passages, 85 clean controls, 172/172 suggestions) and 312 multilingual cases cover detection, spelling and core grammar in six languages (Portuguese detection recall 0.93 and Dutch 0.97, spelling suggestion accuracy 0.56–0.88; labels are project-authored with no native review); regional dialect flags remain. See [`docs/evidence/benchmark.md`](docs/evidence/benchmark.md) and [`docs/evidence/multilingual.md`](docs/evidence/multilingual.md).
 - **Not tested (blocked here):** installed Windows and macOS behavior, real editors, screen readers and performance; a 2.2.0 installer or signed/notarized build; live GitHub OAuth, live Stripe Checkout and webhooks, a deployed Cloud Worker/D1, and real AI provider accounts. These need Windows/macOS machines, Wine/signing keys or owner accounts, and are labelled NOT TESTED or BLOCKED in the evidence.
 - **Source only:** Windows UI Automation sidecar changes (compiled for win-x64, not run), macOS JXA watcher changes, Firefox/Edge builds, and all P7 expansion topics (Safari, mobile, sync, Teams, document formats) which are design docs only.
 

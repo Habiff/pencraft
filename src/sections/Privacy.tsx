@@ -104,7 +104,7 @@ export function Privacy() {
                   </div>
                   <div className="flow-option">
                     <span className="flow-option-tag">A model on your own machine</span>
-                    <p>Light AI, Ollama or LM Studio runs on 127.0.0.1. Nothing leaves the computer at all.</p>
+                    <p>Light AI, Ollama or LM Studio runs on 127.0.0.1. Your text does not leave the computer.</p>
                   </div>
                   <div className="flow-option">
                     <span className="flow-option-tag">Pencraft Cloud (optional)</span>

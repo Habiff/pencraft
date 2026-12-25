@@ -110,7 +110,7 @@ export function LiveFixDemo() {
   const pillLabel = isClear
     ? 'All clear. Use Reset to try the demo again.'
     : reviewed
-      ? `Review finished with ${accepted.length} of ${ISSUES.length} fixes accepted and ${dismissed.length} dismissed. ${dismissed.length} issue${dismissed.length === 1 ? ' still remains' : 's still remain'} in the sentence. Use Reset to try again.`
+      ? `Review finished with ${accepted.length} of ${ISSUES.length} fixes accepted and ${dismissed.length} dismissed or added to dictionary. ${dismissed.length} issue${dismissed.length === 1 ? ' still remains' : 's still remain'} in the sentence. Use Reset to try again.`
       : `${open.length} ${open.length === 1 ? 'fix' : 'fixes'} waiting. Review the next one.`
 
   return (
@@ -231,7 +231,7 @@ export function LiveFixDemo() {
                     <>
                       <strong>Review finished.</strong>
                       <span>
-                        {fixedCount} of {ISSUES.length} fixes accepted. {dismissed.length} dismissed, so{' '}
+                        {fixedCount} of {ISSUES.length} fixes accepted. {dismissed.length} dismissed or added to dictionary, so{' '}
                         {dismissed.length === 1 ? '1 issue still remains' : `${dismissed.length} issues still remain`} in the
                         sentence.
                       </span>

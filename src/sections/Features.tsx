@@ -115,7 +115,7 @@ export function Features() {
               </li>
               <li>
                 <CheckIcon />
-                The draft stays on your PC; nothing is sent while no AI engine is selected
+                The draft stays on your PC; no draft text is sent while no AI engine is selected
               </li>
             </ul>
             <div className="tool-groups">

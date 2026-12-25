@@ -307,7 +307,7 @@ export const faqs: FaqItem[] = [
   {
     question: 'Is my writing private?',
     answer:
-      'Built-in checks and Light AI run on your PC, with no account and no telemetry. Text is sent out only when you connect an AI provider yourself or turn on optional Pencraft Cloud (GitHub sign-in, credits for hosted AI); with built-in checks only, or with Turn AI off selected in the AI tab, nothing leaves your computer. Settings, your dictionary and progress data stay in your local data folder.',
+      'Built-in checks and Light AI run on your PC, with no account and no telemetry. Text is sent out only when you connect an AI provider yourself or turn on optional Pencraft Cloud (GitHub sign-in, credits for hosted AI); with built-in checks only, or with Turn AI off selected in the AI tab, no text leaves your computer; the app still checks GitHub Releases for updates. Settings, your dictionary and progress data stay in your local data folder.',
   },
   {
     question: 'What is Pencraft Cloud?',
