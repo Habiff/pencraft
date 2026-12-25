@@ -93,6 +93,9 @@ export class LiveSession {
   private paragraphCache = new Map<string, Issue[]>()
   private supportsUnderlines = false
   private lastRectRectsAt = 0
+  private rectRetryTimer: ReturnType<typeof setTimeout> | null = null
+  private rectRetryCount = 0
+  private rectTrailingTimer: ReturnType<typeof setTimeout> | null = null
   private uiaAvailable = false
   private offlineTimer: NodeJS.Timeout | null = null
   private aiTimer: NodeJS.Timeout | null = null
@@ -284,10 +287,22 @@ export class LiveSession {
     // them on every rect poll cancelled the previous answer as stale and kept the
     // sidecar busy while the text was static.
     if (changed && this.issues.length > 0) {
+      const text = act.text
       const now = Date.now()
-      if (now - this.lastRectRectsAt >= 600) {
+      const wait = 600 - (now - this.lastRectRectsAt)
+      if (wait <= 0) {
         this.lastRectRectsAt = now
-        void this.updateRects(act.text)
+        void this.updateRects(text)
+      } else if (!this.rectTrailingTimer) {
+        // Keep a trailing refresh so a move within the throttle window is not lost.
+        this.rectTrailingTimer = setTimeout(() => {
+          this.rectTrailingTimer = null
+          const liveAct = this.active
+          if (liveAct && liveAct.text === text && this.issues.length > 0) {
+            this.lastRectRectsAt = Date.now()
+            void this.updateRects(text)
+          }
+        }, wait)
       }
     }
   }
@@ -295,6 +310,11 @@ export class LiveSession {
   /* ----------------------------- Checking ----------------------------- */
 
   private cancelTimers() {
+    if (this.rectRetryTimer) clearTimeout(this.rectRetryTimer)
+    this.rectRetryTimer = null
+    if (this.rectTrailingTimer) clearTimeout(this.rectTrailingTimer)
+    this.rectTrailingTimer = null
+    this.rectRetryCount = 0
     this.cancelOfflineTimer()
     if (this.aiTimer) clearTimeout(this.aiTimer)
     this.aiTimer = null
@@ -493,16 +513,34 @@ export class LiveSession {
       if (seq !== this.rectSeq || !this.active || this.active.text !== text) return
       const byId = new Map(result.rects.map((item) => [item.id, item.rects]))
       let any = false
+      let matched = 0
+      const issueCount = this.issues.length
       this.issues = this.issues.map((issue) => {
         const rects = byId.get(issue.id) ?? []
+        if (byId.has(issue.id)) matched += 1
         if (rects.length > 0) any = true
         return { ...issue, rects }
       })
       this.supportsUnderlines = any
+      if (any) this.rectRetryCount = 0
       this.emit()
+      // If none of the answers matched the current issues (the list was rebuilt
+      // while the request was in flight), try again shortly so underlines and
+      // repeated corrections do not stay hidden after an action.
+      if (!any && issueCount > 0 && matched === 0) this.scheduleRectRetry(text)
     } catch {
-      // Underlines are optional; the pill and panel still work.
+      // Underlines are optional; the pill and panel still work. Retry briefly.
+      this.scheduleRectRetry(text)
     }
+  }
+
+  private scheduleRectRetry(text: string) {
+    if (this.rectRetryTimer || this.rectRetryCount >= 3) return
+    this.rectRetryCount += 1
+    this.rectRetryTimer = setTimeout(() => {
+      this.rectRetryTimer = null
+      if (this.active && this.active.text === text && this.issues.length > 0) void this.updateRects(text)
+    }, 700)
   }
 
   private scheduleAi(text: string) {

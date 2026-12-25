@@ -31,3 +31,11 @@ Label: VERIFIED on the isolated Windows 11 VM (QEMU, user `tester`). No producti
 - Repeated correction without retyping (S3): the card did not open after Fix sentence; stale-typing check S1 not verified on this build.
 - NuLL commit `26657fd388c19fe22c75a971394315abcd457af5` is BLOCKED (private Gitea unreachable); not integrated or reviewed.
 - Release/merge not done. No production change.
+
+## Follow-up build d75b2b43 (partial verification after audit)
+After the audit of commit 89d82e8, `LiveSession` got a bounded retry when span-rect answers match no current issue (the probable cause of the S3 failure) and a trailing refresh for throttled rect changes. New artifact installed on the VM:
+- Installer sha256 `d75b2b43d0eb14b5cbed5cbbe0cdbd087c258c7aad9cc0b251747585681e9241`, 216,644,395 bytes. Sidecar unchanged `4b0034191f1700d3046b411ef803992f07aaddd664f140a4be3c5a75fe97fe50`.
+- `npx tsc --noEmit` exit 0; native checks 23 passed, 0 failed.
+- `final-build-d75b2b43-specials.log`: S2 protected password PASS, S4 focus switch PASS, S5 cross-field PASS; S3 repeated corrections still FAIL (second card did not open after Fix sentence); S1 stale typing still has no log line (script did not record it; NOT TESTED).
+- NOT re-run on d75b2b43: 110-action suite, restart, uninstall/reinstall, browser/held-out (browser and held-out are unchanged by this Electron-only change; run-tests 18/18 was run on c2bfe15f).
+- Audit noted the earlier evidence text "112 UIA invocations": the logs show 43 logged UIA InvokePattern actions (36 in the 110-action run, 6 in the 18-action post-reinstall run, 1 in the independent check), with 2 failures. The independent check log file contains 4 lines (C1[2], C2, C3[1], C4); C1[1] was reported missing from that log file by the log writer issue, so the independent check file alone proves one of the two consecutive A clicks.
