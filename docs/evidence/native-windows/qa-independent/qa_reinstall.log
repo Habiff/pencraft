@@ -1,0 +1,8 @@
+QA-REINSTALL begin 2026-12-25T12:47:08.938Z
+REINSTALL setupHash=0205A5E7D73BDBCB061587599155208DDFA8CC00A9FDFA995B759F9B58F3D7EC size=216647325 hashMatch=True
+REINSTALL installedBefore appExe=True uiaHash=B51BCC4A5BA864147C90F65B1379BCDDFB779E3C849ACAB1C9C0B99672BC84DE uiaMatch=True
+REINSTALL uninstall uninstallerExists=True exit=0 appExeGone=True uiaGone=True dirExists=False
+REINSTALL install exit=0 appExe=True uiaHash=B51BCC4A5BA864147C90F65B1379BCDDFB779E3C849ACAB1C9C0B99672BC84DE uiaMatch=True
+REINSTALL post action result=PASS procs=4 exact=True closed=True undo=True text=[The quick brown fox jump over the lazy dog. Then teh cat sleep.]
+QA-REINSTALL SUMMARY result=PASS setupMatch=True appGone=True uiaGone=True installExit=0 uiaMatch=True action=True
+

@@ -1,0 +1,14 @@
+{"t":"2026-12-25T14:04:19.993Z","pid":9428,"scope":"main","cid":"-","event":"ipc:live:hover","id":"builtin-0-3-69qdvg"}
+{"t":"2026-12-25T14:04:19.993Z","pid":9428,"scope":"main","cid":"-","event":"hover","next":"builtin-0-3-69qdvg","underlineHover":"builtin-0-3-69qdvg","cardHover":null,"cardPin":null,"actionIssueId":null}
+{"t":"2026-12-25T14:04:19.996Z","pid":9428,"scope":"uia","cid":"cxl0332-87","event":"request","cmd":"hold","id":"r662","timeoutMs":2000}
+{"t":"2026-12-25T14:04:20.111Z","pid":9428,"scope":"main","cid":"-","event":"card:win-show","visible":true,"focused":false,"wcId":4,"bounds":[8,150,336,198]}
+{"t":"2026-12-25T14:04:20.111Z","pid":9428,"scope":"main","cid":"-","event":"card:update","activeIssueId":"builtin-0-3-69qdvg","wasVisible":false,"visible":true,"wcId":4,"bounds":[8,150,336,198],"hold":true}
+{"t":"2026-12-25T14:04:20.129Z","pid":9428,"scope":"uia","cid":"cxl0332-87","event":"response","cmd":"hold","id":"r662","ms":133,"ok":true}
+{"t":"2026-12-25T14:04:20.158Z","pid":9428,"scope":"card","cid":"-","event":"state","instance":"xl0332","active":true,"activeIssueId":"builtin-0-3-69qdvg","issues":3,"sentence":2,"sameIssue":true}
+{"t":"2026-12-25T14:04:20.176Z","pid":9428,"scope":"card","cid":"-","event":"visibility","instance":"xl0332","state":"visible","hasFocus":false}
+{"t":"2026-12-25T14:04:20.314Z","pid":9428,"scope":"main","cid":"-","event":"ipc:live:hover","id":null}
+{"t":"2026-12-25T14:04:20.546Z","pid":9428,"scope":"uia","cid":"cxl0332-87","event":"request","cmd":"hold","id":"r663","timeoutMs":2000}
+{"t":"2026-12-25T14:04:20.638Z","pid":9428,"scope":"main","cid":"-","event":"card:win-hide","visible":false,"focused":false,"wcId":4,"bounds":[8,150,336,198]}
+{"t":"2026-12-25T14:04:20.638Z","pid":9428,"scope":"main","cid":"-","event":"card:hide","activeIssueId":null,"active":true,"panelOpen":false}
+{"t":"2026-12-25T14:04:20.700Z","pid":9428,"scope":"uia","cid":"cxl0332-87","event":"response","cmd":"hold","id":"r663","ms":154,"ok":true}
+{"t":"2026-12-25T14:04:20.724Z","pid":9428,"scope":"card","cid":"-","event":"visibility","instance":"xl0332","state":"hidden","hasFocus":false}

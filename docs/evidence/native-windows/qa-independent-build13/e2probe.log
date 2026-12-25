@@ -1,0 +1,6 @@
+E2P setup A=True B=True
+E2P rects A=68,115,990,195 B=68,351,990,195
+E2P afterClickA underline=[] at88=66254 card= textA=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+E2P hover1=True card=8,150,336x198 at88=66254
+E2P result=DONE
+

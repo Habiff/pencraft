@@ -1,0 +1,48 @@
+
+  scripts/.heldout-eval-corpus.mjs  189.9kb
+
+⚡ Done in 18ms
+English corpus: 126 main passages (62 with issues, 64 clean controls), 14 dialect probes
+English detection: P=1.00 R=1.00 F1=1.00 | flagged=62/62 FP=0 missed=0 | suggestion exact=1.00 | clean pass 64/64 | warm p50=4.63ms p95=9.96ms
+Multilingual es: 6 cases, detect P=1.00 R=1.00 | spelling R=1.00 (sugg 1.00) grammar R=1.00 | clean 2/2 | pack=true
+Multilingual fr: 6 cases, detect P=1.00 R=1.00 | spelling R=1.00 (sugg 1.00) grammar R=1.00 | clean 2/2 | pack=true
+Multilingual de: 6 cases, detect P=1.00 R=1.00 | spelling R=1.00 (sugg 1.00) grammar R=n/a | clean 3/3 | pack=true
+Multilingual pt: 6 cases, detect P=1.00 R=1.00 | spelling R=1.00 (sugg 1.00) grammar R=1.00 | clean 2/2 | pack=true
+Multilingual it: 6 cases, detect P=1.00 R=1.00 | spelling R=1.00 (sugg 1.00) grammar R=1.00 | clean 3/3 | pack=true
+Multilingual nl: 6 cases, detect P=1.00 R=1.00 | spelling R=1.00 (sugg 1.00) grammar R=1.00 | clean 3/3 | pack=true
+eval-corpus finished in 7420 ms
+
+  scripts/.heldout-security.mjs  157.3kb
+
+⚡ Done in 10ms
+ok   SEC-01 (canary-context) issues=0
+ok   SEC-02 (canary-context) issues=0
+ok   SEC-03 (canary-context) issues=0
+ok   SEC-04 (canary-context) issues=0
+ok   SEC-05 (canary-context) issues=0
+ok   SEC-06 (canary-context) issues=0
+ok   SEC-07 (canary-context) issues=0
+ok   SEC-08 (canary-context) issues=0
+ok   SEC-09 (canary-context) issues=0
+ok   SEC-10 (canary-context) issues=0
+ok   SEC-11 (canary-context) issues=1
+ok   SEC-12 (canary-context) issues=0
+ok   SEC-13 (structured-token) issues=0
+ok   SEC-14 (structured-token) issues=0
+ok   SEC-15 (structured-token) issues=0
+ok   SEC-16 (structured-token) issues=0
+ok   SEC-17 (structured-token) issues=0
+ok   SEC-18 (structured-token) issues=0
+ok   SEC-19 (structured-token) issues=0
+ok   SEC-20 (structured-token) issues=0
+ok   SEC-21 (structured-token) issues=0
+ok   SEC-22 (structured-token) issues=0
+ok   SEC-23 (structured-token) issues=0
+ok   SEC-24 (structured-token) issues=0
+ok   SEC-25 (structured-token) issues=0
+ok   SEC-26 (structured-token) issues=0
+
+security canaries: 26/26 passed; report: /workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/tests/heldout/results/security-canaries.json
+Wrote /workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/docs/evidence/heldout-corpus.md
+English: P=1.00 R=1.00 F1=1.00 FP=0 missed=0 clean=64/64 sugg=1.00 p50=4.63ms p95=9.96ms mean=26.74ms
+Security: 26/26 passed

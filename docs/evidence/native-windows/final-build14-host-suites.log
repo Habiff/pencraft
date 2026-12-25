@@ -1,0 +1,10 @@
+== source checks final build14 2026-12-25T15:59:43Z
+installer sha256 0da547920d9c74d7601b9c07277ece8939c0d87b0cf3d75dc00946b468098c45 size 216647270
+sidecar sha256 AD5F9231A42097A37ECF7144535A5DD8B879A761606AF64A190C8B50055E7F03 size 65898499
+-- unit: 18 of 18 suites passed (exit 0)
+-- versions: 33 pass, 0 fail (exit 0)
+-- tsc: exit 0
+-- native: 28 passed, 0 failed (exit 0)
+-- browser: 76/76 checks passed, 0 failed
+-- heldout english: P=1.00 R=1.00 F1=1.00 FP=0 missed=0 clean=64/64
+-- heldout security: 26/26 passed

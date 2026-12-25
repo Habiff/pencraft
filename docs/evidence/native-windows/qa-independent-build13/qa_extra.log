@@ -1,0 +1,11 @@
+QA-EXTRA begin 2026-12-25T14:12:39.796Z
+CHECK name=E1-stale-typing result=PASS closed=True exact=True text=[X Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+CHECK name=E2-field-switch result=FAIL detail=cardA-not-open
+CHECK name=E3-protected-password result=PASS underlineOverPw=False card=False underline=[]
+CHECK name=E4-repeated-mouse result=PASS fix1=True closed1=True fix2=True closed2=True undo1=True undo2=True text=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+CHECK name=E5-repeated-uia result=PASS inv1=[Fix sentence (2)] fix1=True closed1=True inv2=[Accept] fix2=True closed2=True undo1=True undo2=True text=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+CHECK name=E6-fast result=PASS exact=True closed=True undo=True text=[The quick brown fox jump over the lazy dog. Then teh cat sleep.]
+CHECK name=E7-delayed result=PASS exact=True closed=True undo=True text=[The quick brown fox jumps over the lazy dog. Then teh cat sleep.]
+CHECK name=E8-delayed-stale result=FAIL detail=card-not-open
+QA-EXTRA SUMMARY checks_passed=6 checks_failed=2
+

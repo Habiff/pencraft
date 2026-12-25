@@ -1,0 +1,5 @@
+E2P3 E1 closed=True text=[X Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+E2P3 setup A=True B=True
+E2P3 hover1=True card=8,150,336x198 at88=66254
+E2P3 result=DONE
+

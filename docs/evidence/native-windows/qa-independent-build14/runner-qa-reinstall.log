@@ -1,0 +1,89 @@
+**********************
+Windows PowerShell transcript start
+Start time: 20261225124708
+Username: PENCRAFT-TEST\tester
+RunAs User: PENCRAFT-TEST\tester
+Configuration Name: 
+Machine: PENCRAFT-TEST (Microsoft Windows NT 10.0.26300.0)
+Host Application: powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File C:\PencraftTest\runner.ps1
+Process ID: 8028
+PSVersion: 5.1.26100.9444
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9444
+BuildVersion: 10.0.26100.9444
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is C:\PencraftTest\logs\runner-qa-reinstall.log
+**********************
+Windows PowerShell transcript end
+End time: 20261225124913
+**********************
+**********************
+Windows PowerShell transcript start
+Start time: 20261225141929
+Username: PENCRAFT-TEST\tester
+RunAs User: PENCRAFT-TEST\tester
+Configuration Name: 
+Machine: PENCRAFT-TEST (Microsoft Windows NT 10.0.26300.0)
+Host Application: powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File C:\PencraftTest\runner.ps1
+Process ID: 2448
+PSVersion: 5.1.26100.9444
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9444
+BuildVersion: 10.0.26100.9444
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is C:\PencraftTest\logs\runner-qa-reinstall.log
+**********************
+Windows PowerShell transcript end
+End time: 20261225142130
+**********************
+**********************
+Windows PowerShell transcript start
+Start time: 20261225154440
+Username: PENCRAFT-TEST\tester
+RunAs User: PENCRAFT-TEST\tester
+Configuration Name: 
+Machine: PENCRAFT-TEST (Microsoft Windows NT 10.0.26300.0)
+Host Application: powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File C:\PencraftTest\runner.ps1
+Process ID: 10120
+PSVersion: 5.1.26100.9444
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9444
+BuildVersion: 10.0.26100.9444
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is C:\PencraftTest\logs\runner-qa-reinstall.log
+**********************
+Windows PowerShell transcript start
+Start time: 20261225155424
+Username: PENCRAFT-TEST\tester
+RunAs User: PENCRAFT-TEST\tester
+Configuration Name: 
+Machine: PENCRAFT-TEST (Microsoft Windows NT 10.0.26300.0)
+Host Application: powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File C:\PencraftTest\runner.ps1
+Process ID: 5124
+PSVersion: 5.1.26100.9444
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9444
+BuildVersion: 10.0.26100.9444
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is C:\PencraftTest\logs\runner-qa-reinstall.log
+**********************
+Windows PowerShell transcript end
+End time: 20261225155632
+**********************
+
