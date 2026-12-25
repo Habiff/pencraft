@@ -87,18 +87,23 @@ zips.
 - `npm run typecheck` (site): exit 0.
 - `npm run build`: exit 0. Built outputs:
   - `dist/index.html` sha256
-    `12afd3f0a9dedbd9944134f6497120d333256c463b43a0b1439a1c63212adf53`
-  - `dist/assets/index-BmeS3Pzx.js` sha256
-    `154031b5830748238aa4f27ee4476b70dd27c1f6fd8da870d28d44a74204a1fc`
+    `7f19110f869c9c5c04db4e4e3fbb3ed510abd8717a1ab76de5a4b22c7d142a49`
+  - `dist/assets/index-DYmoNKyW.js` sha256
+    `d433932ba11223baa167b9597edd787eb945853af31085984c8d9095d3fdf832`
   - `dist/assets/index-BaIu3nt9.css` sha256
     `2d9974101c6202f3b1020b0bbb4337465c099330213f35f3017202a336966dcd`
 - `node tests/site/run.mjs` against `vite preview`: **passed=57 failed=0**,
-  exit 0. `passing-after.log` sha256
-  `0e3df186079b5a4084c916b64354b8b85b3e93e5d9d4ddbbaf415052addfd88d`;
+  exit 0 in default mode (writes `/tmp/pencraft-site-results/`, tracked
+  evidence untouched) and with `PENCRAFT_SAVE_EVIDENCE=1` (refreshes this
+  folder). `passing-after.log` sha256
+  `3f42e9ec8aba153ea3294037db97e17b661ade42efec369aec232af83aebb201`;
   `passing-after.json` sha256
-  `de98677fdcb174f9440062f041fac99a2f4ede5563b6a5a360f0dd7efb81f0e3`;
-  test script sha256
-  `2367f55608d25741de016d93d51323c3829c664116b028ea9b7901a68f9fe5d1`.
+  `202563601fc489b992993e63bebf4ed99bb93e87a3086f55ce5ce9890d9c9dd5`;
+  final test script sha256
+  `e97e288ec10c660adb9ed987eeb71fd140daddd5a1711384bb99c231b7e9d713`.
+  The failing-before suite revision had sha256
+  `2367f55608d25741de016d93d51323c3829c664116b028ea9b7901a68f9fe5d1`;
+  the follow-up changed only output-path handling, not assertions.
 - Actual browser proof (Playwright Chromium, screenshots in this folder):
   - `01-demo-dismissed-not-clean.png`: both suggestions dismissed; text still
     `Teh quick brown fox jump over the lazy dog.`; pill `Reviewed`; summary
@@ -125,6 +130,27 @@ zips.
     `/download/` links are pinned to v2.1.3, JSON-LD reports `2.1.3`, GTM
     `GTM-WPLSMQC2` + `dataLayer` events are present, and no page script errors
     occurred.
+
+## Independent audit follow-up (same day, private branch only)
+
+A single read-only independent audit reviewed the exact site candidate and the
+final native installer. It reported PASS on core buyer-path behavior, demo,
+privacy/Cloud/BYOK copy, release pinning, 57/0 rerun, and native artifact
+identity/evidence. Its copy-consistency gaps were fixed in a follow-up commit:
+
+- `src/sections/Features.tsx`: the macOS in-field indicator bullet is now
+  qualified as source-only with no tested v2.1.3 macOS build.
+- `README.md`: macOS uninstall steps are marked source-build-only/untested;
+  the macOS build section is marked source-only; removed the claim that
+  published zips are ad-hoc signed because v2.1.3 publishes no Mac ZIPs.
+- `package.json`: site package version aligned to `2.1.3`.
+- `src/lib/analytics.ts`: removed dead `mac-arm64`/`mac-x64` tracking branches.
+- `tests/site/run.mjs`: default runs write results/screenshots to
+  `/tmp/pencraft-site-results/`; `PENCRAFT_SAVE_EVIDENCE=1` writes this
+  evidence folder. Removed the duplicate tracked
+  `tests/site/results/latest.json`.
+- Re-ran `npm run typecheck` (exit 0), `npm run build` (exit 0), default
+  browser suite (57/0) and evidence-mode browser suite (57/0).
 
 ## Preserved native installer evidence (separate from the site candidate)
 

@@ -6,6 +6,7 @@ dist
 *.log
 
 # Local build and test artifacts
+tests/site/results/
 desktop/release/
 desktop/scripts/.*
 desktop/sidecar/**/bin/

@@ -4,6 +4,11 @@
 // Run after `npm run build`:
 //   PENCRAFT_PLAYWRIGHT=/tmp/pw node tests/site/run.mjs
 //
+// By default results and screenshots go to /tmp/pencraft-site-results, so a
+// normal run does not dirty tracked evidence. To refresh the committed
+// evidence, set PENCRAFT_SAVE_EVIDENCE=1 (writes screenshots and
+// passing-after.json to docs/evidence/site-candidate).
+//
 // The checks fail on the public 0e46879 site source (broken latest Mac links,
 // false demo "clean" after Dismiss/Add to dictionary, contradictory
 // privacy/Cloud/BYOK copy) and pass on the corrected private candidate.
@@ -11,6 +16,7 @@
 import { spawn } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -18,8 +24,12 @@ const __dirname = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(__dirname, '..', '..')
 const PORT = 4187
 const BASE = `http://127.0.0.1:${PORT}/pencraft/`
-const RESULTS_DIR = join(__dirname, 'results')
-const EVIDENCE_DIR = join(ROOT, 'docs', 'evidence', 'site-candidate')
+const SAVE_EVIDENCE = process.env.PENCRAFT_SAVE_EVIDENCE === '1'
+const EVIDENCE_DIR = SAVE_EVIDENCE
+  ? join(ROOT, 'docs', 'evidence', 'site-candidate')
+  : join(tmpdir(), 'pencraft-site-results')
+const SCREENSHOT_DIR = SAVE_EVIDENCE ? EVIDENCE_DIR : join(EVIDENCE_DIR, 'screenshots')
+const RESULT_FILE = SAVE_EVIDENCE ? join(EVIDENCE_DIR, 'passing-after.json') : join(EVIDENCE_DIR, 'latest.json')
 
 if (existsSync('/tmp/chromium-root/usr/lib/x86_64-linux-gnu') && !process.env.PENCRAFT_TEST_LIBS_READY) {
   process.env.LD_LIBRARY_PATH = ['/tmp/chromium-root/usr/lib/x86_64-linux-gnu', '/tmp/chromium-root/lib/x86_64-linux-gnu', process.env.LD_LIBRARY_PATH]
@@ -125,8 +135,7 @@ async function resetDemo(demo) {
 }
 
 async function run() {
-  mkdirSync(RESULTS_DIR, { recursive: true })
-  mkdirSync(EVIDENCE_DIR, { recursive: true })
+  mkdirSync(SCREENSHOT_DIR, { recursive: true })
   const server = await startPreview()
   const browser = await chromium.launch({ headless: true })
   const page = await browser.newPage({ viewport: { width: 1280, height: 1000 }, deviceScaleFactor: 1 })
@@ -189,7 +198,7 @@ async function run() {
     check('dismissing both fixes reports 0 accepted and 2 dismissed', /0 accepted/.test(dismissedSummary) && /2 dismissed/.test(dismissedSummary), dismissedSummary)
     check('dismissing both fixes never says the sentence is clean or 2 of 2 accepted', !/clean/i.test(dismissedSummary) && !/2 of 2 fixes accepted/i.test(dismissedSummary), dismissedSummary)
     check('reviewed-with-dismissals pill does not say All clear', /reviewed/i.test(dismissedPill) && !/all clear/i.test(dismissedPill), dismissedPill)
-    await page.locator('#top').screenshot({ path: join(EVIDENCE_DIR, '01-demo-dismissed-not-clean.png') })
+    await page.locator('#top').screenshot({ path: join(SCREENSHOT_DIR, '01-demo-dismissed-not-clean.png') })
 
     await resetDemo(demo)
     check('Reset demo restores the initial 2 pending fixes', (await demoText(demo)) === sentence && norm(await demo.locator('.demo-pill').innerText()).includes('2'), `${await demoText(demo)} | ${norm(await demo.locator('.demo-pill').innerText())}`)
@@ -202,7 +211,7 @@ async function run() {
     check('dictionary + accepted reports 1 accepted and 1 added to dictionary', /1 accepted/.test(dictionarySummary) && /1 added to dictionary/.test(dictionarySummary), dictionarySummary)
     check('dictionary + accepted never says the sentence is clean', !/clean/i.test(dictionarySummary) && !/2 of 2 fixes accepted/i.test(dictionarySummary), dictionarySummary)
     check('dictionary-reviewed pill does not say All clear', /reviewed/i.test(dictionaryPill) && !/all clear/i.test(dictionaryPill), dictionaryPill)
-    await page.locator('#top').screenshot({ path: join(EVIDENCE_DIR, '02-demo-dictionary-not-clean.png') })
+    await page.locator('#top').screenshot({ path: join(SCREENSHOT_DIR, '02-demo-dictionary-not-clean.png') })
 
     await resetDemo(demo)
     await clickCardButton(demo, 'Dismiss')
@@ -217,7 +226,7 @@ async function run() {
     const cleanPill = norm(await demo.locator('.demo-pill').innerText())
     check('accepting both fixes changes the sentence and reports 2 of 2 accepted, clean', (await demoText(demo)) === 'The quick brown fox jumps over the lazy dog.' && /2 of 2 fixes accepted/.test(cleanSummary) && /clean/i.test(cleanSummary), `${await demoText(demo)} | ${cleanSummary}`)
     check('accepting both fixes shows All clear on the pill', /all clear/i.test(cleanPill), cleanPill)
-    await page.locator('#top').screenshot({ path: join(EVIDENCE_DIR, '03-demo-all-accepted-clean.png') })
+    await page.locator('#top').screenshot({ path: join(SCREENSHOT_DIR, '03-demo-all-accepted-clean.png') })
 
     await resetDemo(demo)
     check('Reset demo after completion restores pending state', (await demoText(demo)) === sentence && norm(await demo.locator('.demo-pill').innerText()).includes('2'), `${await demoText(demo)} | ${norm(await demo.locator('.demo-pill').innerText())}`)
@@ -257,8 +266,8 @@ async function run() {
     const communityText = norm(await page.locator('#community').innerText())
     check('community/licensing copy distinguishes MIT core and commercial Teams', /MIT/i.test(communityText) && /commercial/i.test(communityText) && /Pencraft Teams/i.test(communityText), communityText.slice(0, 300))
     check('community table does not call Cloud or Teams merely Planned', !/\bPlanned\b/i.test(communityText) && /credits/i.test(communityText), communityText.match(/.{0,100}Planned.{0,80}/i)?.[0] || 'no Planned')
-    await page.locator('#privacy').screenshot({ path: join(EVIDENCE_DIR, '04-privacy-copy.png') })
-    await page.locator('#install').screenshot({ path: join(EVIDENCE_DIR, '05-install-mac-unavailable.png') })
+    await page.locator('#privacy').screenshot({ path: join(SCREENSHOT_DIR, '04-privacy-copy.png') })
+    await page.locator('#install').screenshot({ path: join(SCREENSHOT_DIR, '05-install-mac-unavailable.png') })
 
     // --- Privacy policy page --------------------------------------------------
     await page.goto(`${BASE}privacy/`, { waitUntil: 'domcontentloaded', timeout: 45000 })
@@ -283,7 +292,7 @@ async function run() {
     check('privacy policy drops "No account, no telemetry, no subscription" contradiction', !/No account,\s*no telemetry,\s*no subscription/i.test(policyText) && !/no Pencraft account,\s*no telemetry/i.test(policyText), policyText.match(/.{0,80}no telemetry.{0,80}/i)?.[0] || '')
     const eventKinds = ['Product Hunt', 'video', 'Cloud sign-in', 'checkout'].filter((kind) => new RegExp(kind, 'i').test(policyText))
     check('privacy policy describes website analytics as actual GTM events, not vague or absent', /Google Analytics/i.test(policyText) && /Google Tag Manager/i.test(policyText) && eventKinds.length >= 3, `events=${eventKinds.join(',')} | ${policyText.match(/.{0,80}Google Analytics.{0,260}/i)?.[0] || ''}`)
-    await page.screenshot({ path: join(EVIDENCE_DIR, '06-privacy-policy.png'), fullPage: true })
+    await page.screenshot({ path: join(SCREENSHOT_DIR, '06-privacy-policy.png'), fullPage: true })
 
     // --- Metadata / no uncaught page errors ----------------------------------
     await page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 45000 })
@@ -303,6 +312,8 @@ try {
 }
 
 const payload = { ranAt: new Date().toISOString(), url: BASE, passed: results.filter((r) => r.pass).length, failed, results }
-writeFileSync(join(RESULTS_DIR, 'latest.json'), JSON.stringify(payload, null, 2))
+mkdirSync(dirname(RESULT_FILE), { recursive: true })
+writeFileSync(RESULT_FILE, JSON.stringify(payload, null, 2))
 console.log(`\nSITE BROWSER SUMMARY passed=${payload.passed} failed=${payload.failed}`)
+console.log(`Result: ${RESULT_FILE}`)
 process.exit(failed === 0 ? 0 : 1)

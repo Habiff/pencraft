@@ -17,8 +17,6 @@ export function track(event: string, params: Record<string, unknown> = {}) {
 
 function platformFor(href: string): string {
   if (href.includes('Pencraft-Setup.exe')) return 'windows'
-  if (href.includes('mac-arm64')) return 'macos-arm64'
-  if (href.includes('mac-x64')) return 'macos-intel'
   if (href.includes('/releases')) return 'releases'
   return 'other'
 }

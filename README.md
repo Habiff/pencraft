@@ -201,8 +201,8 @@ desktop/ (Electron main + React renderer)
 ## Uninstall
 
 1. Quit Pencraft from the tray or menu bar menu (**Quit Pencraft**).
-2. **Windows:** open **Settings → Apps → Installed apps**, find **Pencraft**, choose **Uninstall**, and follow the uninstaller. **macOS:** drag **Pencraft** from Applications to the Trash and empty the Trash.
-3. Optional: delete your local data (settings, personal dictionary, downloaded language packs and Light AI) by removing `%APPDATA%\Pencraft` on Windows or `~/Library/Application Support/Pencraft` on macOS. The Windows installer leaves this folder in place so you do not lose your settings by accident.
+2. **Windows:** open **Settings → Apps → Installed apps**, find **Pencraft**, choose **Uninstall**, and follow the uninstaller. **macOS (source builds only; v2.1.3 has no tested macOS build):** drag **Pencraft** from Applications to the Trash and empty the Trash.
+3. Optional: delete your local data (settings, personal dictionary, downloaded language packs and Light AI) by removing `%APPDATA%\Pencraft` on Windows or `~/Library/Application Support/Pencraft` on macOS source builds (untested in v2.1.3). The Windows installer leaves this folder in place so you do not lose your settings by accident.
 4. Optional, if you loaded the browser extension: open `chrome://extensions` (or `edge://extensions`) and choose **Remove** on Pencraft.
 
 ## Build from source
@@ -223,7 +223,7 @@ npm run dist:win             # builds release/Pencraft-Setup.exe (NSIS, x64, uns
 npm run pack:extension       # packs extension/ into release/Pencraft-Extension.zip and release/Pencraft-Extension-Firefox.zip
 ```
 
-### macOS app
+### macOS app (source builds only; not tested in v2.1.3)
 
 ```sh
 cd desktop
@@ -232,7 +232,7 @@ npm run build
 npm run dist:mac             # packs release/Pencraft-mac-x64.zip and release/Pencraft-mac-arm64.zip (unsigned/ad-hoc)
 ```
 
-- electron-builder packages the `.app` on Linux, but code signing only runs on macOS. The published zips are ad-hoc signed with [`rcodesign`](https://github.com/indygreg/apple-platform-rs) and carry `desktop/build/entitlements.mac.plist` (JIT and unsigned executable memory for Electron) so Apple Silicon Macs accept them. On a Mac with Xcode tools you can instead sign locally with `codesign --force --deep --sign - release/mac-arm64/Pencraft.app` before zipping.
+- electron-builder packages the `.app` on Linux, but code signing only runs on macOS. This candidate publishes no macOS ZIP assets and the macOS build is untested. If you build a macOS zip locally with `npm run dist:mac`, you can ad-hoc sign it with [`rcodesign`](https://github.com/indygreg/apple-platform-rs); include `desktop/build/entitlements.mac.plist` (JIT and unsigned executable memory for Electron) so Apple Silicon Macs accept it. On a Mac with Xcode tools you can instead sign locally with `codesign --force --deep --sign - release/mac-arm64/Pencraft.app` before zipping.
 - A Developer ID signature and Apple notarization are not set up yet, so macOS shows the usual “unidentified developer” prompt on first open (right-click → Open).
 - The macOS build needs the core dictionary packs in `resources/language-packs` (`npm run fetch:assets`) and `resources/tray.png`; it embeds `mac-watch.js` and `mac-command.js` from `desktop/electron/` into `Pencraft.app/Contents/Resources/`.
 

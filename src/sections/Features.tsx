@@ -47,7 +47,7 @@ export function Features() {
               </li>
               <li>
                 <CheckIcon />
-                On macOS, open the suggestion list from the in-field indicator
+                macOS source builds open the suggestion list from the in-field indicator; v2.1.3 has no tested macOS build
               </li>
               <li>
                 <CheckIcon />
