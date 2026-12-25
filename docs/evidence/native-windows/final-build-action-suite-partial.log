@@ -1,0 +1,10 @@
+ACTION seq=2 type=acceptB-mouse result=FAIL card-not-open underlineAtHover=False
+ACTION seq=3 type=acceptA-mouse result=FAIL card-not-open underlineAtHover=False
+ACTION seq=4 type=fixB-mouse result=FAIL card-not-open underlineAtHover=False
+ACTION seq=5 type=fixA-uia-invoke result=FAIL card-not-open underlineAtHover=False
+ACTION seq=6 type=acceptB-uia-invoke result=FAIL card-not-open underlineAtHover=False
+ACTION seq=7 type=fixA-mouse result=FAIL card-not-open underlineAtHover=False
+ACTION seq=8 type=acceptB-mouse result=FAIL card-not-open underlineAtHover=False
+ACTION seq=9 type=acceptA-mouse result=FAIL card-not-open underlineAtHover=False
+ACTION seq=10 type=fixB-mouse result=FAIL card-not-open underlineAtHover=False
+

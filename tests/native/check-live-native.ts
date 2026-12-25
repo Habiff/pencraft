@@ -308,7 +308,7 @@ async function main() {
   await test('native-source: Program.cs restores field focus before typing and never skips the send silently', () => {
     const replace = between(
       program,
-      'private static Dictionary<string, object?> HandleReplaceSpan(JsonElement root)',
+      'private static Dictionary<string, object?> HandleReplaceSpan(JsonElement root',
       'private static bool VerifyReplaced(',
       'HandleReplaceSpan',
     )
@@ -358,7 +358,7 @@ async function main() {
     assert.ok(own.includes('OwnPids.Contains((int)fgPid)'))
     assert.ok(own.includes('return _hold || title is "Pencraft suggestion" or "Pencraft status" or "Pencraft writer";'))
     const restore = between(program, 'private static bool RestoreFieldFocus(ActiveControl act)', 'private static bool IsIgnoredProcess(int pid)', 'RestoreFieldFocus')
-    assert.ok(restore.includes('if (!OwnOverlayOwnsFocus(act)) return false;'), 'RestoreFieldFocus must refuse when another app is in front')
+    assert.ok(restore.includes('if (!OwnOverlayOwnsFocus(act)) { Trace("restore no-own-overlay') && restore.includes('return false;'), 'RestoreFieldFocus must refuse when another app is in front')
     assert.ok(restore.includes('el.SetFocus();'))
     assert.ok(program.includes('[DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr hWnd);'))
   })
@@ -381,13 +381,13 @@ async function main() {
 
   await test('native-source: main.ts live:accept-sentence validates the card sender and restores focus', () => {
     const sentence = between(main, "ipcMain.handle('live:accept-sentence'", "ipcMain.handle('bubble:drag-start'", 'live:accept-sentence')
-    const expiredAt = sentence.indexOf("if (!issue || !before.active) return { ok: false, error: 'This suggestion expired.' }")
+    const expiredAt = sentence.indexOf("if (!issue || !before.active) { trace('main', cid, 'sentence:reject'")
     assert.ok(expiredAt >= 0, 'live:accept-sentence must reject a missing or inactive issue')
     const fromCardAt = sentence.indexOf("const fromCard = cardWin && !cardWin.isDestroyed() && _event.sender === cardWin.webContents")
     assert.ok(fromCardAt > expiredAt, 'live:accept-sentence must detect the hover card sender')
     assert.ok(sentence.includes("if (fromCard && process.platform === 'win32')"))
-    assert.ok(sentence.includes('await focusOriginalField(before.hwnd)'))
-    assert.ok(main.includes("uia.request<{ ok?: boolean }>('focus_field', { hwnd }, 2500)"), 'focus restore must use the running sidecar first')
+    assert.ok(sentence.includes('await focusOriginalField(before.hwnd, cid)'))
+    assert.ok(main.includes("uia.request<{ ok?: boolean; code?: string; error?: string }>('focus_field', { hwnd, cid }, 2500)"), 'focus restore must use the running sidecar first')
     assert.ok(main.includes("helper?.run('focus', { hwnd }, 9000)"), 'the PowerShell helper is a slower fallback')
     assert.ok(findSource('sidecar/PencraftUia/Program.cs').includes('case "focus_field":'), 'the sidecar must answer focus_field')
     const fieldCheckAt = sentence.indexOf('if (activeFieldId !== field || live.getState().hwnd !== before.hwnd)')
@@ -397,12 +397,34 @@ async function main() {
     assert.ok(sentence.includes("return { ok: false, error: 'Click the original field and try again.' }"))
   })
 
-  await test('native-source: card.tsx Fix sentence and Dismiss keep focus off the card buttons', () => {
+  await test('native-source: card.tsx buttons act on click only (mouse and keyboard), never on pointer down', () => {
     const card = findSource('src/renderer/card.tsx')
-    assert.ok(card.includes('Fix sentence (${sentenceIssues.length})'))
-    assert.match(card, /onMouseDown=\{event => \{ event\.preventDefault\(\); if \(event\.button === 0\) void acceptSentence\(\) \}\}\s+onClick=\{event => \{ if \(event\.detail === 0\) void acceptSentence\(\) \}\}/, 'Fix sentence must act on mouseDown (a later click event was not delivered to the non-activating card)')
-    assert.match(card, /onMouseDown=\{event => \{ event\.preventDefault\(\); if \(event\.button === 0\) void dismiss\(\) \}\}\s+onClick=\{event => \{ if \(event\.detail === 0\) void dismiss\(\) \}\}/, 'Dismiss must act on mouseDown and on a keyboard click')
-    assert.match(card, /onMouseDown=\{event => \{ event\.preventDefault\(\); if \(event\.button === 0\) void accept\(\) \}\}/, 'Accept must act on mouseDown and on a keyboard click')
+    assert.ok(card.includes('`Fix sentence (${sentenceIssuesCount(state)})`'))
+    assert.ok(card.includes('onClick={() => { void acceptSentence() }}'), 'Fix sentence must act on click (mouse and keyboard)')
+    assert.ok(card.includes('onClick={() => { void dismiss() }}'), 'Dismiss must act on click')
+    assert.ok(card.includes('onClick={() => { void accept() }}'), 'Accept must act on click')
+    assert.ok(!card.includes('onMouseDown=') && !card.includes('onPointerDown='), 'no card button may bind a pointer-down handler')
+    assert.ok(card.includes('onClick={() => void addToDictionary()}'), 'Add to dictionary must act on click')
+    for (const fn of ['accept', 'acceptSentence', 'dismiss', 'addToDictionary']) {
+      assert.ok(card.includes(`async function ${fn}(`), `${fn} handler must exist`)
+    }
+  })
+
+  await test('native-source: main.ts repairs the Electron Windows hide/show click bug on the card', () => {
+    const mainSrc = findSource('electron/main.ts')
+    const showAt = mainSrc.indexOf('win.showInactive()\n    if (process.platform === \'win32\')')
+    assert.ok(showAt >= 0, 'card re-show must run the Windows child-window repair after showInactive')
+    const repair = mainSrc.slice(showAt, mainSrc.indexOf('trace(\'main\', \'-\', \'card:update\''))
+    assert.ok(repair.includes('electron/electron#56379'), 'the repair must name the Electron bug it works around')
+    assert.ok(repair.includes('win.setBounds({ x, y, width: Math.max(1, width - 1), height })'), 'repair must shrink the shown card by 1 px')
+    assert.ok(repair.includes('win.setBounds({ x, y, width, height })'), 'repair must restore the card bounds')
+    assert.ok(repair.indexOf('win.showInactive()') < repair.indexOf('Math.max(1, width - 1)'), 'the resize must happen after showing')
+  })
+
+  await test('native-source: action trace is opt-in and never required for behavior', () => {
+    const traceSrc = findSource('electron/trace.ts')
+    assert.ok(traceSrc.includes("process.env.PENCRAFT_TRACE !== '1'"), 'trace must stay off unless PENCRAFT_TRACE=1')
+    assert.ok(findSource('electron/main.ts').includes('if (uiaTracePath) process.env.PENCRAFT_UIA_TRACE = uiaTracePath'), 'sidecar trace env must be set only when enabled')
   })
 
   await test('native-source: Program.cs replaces spans in Win32 edit controls as one undo step', () => {

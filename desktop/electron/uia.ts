@@ -7,6 +7,7 @@ import { existsSync } from 'node:fs'
 import { createInterface } from 'node:readline'
 
 import type { LiveRect } from '../shared/types'
+import { getActionCid, trace } from './trace'
 
 export interface UiaRectsResult {
   rects: Array<{ id: string; rects: LiveRect[]; mismatch?: boolean }>
@@ -26,6 +27,9 @@ interface Pending {
   resolve: (value: unknown) => void
   reject: (error: Error) => void
   timer: NodeJS.Timeout
+  cmd: string
+  cid: string
+  sentAt: number
 }
 
 type UiaListener = (payload: Record<string, unknown>) => void
@@ -179,6 +183,14 @@ export class UiaClient implements LiveFieldClient {
       if (!entry) return
       this.pending.delete(id)
       clearTimeout(entry.timer)
+      const result = msg.result as Record<string, unknown> | undefined
+      trace('uia', entry.cid, 'response', {
+        cmd: entry.cmd, id, ms: Date.now() - entry.sentAt, ok: msg.ok !== false,
+        error: typeof msg.error === 'string' ? msg.error : undefined,
+        code: typeof msg.code === 'string' ? msg.code : undefined,
+        via: result && typeof result.via === 'string' ? result.via : undefined,
+        textLen: result && typeof result.text === 'string' ? result.text.length : undefined,
+      })
       if (msg.ok === false) {
         const error = typeof msg.error === 'string' ? msg.error : 'The Windows assistant could not do that.'
         entry.reject(Object.assign(new Error(error), { code: msg.code }))
@@ -212,12 +224,16 @@ export class UiaClient implements LiveFieldClient {
         return
       }
       const id = `r${this.nextId++}`
+      const cid = typeof payload.cid === 'string' ? payload.cid : getActionCid() || '-'
+      const sentAt = Date.now()
+      trace('uia', cid, 'request', { cmd, id, timeoutMs, hwnd: typeof payload.hwnd === 'string' ? payload.hwnd : undefined, start: typeof payload.start === 'number' ? payload.start : undefined, end: typeof payload.end === 'number' ? payload.end : undefined })
       const timer = setTimeout(() => {
         this.pending.delete(id)
+        trace('uia', cid, 'timeout', { cmd, id, ms: Date.now() - sentAt })
         reject(new Error('The Windows assistant took too long to answer.'))
       }, timeoutMs)
-      this.pending.set(id, { resolve: resolve as (value: unknown) => void, reject, timer })
-      if (!this.write({ id, cmd, ...payload })) {
+      this.pending.set(id, { resolve: resolve as (value: unknown) => void, reject, timer, cmd, cid, sentAt })
+      if (!this.write({ id, cmd, cid, ...payload })) {
         this.pending.delete(id)
         clearTimeout(timer)
         reject(new Error('Could not talk to the Windows assistant.'))
@@ -230,7 +246,7 @@ export class UiaClient implements LiveFieldClient {
     return this.request<UiaRectsResult>('get_span_rects', { spans }, 2500)
   }
 
-  replaceSpan(payload: { start: number; end: number; expectedText: string; replacement: string }): Promise<UiaReplaceResult> {
+  replaceSpan(payload: { start: number; end: number; expectedText: string; replacement: string; cid?: string }): Promise<UiaReplaceResult> {
     if (!this.running) return Promise.resolve({ ok: false, error: 'The Windows assistant is not running.' })
     return this.request<UiaReplaceResult>('replace_span', { ...payload }, 7000).catch((error: unknown) => ({
       ok: false,

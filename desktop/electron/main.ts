@@ -1,4 +1,5 @@
 import { cloudAccount, cloudOrigin, cloudSignIn } from './cloud'
+import { initTrace, setActionCid, trace } from './trace'
 // Pencraft desktop main process.
 // Owns the tray, global shortcut, overlay, settings, language packs and
 // local AI. Text goes only to the model endpoint the user chooses.
@@ -123,6 +124,8 @@ const helperPath = app.isPackaged ? join(process.resourcesPath, 'win-helper.ps1'
 const trayIconPath = app.isPackaged ? join(process.resourcesPath, 'tray.png') : join(resourcesDir, 'tray.png')
 const appIconPath = app.isPackaged ? join(process.resourcesPath, 'icon.ico') : join(resourcesDir, 'icon.ico')
 const sidecarPath = app.isPackaged ? join(process.resourcesPath, 'pencraft-uia.exe') : join(resourcesDir, 'pencraft-uia.exe')
+const uiaTracePath = initTrace(app.getPath('userData'))
+if (uiaTracePath) process.env.PENCRAFT_UIA_TRACE = uiaTracePath
 const macWatchPath = app.isPackaged ? join(process.resourcesPath, 'mac-watch.js') : join(__dirname, '..', 'electron', 'mac-watch.js')
 const macCommandPath = app.isPackaged ? join(process.resourcesPath, 'mac-command.js') : join(__dirname, '..', 'electron', 'mac-command.js')
 
@@ -971,6 +974,18 @@ function ensureLiveWindow(kind: 'underline' | 'pill' | 'card'): Promise<BrowserW
       win.hide()
     }
   })
+  for (const evt of ['show', 'hide', 'focus', 'blur', 'move', 'resize'] as const) {
+    win.on(evt as 'show', () => {
+      if (kind !== 'card' || win.isDestroyed()) return
+      const b = win.getBounds()
+      trace('main', '-', `card:win-${evt}`, { visible: win.isVisible(), focused: win.isFocused(), wcId: win.webContents.id, bounds: [b.x, b.y, b.width, b.height] })
+    })
+  }
+  if (kind === 'card' && win.webContents) {
+    win.webContents.on('before-input-event', (_event, input) => {
+      trace('main', '-', 'card:input', { type: input.type, key: input.key, control: input.control, shift: input.shift, alt: input.alt, meta: input.meta })
+    })
+  }
   win.on('closed', () => {
     if (kind === 'underline') {
       underlineWin = null
@@ -1362,12 +1377,22 @@ async function setFieldHold(on: boolean) {
  *  The running sidecar answers in milliseconds; the PowerShell helper is only
  *  a fallback when the sidecar is down, because a fresh PowerShell process can
  *  take longer than the click timeout on a slow or busy machine. */
-async function focusOriginalField(hwnd: string): Promise<boolean> {
+async function focusOriginalField(hwnd: string, cid = '-'): Promise<boolean> {
   if (uia instanceof UiaClient && uia.running) {
-    const result = await uia.request<{ ok?: boolean }>('focus_field', { hwnd }, 2500).catch(() => null)
-    if (result) return result.ok === true
+    const started = Date.now()
+    trace('main', cid, 'focus:uia-start', { hwnd })
+    const result = await uia.request<{ ok?: boolean; code?: string; error?: string }>('focus_field', { hwnd, cid }, 2500).catch((error: unknown) => {
+      trace('main', cid, 'focus:uia-error', { hwnd, ms: Date.now() - started, error: error instanceof Error ? error.message : String(error) })
+      return null
+    })
+    if (result) {
+      trace('main', cid, 'focus:uia-result', { hwnd, ok: result.ok === true, code: result.code, ms: Date.now() - started })
+      return result.ok === true
+    }
   }
+  const fallbackStart = Date.now()
   const fallback = await helper?.run('focus', { hwnd }, 9000).catch(() => ({ ok: false }) as HelperResult)
+  trace('main', cid, 'focus:helper-result', { hwnd, ok: Boolean(fallback?.ok), code: fallback && 'code' in fallback ? fallback.code : undefined, ms: Date.now() - fallbackStart })
   return Boolean(fallback?.ok)
 }
 
@@ -1608,7 +1633,10 @@ async function updateCardWindow(state: LiveState) {
     void syncFieldHold()
   }
   if (!visible || !issue) {
-    if (cardWin && !cardWin.isDestroyed() && cardWin.isVisible()) cardWin.hide()
+    if (cardWin && !cardWin.isDestroyed() && cardWin.isVisible()) {
+      cardWin.hide()
+      trace('main', '-', 'card:hide', { activeIssueId: state.activeIssueId, active: state.active, panelOpen: state.panelOpen })
+    }
     return
   }
   const anchor = issue.rects[0] ?? state.controlRect
@@ -1622,10 +1650,28 @@ async function updateCardWindow(state: LiveState) {
   if (y < wa.y + 8) y = Math.round(anchor.y + anchor.height + 10)
   y = clampValue(y, wa.y + 8, wa.y + wa.height - height - 8)
   const win = await ensureLiveWindow('card')
-  if (lastLiveState !== state || win.isDestroyed()) return
+  if (lastLiveState !== state || win.isDestroyed()) {
+    trace('main', '-', 'card:update-abandoned', { activeIssueId: state.activeIssueId, destroyed: win.isDestroyed(), stale: lastLiveState !== state })
+    return
+  }
+  const wasVisible = win.isVisible()
   win.setBounds({ x, y, width, height })
   win.webContents.send('live:state', state)
-  if (!win.isVisible()) win.showInactive()
+  if (!wasVisible) {
+    win.showInactive()
+    if (process.platform === 'win32') {
+      // Electron 45 Windows bug (electron/electron#56379): after hide() and
+      // show()/showInactive() on a window with focusable:false and
+      // backgroundThrottling:false, Chromium leaves the legacy render-widget
+      // child window hidden. Mouse down then hits the root HWND: the page gets
+      // no pointerdown/mousedown/click, only a stray pointerup. A 1 px resize
+      // after showing makes Chromium show the child again (verified on the VM:
+      // Chrome_RenderWidgetHostHWND hidden -> visible, clicks delivered again).
+      win.setBounds({ x, y, width: Math.max(1, width - 1), height })
+      win.setBounds({ x, y, width, height })
+    }
+  }
+  trace('main', '-', 'card:update', { activeIssueId: state.activeIssueId, wasVisible, visible: win.isVisible(), wcId: win.webContents.id, bounds: [x, y, width, height], hold: cardHolding })
 }
 
 function positionLivePanel(win: BrowserWindow, state: LiveState) {
@@ -1663,6 +1709,7 @@ function applyHover() {
   if (!live) return
   const next = underlineHover ?? cardHover ?? null
   if (next) {
+    trace('main', '-', 'hover', { next, underlineHover, cardHover })
     live.setActiveIssue(next)
     return
   }
@@ -2410,12 +2457,17 @@ function setupIpc() {
     return { state: getAppState() }
   })
   ipcMain.handle('live:get-state', () => live?.getState() ?? null)
+  ipcMain.on('pencraft:trace', (_event, cid: unknown, scope: unknown, event: unknown, data: unknown) => {
+    trace(String(scope || 'renderer'), typeof cid === 'string' ? cid : '-', String(event || ''), data && typeof data === 'object' ? (data as Record<string, unknown>) : undefined)
+  })
   ipcMain.on('live:hover', (_event, id: unknown) => {
     underlineHover = typeof id === 'string' ? id : null
+    trace('main', '-', 'ipc:live:hover', { id: underlineHover })
     applyHover()
   })
   ipcMain.on('live:card-active', (_event, id: unknown) => {
     cardHover = typeof id === 'string' ? id : null
+    trace('main', '-', 'ipc:live:card-active', { id: cardHover })
     applyHover()
   })
   ipcMain.on('live:open-panel', () => {
@@ -2424,25 +2476,32 @@ function setupIpc() {
   ipcMain.on('live:close-panel', () => {
     live?.closePanel()
   })
-  ipcMain.handle('live:accept', async (_event, issueId: unknown) => {
-    if (typeof issueId !== 'string' || !live) return { ok: false, error: 'That fix is no longer available.' }
-    const before = live.getState()
-    const issue = before.issues.find((item) => item.id === issueId)
-    if (!issue || !before.active) return { ok: false, error: 'This suggestion expired.' }
+  ipcMain.handle('live:accept', async (_event, issueId: unknown, cidArg: unknown) => {
+    const cid = typeof cidArg === 'string' ? cidArg : '-'
+    const before = live?.getState()
+    const issue = before?.issues.find((item) => item.id === issueId)
+    trace('main', cid, 'accept:enter', { issueId: typeof issueId === 'string' ? issueId : String(issueId), found: Boolean(issue), active: before?.active, activeIssueId: before?.activeIssueId, hwnd: before?.hwnd, activeFieldId, activeFieldWindow, senderIsCard: Boolean(cardWin && !cardWin.isDestroyed() && _event.sender === cardWin.webContents), cardVisible: Boolean(cardWin && !cardWin.isDestroyed() && cardWin.isVisible()) })
+    if (typeof issueId !== 'string' || !live || !before) return { ok: false, error: 'That fix is no longer available.' }
+    if (!issue || !before.active) { trace('main', cid, 'accept:reject', { reason: 'expired' }); return { ok: false, error: 'This suggestion expired.' } }
     const field = activeFieldId
     const fromCard = cardWin && !cardWin.isDestroyed() && _event.sender === cardWin.webContents
     if (fromCard && process.platform === 'win32') {
       // Hover cards have no writer session. Restore the editor from this live suggestion.
-      if (!field || before.hwnd !== activeFieldWindow || !(await focusOriginalField(before.hwnd))) {
+      if (!field || before.hwnd !== activeFieldWindow || !(await focusOriginalField(before.hwnd, cid))) {
+        trace('main', cid, 'accept:reject', { reason: 'focus', field, activeFieldWindow, hwnd: before.hwnd })
         return { ok: false, error: 'Click the original field and try again.' }
       }
     } else if (assistWin && !assistWin.isDestroyed() && assistWin.isFocused()) {
-      if (!(await returnFocusToTarget())) return { ok: false, error: 'Click the original field and try again.' }
+      if (!(await returnFocusToTarget())) { trace('main', cid, 'accept:reject', { reason: 'assist-focus' }); return { ok: false, error: 'Click the original field and try again.' } }
     }
     if (activeFieldId !== field || live.getState().hwnd !== before.hwnd) {
+      trace('main', cid, 'accept:reject', { reason: 'field-changed', field, activeFieldId, hwnd: before.hwnd, now: live.getState().hwnd })
       return { ok: false, error: 'The active field changed.' }
     }
+    setActionCid(cid)
+    trace('main', cid, 'accept:live-accept-start', { issueId })
     const result = await live.accept(issueId)
+    trace('main', cid, 'accept:live-accept-result', { ok: result.ok, error: result.error, via: 'via' in result ? result.via : undefined })
     if (result.ok) {
       const item: HistoryItem = {
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
@@ -2457,26 +2516,33 @@ function setupIpc() {
     }
     return result
   })
-  ipcMain.handle('live:accept-sentence', async (_event, issueId: unknown) => {
-    if (typeof issueId !== 'string' || !live) return { ok: false, error: 'That fix is no longer available.' }
-    const before = live.getState()
-    const issue = before.issues.find((item) => item.id === issueId)
-    if (!issue || !before.active) return { ok: false, error: 'This suggestion expired.' }
+  ipcMain.handle('live:accept-sentence', async (_event, issueId: unknown, cidArg: unknown) => {
+    const cid = typeof cidArg === 'string' ? cidArg : '-'
+    const before = live?.getState()
+    const issue = before?.issues.find((item) => item.id === issueId)
+    trace('main', cid, 'sentence:enter', { issueId: typeof issueId === 'string' ? issueId : String(issueId), found: Boolean(issue), active: before?.active, activeIssueId: before?.activeIssueId, hwnd: before?.hwnd, activeFieldId, activeFieldWindow, senderIsCard: Boolean(cardWin && !cardWin.isDestroyed() && _event.sender === cardWin.webContents), cardVisible: Boolean(cardWin && !cardWin.isDestroyed() && cardWin.isVisible()) })
+    if (typeof issueId !== 'string' || !live || !before) return { ok: false, error: 'That fix is no longer available.' }
+    if (!issue || !before.active) { trace('main', cid, 'sentence:reject', { reason: 'expired' }); return { ok: false, error: 'This suggestion expired.' } }
     const field = activeFieldId
     const fromCard = cardWin && !cardWin.isDestroyed() && _event.sender === cardWin.webContents
     if (fromCard && process.platform === 'win32') {
       // Hover cards have no writer session. Restore the editor before fixing the sentence.
-      if (!field || before.hwnd !== activeFieldWindow || !(await focusOriginalField(before.hwnd))) {
+      if (!field || before.hwnd !== activeFieldWindow || !(await focusOriginalField(before.hwnd, cid))) {
+        trace('main', cid, 'sentence:reject', { reason: 'focus', field, activeFieldWindow, hwnd: before.hwnd })
         return { ok: false, error: 'Click the original field and try again.' }
       }
     } else if (assistWin && !assistWin.isDestroyed() && assistWin.isFocused()) {
-      if (!(await returnFocusToTarget())) return { ok: false, error: 'Click the original field and try again.' }
+      if (!(await returnFocusToTarget())) { trace('main', cid, 'sentence:reject', { reason: 'assist-focus' }); return { ok: false, error: 'Click the original field and try again.' } }
       await new Promise((resolve) => setTimeout(resolve, 120))
     }
     if (activeFieldId !== field || live.getState().hwnd !== before.hwnd) {
+      trace('main', cid, 'sentence:reject', { reason: 'field-changed', field, activeFieldId, hwnd: before.hwnd, now: live.getState().hwnd })
       return { ok: false, error: 'The active field changed.' }
     }
+    setActionCid(cid)
+    trace('main', cid, 'sentence:live-accept-start', { issueId })
     const result = await live.acceptSentence(issueId)
+    trace('main', cid, 'sentence:live-accept-result', { ok: result.ok, error: result.error, count: result.count, via: 'via' in result ? result.via : undefined })
     if (result.ok) {
       const count = result.count ?? 1
       store.addHistory({

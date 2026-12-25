@@ -292,6 +292,7 @@ internal static class Program
                 }
                 if (!el.Current.HasKeyboardFocus && !OwnOverlayHasFocus(act))
                 {
+                    Trace("poll lost-focus fg=" + GetForegroundWindow().ToInt64() + " top=" + act.TopHwndKey);
                     RefreshFocusLocked(true);
                     return;
                 }
@@ -535,6 +536,7 @@ internal static class Program
                     LastRectCheckTick = Environment.TickCount64,
                 };
                 _ = previous;
+                Trace("set-active hwnd=" + fgKey + " field=" + _active.FieldId + " control=" + ctrlHwnd.ToInt64() + " proc=" + procName + " textLen=" + text.Length);
                 Emit("focus_changed", new Dictionary<string, object?>
                 {
                     ["hwnd"] = fgKey,
@@ -637,6 +639,7 @@ internal static class Program
     {
         var act = _active;
         if (act == null) return;
+        Trace("clear-active reason=" + reason + " top=" + act.TopHwndKey + " field=" + act.FieldId);
         _active = null;
         Emit(reason == "window_hidden" ? "window_hidden" : "blur", new Dictionary<string, object?>
         {
@@ -1027,20 +1030,22 @@ internal static class Program
         try
         {
             if (HasCurrentFieldFocus(act)) return true;
-            if (!OwnOverlayOwnsFocus(act)) return false;
+            if (!OwnOverlayOwnsFocus(act)) { Trace("restore no-own-overlay fg=" + GetForegroundWindow().ToInt64() + " top=" + act.TopHwndKey); return false; }
             var el = act.Element;
-            if (el == null || !IsWindowVisible(act.TopHwnd)) return false;
-            if (GetForegroundWindow() != act.TopHwnd && !TrySetForeground(act.TopHwnd)) return false;
-            try { el.SetFocus(); } catch { }
+            if (el == null || !IsWindowVisible(act.TopHwnd)) { Trace("restore no-element-or-hidden"); return false; }
+            if (GetForegroundWindow() != act.TopHwnd && !TrySetForeground(act.TopHwnd)) { Trace("restore set-foreground-failed"); return false; }
+            try { el.SetFocus(); } catch (Exception ex) { Trace("restore setfocus-ex " + ex.Message); }
             for (var i = 0; i < 10; i++)
             {
                 Thread.Sleep(20);
-                if (HasCurrentFieldFocus(act)) return true;
+                if (HasCurrentFieldFocus(act)) { Trace("restore ok after=" + i); return true; }
             }
+            Trace("restore failed after=" + HasCurrentFieldFocus(act));
             return HasCurrentFieldFocus(act);
         }
-        catch
+        catch (Exception ex)
         {
+            Trace("restore ex " + ex.Message);
             return false;
         }
     }
@@ -1154,6 +1159,8 @@ internal static class Program
             var root = doc.RootElement;
             var cmd = root.TryGetProperty("cmd", out var cmdEl) ? cmdEl.GetString() ?? "" : "";
             if (root.TryGetProperty("id", out var idEl)) id = idEl.ValueKind == JsonValueKind.String ? idEl.GetString() : idEl.ToString();
+            var cid = root.TryGetProperty("cid", out var cidEl) && cidEl.ValueKind == JsonValueKind.String ? cidEl.GetString() ?? "-" : "-";
+            Trace("req cmd=" + cmd + " id=" + id + " cid=" + cid + " hold=" + _hold + " active=" + (_active == null ? "none" : _active.TopHwndKey + "/" + _active.FieldId));
 
             switch (cmd)
             {
@@ -1178,13 +1185,19 @@ internal static class Program
                     RespondOk(id, new Dictionary<string, object?> { ["ok"] = true, ["hold"] = _hold });
                     break;
                 case "focus_field":
-                    RespondOk(id, HandleFocusField(root));
+                    var focusStart = Environment.TickCount64;
+                    var focusResult = HandleFocusField(root, cid);
+                    Trace("focus_field done cid=" + cid + " ms=" + (Environment.TickCount64 - focusStart) + " ok=" + focusResult.GetValueOrDefault("ok") + " code=" + focusResult.GetValueOrDefault("code"));
+                    RespondOk(id, focusResult);
                     break;
                 case "get_span_rects":
                     RespondOk(id, HandleSpanRects(root));
                     break;
                 case "replace_span":
-                    RespondOk(id, HandleReplaceSpan(root));
+                    var replaceStart = Environment.TickCount64;
+                    var replaceResult = HandleReplaceSpan(root, cid);
+                    Trace("replace_span done cid=" + cid + " ms=" + (Environment.TickCount64 - replaceStart) + " ok=" + replaceResult.GetValueOrDefault("ok") + " via=" + replaceResult.GetValueOrDefault("via") + " code=" + replaceResult.GetValueOrDefault("code") + " error=" + replaceResult.GetValueOrDefault("error") + " textLen=" + ((replaceResult.GetValueOrDefault("text") as string)?.Length ?? -1));
+                    RespondOk(id, replaceResult);
                     break;
                 case "paste_at_field":
                     RespondOk(id, HandlePasteAtField(root));
@@ -1321,20 +1334,29 @@ internal static class Program
     /// overlay. Runs inside the sidecar so the card never waits on a new
     /// PowerShell process (which takes seconds on a cold or busy machine).
     /// </summary>
-    private static Dictionary<string, object?> HandleFocusField(JsonElement root)
+    private static Dictionary<string, object?> HandleFocusField(JsonElement root, string cid)
     {
         // Do not take Gate here: this command runs on a thread-pool thread while
         // the 150 ms poll timer also takes Gate, and holding Gate across the UIA
         // focus checks stalled the sidecar on the Windows VM. The field is
         // re-validated by TopHwndKey and every caller checks focus again.
         var act = _active;
-        if (act == null || act.Element == null) return ErrorResult("no_field", "Click the original field and try again.");
+        if (act == null || act.Element == null) { Trace("focus_field cid=" + cid + " no_field"); return ErrorResult("no_field", "Click the original field and try again."); }
         if (root.TryGetProperty("hwnd", out var hwndEl) && hwndEl.ValueKind == JsonValueKind.String)
         {
             var want = hwndEl.GetString() ?? "";
-            if (want.Length > 0 && want != act.TopHwndKey) return ErrorResult("field_changed", "The active field changed.");
+            if (want.Length > 0 && want != act.TopHwndKey) { Trace("focus_field cid=" + cid + " field_changed want=" + want + " active=" + act.TopHwndKey); return ErrorResult("field_changed", "The active field changed."); }
         }
-        if (HasCurrentFieldFocus(act) || RestoreFieldFocus(act)) return new Dictionary<string, object?> { ["ok"] = true };
+        var has = HasCurrentFieldFocus(act);
+        if (!has)
+        {
+            var owns = OwnOverlayOwnsFocus(act);
+            var fg = GetForegroundWindow();
+            Trace("focus_field cid=" + cid + " hasFocus=false ownsOverlay=" + owns + " fg=" + fg.ToInt64() + " top=" + act.TopHwndKey);
+            if (owns) has = RestoreFieldFocus(act);
+        }
+        Trace("focus_field cid=" + cid + " result=" + has);
+        if (has) return new Dictionary<string, object?> { ["ok"] = true };
         return ErrorResult("focus_failed", "Click the original field and try again.");
     }
 
@@ -1396,22 +1418,26 @@ internal static class Program
         return SendInput((uint)inputs.Count, inputs.ToArray(), Marshal.SizeOf<INPUT>()) == (uint)inputs.Count;
     }
 
-    private static Dictionary<string, object?> HandleReplaceSpan(JsonElement root)
+    private static Dictionary<string, object?> HandleReplaceSpan(JsonElement root, string cid)
     {
         var start = root.TryGetProperty("start", out var s) && s.TryGetInt32(out var sv) ? sv : -1;
         var end = root.TryGetProperty("end", out var e) && e.TryGetInt32(out var ev) ? ev : -1;
         var expected = root.TryGetProperty("expectedText", out var expectedProp) && expectedProp.ValueKind == JsonValueKind.String ? expectedProp.GetString() ?? "" : null;
         var replacement = root.TryGetProperty("replacement", out var rp) && rp.ValueKind == JsonValueKind.String ? rp.GetString() ?? "" : "";
         if (start < 0 || end < start || expected == null) return ErrorResult("bad_request", "Missing span information.");
+        Trace("replace_span cid=" + cid + " start=" + start + " end=" + end + " expectedLen=" + expected.Length + " replLen=" + replacement.Length + " hold=" + _hold);
 
         lock (Gate)
         {
             var act = _active;
-            if (act == null) return ErrorResult("no_active_field", "No active text field.");
+            if (act == null) { Trace("replace_span cid=" + cid + " no_active_field"); return ErrorResult("no_active_field", "No active text field."); }
             var el = act.Element;
-            if (el == null) return ErrorResult("no_active_field", "No active text field.");
+            if (el == null) { Trace("replace_span cid=" + cid + " no_element"); return ErrorResult("no_active_field", "No active text field."); }
             if (el.Current.IsPassword || IsSensitiveField(el) || (!HasCurrentFieldFocus(act) && !OwnOverlayOwnsFocus(act)))
+            {
+                Trace("replace_span cid=" + cid + " field_changed matched=" + el.Current.IsPassword + "/" + IsSensitiveField(el) + " focus=" + HasCurrentFieldFocus(act) + " owns=" + OwnOverlayOwnsFocus(act));
                 return ErrorResult("field_changed", "The active text field changed.");
+            }
 
             // Clicking Pencraft's card can move UI Automation focus to the card
             // window. Put keyboard focus back on the tracked field before any
@@ -1592,18 +1618,22 @@ internal static class Program
             var newlines = 0;
             foreach (var ch in expectedNorm) if (ch == '\n') newlines++;
             var gotSel = SendMessageTimeout(hwnd, 0x00B0 /* EM_GETSEL */, IntPtr.Zero, IntPtr.Zero, SmtoAbortIfHung, 1500, out var packed);
-            if (gotSel == IntPtr.Zero) return false;
+            if (gotSel == IntPtr.Zero) { Trace("native_edit getsel-timeout"); return false; }
             var sel = packed.ToInt64();
+            var selStart = (int)(sel & 0xFFFF);
             var selLen = (int)(((sel >> 16) & 0xFFFF) - (sel & 0xFFFF));
+            Trace("native_edit getsel start=" + selStart + " len=" + selLen + " expected=" + expectedNorm.Length + "/" + (expectedNorm.Length + newlines));
             if (selLen != expectedNorm.Length && selLen != expectedNorm.Length + newlines) return false;
             var text = replacement.Replace("\r\n", "\n").Replace('\r', '\n');
             // SendMessageTimeout: a hung target window must not block the sidecar
             // while Gate is held. wParam = TRUE records one undo action.
             var sent = SendMessageTimeout(hwnd, 0x00C2 /* EM_REPLACESEL */, new IntPtr(1), text.Replace("\n", "\r\n"), SmtoAbortIfHung, 1500, out _);
+            Trace("native_edit replace sent=" + (sent != IntPtr.Zero));
             return sent != IntPtr.Zero;
         }
-        catch
+        catch (Exception ex)
         {
+            Trace("native_edit ex " + ex.Message);
             return false;
         }
     }
@@ -1710,12 +1740,14 @@ internal static class Program
     private static void RespondOk(string? id, Dictionary<string, object?> result)
     {
         var payload = new Dictionary<string, object?> { ["id"] = id, ["ok"] = true, ["result"] = result };
+        Trace("resp id=" + id + " ok=true okField=" + result.GetValueOrDefault("ok") + " via=" + result.GetValueOrDefault("via") + " code=" + result.GetValueOrDefault("code"));
         WriteLine(JsonSerializer.Serialize(payload, JsonOptions));
     }
 
     private static void RespondError(string id, string code, string message)
     {
         var payload = new Dictionary<string, object?> { ["id"] = id, ["ok"] = false, ["error"] = message, ["code"] = code };
+        Trace("resp id=" + id + " ok=false code=" + code + " error=" + message);
         WriteLine(JsonSerializer.Serialize(payload, JsonOptions));
     }
 
@@ -1732,6 +1764,20 @@ internal static class Program
     private static void Log(string message)
     {
         try { Console.Error.WriteLine("[pencraft-uia] " + message); } catch { }
+    }
+
+    private static readonly object TraceLock = new();
+
+    /// <summary>Opt-in action trace to PENCRAFT_UIA_TRACE (one line per event). Never throws.</summary>
+    private static void Trace(string message)
+    {
+        try
+        {
+            var path = Environment.GetEnvironmentVariable("PENCRAFT_UIA_TRACE");
+            if (string.IsNullOrEmpty(path)) return;
+            lock (TraceLock) System.IO.File.AppendAllText(path, DateTime.Now.ToString("HH:mm:ss.fff") + " uia " + message + "\n");
+        }
+        catch { }
     }
 
     private sealed class ActiveControl
