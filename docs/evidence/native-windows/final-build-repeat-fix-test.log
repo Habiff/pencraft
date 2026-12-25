@@ -1,0 +1,59 @@
+Windows PowerShell transcript start
+Start time: 20261225052900
+Username: PENCRAFT-TEST\tester
+RunAs User: PENCRAFT-TEST\tester
+Configuration Name: 
+Machine: PENCRAFT-TEST (Microsoft Windows NT 10.0.26300.0)
+Host Application: powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File C:\PencraftTest\runner.ps1
+Process ID: 3328
+PSVersion: 5.1.26100.9444
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9444
+BuildVersion: 10.0.26100.9444
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is C:\PencraftTest\logs\runner.log
+focus=True t=1302ms
+fix-trial1 card=8,150,336x198 fg=True t=17918ms
+fix-trial1 clicked fix sentence t=20590ms
+fix-trial1 card_left=False fg=True t=23760ms
+fix-trial1 text=[The quick brown fox jumps over the lazy dog. Then teh cat sleep.] t=28451ms
+fix-trial1 undo=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.] fg=True t=32076ms
+fix-trial2 card=8,150,336x198 fg=True t=42563ms
+fix-trial2 clicked fix sentence t=45482ms
+fix-trial2 card_left=True fg=True t=48488ms
+fix-trial2 text=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.] t=51810ms
+fix-trial2 undo=[] fg=True t=53603ms
+fix-trial3 card=8,150,336x198 fg=True t=63599ms
+fix-trial3 clicked fix sentence t=66007ms
+fix-trial3 card_left=True fg=True t=68998ms
+fix-trial3 text=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.] t=72616ms
+fix-trial3 undo=[] fg=True t=79018ms
+fix-trial4 card=8,150,336x198 fg=True t=90183ms
+fix-trial4 clicked fix sentence t=92602ms
+fix-trial4 card_left=True fg=True t=95623ms
+fix-trial4 text=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.] t=98300ms
+fix-trial4 undo=[] fg=True t=100046ms
+fix-trial5 card=8,150,336x198 fg=True t=110108ms
+fix-trial5 clicked fix sentence t=112932ms
+fix-trial5 card_left=True fg=True t=116019ms
+fix-trial5 text=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.] t=119105ms
+fix-trial5 undo=[] fg=True t=120972ms
+switch loop done t=128677ms
+B card=8,145,336x198 fg=True t=133164ms
+B clicked accept t=134886ms
+B card_left=True fg=True t=137597ms
+B text=[Teh quick brown fox jump over the lazy dog.] t=139851ms
+A text=[] t=141148ms
+B undo=[Teh quick brown fox jump over the lazy dog.] fg=True t=143411ms
+password pill=False underlines=False t=146234ms
+stale card=True t=152956ms
+after_type_x=[Teh quick brown fox jump over the lazy dog.x] card=False t=157008ms
+**********************
+Windows PowerShell transcript end
+End time: 20261225053138
+**********************
+

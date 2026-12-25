@@ -13,8 +13,10 @@ behaviour.
 - Static source checks for the Windows focus fix: `Program.cs` restores field
   focus before typing, checks focus before each `SendInput` chunk, replaces
   spans in Win32 Edit/RichEdit controls through one undoable `EM_REPLACESEL`
-  (so one Ctrl+Z restores the prior text), and answers `focus_field` in the
-  sidecar; `main.ts` keeps the card hold, validates `live:accept-sentence`
+  after re-checking the live selection (`EM_GETSEL`) and with a 1,500 ms
+  `SendMessageTimeout` so a hung target cannot block the sidecar (so one Ctrl+Z
+  restores the prior text), and answers `focus_field` without holding the field gate
+  across UIA focus calls (holding it stalled the sidecar on the VM); `main.ts` keeps the card hold, validates `live:accept-sentence`
   for the hover card and restores focus through the sidecar first (the
   PowerShell helper is only a slower fallback); `card.tsx` keeps focus off
   the Fix sentence and Dismiss buttons; `live-session.ts` keeps the stale

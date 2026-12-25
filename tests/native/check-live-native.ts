@@ -400,18 +400,31 @@ async function main() {
   await test('native-source: card.tsx Fix sentence and Dismiss keep focus off the card buttons', () => {
     const card = findSource('src/renderer/card.tsx')
     assert.ok(card.includes('Fix sentence (${sentenceIssues.length})'))
-    assert.match(card, /onMouseDown=\{event => event\.preventDefault\(\)\}\s+onClick=\{\(\) => void acceptSentence\(\)\}/)
-    assert.match(card, /onMouseDown=\{event => event\.preventDefault\(\)\}\s+onClick=\{\(\) => void dismiss\(\)\}/)
+    assert.match(card, /onMouseDown=\{event => \{ event\.preventDefault\(\); if \(event\.button === 0\) void acceptSentence\(\) \}\}\s+onClick=\{event => \{ if \(event\.detail === 0\) void acceptSentence\(\) \}\}/, 'Fix sentence must act on mouseDown (a later click event was not delivered to the non-activating card)')
+    assert.match(card, /onMouseDown=\{event => \{ event\.preventDefault\(\); if \(event\.button === 0\) void dismiss\(\) \}\}\s+onClick=\{event => \{ if \(event\.detail === 0\) void dismiss\(\) \}\}/, 'Dismiss must act on mouseDown and on a keyboard click')
+    assert.match(card, /onMouseDown=\{event => \{ event\.preventDefault\(\); if \(event\.button === 0\) void accept\(\) \}\}/, 'Accept must act on mouseDown and on a keyboard click')
   })
 
   await test('native-source: Program.cs replaces spans in Win32 edit controls as one undo step', () => {
     const src = findSource('sidecar/PencraftUia/Program.cs')
-    assert.ok(src.includes('TryNativeEditReplace(act, replacement)'), 'replace must try the native edit path first')
-    assert.ok(src.indexOf('TryNativeEditReplace(act, replacement)') < src.indexOf('var sent = SendReplacement(act, replacement)'))
+    assert.ok(src.includes('TryNativeEditReplace(act, start, end, expected, replacement)'), 'replace must try the native edit path first')
+    assert.ok(src.indexOf('TryNativeEditReplace(act, start, end, expected, replacement)') < src.indexOf('var sent = SendReplacement(act, replacement)'))
     assert.ok(src.includes('0x00C2 /* EM_REPLACESEL */'), 'native path must use EM_REPLACESEL')
     assert.ok(src.includes('new IntPtr(1)'), 'EM_REPLACESEL must allow undo (wParam TRUE)')
+    assert.ok(src.includes('0x00B0 /* EM_GETSEL */'), 'native path must re-check the live selection before writing')
+    assert.ok(src.includes('SendMessageTimeout(hwnd, 0x00C2 /* EM_REPLACESEL */'), 'native write must use SendMessageTimeout with SMTO_ABORTIFHUNG')
+    assert.ok(src.includes('SmtoAbortIfHung = 0x0002'), 'SendMessageTimeout must abort on a hung window')
     assert.ok(src.includes('GetClassName(hwnd, sb, sb.Capacity)'), 'only Edit/RichEdit class windows use the native path')
     assert.ok(src.includes('OkResult("native_edit", afterNative)'), 'native path must verify and report the new text')
+  })
+
+  await test('native-source: Program.cs focus_field stays lock-free and checks the hwnd key', () => {
+    const src = findSource('sidecar/PencraftUia/Program.cs')
+    const focusAt = src.indexOf('private static Dictionary<string, object?> HandleFocusField')
+    const focusBody = src.slice(focusAt, src.indexOf('private static bool HasCurrentFieldFocus'))
+    assert.ok(!focusBody.includes('lock (Gate)'), 'focus_field must not hold Gate across UIA focus calls (VM stall)')
+    assert.ok(focusBody.includes('want != act.TopHwndKey'), 'focus_field must reject a different top window')
+    assert.ok(src.includes('private const uint SmtoAbortIfHung = 0x0002;'))
   })
 
   await test('native-source: live-session.ts keeps the stale span guards', () => {

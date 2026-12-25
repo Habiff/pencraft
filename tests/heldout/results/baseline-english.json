@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T04:33:22.429Z",
+  "generatedAt": "2026-12-25T05:38:22.260Z",
   "candidate": "private candidate 2.2.0 (engine tuned after the merged v2.1.3 baseline)",
   "evaluator": "desktop/scripts/eval-corpus.ts",
   "corpus": {
@@ -540,12 +540,12 @@
   "falseNegatives": [],
   "suggestionMisses": [],
   "latencyMs": {
-    "coldFirstCheck": 1623.37,
-    "warmP50": 4.4,
-    "warmP95": 8.48,
-    "warmMean": 20.28,
-    "warmMin": 3.17,
-    "warmMax": 1893.06,
+    "coldFirstCheck": 2212.48,
+    "warmP50": 7.32,
+    "warmP95": 13.95,
+    "warmMean": 30.59,
+    "warmMin": 3.94,
+    "warmMax": 2789.85,
     "samples": 126,
     "method": "nearest-rank percentile over one check per passage after a warm-up check; cold value is the first check in the process"
   },
@@ -574,7 +574,7 @@
       "Spelling"
     ],
     "matched": 1,
-    "latencyMs": 8.461151999999856,
+    "latencyMs": 15.69774200000029,
     "notes": []
   }
 }

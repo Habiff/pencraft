@@ -14,15 +14,18 @@ or real site; **NOT TESTED** means not run.
 
 | Artifact | SHA-256 | Notes |
 | --- | --- | --- |
-| `desktop/release/Pencraft-Extension.zip` (42,943 bytes) | `9f1e9a58ecdbd6780db6648d6945612b38c20d3fb33e603fb626fd3ef596ec7b` | Chromium/Edge manifest 2.2.0; unpacked from the zip and loaded in Chromium. Every file in the zip matches `extension/` source (LICENSE matches repository LICENSE). |
-| `desktop/release/Pencraft-Extension-Firefox.zip` (43,059 bytes) | `2a7aeab33432359ff56649d1434ab2eb82220541fe3f32fa24acd7ec425f58b9` | Firefox manifest 2.2.0 (`browser_specific_settings.gecko.id = pencraft@pencraft.local`, `background.scripts`, `content_security_policy.extension_pages` with `connect-src 'self' ws://127.0.0.1:* http://127.0.0.1:*`). Extracted and installed as a temporary add-on in Firefox 162.0.1. |
+| `desktop/release/Pencraft-Extension.zip` (42,943 bytes) | `7fa6743ddefc21ddcc4ce038f757b6b90813a9f778937a826113f9453ba44e2e` | Chromium/Edge manifest 2.2.0; unpacked from the zip and loaded in Chromium. Every file in the zip matches `extension/` source (LICENSE matches repository LICENSE). |
+| `desktop/release/Pencraft-Extension-Firefox.zip` (43,059 bytes) | `ae591a26f60f429a8e6057f7a6ef910ee4fc3b55c9547c4af460e87ecee7673a` | Firefox manifest 2.2.0 (`browser_specific_settings.gecko.id = pencraft@pencraft.local`, `background.scripts`, `content_security_policy.extension_pages` with `connect-src 'self' ws://127.0.0.1:* http://127.0.0.1:*`). Extracted and installed as a temporary add-on in Firefox 162.0.1. |
 
 The matrix below ran against the 04:04 UTC repack of the same extension source
 (Chromium SHA-256 `56c9702a8366d68cf419507a322280a58f32fec25bf3c96e75f1f6ad27bb150c`,
 Firefox `969281619051c1678d41fe0fa4cea2180bfbd01ae9ee8d533dd24bc2151922ca`).
-The final 04:14 UTC repack by `dist:win` was compared file by file with the
-tested zips and with `extension/`: all 11 files are byte-identical; only the
-zip metadata and therefore the SHA-256 values in the table differ.
+The 04:14 UTC repack by `dist:win` was compared file by file with the tested
+zips and with `extension/`: all 11 files are byte-identical; only the zip
+metadata and therefore the SHA-256 values differ. The table quotes the final
+05:23 UTC zips (same sizes, 42,943 and 43,059 bytes). The extension sources
+were not changed after the matrix run; the matrix was not re-run on the final
+zips.
 
 Chromium: Playwright 1.66.1 `channel: chromium`, headless
 `HeadlessChrome/161.0.0.0`. Firefox: Playwright Firefox 162.0.1, headless,

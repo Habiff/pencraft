@@ -1323,6 +1323,10 @@ internal static class Program
     /// </summary>
     private static Dictionary<string, object?> HandleFocusField(JsonElement root)
     {
+        // Do not take Gate here: this command runs on a thread-pool thread while
+        // the 150 ms poll timer also takes Gate, and holding Gate across the UIA
+        // focus checks stalled the sidecar on the Windows VM. The field is
+        // re-validated by TopHwndKey and every caller checks focus again.
         var act = _active;
         if (act == null || act.Element == null) return ErrorResult("no_field", "Click the original field and try again.");
         if (root.TryGetProperty("hwnd", out var hwndEl) && hwndEl.ValueKind == JsonValueKind.String)
@@ -1459,7 +1463,7 @@ internal static class Program
                         // WinForms RichTextBox): replace through the control itself so
                         // the fix is one undo step. Typed keys merge with earlier typing
                         // in RichEdit, and Ctrl+Z would erase the writer's draft.
-                        if (TryNativeEditReplace(act, replacement))
+                        if (TryNativeEditReplace(act, start, end, expected, replacement))
                         {
                             Thread.Sleep(110);
                             var afterNative = ReadText(el, out _);
@@ -1574,15 +1578,29 @@ internal static class Program
     /// action, so one Ctrl+Z restores the text from before the fix. Other
     /// apps keep the typed-key path below.
     /// </summary>
-    private static bool TryNativeEditReplace(ActiveControl act, string replacement)
+    private static bool TryNativeEditReplace(ActiveControl act, int start, int end, string expected, string replacement)
     {
         try
         {
             var hwnd = act.ControlHwnd;
             if (!IsNativeEditControl(hwnd)) return false;
+            // Re-read the control's own selection just before writing. The UIA
+            // range was verified and selected a few milliseconds earlier; if the
+            // selection is now empty or has a different length, skip the native
+            // path and let the verified typed path handle it.
+            var expectedNorm = expected.Replace("\r\n", "\n").Replace('\r', '\n');
+            var newlines = 0;
+            foreach (var ch in expectedNorm) if (ch == '\n') newlines++;
+            var gotSel = SendMessageTimeout(hwnd, 0x00B0 /* EM_GETSEL */, IntPtr.Zero, IntPtr.Zero, SmtoAbortIfHung, 1500, out var packed);
+            if (gotSel == IntPtr.Zero) return false;
+            var sel = packed.ToInt64();
+            var selLen = (int)(((sel >> 16) & 0xFFFF) - (sel & 0xFFFF));
+            if (selLen != expectedNorm.Length && selLen != expectedNorm.Length + newlines) return false;
             var text = replacement.Replace("\r\n", "\n").Replace('\r', '\n');
-            SendMessage(hwnd, 0x00C2 /* EM_REPLACESEL */, new IntPtr(1), text.Replace("\n", "\r\n"));
-            return true;
+            // SendMessageTimeout: a hung target window must not block the sidecar
+            // while Gate is held. wParam = TRUE records one undo action.
+            var sent = SendMessageTimeout(hwnd, 0x00C2 /* EM_REPLACESEL */, new IntPtr(1), text.Replace("\n", "\r\n"), SmtoAbortIfHung, 1500, out _);
+            return sent != IntPtr.Zero;
         }
         catch
         {
@@ -1834,8 +1852,13 @@ internal static class Program
     [DllImport("user32.dll")]
     private static extern IntPtr GetAncestor(IntPtr hwnd, uint gaFlags);
 
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    private static extern IntPtr SendMessage(IntPtr hWnd, uint msg, IntPtr wParam, string lParam);
+    private const uint SmtoAbortIfHung = 0x0002;
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr SendMessageTimeout(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam, uint fuFlags, uint uTimeout, out IntPtr lpdwResult);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr SendMessageTimeout(IntPtr hWnd, uint msg, IntPtr wParam, string lParam, uint fuFlags, uint uTimeout, out IntPtr lpdwResult);
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern int GetClassName(IntPtr hWnd, StringBuilder lpClassName, int nMaxCount);

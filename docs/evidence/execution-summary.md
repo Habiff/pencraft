@@ -24,15 +24,22 @@ The phase table and log below record the 2026-12-24 milestone. This block
 supersedes them where they differ. Parent commit `e42f5f7`; this update and its
 evidence are in the local child commit on `candidate/2.2.0`.
 
-- **Final artifacts** (built 2026-12-25 04:13–04:14 UTC; SHA-256):
-  `desktop/release/Pencraft-Setup.exe` 216,638,719 bytes
-  `85ed1c6e4f02b14c2d4e3b0dbe8f64ab13d12c3ccdd05340258c33343f801715`;
-  `desktop/resources/pencraft-uia.exe` 65,893,942 bytes
-  `2815936d656e0c3fdb87db297cdd6cf91530eb6c462c38499d473b387f945c54`;
+- **Final artifacts** (final rebuild 2026-12-25 05:23 UTC; SHA-256):
+  `desktop/release/Pencraft-Setup.exe` 216,638,711 bytes
+  `d00e496458f3d1d5ab355784a2acda324d668bc14945633f2efbc67b8af37e52`;
+  `desktop/resources/pencraft-uia.exe` 65,894,167 bytes
+  `9824e35ab087aaf6134f5854d51af9dc91a1b873b9c12b9903f96addcf0f2a1c`;
   `Pencraft-Extension.zip` 42,943 bytes
-  `9f1e9a58ecdbd6780db6648d6945612b38c20d3fb33e603fb626fd3ef596ec7b`;
+  `7fa6743ddefc21ddcc4ce038f757b6b90813a9f778937a826113f9453ba44e2e`;
   `Pencraft-Extension-Firefox.zip` 43,059 bytes
-  `2a7aeab33432359ff56649d1434ab2eb82220541fe3f32fa24acd7ec425f58b9`.
+  `ae591a26f60f429a8e6057f7a6ef910ee4fc3b55c9547c4af460e87ecee7673a`.
+  The earlier 04:13 UTC build (`85ed1c6e…`, sidecar `2815936d…`) passed the
+  first VM proof; the final build adds the `EM_GETSEL` selection re-check and
+  `SendMessageTimeout` in `native_edit` and mouse-down handlers on the card.
+  **Open defect**: on the final build the first direct Fix sentence still
+  worked with one-step undo, but repeated card-button clicks in the same VM
+  run were ignored (no error shown); see `windows-installed-proof.md` and
+  `checklist-evidence-matrix.md`.
   Installer unsigned (**BLOCKED**: no keys).
 - **Windows VM proof (“installed” evidence).** Isolated QEMU/KVM Windows 11
   Enterprise VM, host desktop untouched. Silent install exit 0, per-user

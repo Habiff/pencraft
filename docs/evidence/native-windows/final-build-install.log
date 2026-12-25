@@ -1,0 +1,29 @@
+Windows PowerShell transcript start
+Start time: 20261225052512
+Username: PENCRAFT-TEST\tester
+RunAs User: PENCRAFT-TEST\tester
+Configuration Name: 
+Machine: PENCRAFT-TEST (Microsoft Windows NT 10.0.26300.0)
+Host Application: powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File C:\PencraftTest\runner.ps1
+Process ID: 4504
+PSVersion: 5.1.26100.9444
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9444
+BuildVersion: 10.0.26100.9444
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is C:\PencraftTest\logs\runner.log
+download sha=D00E496458F3D1D5AB355784A2ACDA324D668BC14945633F2EFBC67B8AF37E52 t=19316ms
+installer exit=0 t=124768ms
+uia sha=9824E35AB087AAF6134F5854D51AF9DC91A1B873B9C12B9903F96ADDCF0F2A1C size=65894167 t=126330ms
+asar size=2507129 time=12/25/2026 05:23:16 t=126352ms
+procs after start=6 t=165720ms
+fixture=True t=168767ms
+**********************
+Windows PowerShell transcript end
+End time: 20261225052801
+**********************
+

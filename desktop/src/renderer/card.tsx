@@ -119,21 +119,20 @@ function FixCard() {
         )}
         {error && <div className="fix-error">{error}</div>}
         <div className="fix-actions">
-          <button type="button" className="btn btn-accent" onMouseDown={event => event.preventDefault()}
-            onMouseUp={event => { if (event.button === 0) void accept() }}
+          <button type="button" className="btn btn-accent" onMouseDown={event => { event.preventDefault(); if (event.button === 0) void accept() }}
             onClick={event => { if (event.detail === 0) void accept() }} disabled={Boolean(busy)}>
             {busy === 'accept' ? <Loader2 className="spin" /> : <Check />}
             {busy === 'accept' ? 'Fixing…' : 'Accept'}
           </button>
           {sentenceIssues.length > 1 && (
-            <button type="button" className="btn btn-accent" onMouseDown={event => event.preventDefault()}
-              onClick={() => void acceptSentence()} disabled={Boolean(busy)}>
+            <button type="button" className="btn btn-accent" onMouseDown={event => { event.preventDefault(); if (event.button === 0) void acceptSentence() }}
+              onClick={event => { if (event.detail === 0) void acceptSentence() }} disabled={Boolean(busy)}>
               {busy === 'sentence' ? <Loader2 className="spin" /> : <Check />}
               {busy === 'sentence' ? 'Fixing…' : `Fix sentence (${sentenceIssues.length})`}
             </button>
           )}
-          <button type="button" className="btn btn-ghost" onMouseDown={event => event.preventDefault()}
-            onClick={() => void dismiss()} disabled={Boolean(busy)}>
+          <button type="button" className="btn btn-ghost" onMouseDown={event => { event.preventDefault(); if (event.button === 0) void dismiss() }}
+            onClick={event => { if (event.detail === 0) void dismiss() }} disabled={Boolean(busy)}>
             Dismiss
           </button>
           {issue.category === 'Spelling' && (

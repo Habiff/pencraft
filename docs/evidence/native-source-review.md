@@ -11,7 +11,7 @@ Windows or macOS.** Nothing in this file is installed-app evidence.
 > macOS and for items not exercised on the VM.
 >
 > Final sidecar (win-x64, self-contained, 65,893,942 bytes, SHA-256
-> `2815936d656e0c3fdb87db297cdd6cf91530eb6c462c38499d473b387f945c54`, protocol
+> `9824e35ab087aaf6134f5854d51af9dc91a1b873b9c12b9903f96addcf0f2a1c`, protocol
 > `Version = "1.4.2"`) adds two paths on top of the review below:
 > `focus_field` (sidecar-side focus restore, asked first by `main.ts`
 > `focusOriginalField()`, with the PowerShell helper as a 9,000 ms fallback)
