@@ -5,10 +5,12 @@ live `main` (`287478c`) and release tag `v2.1.3` (`7902362`) at `57538de`, plus
 Cloud SSR fix `463ddd7`. Final integration commit:
 `77a21db130f8bc6e72ef0c8aa26161a13c78585b` (tree
 `6d2e7ae4852a28dee6d819f63bd60129436fb182`). Commits after it on the branch are
-documentation and evidence text only, including fixes from the final review
-(honest multilingual numbers, updater and OAuth cookie wording in privacy
-claims, Teams and sub-frame wording, dictionary wording in the demo, and this
-commit record). This file is the index of what was built, what was verified,
+review wording fixes, evidence text updates and one merge: live `main` advanced
+to `07a5818` (“Remove the brand card from the repo”, README and `docs/brand/`
+files) after the clone; that commit was fetched read-only and merged cleanly at
+`a7ce5f5`, with README brand-card wording adjusted. The final review also fixed
+multilingual numbers, updater and OAuth cookie wording in privacy claims,
+Teams and sub-frame wording, and dictionary wording in the demo. This file is the index of what was built, what was verified,
 and what remains blocked or untested.
 
 **No live action was taken.** Nothing was pushed to `Habiff/pencraft`, no

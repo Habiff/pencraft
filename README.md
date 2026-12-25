@@ -290,7 +290,7 @@ Publishing copies the contents of `dist/` to the `gh-pages` branch; GitHub Pages
 - **Product Hunt launch switch:** in `src/content.ts`, set `productHunt.live` to `true` and check that `postUrl` points at the live Product Hunt post; set `productHunt.offer` to a short line if there is a launch-day offer. The badge and offer slot stay hidden while `live` is `false`.
 - **Campaign links:** inbound `?utm_source=producthunt|reddit|hn|x|linkedin` is stored for the tab and added to download, release and GitHub links; footer share links carry per-channel UTM tags. See `src/lib/campaign.ts`.
 - **Content:** the comparison table, FAQs, writing tool groups, install and uninstall steps, use cases and site metadata live in `src/content.ts`; section prose lives in `src/sections/*.tsx`. Shared components are in `src/components/`, and styles are in `src/styles.css`.
-- **Assets:** real app screenshots are in `public/screenshots/` (source copies in `docs/assets/`). Demo videos, posters and their metadata live in `public/videos/`; the narration script, voice generator and renderer live in `scripts/videos/` (`scenes.json`, `narrate.py` and `render.cjs`). Narration is an optional step that needs `edge-tts` and network access; the rendered MP4s are committed. The banner and social preview are in `docs/assets/`, the favicon and OG image in `public/`, and the brand card and logo files in `docs/brand/` (built by `docs/brand/build.py`).
+- **Assets:** real app screenshots are in `public/screenshots/` (source copies in `docs/assets/`). Demo videos, posters and their metadata live in `public/videos/`; the narration script, voice generator and renderer live in `scripts/videos/` (`scenes.json`, `narrate.py` and `render.cjs`). Narration is an optional step that needs `edge-tts` and network access; the rendered MP4s are committed. The banner and social preview are in `docs/assets/`, the favicon and OG image in `public/`, and the logo files in `docs/brand/` (built by `docs/brand/build.py`).
 - **SEO:** title, meta description, canonical URL, Open Graph and Twitter card tags and JSON-LD are in `index.html`; `public/robots.txt`, `public/sitemap.xml` and `public/404.html` complete the set.
 
 ## Repository layout
@@ -330,7 +330,7 @@ Publishing copies the contents of `dist/` to the `gh-pages` branch; GitHub Pages
 ├─ docs/expansion/           P7 design research: market, Safari/mobile, sync, Teams/admin, document formats
 ├─ scripts/run-tests.mjs     offline test runner; scripts/check-versions.mjs checks version and download pins
 ├─ docs/assets/              banner, social preview, app screenshots, README media
-├─ docs/brand/               logo files (SVG, PNG), brand card and build.py
+├─ docs/brand/               logo files (SVG, PNG) and build.py
 ├─ index.html                website entry (SEO, Open Graph, Twitter card, JSON-LD)
 ├─ public/                   static site assets: screenshots, videos, posters, fonts, favicon, og-image, robots.txt, sitemap.xml, 404.html
 ├─ src/                      website source (React + TypeScript + Vite, static build for GitHub Pages)
