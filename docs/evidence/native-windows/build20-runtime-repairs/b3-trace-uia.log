@@ -1,0 +1,20 @@
+21:20:30.973 uia set-active hwnd=525156 field=315c3c9076b5470a93d52245b17fd68e control=525156 own=False proc=powershell.exe textLen=63 type=Edit name=[WPF Editor] class=[TextBox]
+21:20:31.065 uia req cmd=get_span_rects id=r289 cid=cddzuz1-32 hold=False active=525156/315c3c9076b5470a93d52245b17fd68e
+21:20:31.361 uia resp id=r289 ok=true okField= via= code=
+21:20:35.091 uia req cmd=hold id=r290 cid=cddzuz1-32 hold=False active=525156/315c3c9076b5470a93d52245b17fd68e
+21:20:35.092 uia resp id=r290 ok=true okField=True via= code=
+21:20:35.862 uia req cmd=focus_field id=r291 cid=cddzuz1-33 hold=True active=525156/315c3c9076b5470a93d52245b17fd68e
+21:20:36.328 uia focus_field cid=cddzuz1-33 result=True
+21:20:36.329 uia focus_field done cid=cddzuz1-33 ms=469 ok=True code=
+21:20:36.329 uia resp id=r291 ok=true okField=True via= code=
+21:20:36.344 uia req cmd=replace_span id=r292 cid=cddzuz1-33 hold=True active=525156/315c3c9076b5470a93d52245b17fd68e
+21:20:36.345 uia replace_span cid=cddzuz1-33 start=0 end=3 expectedLen=3 replLen=3 hold=True target=315c3c9076b5470a93d52245b17fd68e/525156/525156
+21:20:38.379 uia replace_span done cid=cddzuz1-33 ms=2031 ok=True via=textpattern code= error= textLen=63
+21:20:38.380 uia resp id=r292 ok=true okField=True via=textpattern code=
+21:20:38.382 uia req cmd=hold id=r293 cid=cddzuz1-33 hold=True active=525156/315c3c9076b5470a93d52245b17fd68e
+21:20:38.383 uia resp id=r293 ok=true okField=True via= code=
+21:20:38.518 uia req cmd=get_span_rects id=r294 cid=cddzuz1-33 hold=False active=525156/315c3c9076b5470a93d52245b17fd68e
+21:20:38.974 uia resp id=r294 ok=true okField= via= code=
+21:20:39.034 uia req cmd=get_span_rects id=r295 cid=cddzuz1-33 hold=False active=525156/315c3c9076b5470a93d52245b17fd68e
+21:20:39.429 uia resp id=r295 ok=true okField= via= code=
+21:20:39.434 uia req cmd=get_span_rects id=r296 cid=cddzuz1-33 hold=False active=525156/315c3c9076b5470a93d52245b17fd68e

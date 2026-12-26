@@ -1,0 +1,7 @@
+﻿20:53:14.414 KEYBOARD artifact uia=691187A64DAD383D5228D8667E45E601A9C9935F0A9F6A5FB2B07BF617A98704 asar=E395318954268C28CC59791B28FA7F86ECA342A58033A462BCA6C3227F3E810D
+20:53:14.580 KEYBOARD begin 2026-12-26T20:53:14.580Z
+20:53:40.885 CHECK name=K-Editor-B-typing-single-ctrl-z result=FAIL clearOk=True typedExact=True typed=[keyboard undo test] typedMs=8246 undoOnce=False undoMs=3413 final=[Teh quick brown fox jump over the lazy dog.] before=[fg=131686 isFixture=True at=131786] after=[fg=131686 isFixture=True at=131786]
+20:53:54.742 CHECK name=K-Editor-A-typing-single-ctrl-z result=PASS clearOk=True typedExact=True typed=[keyboard undo test] typedMs=4677 undoOnce=True undoMs=20 final=[] before=[fg=131686 isFixture=True at=131454] after=[fg=131686 isFixture=True at=131454]
+20:54:10.166 CHECK name=A1-card-accessible-invokepattern-activation result=PASS button=[Accept] type=[ControlType.Button] invokePattern=True exact=True closed=True undo=True text=[The quick brown fox jump over the lazy dog. Then teh cat sleep.]
+20:54:25.137 KEYBOARD card-direct-enter result=NOT_SUPPORTED detail=card-window-noactivate-by-design cardExStyle=8200008 cardNoActivate=True buttonFocus=True cardForeground=True editorForeground=False activeButtonAvailable=True exact=False cardOpen=True
+20:54:42.337 KEYBOARD SUMMARY pass=2 fail=1

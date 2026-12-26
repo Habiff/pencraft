@@ -1,0 +1,7 @@
+﻿21:04:07.042 NORID artifact uia=691187A64DAD383D5228D8667E45E601A9C9935F0A9F6A5FB2B07BF617A98704 asar=E395318954268C28CC59791B28FA7F86ECA342A58033A462BCA6C3227F3E810D
+21:04:07.110 NORID begin 2026-12-26T21:04:07.103Z
+21:04:25.469 NORID procs=4 uiaProcs=1
+21:04:39.499 NORID two count=2 names=[NoRid A,NoRid B] hwnds=[0,0] providerRids=[7.2820.19695317,7.2820.7497829]
+21:04:48.433 CHECK name=N1-nohwnd-ambiguous-fail-closed result=PASS count=2 hwnds=[0,0] amb1=1 amb2=2 setActive1=0 setActive2=0 cardA=False cardB=False sidecarProcs=1 line=[21:04:42.501 uia no-hwnd ambiguous fg=459634 type=Edit candidates=2 textLen=63]
+21:05:10.790 CHECK name=N2-nohwnd-single-runtimeid-fallback-works result=PASS count=1 setActive=1 ambiguous=0 hover=102,145 cardOpen=True exact=True closed=True undo=True text=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+21:05:28.170 NORID SUMMARY pass=2 fail=0

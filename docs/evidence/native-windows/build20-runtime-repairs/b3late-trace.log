@@ -1,0 +1,30 @@
+{"t":"2026-12-26T21:21:31.725Z","pid":4652,"scope":"main","cid":"-","event":"ipc:live:hover","id":null}
+{"t":"2026-12-26T21:21:31.745Z","pid":4652,"scope":"main","cid":"-","event":"hover:reconcile","underlineHover":null,"cardHover":"builtin-0-3-69qdvg","cursor":[66,318]}
+{"t":"2026-12-26T21:21:31.745Z","pid":4652,"scope":"main","cid":"-","event":"hover","next":"builtin-0-3-69qdvg","underlineHover":null,"cardHover":"builtin-0-3-69qdvg","cardPin":null,"actionIssueId":null}
+{"t":"2026-12-26T21:21:31.750Z","pid":4652,"scope":"card","cid":"-","event":"enter","id":"builtin-0-3-69qdvg","instance":"ddzuz1"}
+{"t":"2026-12-26T21:21:31.750Z","pid":4652,"scope":"main","cid":"-","event":"ipc:live:card-active","id":"builtin-0-3-69qdvg"}
+{"t":"2026-12-26T21:21:31.762Z","pid":4652,"scope":"main","cid":"-","event":"hover","next":"builtin-0-3-69qdvg","underlineHover":null,"cardHover":"builtin-0-3-69qdvg","cardPin":null,"actionIssueId":null}
+{"t":"2026-12-26T21:21:32.121Z","pid":4652,"scope":"card","cid":"cddzuz1-35","event":"win:pointerdown","instance":"ddzuz1","target":"BUTTON","button":0,"detail":0,"trusted":true,"x":58,"y":168}
+{"t":"2026-12-26T21:21:32.122Z","pid":4652,"scope":"card","cid":"cddzuz1-36","event":"dom:pointerdown","instance":"ddzuz1","target":"button.btn btn-accent","button":0,"buttons":1,"detail":0,"trusted":true,"x":58,"y":168,"btnDisabled":false,"btnText":"Accept","busy":""}
+{"t":"2026-12-26T21:21:32.122Z","pid":4652,"scope":"card","cid":"cddzuz1-36","event":"win:mousedown","instance":"ddzuz1","target":"BUTTON","button":0,"detail":1,"trusted":true,"x":58,"y":168}
+{"t":"2026-12-26T21:21:32.124Z","pid":4652,"scope":"card","cid":"cddzuz1-36","event":"dom:mousedown","instance":"ddzuz1","target":"button.btn btn-accent","button":0,"buttons":1,"detail":1,"trusted":true,"x":58,"y":168,"btnDisabled":false,"btnText":"Accept","busy":""}
+{"t":"2026-12-26T21:21:32.186Z","pid":4652,"scope":"card","cid":"cddzuz1-36","event":"win:pointerup","instance":"ddzuz1","target":"BUTTON","button":0,"detail":0,"trusted":true,"x":58,"y":168}
+{"t":"2026-12-26T21:21:32.186Z","pid":4652,"scope":"card","cid":"cddzuz1-36","event":"dom:pointerup","instance":"ddzuz1","target":"button.btn btn-accent","button":0,"buttons":0,"detail":0,"trusted":true,"x":58,"y":168,"btnDisabled":false,"btnText":"Accept","busy":""}
+{"t":"2026-12-26T21:21:32.186Z","pid":4652,"scope":"card","cid":"cddzuz1-36","event":"win:mouseup","instance":"ddzuz1","target":"BUTTON","button":0,"detail":1,"trusted":true,"x":58,"y":168}
+{"t":"2026-12-26T21:21:32.191Z","pid":4652,"scope":"card","cid":"cddzuz1-36","event":"dom:mouseup","instance":"ddzuz1","target":"button.btn btn-accent","button":0,"buttons":0,"detail":1,"trusted":true,"x":58,"y":168,"btnDisabled":false,"btnText":"Accept","busy":""}
+{"t":"2026-12-26T21:21:32.212Z","pid":4652,"scope":"card","cid":"cddzuz1-36","event":"win:click","instance":"ddzuz1","target":"BUTTON","button":0,"detail":1,"trusted":true,"x":58,"y":168}
+{"t":"2026-12-26T21:21:32.212Z","pid":4652,"scope":"card","cid":"cddzuz1-36","event":"dom:click","instance":"ddzuz1","target":"button.btn btn-accent","button":0,"buttons":0,"detail":1,"trusted":true,"x":58,"y":168,"btnDisabled":false,"btnText":"Accept","busy":""}
+{"t":"2026-12-26T21:21:32.212Z","pid":4652,"scope":"card","cid":"cddzuz1-36","event":"action:accept:start","issueId":"builtin-0-3-69qdvg","activeIssueId":"builtin-0-3-69qdvg","instance":"ddzuz1"}
+{"t":"2026-12-26T21:21:32.216Z","pid":4652,"scope":"main","cid":"cddzuz1-36","event":"accept:enter","issueId":"builtin-0-3-69qdvg","found":true,"active":true,"activeIssueId":"builtin-0-3-69qdvg","hwnd":"131686","activeFieldId":"896f01bd0c8446a78e9dff35a0521728","activeFieldWindow":"131686","senderIsCard":true,"cardVisible":true}
+{"t":"2026-12-26T21:21:32.216Z","pid":4652,"scope":"main","cid":"cddzuz1-36","event":"focus:uia-start","hwnd":"131686"}
+{"t":"2026-12-26T21:21:32.216Z","pid":4652,"scope":"uia","cid":"cddzuz1-36","event":"request","cmd":"focus_field","id":"r310","timeoutMs":6000,"hwnd":"131686"}
+{"t":"2026-12-26T21:21:32.251Z","pid":4652,"scope":"uia","cid":"cddzuz1-36","event":"response","cmd":"focus_field","id":"r310","ms":35,"ok":true}
+{"t":"2026-12-26T21:21:32.253Z","pid":4652,"scope":"main","cid":"cddzuz1-36","event":"focus:uia-result","hwnd":"131686","ok":true,"ms":37}
+{"t":"2026-12-26T21:21:32.253Z","pid":4652,"scope":"main","cid":"cddzuz1-36","event":"accept:live-accept-start","issueId":"builtin-0-3-69qdvg"}
+{"t":"2026-12-26T21:21:32.253Z","pid":4652,"scope":"uia","cid":"cddzuz1-36","event":"request","cmd":"replace_span","id":"r311","timeoutMs":7000,"hwnd":"131686","start":0,"end":3}
+{"t":"2026-12-26T21:21:39.258Z","pid":4652,"scope":"uia","cid":"cddzuz1-36","event":"timeout","cmd":"replace_span","id":"r311","ms":7005}
+{"t":"2026-12-26T21:21:39.258Z","pid":4652,"scope":"main","cid":"cddzuz1-36","event":"accept:live-accept-result","ok":false,"error":"The Windows assistant took too long to answer.","textMatch":false}
+{"t":"2026-12-26T21:21:39.258Z","pid":4652,"scope":"main","cid":"cddzuz1-36","event":"accept:verify-failed","ok":false,"expectedText":"The quick brown fox jump over the lazy dog. Then teh cat sleep.","currentText":"Teh quick brown fox jump over the lazy dog. Then teh cat sleep."}
+{"t":"2026-12-26T21:21:39.258Z","pid":4652,"scope":"main","cid":"-","event":"card:pin-error","issueId":"builtin-0-3-69qdvg"}
+{"t":"2026-12-26T21:21:39.264Z","pid":4652,"scope":"card","cid":"cddzuz1-36","event":"action:accept:result","ok":false,"error":"The Windows assistant took too long to answer.","ms":7080}
+{"t":"2026-12-26T21:21:39.267Z","pid":4652,"scope":"card","cid":"cddzuz1-36","event":"action:accept:finally","ms":7080}

@@ -1,0 +1,7 @@
+﻿B20-REINSTALL begin 2026-12-26T20:45:03.095Z
+REINSTALL setupHash=78E8AF99F21A8835949C055B4F1C6B7EEF27970D27FB372146DCAB9D477AD94C size=216651266 hashMatch=True sizeMatch=True
+REINSTALL installedBefore appExe=True uiaHash=4EAF3DB4511D92CC12DFF5F0BCFF24DDA2B8366AEF95C25497E3F21F9FCFBD15 isBuild19r4=True asarHash=E395318954268C28CC59791B28FA7F86ECA342A58033A462BCA6C3227F3E810D asarMatch=True
+REINSTALL uninstall uninstallerExists=True exit=0 appExeGone=True uiaGone=True dirExists=False
+REINSTALL install exit=0 appExe=True uiaHash=691187A64DAD383D5228D8667E45E601A9C9935F0A9F6A5FB2B07BF617A98704 uiaSize=65903050 uiaMatch=True asarHash=E395318954268C28CC59791B28FA7F86ECA342A58033A462BCA6C3227F3E810D asarMatch=True
+REINSTALL post action result=PASS procs=3 hoverBudgetMs=4200 exact=True closed=True undo=True text=[The quick brown fox jump over the lazy dog. Then teh cat sleep.]
+B20-REINSTALL SUMMARY result=PASS setupMatch=True sizeMatch=True appGone=True uiaGone=True installExit=0 uiaMatch=True asarMatch=True action=True

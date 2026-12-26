@@ -19,7 +19,7 @@ namespace PencraftUia;
 
 internal static class Program
 {
-    internal const string Version = "1.4.4";
+    internal const string Version = "1.4.5";
     internal const int MaxTextChars = 20_000;
 
     private static readonly object Gate = new();
@@ -627,7 +627,20 @@ internal static class Program
             var runtimeKey = RuntimeIdKey(el);
             // A real child HWND is a stable field identity. Controls without their own
             // HWND (WPF, WinUI, some Electron surfaces) use the UIA runtime identity so
-            // two fields in one window are never merged into one field.
+            // two fields in one window are never merged into one field. A provider that
+            // exposes no RuntimeId at all is only safe when this is the only same-type
+            // no-HWND control in the window; with two or more, identity is ambiguous
+            // and tracking fails closed instead of risking a fix in the wrong field.
+            if (!ownHwnd && runtimeKey.Length == 0)
+            {
+                var candidates = CountNoHwndCandidates(fg, el);
+                if (candidates != 1)
+                {
+                    Trace("no-hwnd ambiguous fg=" + fgKey + " type=" + controlType + " candidates=" + candidates + " textLen=" + text.Length);
+                    ClearActiveLocked("blur", "ambiguous-no-runtime-id fg=" + fgKey + " type=" + controlType + " candidates=" + candidates);
+                    return;
+                }
+            }
             var identityKey = ownHwnd
                 ? "hwnd:" + ctrlHwnd.ToInt64()
                 : "uia:" + fgKey + ":" + (runtimeKey.Length > 0 ? runtimeKey : "pid:" + pid + ":" + controlType);
@@ -635,10 +648,14 @@ internal static class Program
             // Same field means the same top window, process and exact control. Do not
             // rely only on Automation.Compare: UIA proxies can be recreated while Win32
             // focus stays in the same control, and a false mismatch emitted a fresh
-            // focus_changed that wiped the active suggestion and hid the card.
+            // focus_changed that wiped the active suggestion and hid the card. A field
+            // identified only by its control type (no HWND, no RuntimeId) must also be
+            // the same UIA element, never merely the same fallback key.
+            var stableIdentity = ownHwnd || runtimeKey.Length > 0;
             var same = _active != null && _active.TopHwnd == fg && _active.Pid == pid &&
-                (_active.IdentityKey == identityKey ||
-                    (!ownHwnd && !_active.OwnHwnd && _active.ControlHwnd == ctrlHwnd && SameElement(_active.Element, el)));
+                _active.ControlHwnd == ctrlHwnd &&
+                ((stableIdentity && _active.IdentityKey == identityKey) ||
+                    (!ownHwnd && !_active.OwnHwnd && SameElement(_active.Element, el)));
             if (!same)
             {
                 var previous = _active;
@@ -1105,6 +1122,38 @@ internal static class Program
         catch { return false; }
     }
 
+    // Count same-type enabled controls without their own HWND in the window (capped
+    // at 2). A provider that returns no RuntimeId is only trusted when exactly one
+    // such control exists, so a pending fix can never land in a sibling field.
+    private static int CountNoHwndCandidates(IntPtr fg, AutomationElement focused)
+    {
+        try
+        {
+            var root = AutomationElement.FromHandle(fg);
+            if (root == null) return 0;
+            var type = focused.Current.ControlType;
+            if (type == null) return 0;
+            var condition = new AndCondition(
+                new PropertyCondition(AutomationElement.ControlTypeProperty, type),
+                new PropertyCondition(AutomationElement.IsEnabledProperty, true));
+            var found = root.FindAll(TreeScope.Descendants, condition);
+            if (found == null) return 0;
+            var count = 0;
+            for (var i = 0; i < found.Count && count < 2; i++)
+            {
+                var candidate = found[i];
+                if (candidate == null) continue;
+                if (ElementNativeHandle(candidate) != IntPtr.Zero) continue;
+                count++;
+            }
+            return count;
+        }
+        catch
+        {
+            return 0;
+        }
+    }
+
     private static string WindowTitle(IntPtr hwnd)
     {
         try
@@ -1316,6 +1365,35 @@ internal static class Program
         public readonly ManualResetEventSlim Done = new(false);
     }
 
+    // Test-only hook. PENCRAFT_UIA_TEST_FOCUS_GATE names a trigger file. While it
+    // exists, focus workers announce themselves in "<file>.entered" and block like
+    // a hung native call until "<file>.release" exists. The native suite uses it to
+    // hold a real worker past its deadline, prove the caller abandons it without
+    // typing, then release it to prove the cancelled worker makes no late focus
+    // call and frees the single-flight slot for recovery. Inactive unless the
+    // environment variable is set.
+    private static bool WaitTestFocusGate(FocusWorkerState state, string kind)
+    {
+        var gate = Environment.GetEnvironmentVariable("PENCRAFT_UIA_TEST_FOCUS_GATE");
+        if (string.IsNullOrEmpty(gate) || !System.IO.File.Exists(gate)) return true;
+        try
+        {
+            System.IO.File.WriteAllText(gate + ".entered", kind + "\n");
+            Trace("focus gate entered kind=" + kind);
+            var release = gate + ".release";
+            var until = Environment.TickCount64 + 30000;
+            while (Environment.TickCount64 < until && !System.IO.File.Exists(release)) Thread.Sleep(20);
+            if (!System.IO.File.Exists(release)) { Trace("focus gate timed-out kind=" + kind); return false; }
+            Trace("focus gate released kind=" + kind + " cancelled=" + state.Cancelled);
+            return !state.Cancelled;
+        }
+        catch (Exception ex)
+        {
+            Trace("focus gate ex " + ex.Message);
+            return false;
+        }
+    }
+
     private static bool TryRunFocusWorker(string kind, int waitMs, Func<FocusWorkerState, bool> work)
     {
         FocusWorkerState state;
@@ -1334,7 +1412,11 @@ internal static class Program
             var ok = false;
             try
             {
-                if (state.Cancelled) Trace("focus worker cancelled-before-start kind=" + kind);
+                if (!WaitTestFocusGate(state, kind))
+                {
+                    Trace("focus worker cancelled-after-gate kind=" + kind);
+                }
+                else if (state.Cancelled) Trace("focus worker cancelled-before-start kind=" + kind);
                 else ok = work(state);
             }
             catch (Exception ex) { Trace("focus worker ex kind=" + kind + " " + ex.Message); }
@@ -2107,6 +2189,21 @@ internal static class Program
                         // in RichEdit, and Ctrl+Z would erase the writer's draft.
                         if (TryNativeEditReplace(act, start, end, expected, replacement, writeDeadline))
                         {
+                            // Close the card on verified text, not on a timer. Read the
+                            // control back with a bounded Win32 message right after the
+                            // write and emit/return as soon as the exact expected document
+                            // is in the field. Controls whose Win32 text differs from the
+                            // canonical UIA text (for example multiline RichEdit) fall
+                            // back to the UIA read-back below.
+                            var expectedText = current.Substring(0, start) + replacement + current.Substring(end);
+                            if (TryReadNativeEditText(act.ControlHwnd, writeDeadline, out var nativeText) && nativeText == expectedText)
+                            {
+                                act.Text = nativeText;
+                                act.SupportsTextPattern = true;
+                                EmitTextChanged(act);
+                                Trace("replace_span cid=" + cid + " native_edit fast-readback ms=" + (Environment.TickCount64 - started));
+                                return OkResult("native_edit", nativeText);
+                            }
                             Thread.Sleep(110);
                             var afterNative = ReadText(el, out _);
                             if (VerifyReplaced(current, start, end, replacement, afterNative))
@@ -2282,6 +2379,37 @@ internal static class Program
         }
     }
 
+    // Immediate bounded read-back from a Win32 Edit/RichEdit control. GetWindowText
+    // on another process's control sends WM_GETTEXT. Callers only accept the text
+    // when it equals the exact expected document, so canonical TextPattern text is
+    // never replaced with a line-ending variant.
+    private static bool TryReadNativeEditText(IntPtr hwnd, long writeDeadline, out string text)
+    {
+        text = "";
+        try
+        {
+            if (hwnd == IntPtr.Zero || !IsWindow(hwnd)) return false;
+            var lenTimeout = BudgetedSendTimeout(writeDeadline, 300);
+            if (lenTimeout <= 0) return false;
+            var lenOk = SendMessageTimeout(hwnd, 0x000E /* WM_GETTEXTLENGTH */, IntPtr.Zero, IntPtr.Zero, SmtoAbortIfHung, (uint)lenTimeout, out var lenResult);
+            if (lenOk == IntPtr.Zero) return false;
+            var length = lenResult.ToInt64();
+            if (length < 0 || length > MaxTextChars + 2) return false;
+            var capacity = (int)length + 1;
+            var sb = new StringBuilder(capacity);
+            var textTimeout = BudgetedSendTimeout(writeDeadline, 300);
+            if (textTimeout <= 0) return false;
+            var ok = SendMessageTimeout(hwnd, 0x000D /* WM_GETTEXT */, new IntPtr(capacity), sb, SmtoAbortIfHung, (uint)textTimeout, out _);
+            if (ok == IntPtr.Zero) return false;
+            text = sb.ToString();
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     private static bool SendReplacement(ActiveControl act, string replacement, long writeDeadline)
     {
         var inputs = new List<INPUT>();
@@ -2434,6 +2562,10 @@ internal static class Program
     // "The active field changed." after focus was restored.
     private static string RuntimeIdKey(AutomationElement el)
     {
+        // Test-only: lets the native suite exercise the no-RuntimeId ambiguity
+        // guard (same-type no-HWND siblings) against real WPF controls, whose
+        // provider always returns a RuntimeId. Inactive unless set.
+        if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("PENCRAFT_UIA_TEST_EMPTY_RUNTIME_ID"))) return "";
         try { return string.Join(".", el.GetRuntimeId()); } catch { return ""; }
     }
 
@@ -2596,6 +2728,9 @@ internal static class Program
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern IntPtr SendMessageTimeout(IntPtr hWnd, uint msg, IntPtr wParam, string lParam, uint fuFlags, uint uTimeout, out IntPtr lpdwResult);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr SendMessageTimeout(IntPtr hWnd, uint msg, IntPtr wParam, StringBuilder lParam, uint fuFlags, uint uTimeout, out IntPtr lpdwResult);
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern int GetClassName(IntPtr hWnd, StringBuilder lpClassName, int nMaxCount);

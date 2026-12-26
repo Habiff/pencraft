@@ -1,0 +1,37 @@
+21:04:15.368 uia req cmd=config id= cid=- hold=False active=none
+21:04:16.084 uia req cmd=hold id=r1 cid=- hold=False active=none
+21:04:16.090 uia resp id=r1 ok=true okField=True via= code=
+21:04:26.805 uia set-active hwnd=327836 field=ec0a930ed1f64986a9daa2358cad5cf6 control=327836 own=False proc=conhost.exe textLen=120 type=Document name=[Text Area] class=[]
+21:04:28.623 uia clear-active reason=window_hidden top=327836 field=ec0a930ed1f64986a9daa2358cad5cf6 hold=False
+21:04:42.501 uia no-hwnd ambiguous fg=459634 type=Edit candidates=2 textLen=63
+21:04:43.637 uia no-hwnd ambiguous fg=459634 type=Edit candidates=2 textLen=63
+21:04:44.381 uia no-hwnd ambiguous fg=459634 type=Edit candidates=2 textLen=63
+21:04:45.260 uia no-hwnd ambiguous fg=459634 type=Edit candidates=2 textLen=63
+21:04:46.020 uia no-hwnd ambiguous fg=459634 type=Edit candidates=2 textLen=63
+21:04:46.839 uia no-hwnd ambiguous fg=459634 type=Edit candidates=2 textLen=63
+21:04:47.669 uia no-hwnd ambiguous fg=459634 type=Edit candidates=2 textLen=63
+21:04:48.581 uia no-hwnd ambiguous fg=459634 type=Edit candidates=2 textLen=63
+21:04:49.266 uia readtext-empty tpSet=False tpErr=[] vpErr=[] name=[] class=[]
+21:04:49.294 uia no-hwnd ambiguous fg=459634 type=Unknown candidates=0 textLen=0
+21:04:50.953 uia set-active hwnd=458908 field=2dce9e3cbd91427a8406dc3afbedaa59 control=458908 own=False proc=conhost.exe textLen=120 type=Document name=[Text Area] class=[]
+21:04:52.315 uia clear-active reason=window_hidden top=458908 field=2dce9e3cbd91427a8406dc3afbedaa59 hold=False
+21:04:59.995 uia set-active hwnd=328230 field=5c0bfbef7e8145c6bc5ba219c93f7d0a control=328230 own=False proc=powershell.exe textLen=63 type=Edit name=[NoRid Single] class=[TextBox]
+21:05:00.169 uia req cmd=get_span_rects id=r2 cid=- hold=False active=328230/5c0bfbef7e8145c6bc5ba219c93f7d0a
+21:05:01.496 uia resp id=r2 ok=true okField= via= code=
+21:05:04.207 uia req cmd=hold id=r3 cid=- hold=False active=328230/5c0bfbef7e8145c6bc5ba219c93f7d0a
+21:05:04.214 uia resp id=r3 ok=true okField=True via= code=
+21:05:05.768 uia req cmd=focus_field id=r4 cid=cbfau16-1 hold=True active=328230/5c0bfbef7e8145c6bc5ba219c93f7d0a
+21:05:06.438 uia focus_field cid=cbfau16-1 result=True
+21:05:06.438 uia focus_field done cid=cbfau16-1 ms=656 ok=True code=
+21:05:06.439 uia resp id=r4 ok=true okField=True via= code=
+21:05:06.454 uia req cmd=replace_span id=r5 cid=cbfau16-1 hold=True active=328230/5c0bfbef7e8145c6bc5ba219c93f7d0a
+21:05:06.496 uia replace_span cid=cbfau16-1 start=0 end=3 expectedLen=3 replLen=3 hold=True target=5c0bfbef7e8145c6bc5ba219c93f7d0a/328230/328230
+21:05:09.323 uia replace_span done cid=cbfau16-1 ms=2844 ok=True via=textpattern code= error= textLen=63
+21:05:09.326 uia resp id=r5 ok=true okField=True via=textpattern code=
+21:05:09.326 uia req cmd=hold id=r6 cid=cbfau16-1 hold=True active=328230/5c0bfbef7e8145c6bc5ba219c93f7d0a
+21:05:09.327 uia resp id=r6 ok=true okField=True via= code=
+21:05:09.481 uia req cmd=get_span_rects id=r7 cid=cbfau16-1 hold=False active=328230/5c0bfbef7e8145c6bc5ba219c93f7d0a
+21:05:10.730 uia resp id=r7 ok=true okField= via= code=
+21:05:10.735 uia req cmd=get_span_rects id=r8 cid=cbfau16-1 hold=False active=328230/5c0bfbef7e8145c6bc5ba219c93f7d0a
+21:05:10.905 uia resp id=r8 ok=true okField= via= code=
+21:05:11.400 uia clear-active reason=blur detail=own-other title=[Pencraft] class=[Chrome_WidgetWin_1] hold=False top=328230 field=5c0bfbef7e8145c6bc5ba219c93f7d0a hold=False

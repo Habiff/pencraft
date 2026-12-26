@@ -1,0 +1,7 @@
+﻿20:58:20.176 KEYBOARD artifact uia=691187A64DAD383D5228D8667E45E601A9C9935F0A9F6A5FB2B07BF617A98704 asar=E395318954268C28CC59791B28FA7F86ECA342A58033A462BCA6C3227F3E810D
+20:58:20.270 KEYBOARD begin 2026-12-26T20:58:20.270Z
+20:58:47.712 CHECK name=K-Editor-B-typing-single-ctrl-z result=PASS clearOk=True emptyUndoRet=1 typedExact=True typed=[keyboard undo test] typedMs=4785 undoOnce=True undoMs=50 final=[] before=[fg=131686 isFixture=True at=131786] after=[fg=131686 isFixture=True at=131786]
+20:59:06.605 CHECK name=K-Editor-A-typing-single-ctrl-z result=PASS clearOk=True emptyUndoRet=0 typedExact=True typed=[keyboard undo test] typedMs=7002 undoOnce=True undoMs=75 final=[] before=[fg=131686 isFixture=True at=131454] after=[fg=131686 isFixture=True at=131454]
+20:59:23.081 CHECK name=A1-card-accessible-invokepattern-activation result=FAIL setup=True card=False
+20:59:48.630 KEYBOARD card-direct-enter result=NOT_SUPPORTED detail=card-window-noactivate-by-design cardExStyle=8200008 cardNoActivate=True buttonFocus=True cardForeground=True editorForeground=False activeButtonAvailable=True exact=False cardOpen=True
+21:00:24.321 KEYBOARD SUMMARY pass=2 fail=1

@@ -32,6 +32,20 @@ behaviour.
   the gate, UIA reads or range selection) returns `timeout` without selecting,
   typing, calling `EM_REPLACESEL` or `ValuePattern.SetValue`, so no late edit
   lands after main's 7 s replace timeout.
+  Build20 closes the no-HWND identity gap: when a provider returns no RuntimeId,
+  the sidecar counts same-type enabled no-HWND controls in the window
+  (`CountNoHwndCandidates`) and fails closed unless exactly one exists; a field
+  identified only by the control-type fallback also requires `SameElement` (not
+  just the shared key). A test-only hook (`PENCRAFT_UIA_TEST_EMPTY_RUNTIME_ID`)
+  simulates a provider without RuntimeId on real WPF controls. A second test-only
+  hook (`PENCRAFT_UIA_TEST_FOCUS_GATE`) holds a focus worker like a hung native
+  call so the suite can prove abandonment and cancellation: the cancelled worker
+  skips its focus call, never reports success and frees the single-flight slot
+  only when it actually returns. Native edits now emit the verified text on a
+  bounded Win32 read-back (`WM_GETTEXTLENGTH`/`WM_GETTEXT`) immediately after
+  `EM_REPLACESEL` instead of waiting for a fixed 110 ms sleep plus UIA read, so
+  the card closes without a timer; controls whose Win32 text differs from the
+  canonical UIA text keep the UIA read-back fallback.
   Controls without their own HWND (WPF, WinUI) prove focus through UIA, not
   through the top window handle, and keep a UIA runtime field identity so two
   fields in one window are not merged,
@@ -47,7 +61,10 @@ behaviour.
   `card.tsx` keeps focus off the Fix sentence and Dismiss buttons;
   `live-session.ts` keeps the stale span guards. Run the cold-start regression
   against the old source with `PENCRAFT_PROGRAM_CS=/path/to/old/Program.cs` to
-  prove it fails before the fix and passes with the fixed source.
+  prove it fails before the fix and passes with the fixed source. With the
+  version line of the build19r4 source normalised to the new version, the
+  build20 suite gives **38 passed, 0 failed** on the fixed source and **34
+  passed, 4 failed** on the build19r4 source (the four new invariants fail).
 
 ## Run
 

@@ -1,0 +1,9 @@
+21:21:32.236 uia req cmd=focus_field id=r310 cid=cddzuz1-36 hold=True active=131686/896f01bd0c8446a78e9dff35a0521728
+21:21:32.241 uia focus_field cid=cddzuz1-36 result=True
+21:21:32.241 uia focus_field done cid=cddzuz1-36 ms=0 ok=True code=
+21:21:32.242 uia resp id=r310 ok=true okField=True via= code=
+21:21:32.255 uia req cmd=replace_span id=r311 cid=cddzuz1-36 hold=True active=131686/896f01bd0c8446a78e9dff35a0521728
+21:21:32.257 uia replace_span cid=cddzuz1-36 start=0 end=3 expectedLen=3 replLen=3 hold=True target=896f01bd0c8446a78e9dff35a0521728/131686/131454
+21:21:40.311 uia replace_span cid=cddzuz1-36 write-budget-exhausted stage=enter elapsed=8062
+21:21:40.312 uia replace_span done cid=cddzuz1-36 ms=8062 ok=False via= code=timeout error=The field did not respond in time. Pencraft will check it again. textLen=-1
+21:21:40.313 uia resp id=r311 ok=true okField=False via= code=timeout

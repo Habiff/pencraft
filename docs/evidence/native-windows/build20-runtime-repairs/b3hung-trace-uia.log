@@ -1,0 +1,18 @@
+21:21:10.878 uia req cmd=focus_field id=r306 cid=cddzuz1-35 hold=True active=131686/896f01bd0c8446a78e9dff35a0521728
+21:21:10.881 uia focus_field cid=cddzuz1-35 hasFocus=false ownsOverlay=True fg=2229110 top=131686
+21:21:11.086 uia set-foreground target-unresponsive hwnd=131686
+21:21:11.089 uia restore set-foreground-failed attempt=0
+21:21:11.090 uia focus worker done kind=foreground ok=False waitMs=4200
+21:21:11.091 uia restore activate-not-ready attempt=0 fg=2229110 ms=203
+21:21:11.259 uia set-foreground target-unresponsive hwnd=131686
+21:21:11.264 uia restore set-foreground-failed attempt=1
+21:21:11.264 uia focus worker done kind=foreground ok=False waitMs=3997
+21:21:11.265 uia restore activate-not-ready attempt=1 fg=2229110 ms=375
+21:21:11.419 uia set-foreground target-unresponsive hwnd=131686
+21:21:11.419 uia restore set-foreground-failed attempt=2
+21:21:11.420 uia focus worker done kind=foreground ok=False waitMs=3825
+21:21:11.422 uia restore activate-not-ready attempt=2 fg=2229110 ms=531
+21:21:11.423 uia restore failed elapsed=531 attempts=3 fg=2229110 top=131686 ok=False
+21:21:11.424 uia focus_field cid=cddzuz1-35 result=False
+21:21:11.424 uia focus_field done cid=cddzuz1-35 ms=547 ok=False code=focus_failed
+21:21:11.424 uia resp id=r306 ok=true okField=False via= code=focus_failed

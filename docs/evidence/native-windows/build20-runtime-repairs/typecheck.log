@@ -1,0 +1,5 @@
+
+> pencraft-desktop@2.2.0 typecheck
+> tsc --noEmit
+
+TYPECHECK_EXIT=0

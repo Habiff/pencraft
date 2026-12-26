@@ -1,0 +1,21 @@
+SITE-INVENTORY begin 2026-12-26T21:10:22Z
+SITE-SOURCE commit b125a640aa74e4b031d5d25e1628a710a9d28b63 branch private/site-buyer-path (local worktree)
+SITE-BUILD npm run build exit=0 files_scanned=9
+RELEASE v2.1.3 draft=False prerelease=False published=2026-12-24T20:44:09Z
+RELEASE-ASSET Pencraft-Extension-Firefox.zip size=37796 https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Extension-Firefox.zip
+RELEASE-ASSET Pencraft-Extension-Firefox.zip.sha256 size=97 https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Extension-Firefox.zip.sha256
+RELEASE-ASSET Pencraft-Extension.zip size=37744 https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Extension.zip
+RELEASE-ASSET Pencraft-Extension.zip.sha256 size=89 https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Extension.zip.sha256
+RELEASE-ASSET Pencraft-Setup.exe size=216590550 https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Setup.exe
+RELEASE-ASSET Pencraft-Setup.exe.sha256 size=85 https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Setup.exe.sha256
+PAGE-DOWNLOAD-LINKS count=3
+LINK https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Extension-Firefox.zip assetMatch=True http=200
+LINK https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Extension.zip assetMatch=True http=200
+LINK https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Setup.exe assetMatch=True http=200
+LINK-SET matchesWindowsAndExtensions=True found=Pencraft-Extension-Firefox.zip,Pencraft-Extension.zip,Pencraft-Setup.exe
+OTHER-RELEASE-LINK https://github.com/Habiff/pencraft/releases/tag/v2.1.3
+PAGE-MAC-ASSET-STRINGS count=0 values=[]
+README-RELEASE-DOWNLOAD-LINKS count=3 Pencraft-Extension-Firefox.zip,Pencraft-Extension.zip,Pencraft-Setup.exe
+README-MAC-DOWNLOAD-LINKS count=0 values=[]
+README-MAC-BUILD-COMMAND-MENTION True
+SITE-INVENTORY SUMMARY result=PASS
