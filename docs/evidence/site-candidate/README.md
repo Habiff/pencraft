@@ -285,8 +285,13 @@ reports in `pencraft-private/docs/evidence/native-windows/fixed-build17/`,
   steps (same `undoSteps=8` flake as an earlier build17 log), so there is no
   clean live keyboard typing/undo proof on r4. The worker-abandonment path was
   not triggered at runtime (responsiveness probe short-circuits first) and is
-  covered by source tests only. Build17 keyboard typing/undo is 2/2 on clean
-  trials.
+  covered by source tests only; after an abandon the single-flight focus-worker
+  slot stays busy until the blocked provider call returns, and later
+  `focus_field` calls fail closed within budget while it is stuck. When a
+  no-HWND UIA RuntimeId is empty the identity fallback is
+  `uia:<fg>:pid:<pid>:<controlType>`, so two same-type no-HWND fields in one
+  window could share a key; live coverage is one WPF document field. Build17
+  keyboard typing/undo is 2/2 on clean trials.
 - **Private site/live gaps:** this site candidate is not committed to public
   branches, not deployed, and `gh-pages` remains the old live build. Live GTM
   network delivery, Cloud GitHub OAuth, Stripe checkout, Cloud credits and
