@@ -105,7 +105,7 @@ Installed setup sha `D55C0AD7...22645`, size 216,648,779; installed sidecar sha
 | Reinstall r3 -> r4 | **PASS**: setup hash/size match, r3 uninstall exit 0 and app/sidecar gone, r4 install exit 0, hashes match, post-install action exact/closed/undo with `hoverBudgetMs=4200` | `reinstall-r4.log`, `runner-reinstall-r4.log`, `b19r4_reinstall.ps1` |
 | Hardening suite (session 1) | **6/6 PASS**: B0 warm baseline; B1 WPF no-HWND `controlHwnd=0 rect=88,131,944x200 hover=102,145 exact/closed/undo`; B2 foreign foreground `inv=[mouse-card] elapsedMs=3704 cardClosed=True edAUnchanged=True decoyUnchanged=True rejectTraced=True uia=[... focus_field ... result=False]`; B3 hung target `resumeMs=9706 uiaMs=578 uiaOk=[false] helperFallback=False unresponsiveProbe=True restoreElapsed=547` text unchanged; B3b late edit refused `resumeMs=9678 focusMs=92 replaceTimeout=True mainFail=True lateWrite=False`; B3 recovery exact/closed/undo | `hardening-r4.log`, `runner-hardening-r4.log`, `b19_hardening.ps1` |
 | Edge8 runtime suite | **8/8 PASS**, artifact line confirms r4 sidecar/asar: stale typing, field switch, protected password, repeated mouse, repeated UIA, fast click, delayed action, delayed stale | `edge8-r4.log`, `runner-edge8-r4.log`, `b19r3_edge8.ps1` |
-| Mixed 56 actions per editor (Accept/Fix, mouse/UIA) | **110/112 PASS, 2 FAIL, hoverMiss=0**, acceptMouse=26 acceptUia=28 fixMouse=28 fixUia=28. Editor A 55/56 (i=9) and Editor B 55/56 (i=25), both `action=Accept activation=mouse exact=True closed=False undo=True`: text was exact and undo correct; the card stayed open past the harness's 900 ms `WaitClosed` check and hid 19 ms / 76 ms later (`card=[]` in the FAIL line). Trace shows `action:accept:result ok:true ms=2111` / `ms=1756`. All other 110 actions exact + closed + undo. The test was run with no concurrent WinRM polling. | `mixed112-r4.log`, `mixed-r4-trace.log`, `mixed-r4-trace-uia.log`, `b19r3_mixed112.ps1` |
+| Mixed 56 actions per editor (Accept/Fix, mouse/UIA) | **110/112 PASS, 2 FAIL, hoverMiss=0**, acceptMouse=26 acceptUia=28 fixMouse=28 fixUia=28. Editor A 55/56 (i=9) and Editor B 55/56 (i=25), both `action=Accept activation=mouse exact=True closed=False undo=True`: text was exact and undo correct; the card stayed open past the harness's 900 ms `WaitClosed` check and hid 19 ms / 76 ms later (`card=[]` in the FAIL line). Trace shows `action:accept:result ok:true ms=2111` / `ms=1756`. All other 110 actions exact + closed + undo. Host WinRM log fetches happened during this run at 12:03:58Z, 12:07:49Z and 12:10:23Z; the second miss at 12:07:54Z came 5 s after the 12:07:49Z fetch. | `mixed112-r4.log`, `mixed-r4-trace.log`, `mixed-r4-trace-uia.log`, `b19r3_mixed112.ps1` |
 | Cold first launch after reboot | **3/3 PASS**. Boot 12:14:18Z. First launch 12:18:53Z, fixture ready before launch (`fixtureBefore=True`), new trace files; script's 14 s sample saw `procs=1 uiaProcs=0 traceMain=-1 traceUia=-1` while the app was still starting on the loaded host, then the app became ready (`procs=5 uiaProcs=1` by the check, same instance, no relaunch). Check 12:21:52Z: mouse-accept, UIA Fix sentence, repeated Fix+Accept, all exact/closed/undo. Trace: first `focus:uia-result ok=true ms=26`, second `ms=1633`. | `cold-r4-start.log`, `cold-r4-check.log`, `cold-r4-trace.log`, `cold-r4-trace-uia.log`, `runner-cold-r4-check.log` |
 | Warmed check | **3/3 PASS** at 12:23:54Z, `procs=7 fixture=True`, same three actions exact/closed/undo | `warm-r4-check.log`, `runner-warm-r4-check.log` |
 | DPI 125% + Notepad | DPI 125% set (`cur=1 max=1`), Notepad 125% **3 pass, 1 not supported, hoverMiss=0**: `dpiDoc=120 dpiNotepad=120`, underline seen `dpi=120`, mouse Accept, UIA Fix sentence and repeated Fix+Accept all exact/closed/undo; card keyboard Enter activation `NOT_SUPPORTED` (`cardExStyle=8200008`, `cardNoActivate=True`, `buttonFocus=True`). Notepad attempt 1 failed `document-not-found` on the first slow Notepad start; attempt 2 passed. DPI restored to 100% (`cur=0 max=1`). | `notepad-125-r4.log`, `notepad-125-r4-attempt1-doc-not-found.log`, `dpi-set1-r4.log`, `dpi-set0-r4.log`, `b19r4_notepad125.ps1`, `dpi_set1.ps1`, `dpi_set0.ps1`, `dpiops.ps1` |
@@ -116,8 +116,9 @@ Host notes: the host VM saw 36-70% CPU steal for a long stretch of this session
 (`/proc/stat` `steal`), making WinRM and synthetic input slow and variable. This
 is the likely cause of the 900 ms close-window misses, the late synthetic keys,
 the slow first cold launch readiness and the Notepad attempt-1 document wait.
-The r4 mixed run was made with no concurrent WinRM polling; the r3 mixed run was
-not.
+During the r4 mixed run (11:58:29Z-12:10:56Z) the host fetched the log via WinRM
+at 12:03:58Z, 12:07:49Z and 12:10:23Z; the 12:07:54Z miss followed the 12:07:49Z
+fetch by 5 s. The r3 mixed run had denser polling in its Editor A window.
 
 ## Residual limits and unsupported paths
 
@@ -132,7 +133,17 @@ not.
 - The worker-abandonment path (`workerAbandoned=True`) was not triggered at
   runtime in B3/B2 on r4: the 150 ms responsiveness probe short-circuits a hung
   target fast (`unresponsiveProbe=True`, `workerAbandoned=False`). The abandoned
-  worker cancellation path is covered by source-level tests only.
+  worker cancellation path is covered by source-level tests only. After an
+  abandon, the single-flight worker slot stays busy until the blocked provider
+  call returns; later `focus_field` calls fail closed within their budget while
+  it is stuck, and the slot is released when the call returns.
+- No-HWND identity fallback: when the UIA RuntimeId is empty, the identity key
+  falls back to `uia:<fg>:pid:<pid>:<controlType>`. Two no-HWND fields of the
+  same control type in one window could then share an identity key. Live B1
+  covers one WPF document field only; multi-field no-HWND identity is covered by
+  the source-level tests.
+- `hardening.log` and `hardening-r3.log` are byte-identical copies of the r3 log
+  (`hardening.log` was the VM filename); both are kept and hashed below.
 - Keyboard typing/undo and the two mixed close-window misses are recorded as
   observed; no passing claim is made for keyboard typing/undo on r4.
 - Iterations build19/r2/r3 were built from uncommitted working-tree states; only
