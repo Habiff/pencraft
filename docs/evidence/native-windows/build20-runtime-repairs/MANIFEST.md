@@ -19,9 +19,11 @@ checksum and evidence files for independent review.
   `PENCRAFT_VM_WINRM_PASSWORD` environment variable (user and URL are optional
   overrides). The old value remains in git history: it is reported privately as
   exposed and must be rotated or purged from history if that matters.
-- Evidence update commit: this commit (README/MANIFEST corrections,
-  existing-draft keyboard log and script, updated site inventory, regenerated
-  `SHA256SUMS`). Its hash is recorded in the follow-up docs-only seal commit.
+- Evidence update commit: `45ef7c2e8c4db0af114497454c1705cd1a622888`
+  (README/MANIFEST corrections, existing-draft keyboard log and script,
+  updated site inventory, regenerated `SHA256SUMS`). The follow-up docs-only
+  seal commit (child of that commit) changes only the commit-hash text in
+  `README.md` and `MANIFEST.md`.
 - Site `main` commit (local, not pushed):
   `de9198c0cf89dc80d7715acccde15cd520d203e8` — removes the missing macOS
   download links and buttons, sets the release label to 2.1.3.
@@ -68,8 +70,9 @@ checksum and evidence files for independent review.
 - `SHA256SUMS` (80 files) SHA-256:
   `c57b84cb3fabff9496011f0dcfc16c9c6855b1aaa7a0e1e91bde0fd172a702ae`.
   Verify from this directory with `sha256sum -c SHA256SUMS`.
-- `README.md` (updated version, before this manifest's seal) SHA-256:
-  `3be6a7b2dc1b468b5f55f9cbf669476c93c55cfc129ca561e2c6d4e6d5da41a7`.
+- `README.md` at the evidence-update commit `45ef7c2` SHA-256:
+  `3be6a7b2dc1b468b5f55f9cbf669476c93c55cfc129ca561e2c6d4e6d5da41a7`
+  (the docs-only seal commit edits only the commit-hash text).
 - `SHA256SUMS` covers every file in this directory except `README.md`,
   `SHA256SUMS` and `MANIFEST.md`. `README.md` and `MANIFEST.md` are sealed by
   the git commits listed above.

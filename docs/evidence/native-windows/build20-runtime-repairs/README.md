@@ -28,9 +28,10 @@ All paths are relative to the workspace root. Installers are preserved under
   `a9a94fc3ba9014420a803e9904486dc642b38776`, parent `265ba60...`).
   Follow-ups on `candidate/2.2.0` (all local, nothing pushed): `86345b4...`
   (docs seal), `88e7d053cf27c20e24b3a083be1284ad5b7420c4` (redacts the
-  hard-coded test VM password in `fixed-build17/scripts/wr.py`), this
-  evidence-update commit, and a final docs-only seal commit that records this
-  commit's hash here and in `MANIFEST.md`.
+  hard-coded test VM password in `fixed-build17/scripts/wr.py`),
+  `45ef7c2e8c4db0af114497454c1705cd1a622888` (evidence update: corrections,
+  draft log, site inventory, new `SHA256SUMS`), and a final docs-only seal
+  commit that records that hash here and in `MANIFEST.md`.
 - Build20 source changes:
   - `desktop/sidecar/PencraftUia/Program.cs` (version 1.4.5)
   - `tests/native/check-live-native.ts` (38 tests)
