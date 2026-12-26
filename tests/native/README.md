@@ -11,16 +11,23 @@ behaviour.
   call, `handleText` dropping moved or changed issues while keeping valid
   ones, and `setActiveIssue` rejecting stale ids.
 - Static source checks for the Windows focus fix: `Program.cs` restores field
-  focus before typing, checks focus before each `SendInput` chunk, replaces
-  spans in Win32 Edit/RichEdit controls through one undoable `EM_REPLACESEL`
-  after re-checking the live selection (`EM_GETSEL`) and with a 1,500 ms
-  `SendMessageTimeout` so a hung target cannot block the sidecar (so one Ctrl+Z
-  restores the prior text), and answers `focus_field` without holding the field gate
-  across UIA focus calls (holding it stalled the sidecar on the VM); `main.ts` keeps the card hold, validates `live:accept-sentence`
-  for the hover card and restores focus through the sidecar first (the
-  PowerShell helper is only a slower fallback); `card.tsx` keeps focus off
-  the Fix sentence and Dismiss buttons; `live-session.ts` keeps the stale
-  span guards.
+  focus before typing through a bounded 4,200 ms Win32 attach/readiness/retry
+  path (foreground activation, exact control-handle focus, fail closed; UIA
+  `SetFocus` is only a bounded background fallback for controls without an HWND)
+  instead of the old unbounded UIA call that blocked 7,985 ms on a cold start,
+  checks real field focus (never overlay focus) before each `SendInput` chunk and
+  native write, replaces spans in Win32 Edit/RichEdit controls through one
+  undoable `EM_REPLACESEL` after re-checking the live selection (`EM_GETSEL`) and
+  with a 1,500 ms `SendMessageTimeout` so a hung target cannot block the sidecar
+  (so one Ctrl+Z restores the prior text), and answers `focus_field` without
+  holding the field gate across UIA focus calls (holding it stalled the sidecar
+  on the VM); `main.ts` keeps the card hold, validates `live:accept-sentence`
+  for the hover card and restores focus through the sidecar first with its
+  unchanged 6,000 ms deadline (the PowerShell helper is only a slower fallback);
+  `card.tsx` keeps focus off the Fix sentence and Dismiss buttons;
+  `live-session.ts` keeps the stale span guards. Run the cold-start regression
+  against the old source with `PENCRAFT_PROGRAM_CS=/path/to/old/Program.cs` to
+  prove it fails before the fix and passes with the fixed source.
 
 ## Run
 

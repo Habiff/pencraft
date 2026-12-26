@@ -1121,31 +1121,214 @@ internal static class Program
         }
     }
 
+    private const int FocusRestoreBudgetMs = 4200;
+    private const int FocusRestoreAttempts = 3;
+    private const int FocusPollStepMs = 20;
+    private const int FocusAutoReadyMs = 300;
+    private const int FocusWin32ReadyMs = 800;
+    private const int FocusUiaWaitMs = 1500;
+
+    private static bool HasWin32FieldFocus(ActiveControl act)
+    {
+        try
+        {
+            if (act.ControlHwnd == IntPtr.Zero) return false;
+            if (GetForegroundWindow() != act.TopHwnd) return false;
+            return FocusHwndOfWindow(act.TopHwnd) == act.ControlHwnd;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    // Confirm the tracked top window, process and exact control HWND are still
+    // alive before any focus or edit action. A switched/closed field must fail
+    // closed instead of moving focus or writing into a different control.
+    private static bool FieldTargetStillValid(ActiveControl act, bool requireCurrent)
+    {
+        try
+        {
+            if (act.TopHwnd == IntPtr.Zero || act.Element == null || !IsWindowVisible(act.TopHwnd)) return false;
+            if (requireCurrent)
+            {
+                var current = _active;
+                if (current == null || current.TopHwnd != act.TopHwnd || current.Pid != act.Pid ||
+                    current.FieldId != act.FieldId || current.ControlHwnd != act.ControlHwnd) return false;
+            }
+            if (GetWindowThreadProcessId(act.TopHwnd, out var topPid) == 0 || (int)topPid != act.Pid) return false;
+            if (act.ControlHwnd != IntPtr.Zero)
+            {
+                if (!IsWindow(act.ControlHwnd)) return false;
+                if (GetAncestor(act.ControlHwnd, 2 /* GA_ROOT */) != act.TopHwnd) return false;
+                if (GetWindowThreadProcessId(act.ControlHwnd, out var controlPid) == 0 || (int)controlPid != act.Pid) return false;
+            }
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static bool WaitForFieldFocus(ActiveControl act, long untilTick, bool requireCurrent)
+    {
+        while (true)
+        {
+            if (FieldTargetStillValid(act, requireCurrent))
+            {
+                if (HasWin32FieldFocus(act)) return true;
+                if (act.ControlHwnd == IntPtr.Zero && HasCurrentFieldFocus(act)) return true;
+            }
+            if (Environment.TickCount64 >= untilTick) return false;
+            Thread.Sleep(FocusPollStepMs);
+        }
+    }
+
+    // Attach this sidecar thread to the target UI thread and focus the exact
+    // tracked control. Win32 SetFocus is used only after the foreground window,
+    // process, root window and control handle were re-validated.
+    private static bool TrySetWin32Focus(ActiveControl act, bool requireCurrent)
+    {
+        if (act.ControlHwnd == IntPtr.Zero) return false;
+        if (!FieldTargetStillValid(act, requireCurrent) || GetForegroundWindow() != act.TopHwnd)
+        {
+            Trace("restore win32-focus invalid-target");
+            return false;
+        }
+        var controlThread = GetWindowThreadProcessId(act.ControlHwnd, out var controlPid);
+        if (controlThread == 0 || (int)controlPid != act.Pid)
+        {
+            Trace("restore win32-focus bad-thread");
+            return false;
+        }
+        var currentThread = GetCurrentThreadId();
+        if (controlThread != currentThread && !AttachThreadInput(currentThread, controlThread, true))
+        {
+            Trace("restore win32-focus attach-failed");
+            return false;
+        }
+        try
+        {
+            if (!FieldTargetStillValid(act, requireCurrent) || GetForegroundWindow() != act.TopHwnd) return false;
+            SetWin32Focus(act.ControlHwnd);
+        }
+        finally
+        {
+            if (controlThread != currentThread) AttachThreadInput(currentThread, controlThread, false);
+        }
+        return true;
+    }
+
+    // UIA SetFocus can block for seconds on a cold provider. Run it on a
+    // background thread and stop waiting at the shared restore deadline; the
+    // caller then fails closed without typing anywhere.
+    private static bool TryBoundedUiaSetFocus(AutomationElement el, long deadline)
+    {
+        var remaining = deadline - Environment.TickCount64;
+        if (remaining <= 0) return false;
+        var waitMs = (int)Math.Min(remaining, FocusUiaWaitMs);
+        using var done = new ManualResetEventSlim(false);
+        var thread = new Thread(() =>
+        {
+            try { el.SetFocus(); }
+            catch (Exception ex) { Trace("restore uia-setfocus-ex " + ex.Message); }
+            finally { try { done.Set(); } catch { } }
+        })
+        {
+            IsBackground = true,
+            Name = "pencraft-uia-focus",
+        };
+        thread.Start();
+        var finished = done.Wait(waitMs);
+        Trace("restore uia-setfocus finished=" + finished + " waitMs=" + waitMs);
+        return finished;
+    }
+
     /// <summary>
     /// Put keyboard focus back on the tracked field after the user clicked
-    /// Pencraft's own non-activating card. Never takes focus from another app.
+    /// Pencraft's own non-activating card. Never takes focus from another app,
+    /// never exceeds the internal 4.2 s budget, and fails closed when the field
+    /// or control identity changed. Win32 activation/focus is preferred so a
+    /// cold UIA provider cannot hold the action past the app's 6 s deadline.
     /// </summary>
     private static bool RestoreFieldFocus(ActiveControl act)
     {
+        var started = Environment.TickCount64;
+        var deadline = started + FocusRestoreBudgetMs;
+        var attempts = 0;
         try
         {
             if (HasCurrentFieldFocus(act)) return true;
             if (!OwnOverlayOwnsFocus(act)) { Trace("restore no-own-overlay fg=" + GetForegroundWindow().ToInt64() + " top=" + act.TopHwndKey); return false; }
             var el = act.Element;
-            if (el == null || !IsWindowVisible(act.TopHwnd)) { Trace("restore no-element-or-hidden"); return false; }
-            if (GetForegroundWindow() != act.TopHwnd && !TrySetForeground(act.TopHwnd)) { Trace("restore set-foreground-failed"); return false; }
-            try { el.SetFocus(); } catch (Exception ex) { Trace("restore setfocus-ex " + ex.Message); }
-            for (var i = 0; i < 10; i++)
+            if (el == null || !FieldTargetStillValid(act, requireCurrent: true)) { Trace("restore no-element-or-changed"); return false; }
+            var triedUia = false;
+            for (var attempt = 0; attempt < FocusRestoreAttempts && Environment.TickCount64 < deadline; attempt++)
             {
-                Thread.Sleep(20);
-                if (HasCurrentFieldFocus(act)) { Trace("restore ok after=" + i); return true; }
+                attempts = attempt + 1;
+                if (FieldTargetStillValid(act, requireCurrent: true))
+                {
+                    if (HasWin32FieldFocus(act)) { Trace("restore ok via=ready attempt=" + attempt + " ms=" + (Environment.TickCount64 - started)); return true; }
+                    if (act.ControlHwnd == IntPtr.Zero && HasCurrentFieldFocus(act)) { Trace("restore ok via=ready attempt=" + attempt + " ms=" + (Environment.TickCount64 - started)); return true; }
+                }
+                else
+                {
+                    Trace("restore target-changed attempt=" + attempt + " fg=" + GetForegroundWindow().ToInt64() + " top=" + act.TopHwndKey);
+                    return false;
+                }
+                if (GetForegroundWindow() != act.TopHwnd && !OwnOverlayOwnsFocus(act))
+                {
+                    Trace("restore lost-own-overlay attempt=" + attempt + " fg=" + GetForegroundWindow().ToInt64());
+                    return false;
+                }
+                if (GetForegroundWindow() != act.TopHwnd && !TrySetForeground(act.TopHwnd))
+                {
+                    Trace("restore set-foreground-failed attempt=" + attempt);
+                    continue;
+                }
+                // Foreground activation usually restores the last focused control
+                // in the target window. Let that happen before calling SetFocus.
+                if (WaitForFieldFocus(act, Math.Min(deadline, Environment.TickCount64 + FocusAutoReadyMs), true))
+                {
+                    Trace("restore ok via=foreground attempt=" + attempt + " ms=" + (Environment.TickCount64 - started));
+                    return true;
+                }
+                if (!FieldTargetStillValid(act, requireCurrent: true) || GetForegroundWindow() != act.TopHwnd)
+                {
+                    Trace("restore foreground-lost attempt=" + attempt + " fg=" + GetForegroundWindow().ToInt64());
+                    continue;
+                }
+                if (act.ControlHwnd != IntPtr.Zero)
+                {
+                    if (TrySetWin32Focus(act, true) &&
+                        WaitForFieldFocus(act, Math.Min(deadline, Environment.TickCount64 + FocusWin32ReadyMs), true))
+                    {
+                        Trace("restore ok via=win32-focus attempt=" + attempt + " ms=" + (Environment.TickCount64 - started));
+                        return true;
+                    }
+                }
+                else if (!triedUia)
+                {
+                    triedUia = true;
+                    if (TryBoundedUiaSetFocus(el, deadline) &&
+                        WaitForFieldFocus(act, Math.Min(deadline, Environment.TickCount64 + FocusWin32ReadyMs), true))
+                    {
+                        Trace("restore ok via=uia-focus attempt=" + attempt + " ms=" + (Environment.TickCount64 - started));
+                        return true;
+                    }
+                }
+                if (Environment.TickCount64 < deadline)
+                    Thread.Sleep((int)Math.Min(40, Math.Max(0, deadline - Environment.TickCount64)));
             }
-            Trace("restore failed after=" + HasCurrentFieldFocus(act));
-            return HasCurrentFieldFocus(act);
+            var ok = FieldTargetStillValid(act, requireCurrent: true) &&
+                (act.ControlHwnd != IntPtr.Zero ? HasWin32FieldFocus(act) : HasCurrentFieldFocus(act));
+            Trace("restore failed elapsed=" + (Environment.TickCount64 - started) + " attempts=" + attempts + " fg=" + GetForegroundWindow().ToInt64() + " top=" + act.TopHwndKey + " ok=" + ok);
+            return ok;
         }
         catch (Exception ex)
         {
-            Trace("restore ex " + ex.Message);
+            Trace("restore ex " + ex.Message + " elapsed=" + (Environment.TickCount64 - started));
             return false;
         }
     }
@@ -1439,13 +1622,19 @@ internal static class Program
         // Do not take Gate here: this command runs on a thread-pool thread while
         // the 150 ms poll timer also takes Gate, and holding Gate across the UIA
         // focus checks stalled the sidecar on the Windows VM. The field is
-        // re-validated by TopHwndKey and every caller checks focus again.
+        // re-validated by TopHwndKey, stable field identity and every caller
+        // checks focus again.
         var act = _active;
         if (act == null || act.Element == null) { Trace("focus_field cid=" + cid + " no_field"); return ErrorResult("no_field", "Click the original field and try again."); }
         if (root.TryGetProperty("hwnd", out var hwndEl) && hwndEl.ValueKind == JsonValueKind.String)
         {
             var want = hwndEl.GetString() ?? "";
             if (want.Length > 0 && want != act.TopHwndKey) { Trace("focus_field cid=" + cid + " field_changed want=" + want + " active=" + act.TopHwndKey); return ErrorResult("field_changed", "The active field changed."); }
+        }
+        if (!FieldTargetStillValid(act, requireCurrent: true))
+        {
+            Trace("focus_field cid=" + cid + " target_changed top=" + act.TopHwndKey + " control=" + act.ControlHwnd.ToInt64());
+            return ErrorResult("field_changed", "The active field changed.");
         }
         var has = HasCurrentFieldFocus(act);
         if (!has)
@@ -1503,9 +1692,12 @@ internal static class Program
         }
     }
 
+    // Edit operations need real keyboard focus on the tracked field (or the
+    // brief UIA Invoke transition that still keeps keyboard focus there). Focus
+    // on Pencraft's overlay is permission to restore, never permission to type.
     private static bool FieldFocusOkForEdit(ActiveControl act)
     {
-        return HasCurrentFieldFocus(act) || OwnOverlayOwnsFocus(act) || InvokeTransitionKeepsField(act);
+        return HasCurrentFieldFocus(act) || InvokeTransitionKeepsField(act);
     }
 
     private static bool HasCurrentFieldFocus(ActiveControl act)
@@ -1513,9 +1705,10 @@ internal static class Program
         try
         {
             var element = act.Element;
-            if (element == null || GetForegroundWindow() != act.TopHwnd || element.Current.IsPassword) return false;
+            if (element == null || GetForegroundWindow() != act.TopHwnd) return false;
             var winFocus = FocusHwndOfWindow(act.TopHwnd);
             if (act.ControlHwnd != IntPtr.Zero && winFocus != IntPtr.Zero && winFocus == act.ControlHwnd) return true;
+            if (element.Current.IsPassword) return false;
             var focused = AutomationElement.FocusedElement;
             if (focused == null) return false;
             var editable = FindEditable(focused);
@@ -1779,6 +1972,11 @@ internal static class Program
         {
             var hwnd = act.ControlHwnd;
             if (!IsNativeEditControl(hwnd)) return false;
+            if (!FieldTargetStillValid(act, requireCurrent: true) || !FieldFocusOkForEdit(act))
+            {
+                Trace("native_edit refused focus=" + FieldFocusOkForEdit(act));
+                return false;
+            }
             // Re-read the control's own selection just before writing. The UIA
             // range was verified and selected a few milliseconds earlier; if the
             // selection is now empty or has a different length, skip the native
@@ -1794,6 +1992,11 @@ internal static class Program
             Trace("native_edit getsel start=" + selStart + " len=" + selLen + " expected=" + expectedNorm.Length + "/" + (expectedNorm.Length + newlines));
             if (selLen != expectedNorm.Length && selLen != expectedNorm.Length + newlines) return false;
             var text = replacement.Replace("\r\n", "\n").Replace('\r', '\n');
+            if (!FieldTargetStillValid(act, requireCurrent: true) || !FieldFocusOkForEdit(act))
+            {
+                Trace("native_edit target-lost-before-write");
+                return false;
+            }
             // SendMessageTimeout: a hung target window must not block the sidecar
             // while Gate is held. wParam = TRUE records one undo action.
             var sent = SendMessageTimeout(hwnd, 0x00C2 /* EM_REPLACESEL */, new IntPtr(1), text.Replace("\n", "\r\n"), SmtoAbortIfHung, 1500, out _);
@@ -2072,6 +2275,11 @@ internal static class Program
 
     [DllImport("user32.dll")] private static extern bool GetGUIThreadInfo(uint idThread, ref GUITHREADINFO info);
     [DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+    [DllImport("user32.dll", EntryPoint = "SetFocus", SetLastError = true)]
+    private static extern IntPtr SetWin32Focus(IntPtr hWnd);
+
+    [DllImport("user32.dll")] private static extern bool IsWindow(IntPtr hWnd);
 
     [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
 

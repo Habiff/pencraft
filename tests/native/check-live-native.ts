@@ -115,6 +115,11 @@ function textChange(text: string) {
 }
 
 function findSource(relativeToDesktop: string): string {
+  // Test-only override so the focus regression can be run against the old
+  // Program.cs to prove it fails before the fix and passes after.
+  if (relativeToDesktop === 'sidecar/PencraftUia/Program.cs' && process.env.PENCRAFT_PROGRAM_CS) {
+    return readFileSync(process.env.PENCRAFT_PROGRAM_CS, 'utf8')
+  }
   const candidates = [
     resolve(process.cwd(), relativeToDesktop),
     resolve(process.cwd(), 'desktop', relativeToDesktop),
@@ -433,8 +438,51 @@ async function main() {
     assert.ok(own.includes('return _hold || title is "Pencraft suggestion" or "Pencraft status" or "Pencraft writer";'))
     const restore = between(program, 'private static bool RestoreFieldFocus(ActiveControl act)', 'private static bool IsIgnoredProcess(int pid)', 'RestoreFieldFocus')
     assert.ok(restore.includes('if (!OwnOverlayOwnsFocus(act)) { Trace("restore no-own-overlay') && restore.includes('return false;'), 'RestoreFieldFocus must refuse when another app is in front')
-    assert.ok(restore.includes('el.SetFocus();'))
     assert.ok(program.includes('[DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr hWnd);'))
+  })
+
+  await test('native-source: cold-start RestoreFieldFocus is bounded, attaches Win32 focus and fails closed', () => {
+    const restore = between(program, 'private static bool RestoreFieldFocus(ActiveControl act)', 'private static bool IsIgnoredProcess(int pid)', 'RestoreFieldFocus')
+    assert.equal(restore.includes('el.SetFocus();'), false, 'the unbounded UIA el.SetFocus() call must not be in the restore path')
+    assert.ok(program.includes('private const int FocusRestoreBudgetMs = 4200;'), 'restore budget must stay below the app 6000 ms deadline')
+    assert.ok(program.includes('private const int FocusRestoreAttempts = 3;'), 'restore retries must be bounded')
+    assert.ok(restore.includes('var deadline = started + FocusRestoreBudgetMs;'), 'restore must compute one wall-clock deadline')
+    assert.ok(restore.includes('for (var attempt = 0; attempt < FocusRestoreAttempts && Environment.TickCount64 < deadline; attempt++)'), 'retry loop must stop at attempts or deadline')
+    assert.ok(restore.includes('WaitForFieldFocus(act, Math.Min(deadline'), 'every readiness wait must clamp to the restore deadline')
+    assert.ok(restore.includes('OwnOverlayOwnsFocus(act)'), 'restore must keep refusing to steal from another app')
+    assert.ok(restore.includes('TrySetForeground(act.TopHwnd)'), 'restore must bring only the tracked target window forward')
+    assert.ok(restore.includes('TrySetWin32Focus(act, true)'), 'restore must focus the exact tracked control with Win32')
+    assert.ok(restore.includes('return false;'), 'restore must fail closed')
+
+    const win32Focus = between(program, 'private static bool TrySetWin32Focus(', 'private static bool TryBoundedUiaSetFocus(', 'TrySetWin32Focus')
+    assert.ok(win32Focus.includes('FieldTargetStillValid(act, requireCurrent)'), 'Win32 focus must re-check target identity first')
+    assert.ok(win32Focus.includes('GetForegroundWindow() != act.TopHwnd'), 'Win32 focus must require the tracked window in front')
+    assert.ok(win32Focus.includes('AttachThreadInput(currentThread, controlThread, true)'), 'Win32 focus must attach the target input thread')
+    assert.ok(win32Focus.includes('SetWin32Focus(act.ControlHwnd)'), 'Win32 focus must set focus on the exact tracked control handle')
+    assert.ok(win32Focus.includes('AttachThreadInput(currentThread, controlThread, false)'), 'Win32 focus must detach in finally')
+    assert.ok(program.includes('GetAncestor(act.ControlHwnd, 2 /* GA_ROOT */) != act.TopHwnd'), 'control identity must belong to the tracked top window')
+    assert.ok(program.includes('private static extern IntPtr SetWin32Focus(IntPtr hWnd);'), 'bounded Win32 SetFocus P/Invoke must exist')
+
+    const uiaFocus = between(program, 'private static bool TryBoundedUiaSetFocus(', '/// <summary>\n    /// Put keyboard focus back', 'TryBoundedUiaSetFocus')
+    assert.ok(uiaFocus.includes('IsBackground = true'), 'UIA fallback thread must not keep the sidecar alive')
+    assert.ok(uiaFocus.includes('done.Wait(waitMs)'), 'UIA fallback wait must be bounded')
+    assert.ok(uiaFocus.includes('Math.Min(remaining, FocusUiaWaitMs)'), 'UIA fallback must clamp to the restore deadline')
+    assert.ok(!restore.includes('hasFocus=true'), 'the old silent success must stay gone')
+  })
+
+  await test('native-source: edit guards require real field focus, never overlay focus', () => {
+    const guard = between(program, 'private static bool FieldFocusOkForEdit(ActiveControl act)', 'private static bool HasCurrentFieldFocus', 'FieldFocusOkForEdit')
+    assert.ok(guard.includes('return HasCurrentFieldFocus(act) || InvokeTransitionKeepsField(act);'), 'edit focus guard must require real field focus or the invoke transition')
+    assert.equal(guard.includes('OwnOverlayOwnsFocus(act)'), false, 'own overlay focus must never permit typing')
+    const replace = between(program, 'private static Dictionary<string, object?> HandleReplaceSpan(JsonElement root', 'private static bool VerifyReplaced(', 'HandleReplaceSpan')
+    assert.ok(replace.includes('var ownsNow = OwnOverlayOwnsFocus(act);'), 'overlay focus may only authorize the restore attempt')
+    assert.ok(replace.includes('if (!FieldFocusOkForEdit(act) && !RestoreFieldFocus(act) && !FieldFocusOkForEdit(act))'), 'replace must restore before reading or selecting')
+    const native = between(program, 'private static bool TryNativeEditReplace(ActiveControl act', 'private static bool SendReplacement(ActiveControl act', 'TryNativeEditReplace')
+    const checks = native.split('FieldTargetStillValid(act, requireCurrent: true) || !FieldFocusOkForEdit(act)').length - 1
+    assert.ok(checks >= 2, 'native edit must re-check exact target and real field focus before EM_GETSEL and EM_REPLACESEL')
+    const focus = between(program, 'private static Dictionary<string, object?> HandleFocusField(JsonElement root', 'private static bool HasCurrentFieldFocus', 'HandleFocusField')
+    assert.ok(focus.includes('FieldTargetStillValid(act, requireCurrent: true)'), 'focus_field must validate the exact target before restoring')
+    assert.ok(focus.includes('return ErrorResult("focus_failed"'), 'a failed bounded restore must return focus_failed')
   })
 
   const main = findSource('electron/main.ts')
@@ -607,7 +655,7 @@ async function main() {
     assert.ok(side.includes('Only this element'), 'ReadText must document that only the tracked element supplies text')
     assert.ok(side.includes('private static bool InvokeTransitionKeepsField(ActiveControl act)'), 'UIA invoke transition helper must exist')
     assert.ok(side.includes('private static bool FieldFocusOkForEdit(ActiveControl act)'), 'one shared edit focus guard must exist')
-    assert.ok(side.includes('return HasCurrentFieldFocus(act) || OwnOverlayOwnsFocus(act) || InvokeTransitionKeepsField(act);'), 'shared focus guard must combine strict, overlay and transition focus')
+    assert.ok(side.includes('return HasCurrentFieldFocus(act) || InvokeTransitionKeepsField(act);'), 'shared edit focus guard must require strict field or invoke-transition focus')
     assert.ok(side.includes('if (now - _emptyFgSince > 1000) return false;'), 'invoke transition must be time-bounded')
     assert.ok(side.includes('var sameField = (act.ControlHwnd != IntPtr.Zero && winFocus == act.ControlHwnd) || element.Current.HasKeyboardFocus;'), 'invoke transition must require real keyboard focus on the tracked element')
     assert.ok(side.includes('if (!FieldFocusOkForEdit(act)) RestoreFieldFocus(act);'), 'post-Select focus check must use the shared guard')
