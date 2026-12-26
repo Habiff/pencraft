@@ -188,9 +188,9 @@ follow-up commit `2e90f5f`:
 
 ## Preserved native installer evidence (separate from the site candidate)
 
-Native candidate branch `candidate/2.2.0` commit
-`13d1c046a3e70372b475b3ade8a73eaded56b382` (local only, not pushed); full
-report in `pencraft-private/docs/evidence/native-windows/fixed-build17/`.
+Native candidate branch `candidate/2.2.0` (local only, not pushed); full
+reports in `pencraft-private/docs/evidence/native-windows/fixed-build17/`,
+`build17-stress/` and `build18-focus-fix/`.
 
 - build16 preserved installer
   `preserved-installers/Pencraft-Setup-build16.exe` sha256
@@ -204,8 +204,27 @@ report in `pencraft-private/docs/evidence/native-windows/fixed-build17/`.
   `e395318954268c28cc59791b28fa7f86eca342a58033a462bca6c3227f3e810d`;
   installed sidecar `pencraft-uia.exe` sha256
   `9f07c64f6699d42b33209e82c6185ad3edd9221946a907a28a04811fde553051`.
-- Build16 logs/report untouched; build17 is a focused re-verification of the
-  high-DPI fix plus exact artifact suites. No public candidate 2.2.0 claim.
+- Build17 stress reran the native suites: specials 6/6, mixed 112/112, UIA
+  28/28, edge 8/8, restart 2/2, reinstall PASS, warmed post-reboot 3/3,
+  Notepad 125% 3/3, keyboard typing/undo 2/2, DPI 125% tested. It also exposed
+  a real cold-start UIA focus timeout (restore 7,985 ms against the app's
+  6,000 ms deadline on the first UIA card action).
+- Build18 fix commit `12589b6986323f0d29b8c0edd8a8f6e7934b384d` bounds field
+  focus restore to 4.2 s with retries and fail-closed target/edit guards
+  without changing the 6,000 ms app timeout. Rebuilt installer preserved at
+  `preserved-installers/Pencraft-Setup-build18.exe`, sha256
+  `759fa671ad9795776f1e8a397d984b6bc20dd8325ea0b53c772b08763eef3946`
+  (216,648,699 bytes); installed `app.asar` remains
+  `e395318954268c28cc59791b28fa7f86eca342a58033a462bca6c3227f3e810d`;
+  installed sidecar `0268be8d43927b78bfc0a4d45d353a7627d24a1fddd5dc986eb71e47cb334529`
+  (65,899,577 bytes).
+- Build18 exact-installer checks: build17 uninstall and build18 install exit 0
+  with matching hashes; cold fresh-boot traced check 3/3 PASS with restore
+  3,344 ms via foreground; warmed check 3/3 PASS; mixed actions 112/112 PASS,
+  hoverMiss=0. The post-install action probe's first hover timed out at 4.2 s
+  (`card-not-open`, preserved); the card was visible immediately after and the
+  dedicated cold/warm/mixed checks passed. Build16 logs/report untouched. No
+  public candidate 2.2.0 claim.
 
 ## Remaining genuine gaps
 
@@ -216,8 +235,10 @@ report in `pencraft-private/docs/evidence/native-windows/fixed-build17/`.
   multi-monitor unsupported (one monitor/controller); Windows PowerShell ISE
   script pane unsupported; keyboard activation of suggestion-card buttons is
   unsupported by design (mouse and UIA InvokePattern pass); NuLL commit check
-  blocked by GitHub API 422 (no Gitea retry); build16-only suites were not
-  rerun on build17.
+  blocked by GitHub API 422 (no Gitea retry). Build17 stress reran the
+  build16 suites listed above; build18 reran the focused cold/warm/mixed and
+  exact installer checks, not every build17 suite. Build17 keyboard
+  typing/undo is 2/2 on clean trials.
 - **Private site/live gaps:** this site candidate is not committed to public
   branches, not deployed, and `gh-pages` remains the old live build. Live GTM
   network delivery, Cloud GitHub OAuth, Stripe checkout, Cloud credits and
