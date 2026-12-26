@@ -14,8 +14,10 @@ commercial purposes, under the terms of the MIT License. See the
 | Offering | What it covers | Availability |
 | --- | --- | --- |
 | Free core | Desktop app, browser extension and local writing checks | Available under MIT |
-| Pencraft Cloud | Optional hosted AI credits | Planned |
-| Pencraft Teams | Company features under the [Pencraft Commercial License](ee/LICENSE) | Planned |
+| Pencraft Cloud | Optional hosted AI credits (GitHub sign-in, Stripe Checkout) | Paid credits; optional; source in `cloud/` and live deployment not run for this candidate |
+| Pencraft Teams | Company features under the [Pencraft Commercial License](ee/LICENSE) | Separate commercial license; paid key for production use; source in `ee/` |
 
 Cloud credits pay for access to the hosted service. Production use of Teams
-requires a paid key. For licensing questions, email licenses@habiff.si.
+requires a paid key. Neither offering is part of the MIT core, and live Cloud
+OAuth, checkout and billing were not exercised for this candidate. For
+licensing questions, email licenses@habiff.si.
