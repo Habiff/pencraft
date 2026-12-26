@@ -4,10 +4,10 @@
 // Run after `npm run build`:
 //   PENCRAFT_PLAYWRIGHT=/tmp/pw node tests/site/run.mjs
 //
-// By default results and screenshots go to /tmp/pencraft-site-results, so a
-// normal run does not dirty tracked evidence. To refresh the committed
-// evidence, set PENCRAFT_SAVE_EVIDENCE=1 (writes screenshots and
-// passing-after.json to docs/evidence/site-candidate).
+// By default results, logs and screenshots go to /tmp/pencraft-site-results,
+// so a normal run does not dirty tracked evidence. To refresh the committed
+// evidence, set PENCRAFT_SAVE_EVIDENCE=1 (writes screenshots,
+// passing-after.json and passing-after.log to docs/evidence/site-candidate).
 //
 // The checks fail on the public 0e46879 site source (broken latest Mac links,
 // false demo "clean" after Dismiss/Add to dictionary, contradictory
@@ -25,11 +25,11 @@ const ROOT = resolve(__dirname, '..', '..')
 const PORT = 4187
 const BASE = `http://127.0.0.1:${PORT}/pencraft/`
 const SAVE_EVIDENCE = process.env.PENCRAFT_SAVE_EVIDENCE === '1'
-const EVIDENCE_DIR = SAVE_EVIDENCE
-  ? join(ROOT, 'docs', 'evidence', 'site-candidate')
-  : join(tmpdir(), 'pencraft-site-results')
-const SCREENSHOT_DIR = SAVE_EVIDENCE ? EVIDENCE_DIR : join(EVIDENCE_DIR, 'screenshots')
-const RESULT_FILE = SAVE_EVIDENCE ? join(EVIDENCE_DIR, 'passing-after.json') : join(EVIDENCE_DIR, 'latest.json')
+const EVIDENCE_DIR = join(ROOT, 'docs', 'evidence', 'site-candidate')
+const OUTPUT_DIR = SAVE_EVIDENCE ? EVIDENCE_DIR : join(tmpdir(), 'pencraft-site-results')
+const SCREENSHOT_DIR = SAVE_EVIDENCE ? EVIDENCE_DIR : join(OUTPUT_DIR, 'screenshots')
+const RESULT_FILE = SAVE_EVIDENCE ? join(EVIDENCE_DIR, 'passing-after.json') : join(OUTPUT_DIR, 'latest.json')
+const LOG_FILE = SAVE_EVIDENCE ? join(EVIDENCE_DIR, 'passing-after.log') : join(OUTPUT_DIR, 'latest.log')
 
 if (existsSync('/tmp/chromium-root/usr/lib/x86_64-linux-gnu') && !process.env.PENCRAFT_TEST_LIBS_READY) {
   process.env.LD_LIBRARY_PATH = ['/tmp/chromium-root/usr/lib/x86_64-linux-gnu', '/tmp/chromium-root/lib/x86_64-linux-gnu', process.env.LD_LIBRARY_PATH]
@@ -55,13 +55,19 @@ function loadPlaywright() {
 
 const { chromium } = loadPlaywright()
 const results = []
+const logLines = []
 let failed = 0
+
+function emit(line) {
+  logLines.push(line)
+  console.log(line)
+}
 
 function check(name, pass, detail = '') {
   const ok = Boolean(pass)
   if (!ok) failed += 1
   results.push({ name, pass: ok, detail: String(detail).slice(0, 2000) })
-  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ` — ${String(detail).slice(0, 700)}` : ''}`)
+  emit(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ` — ${String(detail).slice(0, 700)}` : ''}`)
 }
 
 const norm = (text) => String(text || '').replace(/\s+/g, ' ').trim()
@@ -135,7 +141,6 @@ async function resetDemo(demo) {
 }
 
 async function run() {
-  mkdirSync(SCREENSHOT_DIR, { recursive: true })
   const server = await startPreview()
   const browser = await chromium.launch({ headless: true })
   const page = await browser.newPage({ viewport: { width: 1280, height: 1000 }, deviceScaleFactor: 1 })
@@ -176,6 +181,19 @@ async function run() {
 
     const winLink = windowsAnchors[0]?.href || ''
     check('Download for Windows uses the verified v2.1.3 installer URL', winLink === 'https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Setup.exe', winLink)
+
+    const licensingAnchors = anchors.filter((a) => /\blicensing\b/i.test(a.text))
+    const siteOrigin = new URL(BASE).origin
+    const hostedLicensingOk = licensingAnchors.length >= 2 && licensingAnchors.every((a) => {
+      try {
+        const url = new URL(a.href)
+        return url.origin === siteOrigin && url.pathname === '/pencraft/licensing/'
+      } catch {
+        return false
+      }
+    })
+    check('Licensing links point to the hosted candidate licensing page', hostedLicensingOk, licensingAnchors.map((a) => `${a.text} -> ${a.href}`).join('; '))
+    check('no buyer-facing licensing link points to stale public main/LICENSING.md', licensingAnchors.length >= 2 && licensingAnchors.every((a) => !/github\.com\/Habiff\/pencraft\/blob\/main\/LICENSING\.md/i.test(a.href)), licensingAnchors.map((a) => a.href).join('; '))
 
     check('page makes no public candidate 2.2.0 claim', !/\b2\.2\.0\b/.test(bodyText) && !/candidate\s*2\.2\.0/i.test(bodyText), bodyText.match(/.{0,50}2\.2\.0.{0,50}/)?.[0] || '')
 
@@ -294,6 +312,31 @@ async function run() {
     check('privacy policy describes website analytics as actual GTM events, not vague or absent', /Google Analytics/i.test(policyText) && /Google Tag Manager/i.test(policyText) && eventKinds.length >= 3, `events=${eventKinds.join(',')} | ${policyText.match(/.{0,80}Google Analytics.{0,260}/i)?.[0] || ''}`)
     await page.screenshot({ path: join(SCREENSHOT_DIR, '06-privacy-policy.png'), fullPage: true })
 
+    // --- Hosted licensing page (candidate copy, not stale public main) -------
+    const licensingResponse = await page.goto(`${BASE}licensing/`, { waitUntil: 'domcontentloaded', timeout: 45000 })
+    const licensingText = norm(await page.locator('body').innerText())
+    check('hosted licensing page loads with HTTP 200', licensingResponse?.status() === 200, String(licensingResponse?.status()))
+    const licensingRequired = [
+      [/MIT License/i, 'MIT License core'],
+      [/outside ee\//i, 'core outside ee/'],
+      [/commercial purposes/i, 'commercial use'],
+      [/BYOK|bring your own key/i, 'BYOK hosted AI'],
+      [/Pencraft Cloud/i, 'Pencraft Cloud'],
+      [/Paid credits; optional/i, 'optional paid Cloud credits'],
+      [/GitHub sign-in/i, 'GitHub sign-in'],
+      [/Stripe Checkout/i, 'Stripe Checkout'],
+      [/Pencraft Teams/i, 'Pencraft Teams'],
+      [/Separate commercial license/i, 'separate commercial license'],
+      [/paid key for production use/i, 'paid key for production use'],
+      [/licenses@habiff\.si/i, 'licensing contact email'],
+    ]
+    for (const [regex, label] of licensingRequired) {
+      check(`hosted licensing page explains ${label}`, regex.test(licensingText), licensingText.match(new RegExp(`.{0,70}(?:${regex.source}).{0,140}`, 'i'))?.[0] || 'missing')
+    }
+    check('hosted licensing page does not describe Cloud or Teams as Planned', !/\bPlanned\b/i.test(licensingText), licensingText.match(/.{0,100}Planned.{0,80}/i)?.[0] || 'no Planned')
+    check('hosted licensing page makes no public candidate 2.2.0 claim', !/\b2\.2\.0\b/.test(licensingText), licensingText.match(/.{0,50}2\.2\.0.{0,50}/)?.[0] || '')
+    await page.screenshot({ path: join(SCREENSHOT_DIR, '07-licensing-page.png'), fullPage: true })
+
     // --- Metadata / no uncaught page errors ----------------------------------
     await page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 45000 })
     const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').first().innerText())
@@ -305,15 +348,20 @@ async function run() {
   }
 }
 
+mkdirSync(OUTPUT_DIR, { recursive: true })
+if (!SAVE_EVIDENCE) mkdirSync(SCREENSHOT_DIR, { recursive: true })
+const startedAt = new Date().toISOString()
+emit(`PENCRAFT SITE BROWSER mode=${SAVE_EVIDENCE ? 'evidence' : 'default'} started=${startedAt}`)
 try {
   await run()
 } catch (error) {
   check('site browser runner completed', false, error instanceof Error ? error.stack || error.message : String(error))
 }
 
-const payload = { ranAt: new Date().toISOString(), url: BASE, passed: results.filter((r) => r.pass).length, failed, results }
-mkdirSync(dirname(RESULT_FILE), { recursive: true })
+const payload = { ranAt: new Date().toISOString(), mode: SAVE_EVIDENCE ? 'evidence' : 'default', url: BASE, passed: results.filter((r) => r.pass).length, failed, results }
 writeFileSync(RESULT_FILE, JSON.stringify(payload, null, 2))
-console.log(`\nSITE BROWSER SUMMARY passed=${payload.passed} failed=${payload.failed}`)
-console.log(`Result: ${RESULT_FILE}`)
+emit(`\nSITE BROWSER SUMMARY passed=${payload.passed} failed=${payload.failed}`)
+emit(`Result: ${RESULT_FILE}`)
+emit(`Log: ${LOG_FILE}`)
+writeFileSync(LOG_FILE, `${logLines.join('\n')}\n`)
 process.exit(failed === 0 ? 0 : 1)

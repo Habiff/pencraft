@@ -20,7 +20,7 @@ const sourceLinks = [
   { label: 'GitHub repository', href: site.githubUrl },
   { label: 'Releases & checksums', href: site.releasesUrl },
   { label: 'MIT License', href: site.licenseUrl },
-  { label: 'Licensing', href: site.licensingUrl },
+  { label: 'Licensing details', href: site.licensingUrl },
   { label: 'Third-party notices', href: site.noticesUrl },
   { label: 'Contributing', href: site.contributingUrl },
   { label: 'Security policy', href: site.securityUrl },
@@ -55,13 +55,19 @@ export function Footer() {
           <nav className="footer-col" aria-label="Source">
             <h3>Source</h3>
             <ul>
-              {sourceLinks.map((link) => (
-                <li key={link.href}>
-                  <a href={outboundUrl(link.href)} target="_blank" rel="noreferrer">
-                    {link.label}
-                  </a>
-                </li>
-              ))}
+              {sourceLinks.map((link) => {
+                const external = /^https?:\/\//.test(link.href)
+                return (
+                  <li key={link.href}>
+                    <a
+                      href={outboundUrl(link.href)}
+                      {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                )
+              })}
             </ul>
           </nav>
 

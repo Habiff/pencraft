@@ -1,0 +1,379 @@
+{
+  "ranAt": "2026-12-26T03:49:03.668Z",
+  "mode": "default",
+  "url": "http://127.0.0.1:4187/pencraft/",
+  "passed": 74,
+  "failed": 0,
+  "results": [
+    {
+      "name": "no macOS ZIP download links or Apple Silicon/Intel Mac download anchors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "macOS build is clearly marked unavailable (not silently linked)",
+      "pass": true,
+      "detail": "macOS 13+ build is unavailable in v2"
+    },
+    {
+      "name": "every Download for Windows link points to the exact v2.1.3 installer",
+      "pass": true,
+      "detail": "https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Setup.exe; https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Setup.exe; https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Setup.exe"
+    },
+    {
+      "name": "all GitHub download links are pinned to v2.1.3 assets",
+      "pass": true,
+      "detail": "https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Setup.exe; https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Extension.zip; https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Extension-Firefox.zip"
+    },
+    {
+      "name": "no stale v2.1.0 release links remain",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no release download uses the ambiguous /releases/latest path",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Download for Windows uses the verified v2.1.3 installer URL",
+      "pass": true,
+      "detail": "https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Setup.exe"
+    },
+    {
+      "name": "Licensing links point to the hosted candidate licensing page",
+      "pass": true,
+      "detail": "Licensing details -> http://127.0.0.1:4187/pencraft/licensing/; Licensing details -> http://127.0.0.1:4187/pencraft/licensing/"
+    },
+    {
+      "name": "no buyer-facing licensing link points to stale public main/LICENSING.md",
+      "pass": true,
+      "detail": "http://127.0.0.1:4187/pencraft/licensing/; http://127.0.0.1:4187/pencraft/licensing/"
+    },
+    {
+      "name": "page makes no public candidate 2.2.0 claim",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "every published release/download link returns HTTP 200",
+      "pass": true,
+      "detail": "200 https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Setup.exe | 200 https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Extension.zip | 200 https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Extension-Firefox.zip | 200 https://github.com/Habiff/pencraft/releases"
+    },
+    {
+      "name": "demo starts with two pending fixes and original sentence",
+      "pass": true,
+      "detail": "2 fixes | Teh quick brown fox jump over the lazy dog."
+    },
+    {
+      "name": "dismissing both fixes keeps the sentence unchanged",
+      "pass": true,
+      "detail": "Teh quick brown fox jump over the lazy dog."
+    },
+    {
+      "name": "dismissing both fixes reports 0 accepted and 2 dismissed",
+      "pass": true,
+      "detail": "Review complete. 0 accepted · 2 dismissed · 0 added to dictionary. 2 suggestions were not accepted; the text was not changed for them. Reset demo"
+    },
+    {
+      "name": "dismissing both fixes never says the sentence is clean or 2 of 2 accepted",
+      "pass": true,
+      "detail": "Review complete. 0 accepted · 2 dismissed · 0 added to dictionary. 2 suggestions were not accepted; the text was not changed for them. Reset demo"
+    },
+    {
+      "name": "reviewed-with-dismissals pill does not say All clear",
+      "pass": true,
+      "detail": "Reviewed"
+    },
+    {
+      "name": "Reset demo restores the initial 2 pending fixes",
+      "pass": true,
+      "detail": "Teh quick brown fox jump over the lazy dog. | 2 fixes"
+    },
+    {
+      "name": "Add to dictionary leaves the word unchanged while Accept fixes the other issue",
+      "pass": true,
+      "detail": "Teh quick brown fox jumps over the lazy dog."
+    },
+    {
+      "name": "dictionary + accepted reports 1 accepted and 1 added to dictionary",
+      "pass": true,
+      "detail": "Review complete. 1 accepted · 0 dismissed · 1 added to dictionary. 1 suggestion was not accepted; the text was not changed for it. Reset demo"
+    },
+    {
+      "name": "dictionary + accepted never says the sentence is clean",
+      "pass": true,
+      "detail": "Review complete. 1 accepted · 0 dismissed · 1 added to dictionary. 1 suggestion was not accepted; the text was not changed for it. Reset demo"
+    },
+    {
+      "name": "dictionary-reviewed pill does not say All clear",
+      "pass": true,
+      "detail": "Reviewed"
+    },
+    {
+      "name": "dismiss + accepted reports 1 accepted and 1 dismissed, not clean",
+      "pass": true,
+      "detail": "Review complete. 1 accepted · 1 dismissed · 0 added to dictionary. 1 suggestion was not accepted; the text was not changed for it. Reset demo"
+    },
+    {
+      "name": "accepting both fixes changes the sentence and reports 2 of 2 accepted, clean",
+      "pass": true,
+      "detail": "The quick brown fox jumps over the lazy dog. | Nice writing. 2 of 2 fixes accepted. The sentence is clean. Reset demo"
+    },
+    {
+      "name": "accepting both fixes shows All clear on the pill",
+      "pass": true,
+      "detail": "All clear"
+    },
+    {
+      "name": "Reset demo after completion restores pending state",
+      "pass": true,
+      "detail": "Teh quick brown fox jump over the lazy dog. | 2 fixes"
+    },
+    {
+      "name": "privacy section explains local core",
+      "pass": true,
+      "detail": "PRIVACY & HOW IT WORKS Your words stay on your PC. The local core — built-in checks and local Light AI — stays on your computer and needs no account. Optional hosted AI is separate: BYOK sends text to the "
+    },
+    {
+      "name": "privacy section explains BYOK hosted AI",
+      "pass": true,
+      "detail": " — stays on your computer and needs no account. Optional hosted AI is separate: BYOK sends text to the provider you choose, and Pencraft Cloud uses a GitHub account and credits to send text to its hosted service and upstream"
+    },
+    {
+      "name": "privacy section explains Pencraft Cloud",
+      "pass": true,
+      "detail": "Optional hosted AI is separate: BYOK sends text to the provider you choose, and Pencraft Cloud uses a GitHub account and credits to send text to its hosted service and upstream model provider. The website uses Google Analytics via Goo"
+    },
+    {
+      "name": "privacy section explains Cloud credits",
+      "pass": true,
+      "detail": "s text to the provider you choose, and Pencraft Cloud uses a GitHub account and credits to send text to its hosted service and upstream model provider. The website uses Google Analytics via Google Tag Manager; the app and exten"
+    },
+    {
+      "name": "privacy section explains GitHub sign-in",
+      "pass": true,
+      "detail": "separate: BYOK sends text to the provider you choose, and Pencraft Cloud uses a GitHub account and credits to send text to its hosted service and upstream model provider. The website uses Google Analytics via Google Tag Manage"
+    },
+    {
+      "name": "privacy section explains Google Analytics",
+      "pass": true,
+      "detail": "o send text to its hosted service and upstream model provider. The website uses Google Analytics via Google Tag Manager; the app and extension send no telemetry. 1 Type like you always do Open Notepad, Word, Outlook, Teams, Pages, Mail "
+    },
+    {
+      "name": "privacy section explains Google Tag Manager",
+      "pass": true,
+      "detail": "sted service and upstream model provider. The website uses Google Analytics via Google Tag Manager; the app and extension send no telemetry. 1 Type like you always do Open Notepad, Word, Outlook, Teams, Pages, Mail or another app with a t"
+    },
+    {
+      "name": "privacy section explains Cloud account record",
+      "pass": true,
+      "detail": "e: BYOK sends text to the provider you choose, and Pencraft Cloud uses a GitHub account and credits to send text to its hosted service and upstream model provider. The website uses Google Analytics via Google Tag Manager; the app and extension send no telemetry. 1 Type like you always do Open Notepad, Word, Outlook, Teams, Pages, Mail or another app with a text box and write. Pencraft reads the field you are typing in and marks mistakes as you go. The Pencraft bubble sits in the corner of the field and shows how many fixes are waiting. On Windows, underline colours mark spelling, grammar, clarity and style. 2 Hover to review Point at an underlined word. A small card opens beside it with the problem, the suggested fix and three choices: Accept, Dismiss or Add to dictionary. Your cursor stays where it is; the card never takes focus. No selecting, no copying, no switching tabs. 3 Click to accept one fix Accept replaces only the underlined word or phrase in place. Other fixes stay where they are and the count on the bubble goes down. Your clipboard is untouched, and Ctrl+Z in the app still undoes the change. You choose every change; nothing is rewritten behind your back. 4 Stay in control Click the bubble to review every suggestion for the field, or ask your AI to write or rewrite it and preview the draft before it goes in. Drag the bubble out of the way and Pencraft remembers the spot for that app. Pause checking from the tray, the menu bar or the bubble itself. Optional fallback: select text and press Ctrl + Shift + Space. One click to pause Pause all checks, or only the app in front of you, from the tray or menu bar. Local core needs no internet Press Turn AI off in the AI tab and AI is skipped. Built-in checks keep working. BYOK hosted AI and Pencraft Cloud need internet. PLAIN-LANGUAGE DATA FLOW Where your text goes Local by default You type in a supported text field Notepad, Word, Outlook, Teams, or a web page with the browser extension. Pencraft's local core chec"
+    },
+    {
+      "name": "privacy section drops \"only Cloud sends text\" contradiction",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "privacy section drops \"no Pencraft account / no Habiff server\" contradiction",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "privacy section drops \"no account and no telemetry\" contradiction",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "hero trust says no account only for local core and qualifies telemetry",
+      "pass": true,
+      "detail": "No account for local core No app or extension telemetry Works offline MIT core; optional Cloud credits"
+    },
+    {
+      "name": "hero trust makes no unqualified \"No account needed\" claim",
+      "pass": true,
+      "detail": "No account for local core No app or extension telemetry Works offline MIT core; optional Cloud credits"
+    },
+    {
+      "name": "Cloud section explains optional account and credits",
+      "pass": true,
+      "detail": "PENCRAFT CLOUD · OPTIONAL Hosted AI, paid with credits. Built-in checks and local Light AI are the free local core. Optional Pencraft Cloud is a separate paid hosted service: sign in with GitHub, buy credits, and use hosted AI without your own API key. BYOK hosted AI with your own provider account or key is separate an"
+    },
+    {
+      "name": "Cloud section distinguishes local core, BYOK and hosted Cloud",
+      "pass": true,
+      "detail": "PENCRAFT CLOUD · OPTIONAL Hosted AI, paid with credits. Built-in checks and local Light AI are the free local core. Optional Pencraft Cloud is a separate paid hosted service: sign in with GitHub, buy credits, and use hosted AI without your own API key. BYOK hosted AI with your own provider account or key is separate and sends text only to that provider. Sign in to see your balance and buy credits. Sign in with GitHub Buy 500 credits · $5.00 Buy 2,500 credits · $20.00 Checkout is handled by Strip"
+    },
+    {
+      "name": "page loads actual GTM-WPLSMQC2 container and dataLayer",
+      "pass": true,
+      "detail": "script=true dataLayer=true"
+    },
+    {
+      "name": "community/licensing copy distinguishes MIT core and commercial Teams",
+      "pass": true,
+      "detail": "OPEN SOURCE & COMMUNITY Open source. MIT core. Read the code, build Pencraft yourself or contribute a fix. The MIT core is free; Pencraft Teams is commercial and Cloud credits are optional. Free core, Cloud and Teams Offering What it includes Availability Free core Desktop app, browser extension and"
+    },
+    {
+      "name": "community table does not call Cloud or Teams merely Planned",
+      "pass": true,
+      "detail": "no Planned"
+    },
+    {
+      "name": "privacy policy explains local core",
+      "pass": true,
+      "detail": "act: privacy@habiff.si Pencraft is a writing assistant by Habiff. The local core (the code outside ee/) is open source under the MIT License. Pencraft Teams in ee/ uses a separate commercial license; Pencraft Cloud is an"
+    },
+    {
+      "name": "privacy policy explains BYOK hosted AI",
+      "pass": true,
+      "detail": "y. Hosted AI is a separate choice you turn on in the AI tab: Optional BYOK hosted AI Bring your own key or account (BYOK): you can sign in to your own GitHub Copilot, Claude or ChatGPT account, use your own API key"
+    },
+    {
+      "name": "privacy policy explains Pencraft Cloud",
+      "pass": true,
+      "detail": "IT License. Pencraft Teams in ee/ uses a separate commercial license; Pencraft Cloud is an optional paid hosted service. The browser extension The browser extension checks text in web text fields by sending that text to the "
+    },
+    {
+      "name": "privacy policy explains Cloud credits",
+      "pass": true,
+      "detail": "rypted with your system keystore. Optional Pencraft Cloud account and credits Pencraft Cloud is a separate paid hosted service. It uses GitHub sign-in and Stripe Checkout for credit purchases. Cloud keeps an account i"
+    },
+    {
+      "name": "privacy policy explains GitHub sign-in",
+      "pass": true,
+      "detail": " AI Bring your own key or account (BYOK): you can sign in to your own GitHub Copilot, Claude or ChatGPT account, use your own API key, or configure an OpenAI-compatible or local server. Text processed with BYOK hoste"
+    },
+    {
+      "name": "privacy policy explains Stripe Checkout",
+      "pass": true,
+      "detail": "t Cloud is a separate paid hosted service. It uses GitHub sign-in and Stripe Checkout for credit purchases. Cloud keeps an account identifier, credit balance and a record of credits and payments. When you use Cloud A"
+    },
+    {
+      "name": "privacy policy explains account identifier",
+      "pass": true,
+      "detail": "tHub sign-in and Stripe Checkout for credit purchases. Cloud keeps an account identifier, credit balance and a record of credits and payments. When you use Cloud AI, your text is sent to Pencraft Cloud and its upstream model pro"
+    },
+    {
+      "name": "privacy policy explains Google Analytics",
+      "pass": true,
+      "detail": "ytics The Pencraft website uses Google Tag Manager (GTM-WPLSMQC2) and Google Analytics to measure page visits and click events in aggregate, such as downloads, Product Hunt badge clicks, video plays, Cloud sign-in and credit c"
+    },
+    {
+      "name": "privacy policy explains Google Tag Manager",
+      "pass": true,
+      "detail": "ign out or close the tab. Website analytics The Pencraft website uses Google Tag Manager (GTM-WPLSMQC2) and Google Analytics to measure page visits and click events in aggregate, such as downloads, Product Hunt badge clicks, vid"
+    },
+    {
+      "name": "privacy policy explains Cloud upstream provider",
+      "pass": true,
+      "detail": "s. When you use Cloud AI, your text is sent to Pencraft Cloud and its upstream model provider and uses credits. The website stores your Cloud session token in sessionStorage until you sign out or close the tab. Website"
+    },
+    {
+      "name": "privacy policy explains MIT core",
+      "pass": true,
+      "detail": "abiff. The local core (the code outside ee/) is open source under the MIT License. Pencraft Teams in ee/ uses a separate commercial license; Pencraft Cloud is an optional paid hosted service. The browser extension"
+    },
+    {
+      "name": "privacy policy explains commercial license",
+      "pass": true,
+      "detail": "n source under the MIT License. Pencraft Teams in ee/ uses a separate commercial license; Pencraft Cloud is an optional paid hosted service. The browser extension The browser extension checks text in web text fields by s"
+    },
+    {
+      "name": "privacy policy drops \"No account, no telemetry, no subscription\" contradiction",
+      "pass": true,
+      "detail": " with your selected engine. The extension itself makes no cloud calls and sends no telemetry. Connection details and extension preferences are stored in your browser's exte"
+    },
+    {
+      "name": "privacy policy describes website analytics as actual GTM events, not vague or absent",
+      "pass": true,
+      "detail": "events=Product Hunt,video,Cloud sign-in,checkout | bsite analytics The Pencraft website uses Google Tag Manager (GTM-WPLSMQC2) and Google Analytics to measure page visits and click events in aggregate, such as downloads, Product Hunt badge clicks, video plays, Cloud sign-in and credit checkout. This applies to the website only, never to the app or extension, and never includes your writing. Google may se"
+    },
+    {
+      "name": "hosted licensing page loads with HTTP 200",
+      "pass": true,
+      "detail": "200"
+    },
+    {
+      "name": "hosted licensing page explains MIT License core",
+      "pass": true,
+      "detail": "Pencraft is a product of habiff.si. The core is open source under the MIT License. Optional hosted AI is separate from the free local core. Open-source core The original Pencraft code outside ee/ is under the MIT License."
+    },
+    {
+      "name": "hosted licensing page explains core outside ee/",
+      "pass": true,
+      "detail": "from the free local core. Open-source core The original Pencraft code outside ee/ is under the MIT License. Individuals and companies can use, modify and distribute it, including for commercial purposes, under the terms o"
+    },
+    {
+      "name": "hosted licensing page explains commercial use",
+      "pass": true,
+      "detail": "iduals and companies can use, modify and distribute it, including for commercial purposes, under the terms of the MIT License. Third-party components keep their own licenses. The local core — desktop app, browser extension, built"
+    },
+    {
+      "name": "hosted licensing page explains BYOK hosted AI",
+      "pass": true,
+      "detail": " — is available under MIT. Optional hosted AI has two separate paths: BYOK hosted AI (bring your own key or account) uses your own provider account or key, while Pencraft Cloud is an optional paid hosted service bi"
+    },
+    {
+      "name": "hosted licensing page explains Pencraft Cloud",
+      "pass": true,
+      "detail": "your own key or account) uses your own provider account or key, while Pencraft Cloud is an optional paid hosted service billed with credits. Other products Offering What it covers Availability Free core Desktop app, browser "
+    },
+    {
+      "name": "hosted licensing page explains optional paid Cloud credits",
+      "pass": true,
+      "detail": "ft Cloud Optional hosted AI credits (GitHub sign-in, Stripe checkout) Paid credits; optional Pencraft Teams Company features under the Pencraft Commercial License in ee/ Separate commercial license; paid key for production use Hoste"
+    },
+    {
+      "name": "hosted licensing page explains GitHub sign-in",
+      "pass": true,
+      "detail": "checks Available under MIT Pencraft Cloud Optional hosted AI credits (GitHub sign-in, Stripe checkout) Paid credits; optional Pencraft Teams Company features under the Pencraft Commercial License in ee/ Separate commercial l"
+    },
+    {
+      "name": "hosted licensing page explains Stripe Checkout",
+      "pass": true,
+      "detail": " under MIT Pencraft Cloud Optional hosted AI credits (GitHub sign-in, Stripe checkout) Paid credits; optional Pencraft Teams Company features under the Pencraft Commercial License in ee/ Separate commercial license; paid key "
+    },
+    {
+      "name": "hosted licensing page explains Pencraft Teams",
+      "pass": true,
+      "detail": "d AI credits (GitHub sign-in, Stripe checkout) Paid credits; optional Pencraft Teams Company features under the Pencraft Commercial License in ee/ Separate commercial license; paid key for production use Hosted AI and billin"
+    },
+    {
+      "name": "hosted licensing page explains separate commercial license",
+      "pass": true,
+      "detail": "t Teams Company features under the Pencraft Commercial License in ee/ Separate commercial license; paid key for production use Hosted AI and billing Pencraft Cloud is separate from the MIT core and from BYOK. Cloud uses GitHub sign-in an"
+    },
+    {
+      "name": "hosted licensing page explains paid key for production use",
+      "pass": true,
+      "detail": "r the Pencraft Commercial License in ee/ Separate commercial license; paid key for production use Hosted AI and billing Pencraft Cloud is separate from the MIT core and from BYOK. Cloud uses GitHub sign-in and Stripe Checkout for credit "
+    },
+    {
+      "name": "hosted licensing page explains licensing contact email",
+      "pass": true,
+      "detail": "t LICENSING Pencraft licensing Effective December 26, 2026 · Contact: licenses@habiff.si Pencraft is a product of habiff.si. The core is open source under the MIT License. Optional hosted AI is separate from the free local core."
+    },
+    {
+      "name": "hosted licensing page does not describe Cloud or Teams as Planned",
+      "pass": true,
+      "detail": "no Planned"
+    },
+    {
+      "name": "hosted licensing page makes no public candidate 2.2.0 claim",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "JSON-LD softwareVersion is the exact public v2.1.3 release",
+      "pass": true,
+      "detail": "2.1.3"
+    },
+    {
+      "name": "page has no uncaught script errors",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

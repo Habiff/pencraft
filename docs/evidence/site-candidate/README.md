@@ -82,28 +82,57 @@ reported clean/count after Dismiss/Add dictionary; privacy/Cloud copy
 contradicted BYOK/Cloud/telemetry; JSON-LD said 2.1.0; README linked 404 Mac
 zips.
 
-## Passing-after (exact private candidate build)
+## Passing-after (exact private candidate build, release-gate follow-up)
 
+Parent accepted commit: `2e90f5f8799c288816d4c624f18aa616c91079e2`
+("Close audit copy and test-hygiene findings on private site candidate"). The
+release-gate follow-up in this tree is a separate commit on
+`private/site-buyer-path`; it does not modify the accepted native installer.
+
+- **Licensing details link:** `src/content.ts` now points the buyer
+  `Licensing details` link at the hosted `/pencraft/licensing/` page;
+  `src/sections/Footer.tsx` opens external links in a new tab and keeps the
+  local licensing link in-page; `public/sitemap.xml` lists the licensing URL.
+- **Hosted licensing page:** `public/licensing/index.html` sha256
+  `9968683bec445dc16ebe12be88297d2b8956bddda2b182cf31bd960ab85a5f60`
+  mirrors the accurate license terms (MIT core outside `ee/`, optional BYOK,
+  optional paid Cloud credits, commercial Teams, no `Planned`, no public
+  candidate `2.2.0` claim).
+- **Test evidence paths/logging:** `tests/site/run.mjs` final sha256
+  `5f2023d6b0f706dfa5a55395771a94dee9a8202c1cd083d322da973a4c263935`
+  writes default runs to `/tmp/pencraft-site-results/` (`latest.json` +
+  `latest.log`, screenshots) so tracked evidence stays untouched;
+  `PENCRAFT_SAVE_EVIDENCE=1` refreshes `passing-after.json`,
+  `passing-after.log` and screenshots in this folder. It adds 17 checks for
+  the hosted licensing link/page; existing assertions are unchanged. The
+  unused `tests/site/results/` ignore entry was removed from `.gitignore`.
 - `npm run typecheck` (site): exit 0.
 - `npm run build`: exit 0. Built outputs:
   - `dist/index.html` sha256
-    `7f19110f869c9c5c04db4e4e3fbb3ed510abd8717a1ab76de5a4b22c7d142a49`
-  - `dist/assets/index-DYmoNKyW.js` sha256
-    `d433932ba11223baa167b9597edd787eb945853af31085984c8d9095d3fdf832`
-  - `dist/assets/index-BaIu3nt9.css` sha256
-    `2d9974101c6202f3b1020b0bbb4337465c099330213f35f3017202a336966dcd`
-- `node tests/site/run.mjs` against `vite preview`: **passed=57 failed=0**,
-  exit 0 in default mode (writes `/tmp/pencraft-site-results/`, tracked
-  evidence untouched) and with `PENCRAFT_SAVE_EVIDENCE=1` (refreshes this
-  folder). `passing-after.log` sha256
-  `3f42e9ec8aba153ea3294037db97e17b661ade42efec369aec232af83aebb201`;
-  `passing-after.json` sha256
-  `202563601fc489b992993e63bebf4ed99bb93e87a3086f55ce5ce9890d9c9dd5`;
-  final test script sha256
-  `e97e288ec10c660adb9ed987eeb71fd140daddd5a1711384bb99c231b7e9d713`.
-  The failing-before suite revision had sha256
+    `126d1fdbf2189ec777768394d7ac0a20d364a8ed82a849a2b42a11a12f0d2600`
+  - `dist/assets/index-Ckamfhod.js` sha256
+    `e2d53975955ac1e414e1c2b298ec45c35dc5cab4b290cbabbe1b036827a9b437`
+  - `dist/assets/index-BYg1tyHm.css` sha256
+    `40312836daeacd0fd52e9652323ef0b23c0b83f692dd6348891c50371eaf2fd6`
+- **Fresh default-mode browser suite:** `passed=74 failed=0`, exit 0,
+  ranAt `2026-12-26T03:49:03.668Z`; archived as `default-mode.json` sha256
+  `ed75d21acc04f6f9592a0be4b122d1855ff63bdb50d618fba291f1a55adffb48`
+  and `default-mode.log` sha256
+  `fdcfc4594b7d177a97b29cc785991431cc572ee9c36f60dfbafb67a5340b64ae`.
+- **Fresh evidence-mode browser suite:** `passed=74 failed=0`, exit 0,
+  ranAt `2026-12-26T04:08:10.405Z`; `passing-after.json` sha256
+  `b5d160295b4c881c895ecb81fc1797763743bc9d231c762e0c6b7742210497a9`
+  and `passing-after.log` sha256
+  `6ceb4d1b313bbed1a13e3a746a401011a4f118f4735e99d4ae72aca60bdc4c97`.
+- The 17 added browser checks verify the two buyer licensing links resolve to
+  the hosted `/pencraft/licensing/` page, the page states MIT core outside
+  `ee/`, optional BYOK, optional paid Cloud credits and commercial Teams,
+  does not describe Cloud/Teams as `Planned`, makes no public candidate
+  `2.2.0` claim, and keeps JSON-LD `softwareVersion` at `2.1.3`.
+- The failing-before suite revision had sha256
   `2367f55608d25741de016d93d51323c3829c664116b028ea9b7901a68f9fe5d1`;
-  the follow-up changed only output-path handling, not assertions.
+  output-path handling and the licensing checks are the only test changes.
+  The prior 57-check passing results quoted below remain history.
 - Actual browser proof (Playwright Chromium, screenshots in this folder):
   - `01-demo-dismissed-not-clean.png`: both suggestions dismissed; text still
     `Teh quick brown fox jump over the lazy dog.`; pill `Reviewed`; summary
@@ -125,6 +154,10 @@ zips.
     2026 covers local core, extension, BYOK, Cloud account/credits, GitHub,
     Stripe, account identifier, upstream provider, GTM/Google Analytics events,
     MIT core and commercial Teams.
+  - `07-licensing-page.png` sha256
+    `7371362fc5802aca770f59c2d9d9e4e314d99a1df97ab3a274b062addd1f5fa3`:
+    hosted `/pencraft/licensing/` page rendered by the browser suite in the
+    fresh 74-check evidence run.
   - Browser assertions also verified every download link and the releases page
     returned HTTP 200, no Mac ZIP/Apple Silicon/Intel Mac anchors exist, all
     `/download/` links are pinned to v2.1.3, JSON-LD reports `2.1.3`, GTM
@@ -136,7 +169,8 @@ zips.
 A single read-only independent audit reviewed the exact site candidate and the
 final native installer. It reported PASS on core buyer-path behavior, demo,
 privacy/Cloud/BYOK copy, release pinning, 57/0 rerun, and native artifact
-identity/evidence. Its copy-consistency gaps were fixed in a follow-up commit:
+identity/evidence. Its copy-consistency gaps were fixed in the accepted
+follow-up commit `2e90f5f`:
 
 - `src/sections/Features.tsx`: the macOS in-field indicator bullet is now
   qualified as source-only with no tested v2.1.3 macOS build.

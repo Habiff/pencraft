@@ -5,8 +5,7 @@ dist
 .DS_Store
 *.log
 
-# Local build and test artifacts
-tests/site/results/
+# Local build artifacts
 desktop/release/
 desktop/scripts/.*
 desktop/sidecar/**/bin/

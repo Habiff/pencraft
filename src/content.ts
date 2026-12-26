@@ -16,7 +16,7 @@ export const site = {
   extensionDownloadUrl: 'https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Extension.zip',
   firefoxExtensionUrl: 'https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Extension-Firefox.zip',
   licenseUrl: 'https://github.com/Habiff/pencraft/blob/main/LICENSE',
-  licensingUrl: 'https://github.com/Habiff/pencraft/blob/main/LICENSING.md',
+  licensingUrl: '/pencraft/licensing/',
   noticesUrl: 'https://github.com/Habiff/pencraft/blob/main/THIRD_PARTY_NOTICES.md',
   contributingUrl: 'https://github.com/Habiff/pencraft/blob/main/CONTRIBUTING.md',
   issuesUrl: 'https://github.com/Habiff/pencraft/issues',
