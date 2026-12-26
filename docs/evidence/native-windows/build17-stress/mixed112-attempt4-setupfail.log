@@ -1,0 +1,10 @@
+﻿04:45:47.550 MIXED begin 2026-12-26T04:45:47.075Z
+04:45:58.342 MIXED boot=2026-12-26T03:48:56.5000000+00:00 session=1
+04:46:05.751 MIXED artifact asar=E395318954268C28CC59791B28FA7F86ECA342A58033A462BCA6C3227F3E810D uia=9F07C64F6699D42B33209E82C6185AD3EDD9221946A907A28A04811FDE553051
+04:46:19.804 MIXED editor=Editor A begin count=56
+04:46:49.195 MIXED editor=Editor A setup text-exact=False actual=[Teh quick brown fox jump o]
+04:46:49.304 MIXED editor=Editor A result=FAIL detail=setup-failed
+04:46:50.084 MIXED editor=Editor B begin count=56
+04:47:47.087 MIXED editor=Editor B setup text-exact=False actual=[Teh quick brown fox]
+04:47:47.171 MIXED editor=Editor B result=FAIL detail=setup-failed
+04:47:47.335 MIXED SUMMARY actions=112 pass=0 fail=2 hoverMiss=0 acceptMouse=0 acceptUia=0 fixMouse=0 fixUia=0

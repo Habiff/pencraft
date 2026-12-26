@@ -1,0 +1,5 @@
+﻿05:20:27.658 KTYPE begin 2026-12-26T05:20:27.607Z
+05:20:32.514 KTYPE initialB=[] initialA=[]
+05:20:37.461 KTYPE typedExact=False typed=[keyboard undo tes] fg=590552 fh=590552 card=[]
+05:20:38.610 KTYPE undo1 text=[] fg=590552
+05:20:38.619 KTYPE SUMMARY typedExact=False undoCleared=True undoSteps=1 result=FAIL

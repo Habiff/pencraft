@@ -1,0 +1,10 @@
+﻿COMPAT begin trace=2026-12-26T06:14:32.104Z
+SETUP sidecarHash=9F07C64F6699D42B33209E82C6185AD3EDD9221946A907A28A04811FDE553051 sidecarSize=65898275
+SETUP screen=1280x800 dpiDesktop=96 appProcs=7 sidecar=1
+GEOM screen=1280x800 dpiDesktop=96 dpiDoc=120 dpiNotepad=120 docHwnd=66630 docRect=48,133,1184,538 class=[RichEditD2DPT]
+SETDOC cleared-empty=True exact=True fg=66560|*compat125fix.txt - Notepad actual=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+SETUP text-exact=True actual=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+UNDERLINE seen=False rect= dpi=0
+UIA-TAIL=[06:05:28.355 uia req cmd=get_span_rects id=r29 cid=czxdoyt-4 hold=False active=262312/8daa1051f3ba48bdb562240907f3b45a || 06:05:29.097 uia resp id=r29 ok=true okField= via= code= || 06:05:30.049 uia req cmd=get_span_rects id=r30 cid=czxdoyt-4 hold=False active=262312/8daa1051f3ba48bdb562240907f3b45a || 06:05:30.553 uia resp id=r30 ok=true okField= via= code= || 06:08:52.710 uia poll lost-focus fg=590640 top=262312 || 06:08:52.712 uia clear-active reason=blur detail=fg-hidden fg=590640 top=262312 field=8daa1051f3ba48bdb562240907f3b45a hold=False || 06:08:53.678 uia set-active hwnd=590640 field=e490276de9a54252bcb6e602d8195293 control=590640 proc=conhost.exe textLen=120 type=Document name=[Text Area] class=[] || 06:08:55.272 uia clear-active reason=window_hidden top=590640 field=e490276de9a54252bcb6e602d8195293 hold=False]
+UNDERLINE retry-seen=False rect=
+COMPAT result=FAIL detail=underline-not-seen

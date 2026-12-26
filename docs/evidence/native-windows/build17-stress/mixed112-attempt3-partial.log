@@ -1,0 +1,12 @@
+﻿04:35:32.327 MIXED begin 2026-12-26T04:35:32.278Z
+04:35:32.960 MIXED boot=2026-12-26T03:48:56.5000000+00:00 session=1
+04:35:33.430 MIXED artifact asar=E395318954268C28CC59791B28FA7F86ECA342A58033A462BCA6C3227F3E810D uia=9F07C64F6699D42B33209E82C6185AD3EDD9221946A907A28A04811FDE553051
+04:35:34.325 MIXED editor=Editor A begin count=56
+04:35:43.822 MIXED editor=Editor A setup text-exact=True actual=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+04:35:50.412 MIXED editor=Editor A i=1 action=Accept activation=mouse invoked=[mouse] exact=True closed=True undo=True result=PASS target=[Accept] text=[The quick brown fox jump over the lazy dog. Then teh cat sleep.] undoText=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+04:36:09.738 MIXED editor=Editor A i=2 action=Fix activation=uia invoked=[Fix sentence (2)] exact=False closed=False undo=False result=FAIL target=[Fix sentence] text=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.] undoText=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+04:36:09.988 MIXED-FAIL editor=Editor A i=2 card=[8,150,336x198] underline=[68,115,990x195] at=[66280]
+04:36:35.051 MIXED editor=Editor A i=3 action=Accept activation=uia result=FAIL detail=card-not-open underline=
+04:37:12.600 MIXED editor=Editor A i=4 action=Fix activation=mouse result=FAIL detail=card-not-open underline=
+04:38:42.868 MIXED editor=Editor A i=5 action=Accept activation=mouse result=FAIL detail=card-not-open underline=
+04:42:25.107 MIXED editor=Editor A i=6 action=Fix activation=uia result=FAIL detail=card-not-open underline=

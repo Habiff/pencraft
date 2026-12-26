@@ -1,0 +1,92 @@
+
+== Popup onboarding, token rejection and diagnostics
+PASS  popup shows the extension version — 2.2.0
+PASS  popup starts without a saved token
+PASS  popup says the token is needed
+PASS  wrong token is rejected by the bridge — rejects=3
+PASS  popup explains a rejected token — The bridge token was rejected. Copy the current token from Pencraft Settings.
+PASS  correct token connects through the popup form
+PASS  popup shows the connected port — Connected to Pencraft on port 37043
+PASS  diagnostics copy produces a report — 1 clipboard write(s)
+PASS  diagnostics includes version and port
+PASS  diagnostics never includes the bridge token
+PASS  popup reports diagnostics copied — Diagnostics copied. The bridge token is not included.
+
+== Standard inputs: underlines, hover card, accept, dismiss, dictionary, snippets and AI preview
+PASS  textarea text is sent to the local bridge
+PASS  bubble shows both suggestions
+PASS  underlines are drawn for spelling and grammar
+PASS  tone badge appears for the mock tone
+PASS  one overlay host and one bubble (no duplicate overlay)
+PASS  hover card shows the spelling fix — Spelling Built-in Teh → The Did you mean the definite article? 2 fixes in this sentence Te
+PASS  hover card has Accept, Dismiss and Add to dictionary
+PASS  Accept replaces only the target span
+PASS  Accept reports one spelling fix to the bridge
+PASS  hover card shows the grammar fix — Grammar Built-in jump → jumps Use “jumps” with a singular subject. Accept Dismiss
+PASS  Dismiss hides the suggestion without changing text
+PASS  Dismiss does not report a fix
+PASS  bubble opens the review panel with suggestions — Pencraft × Review suggestions 1 Spelling Built-in recieve → receive Did you mean to spell “recieve” this way? Accept Dis
+PASS  Add to dictionary sends the word and clears the suggestion
+PASS  review panel groups fixes in one sentence — Pencraft × Review suggestions 2 Spelling Built-in Teh → The Did you mean the definite article? 2 fixes in this sentence Teh → The · jump → jumps Accept Fix sent
+PASS  Fix sentence applies both fixes in one step
+PASS  Fix sentence reports two fixes
+PASS  AI draft is previewed before it replaces text — Revised: The quick brown fox jumps over the lazy dog.
+PASS  AI draft replaces the field only after confirming
+PASS  backslash opens the snippet picker
+PASS  Escape closes the picker and restores the backslash — "\\"
+PASS  typing filters the snippet picker
+PASS  Enter inserts the chosen snippet
+PASS  symbol snippets expand as you type
+PASS  tone indicator can be turned off from the popup
+PASS  tone indicator can be turned back on
+PASS  turning off a site hides the bubble and saves the site — ["127.0.0.1"]
+PASS  popup lists the site that was turned off
+PASS  turning the site back on restores the bubble
+PASS  dragging the bubble saves its position for the site — {"dx":50,"dy":28}
+
+== Contenteditable: apply, sentence grouping, ghost text and snippets
+PASS  contenteditable accept changes only the first span
+PASS  contenteditable accept applies the remaining fix
+PASS  contenteditable fixes reported to the bridge
+PASS  snippets do not expand in contenteditable
+PASS  ghost/placeholder text is not read or sent — "\n      Write here. Teh\n"
+PASS  real text in the ghost composer is still checked
+
+== Secure and protected fields never reach the bridge
+PASS  control text field is still checked
+PASS  protected field #pw is not checked — no bridge message, no bubble
+PASS  protected field #otp is not checked — no bridge message, no bubble
+PASS  protected field #card is not checked — no bridge message, no bubble
+PASS  protected field #cardname is not checked — no bridge message, no bubble
+PASS  protected field #cardplain is not checked — no bridge message, no bubble
+PASS  protected field #cvvplain is not checked — no bridge message, no bubble
+PASS  protected field #otpplain is not checked — no bridge message, no bubble
+PASS  protected field #passplain is not checked — no bridge message, no bubble
+PASS  protected field #ro is not checked — no bridge message, no bubble
+PASS  protected field #dis is not checked — no bridge message, no bubble
+PASS  protected field #rota is not checked — no bridge message, no bubble
+PASS  protected field #ariaro is not checked — no bridge message, no bubble
+PASS  protected field #ariadis is not checked — no bridge message, no bubble
+PASS  no canary from protected fields reached the bridge — 0 message(s)
+
+== Hostile page cannot forge suggestions or read the token
+PASS  page cannot reach chrome.runtime — {"hasRuntime":false,"statusReply":null,"storageKeys":[],"sendError":""}
+PASS  page storage has no token
+PASS  overlay DOM does not contain the token
+PASS  forged page messages do not create suggestions — Pencraft × Review suggestions 1 Spelling Built-in Teh → The Did you mean the definite article? Accept Dismiss Add to dictionary Rewrite with
+PASS  forged messages do not change the applied fix
+
+== Iframes: same-origin and cross-origin editable fields
+PASS  same-origin iframe field is checked
+PASS  same-origin iframe fixes apply in place
+PASS  cross-origin iframe field is checked
+PASS  cross-origin iframe gets its own bubble
+
+== Bridge restart and reconnect
+PASS  popup reports the bridge as unreachable when the app closes — Pencraft is not reachable on 127.0.0.1. Is the app open?
+PASS  extension reconnects after the bridge restarts — connections=5
+PASS  checks resume after reconnect
+PASS  still one overlay after reconnect
+PASS  no uncaught page errors in any fixture
+
+76/76 checks passed; 0 failed. Results: tests/browser/results/latest.json

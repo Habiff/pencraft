@@ -1,0 +1,4 @@
+﻿05:15:30.641 KEYBOARD begin 2026-12-26T05:15:30.529Z
+05:15:59.264 KEYBOARD typing clearOk=True typedExact=True typed=[keyboard undo test] undoOk=False undoSteps=8 final=[keyboard undo test] result=FAIL
+05:16:20.952 KEYBOARD card-activation result=NOT_SUPPORTED detail=enter-did-not-activate cardExStyle=8200008 cardNoActivate=True buttonFocus=True cardForeground=True editorForeground=False exact=False closed=False cardOpen=True text=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.] focusErr=[]
+05:16:53.361 KEYBOARD SUMMARY typing_result=FAIL card_activation=NOT_SUPPORTED

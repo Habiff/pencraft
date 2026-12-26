@@ -1,0 +1,13 @@
+﻿04:05:02.863 DIAG begin 2026-12-26T04:05:02.803Z
+04:05:06.261 DIAG fixture=40,40,1040x760 A=68,115,990,195 B=68,351,990,195
+04:05:24.121 DIAG setup=True text=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.] card=[] underline=[68,115,990x195] fg=196760 fh=196760
+04:05:25.639 DIAG i=1 target=88,137 cursor=88,137 opened=True card=[8,150,336x198] underline=[68,115,990x195] at=66280 fg=196760 fh=196760 procs=7 sidecar=1
+04:05:28.109 DIAG i=2 target=88,137 cursor=88,137 opened=True card=[8,150,336x198] underline=[68,115,990x195] at=66280 fg=196760 fh=196760 procs=7 sidecar=1
+04:05:30.087 DIAG i=3 target=88,137 cursor=88,137 opened=True card=[8,150,336x198] underline=[68,115,990x195] at=66280 fg=196760 fh=196760 procs=7 sidecar=1
+04:05:32.204 DIAG i=4 target=88,137 cursor=88,137 opened=True card=[8,150,336x198] underline=[68,115,990x195] at=66280 fg=196760 fh=196760 procs=7 sidecar=1
+04:05:43.369 DIAG i=5 target=88,373 cursor=88,373 opened=False card=[] underline=[68,115,990x195] at=66284 fg=196760 fh=196760 procs=7 sidecar=1
+04:05:49.853 DIAG i=6 target=88,373 cursor=88,373 opened=False card=[] underline=[68,115,990x195] at=66284 fg=196760 fh=196760 procs=7 sidecar=1
+04:05:57.037 DIAG i=7 target=88,373 cursor=88,373 opened=False card=[] underline=[68,115,990x195] at=66284 fg=196760 fh=196760 procs=7 sidecar=1
+04:06:04.704 DIAG i=8 target=88,373 cursor=88,373 opened=False card=[] underline=[68,115,990x195] at=66284 fg=196760 fh=196760 procs=7 sidecar=1
+04:06:27.609 DIAG setupB=True textB=[Teh quick brown fox jump over the lazy dog.] card=[] underline=[68,351,990x195]
+04:06:29.330 DIAG B target=88,373 opened=True card=[8,145,336x198] underline=[68,351,990x195] at=66284

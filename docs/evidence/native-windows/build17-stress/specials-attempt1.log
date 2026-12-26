@@ -1,0 +1,7 @@
+﻿SPECIAL begin 2026-12-26T03:59:38.344Z
+SPECIAL s1-stale-typing result=FAIL detail=card-not-open
+SPECIAL s2-protected-password result=PASS detail=underline-over-password=False card=False
+SPECIAL s3-repeated-corrections result=FAIL detail=first-card-not-open
+SPECIAL s4-focus-switch result=FAIL detail=card-not-open
+SPECIAL s5-cross-field result=PASS detail=closed1=True fixedB=True closed2=True fixedA=True
+SPECIAL s6-uia-accept result=FAIL detail=card-not-open

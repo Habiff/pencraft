@@ -1,0 +1,4 @@
+﻿PROBE begin 2026-12-26T02:45:15.087Z
+PROBE boot=2026-12-26T02:33:53.5000000+00:00 session=1
+PROBE fixture=True appProcs=5 sidecar=1
+PROBE fixtureHwnd=131280 editorA=68,115,990,195 editorB=68,351,990,195 windows= | pid=5328 | 0,752 1280x48; Pencraft | pid=1408 | 42,0 1196x760; Pencraft Editor Fixture | pid=3164 | 40,40 1040x760; C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.EXE | pid=6812 | -32000,-32000 160x28; Program Manager | pid=5328 | 0,0 1280x800

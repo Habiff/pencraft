@@ -1,0 +1,23 @@
+﻿COMPAT begin trace=2026-12-26T06:17:38.072Z
+SETUP sidecarHash=9F07C64F6699D42B33209E82C6185AD3EDD9221946A907A28A04811FDE553051 sidecarSize=65898275
+SETUP screen=1280x800 dpiDesktop=96 appProcs=5 sidecar=1
+GEOM screen=1280x800 dpiDesktop=96 dpiDoc=120 dpiNotepad=120 docHwnd=459550 docRect=136,221,944,393 class=[RichEditD2DPT]
+SETDOC cleared-empty=True exact=True fg=393694|*Teh quick brown fox jump over the l - Notepad actual=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+SETUP text-exact=True actual=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+UNDERLINE seen=True rect=136,221,944x393 dpi=120
+HOVER via-scan word=Teh point=158,243 card=10,275,420x248 underline=136,221,944x393 at=459550|
+D1 card=10,275,420x248 cardDpi=120 btnInfo=missing hoverPoint=(158,243) underline=136,221,944x393
+D1 mouse-accept click=Accept@83,488 rect=32,469,102x37 at=328080|Chrome Legacy Window exact=True closed=True undo=True text=[The quick brown fox jump over the lazy dog. Then teh cat sleep.]
+SETDOC cleared-empty=True exact=True fg=393694|*Teh quick brown fox jump over the l - Notepad actual=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+HOVER via-scan word=Teh point=156,243 card=10,275,420x248 underline=136,221,944x393 at=459550|
+D2 cardExStyle=8200008 cardNoActivate=True cardForeground=True buttonFocus=True editorForeground=False before-fg=393694|*Teh quick brown fox jump over the l - Notepad fg=655756|Pencraft suggestion card=10,275,420x248
+D2 keyboard-card-activation result=NOT_SUPPORTED detail=enter-did-not-activate cardNoActivate=True exact=False closed=False text=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+SETDOC cleared-empty=True exact=True fg=393694|*Teh quick brown fox jump over the l - Notepad actual=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+HOVER via-scan word=Teh point=156,243 card=10,275,420x248 underline=136,221,944x393 at=459550|
+D3 uia-fix-sentence invoked=[Fix sentence (2)] exact=True closed=True undo=True text=[The quick brown fox jumps over the lazy dog. Then teh cat sleep.]
+SETDOC cleared-empty=True exact=True fg=393694|*Teh quick brown fox jump over the l - Notepad actual=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+HOVER via-scan word=Teh point=156,243 card=10,275,420x248 underline=136,221,944x393 at=459550|
+HOVER via-scan word=teh point=654,243 card=461,275,420x248 underline=136,221,944x393 at=459550|
+D4 card2=461,275,420x248 acceptBtn=534,488,483,469,102,37,Accept
+D4 repeated-fix click=Accept@534,488 rect=483,469,102x37 at=328080|Chrome Legacy Window exact=True closed=True undo1=True undo2=True text=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+COMPAT SUMMARY pass=3 fail=0 notSupported=1 hoverMiss=0

@@ -1,0 +1,11 @@
+﻿05:18:05.005 KPROBE begin 2026-12-26T05:18:04.956Z
+05:18:14.442 KPROBE clear=True text=[] fg=196760 fh=196760
+05:18:17.344 KPROBE typed=[keyboard undo test] fg=196760 fh=196760 card=[]
+05:18:18.569 KPROBE undo1 text=[Teh quick brown fox jump over the lazy dog.] fg=196760 card=[]
+05:18:19.612 KPROBE undo2 text=[keyboard undo test] fg=196760 card=[]
+05:18:21.035 KPROBE undo3 text=[Teh quick brown fox jump over the lazy dog.] fg=196760 card=[]
+05:18:22.171 KPROBE undo4 text=[keyboard undo test] fg=196760 card=[]
+05:18:23.682 KPROBE undo5 text=[Teh quick brown fox jump over the lazy dog.] fg=196760 card=[]
+05:18:24.610 KPROBE undo6 text=[keyboard undo test] fg=196760 card=[]
+05:18:26.192 KPROBE after-click-undo text=[Teh quick brown fox jump over the lazy dog.] fg=196760
+05:18:27.162 KPROBE after-click-undo2 text=[keyboard undo test] fg=196760

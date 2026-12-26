@@ -1,0 +1,153 @@
+04:14:48.212 uia req cmd=config id= cid=- hold=False active=none
+04:14:48.287 uia req cmd=hold id=r1 cid=- hold=False active=none
+04:14:48.289 uia resp id=r1 ok=true okField=True via= code=
+04:16:47.356 uia set-active hwnd=393614 field=1c70b1f91e864d429203b3e9ea6f17d9 control=393614 proc=conhost.exe textLen=120 type=Document name=[Text Area] class=[]
+04:16:49.486 uia clear-active reason=window_hidden top=393614 field=1c70b1f91e864d429203b3e9ea6f17d9 hold=False
+04:17:06.045 uia set-active hwnd=196760 field=c7d99a4e80d74523a1671ce82806d782 control=66280 proc=powershell.exe textLen=63 type=Document name=[Editor A] class=[WindowsForms10.RichEdit20W.app.0.3fb40ad_r8_ad1]
+04:17:06.469 uia req cmd=get_span_rects id=r2 cid=- hold=False active=196760/c7d99a4e80d74523a1671ce82806d782
+04:17:07.153 uia resp id=r2 ok=true okField= via= code=
+04:17:09.504 uia req cmd=hold id=r3 cid=- hold=False active=196760/c7d99a4e80d74523a1671ce82806d782
+04:17:09.520 uia resp id=r3 ok=true okField=True via= code=
+04:17:17.898 uia req cmd=hold id=r4 cid=- hold=True active=196760/c7d99a4e80d74523a1671ce82806d782
+04:17:17.900 uia resp id=r4 ok=true okField=True via= code=
+04:17:26.978 uia req cmd=get_span_rects id=r5 cid=- hold=False active=196760/c7d99a4e80d74523a1671ce82806d782
+04:17:28.620 uia resp id=r5 ok=true okField= via= code=
+04:17:32.088 uia req cmd=get_span_rects id=r6 cid=- hold=False active=196760/c7d99a4e80d74523a1671ce82806d782
+04:17:32.728 uia req cmd=get_span_rects id=r7 cid=- hold=False active=196760/c7d99a4e80d74523a1671ce82806d782
+04:17:33.068 uia resp id=r6 ok=true okField= via= code=
+04:17:33.751 uia req cmd=get_span_rects id=r8 cid=- hold=False active=196760/c7d99a4e80d74523a1671ce82806d782
+04:17:34.174 uia resp id=r7 ok=true okField= via= code=
+04:17:35.553 uia resp id=r8 ok=true okField= via= code=
+04:17:42.326 uia poll win32-focus-moved fg=196760 focus=66288 control=66280
+04:17:42.897 uia clear-active reason=blur detail=no-editable pid=5372 type=ControlType.Edit title=[Pencraft Editor Fixture] top=196760 field=c7d99a4e80d74523a1671ce82806d782 hold=False
+04:17:52.158 uia set-active hwnd=196760 field=c7d99a4e80d74523a1671ce82806d782 control=66280 proc=powershell.exe textLen=63 type=Document name=[Editor A] class=[WindowsForms10.RichEdit20W.app.0.3fb40ad_r8_ad1]
+04:17:52.300 uia req cmd=get_span_rects id=r9 cid=- hold=False active=196760/c7d99a4e80d74523a1671ce82806d782
+04:17:54.903 uia resp id=r9 ok=true okField= via= code=
+04:17:55.473 uia req cmd=get_span_rects id=r10 cid=- hold=False active=196760/c7d99a4e80d74523a1671ce82806d782
+04:17:57.471 uia resp id=r10 ok=true okField= via= code=
+04:17:58.240 uia req cmd=get_span_rects id=r11 cid=- hold=False active=196760/c7d99a4e80d74523a1671ce82806d782
+04:17:59.320 uia resp id=r11 ok=true okField= via= code=
+04:17:59.331 uia req cmd=get_span_rects id=r12 cid=- hold=False active=196760/c7d99a4e80d74523a1671ce82806d782
+04:18:00.629 uia resp id=r12 ok=true okField= via= code=
+04:18:01.860 uia req cmd=hold id=r13 cid=- hold=False active=196760/c7d99a4e80d74523a1671ce82806d782
+04:18:01.862 uia resp id=r13 ok=true okField=True via= code=
+04:18:03.864 uia req cmd=focus_field id=r14 cid=clvki5q-1 hold=True active=196760/c7d99a4e80d74523a1671ce82806d782
+04:18:03.896 uia focus_field cid=clvki5q-1 result=True
+04:18:03.900 uia focus_field done cid=clvki5q-1 ms=0 ok=True code=
+04:18:03.909 uia resp id=r14 ok=true okField=True via= code=
+04:18:03.921 uia req cmd=replace_span id=r15 cid=clvki5q-1 hold=True active=196760/c7d99a4e80d74523a1671ce82806d782
+04:18:03.925 uia replace_span cid=clvki5q-1 start=0 end=43 expectedLen=43 replLen=44 hold=True target=c7d99a4e80d74523a1671ce82806d782/196760/66280
+04:18:04.386 uia native_edit getsel start=0 len=43 expected=43/43
+04:18:04.419 uia native_edit replace sent=True
+04:18:04.593 uia replace_span done cid=clvki5q-1 ms=672 ok=True via=native_edit code= error= textLen=64
+04:18:04.596 uia resp id=r15 ok=true okField=True via=native_edit code=
+04:18:05.525 uia req cmd=hold id=r16 cid=clvki5q-1 hold=True active=196760/c7d99a4e80d74523a1671ce82806d782
+04:18:05.529 uia resp id=r16 ok=true okField=True via= code=
+04:18:05.530 uia req cmd=get_span_rects id=r17 cid=clvki5q-1 hold=False active=196760/c7d99a4e80d74523a1671ce82806d782
+04:18:06.304 uia resp id=r17 ok=true okField= via= code=
+04:18:07.616 uia req cmd=get_span_rects id=r18 cid=clvki5q-1 hold=False active=196760/c7d99a4e80d74523a1671ce82806d782
+04:18:08.326 uia resp id=r18 ok=true okField= via= code=
+04:18:18.126 uia req cmd=hold id=r19 cid=clvki5q-1 hold=False active=196760/c7d99a4e80d74523a1671ce82806d782
+04:18:18.127 uia resp id=r19 ok=true okField=True via= code=
+04:18:20.363 uia req cmd=focus_field id=r20 cid=clvki5q-2 hold=True active=196760/c7d99a4e80d74523a1671ce82806d782
+04:18:20.374 uia focus_field cid=clvki5q-2 result=True
+04:18:20.379 uia focus_field done cid=clvki5q-2 ms=0 ok=True code=
+04:18:20.380 uia resp id=r20 ok=true okField=True via= code=
+04:18:20.394 uia req cmd=replace_span id=r21 cid=clvki5q-2 hold=True active=196760/c7d99a4e80d74523a1671ce82806d782
+04:18:20.395 uia replace_span cid=clvki5q-2 start=50 end=53 expectedLen=3 replLen=3 hold=True target=c7d99a4e80d74523a1671ce82806d782/196760/66280
+04:18:20.637 uia native_edit getsel start=50 len=3 expected=3/3
+04:18:20.658 uia native_edit replace sent=True
+04:18:20.802 uia replace_span done cid=clvki5q-2 ms=406 ok=True via=native_edit code= error= textLen=64
+04:18:20.802 uia resp id=r21 ok=true okField=True via=native_edit code=
+04:18:20.843 uia req cmd=hold id=r22 cid=clvki5q-2 hold=True active=196760/c7d99a4e80d74523a1671ce82806d782
+04:18:20.847 uia resp id=r22 ok=true okField=True via= code=
+04:18:23.437 uia req cmd=get_span_rects id=r23 cid=clvki5q-2 hold=False active=196760/c7d99a4e80d74523a1671ce82806d782
+04:18:23.607 uia resp id=r23 ok=true okField= via= code=
+04:18:25.093 uia req cmd=get_span_rects id=r24 cid=clvki5q-2 hold=False active=196760/c7d99a4e80d74523a1671ce82806d782
+04:18:25.595 uia resp id=r24 ok=true okField= via= code=
+04:18:33.551 uia req cmd=get_span_rects id=r25 cid=clvki5q-2 hold=False active=196760/c7d99a4e80d74523a1671ce82806d782
+04:18:33.921 uia req cmd=get_span_rects id=r26 cid=clvki5q-2 hold=False active=196760/c7d99a4e80d74523a1671ce82806d782
+04:18:34.101 uia resp id=r26 ok=true okField= via= code=
+04:18:34.646 uia req cmd=get_span_rects id=r27 cid=clvki5q-2 hold=False active=196760/c7d99a4e80d74523a1671ce82806d782
+04:18:34.769 uia resp id=r25 ok=true okField= via= code=
+04:18:35.534 uia resp id=r27 ok=true okField= via= code=
+04:18:37.349 uia req cmd=hold id=r28 cid=clvki5q-2 hold=False active=196760/c7d99a4e80d74523a1671ce82806d782
+04:18:37.362 uia resp id=r28 ok=true okField=True via= code=
+04:18:38.639 uia req cmd=hold id=r29 cid=clvki5q-2 hold=True active=196760/c7d99a4e80d74523a1671ce82806d782
+04:18:38.639 uia resp id=r29 ok=true okField=True via= code=
+04:18:39.296 uia set-active hwnd=196760 field=2a9a23c202c3439b8b85d36be101b15b control=66284 proc=powershell.exe textLen=43 type=Document name=[Editor B] class=[WindowsForms10.EDIT.app.0.3fb40ad_r8_ad1]
+04:18:39.440 uia req cmd=get_span_rects id=r30 cid=clvki5q-2 hold=False active=196760/2a9a23c202c3439b8b85d36be101b15b
+04:18:39.756 uia resp id=r30 ok=true okField= via= code=
+04:18:46.669 uia readtext-empty tpSet=True tpErr=[] vpErr=[] name=[Editor B] class=[WindowsForms10.EDIT.app.0.3fb40ad_r8_ad1]
+04:18:49.340 uia req cmd=get_span_rects id=r31 cid=clvki5q-2 hold=False active=196760/2a9a23c202c3439b8b85d36be101b15b
+04:18:50.594 uia resp id=r31 ok=true okField= via= code=
+04:18:50.941 uia req cmd=get_span_rects id=r32 cid=clvki5q-2 hold=False active=196760/2a9a23c202c3439b8b85d36be101b15b
+04:18:51.093 uia resp id=r32 ok=true okField= via= code=
+04:18:53.438 uia req cmd=hold id=r33 cid=clvki5q-2 hold=False active=196760/2a9a23c202c3439b8b85d36be101b15b
+04:18:53.453 uia resp id=r33 ok=true okField=True via= code=
+04:18:56.075 uia req cmd=focus_field id=r34 cid=clvki5q-3 hold=True active=196760/2a9a23c202c3439b8b85d36be101b15b
+04:18:56.111 uia focus_field cid=clvki5q-3 result=True
+04:18:56.113 uia focus_field done cid=clvki5q-3 ms=31 ok=True code=
+04:18:56.114 uia resp id=r34 ok=true okField=True via= code=
+04:18:56.206 uia req cmd=replace_span id=r35 cid=clvki5q-3 hold=True active=196760/2a9a23c202c3439b8b85d36be101b15b
+04:18:56.207 uia replace_span cid=clvki5q-3 start=0 end=3 expectedLen=3 replLen=3 hold=True target=2a9a23c202c3439b8b85d36be101b15b/196760/66284
+04:18:56.925 uia native_edit getsel start=0 len=3 expected=3/3
+04:18:57.045 uia native_edit replace sent=True
+04:18:57.235 uia replace_span done cid=clvki5q-3 ms=1031 ok=True via=native_edit code= error= textLen=43
+04:18:57.235 uia resp id=r35 ok=true okField=True via=native_edit code=
+04:18:57.659 uia req cmd=hold id=r36 cid=clvki5q-3 hold=True active=196760/2a9a23c202c3439b8b85d36be101b15b
+04:18:57.668 uia resp id=r36 ok=true okField=True via= code=
+04:18:57.668 uia req cmd=get_span_rects id=r37 cid=clvki5q-3 hold=False active=196760/2a9a23c202c3439b8b85d36be101b15b
+04:18:58.530 uia resp id=r37 ok=true okField= via= code=
+04:18:58.850 uia req cmd=get_span_rects id=r38 cid=clvki5q-3 hold=False active=196760/2a9a23c202c3439b8b85d36be101b15b
+04:19:00.175 uia resp id=r38 ok=true okField= via= code=
+04:19:01.440 uia poll win32-focus-moved fg=196760 focus=66280 control=66284
+04:19:01.835 uia set-active hwnd=196760 field=c7d99a4e80d74523a1671ce82806d782 control=66280 proc=powershell.exe textLen=63 type=Document name=[Editor A] class=[WindowsForms10.RichEdit20W.app.0.3fb40ad_r8_ad1]
+04:19:02.098 uia req cmd=get_span_rects id=r39 cid=clvki5q-3 hold=False active=196760/c7d99a4e80d74523a1671ce82806d782
+04:19:02.419 uia resp id=r39 ok=true okField= via= code=
+04:19:03.139 uia req cmd=hold id=r40 cid=clvki5q-3 hold=False active=196760/c7d99a4e80d74523a1671ce82806d782
+04:19:03.141 uia resp id=r40 ok=true okField=True via= code=
+04:19:04.845 uia req cmd=focus_field id=r41 cid=clvki5q-4 hold=True active=196760/c7d99a4e80d74523a1671ce82806d782
+04:19:04.857 uia focus_field cid=clvki5q-4 result=True
+04:19:04.857 uia focus_field done cid=clvki5q-4 ms=0 ok=True code=
+04:19:04.858 uia resp id=r41 ok=true okField=True via= code=
+04:19:04.861 uia req cmd=replace_span id=r42 cid=clvki5q-4 hold=True active=196760/c7d99a4e80d74523a1671ce82806d782
+04:19:04.861 uia replace_span cid=clvki5q-4 start=0 end=43 expectedLen=43 replLen=44 hold=True target=c7d99a4e80d74523a1671ce82806d782/196760/66280
+04:19:05.090 uia native_edit getsel start=0 len=43 expected=43/43
+04:19:05.131 uia native_edit replace sent=True
+04:19:05.274 uia replace_span done cid=clvki5q-4 ms=407 ok=True via=native_edit code= error= textLen=64
+04:19:05.275 uia resp id=r42 ok=true okField=True via=native_edit code=
+04:19:05.308 uia req cmd=hold id=r43 cid=clvki5q-4 hold=True active=196760/c7d99a4e80d74523a1671ce82806d782
+04:19:05.312 uia resp id=r43 ok=true okField=True via= code=
+04:19:05.515 uia req cmd=get_span_rects id=r44 cid=clvki5q-4 hold=False active=196760/c7d99a4e80d74523a1671ce82806d782
+04:19:05.956 uia resp id=r44 ok=true okField= via= code=
+04:19:05.973 uia req cmd=get_span_rects id=r45 cid=clvki5q-4 hold=False active=196760/c7d99a4e80d74523a1671ce82806d782
+04:19:06.352 uia resp id=r45 ok=true okField= via= code=
+04:19:06.682 uia req cmd=get_span_rects id=r46 cid=clvki5q-4 hold=False active=196760/c7d99a4e80d74523a1671ce82806d782
+04:19:06.855 uia resp id=r46 ok=true okField= via= code=
+04:19:14.175 uia req cmd=get_span_rects id=r47 cid=clvki5q-4 hold=False active=196760/c7d99a4e80d74523a1671ce82806d782
+04:19:14.952 uia req cmd=get_span_rects id=r48 cid=clvki5q-4 hold=False active=196760/c7d99a4e80d74523a1671ce82806d782
+04:19:15.179 uia resp id=r47 ok=true okField= via= code=
+04:19:16.380 uia resp id=r48 ok=true okField= via= code=
+04:19:16.493 uia req cmd=get_span_rects id=r49 cid=clvki5q-4 hold=False active=196760/c7d99a4e80d74523a1671ce82806d782
+04:19:17.595 uia resp id=r49 ok=true okField= via= code=
+04:19:19.599 uia req cmd=hold id=r50 cid=clvki5q-4 hold=False active=196760/c7d99a4e80d74523a1671ce82806d782
+04:19:19.611 uia resp id=r50 ok=true okField=True via= code=
+04:19:22.796 uia req cmd=focus_field id=r51 cid=clvki5q-5 hold=True active=196760/c7d99a4e80d74523a1671ce82806d782
+04:19:22.815 uia focus_field cid=clvki5q-5 hasFocus=false ownsOverlay=True fg=131882 top=196760
+04:19:26.253 uia restore ok after=0
+04:19:26.255 uia focus_field cid=clvki5q-5 result=True
+04:19:26.259 uia focus_field done cid=clvki5q-5 ms=3453 ok=True code=
+04:19:26.260 uia resp id=r51 ok=true okField=True via= code=
+04:19:26.283 uia req cmd=replace_span id=r52 cid=clvki5q-5 hold=True active=196760/c7d99a4e80d74523a1671ce82806d782
+04:19:26.285 uia replace_span cid=clvki5q-5 start=0 end=3 expectedLen=3 replLen=3 hold=True target=c7d99a4e80d74523a1671ce82806d782/196760/66280
+04:19:27.291 uia native_edit getsel start=0 len=3 expected=3/3
+04:19:27.313 uia native_edit replace sent=True
+04:19:27.459 uia replace_span done cid=clvki5q-5 ms=1172 ok=True via=native_edit code= error= textLen=63
+04:19:27.461 uia resp id=r52 ok=true okField=True via=native_edit code=
+04:19:27.563 uia req cmd=hold id=r53 cid=clvki5q-5 hold=True active=196760/c7d99a4e80d74523a1671ce82806d782
+04:19:27.565 uia resp id=r53 ok=true okField=True via= code=
+04:19:27.730 uia req cmd=get_span_rects id=r54 cid=clvki5q-5 hold=False active=196760/c7d99a4e80d74523a1671ce82806d782
+04:19:28.074 uia resp id=r54 ok=true okField= via= code=
+04:19:28.173 uia req cmd=get_span_rects id=r55 cid=clvki5q-5 hold=False active=196760/c7d99a4e80d74523a1671ce82806d782
+04:19:29.894 uia resp id=r55 ok=true okField= via= code=

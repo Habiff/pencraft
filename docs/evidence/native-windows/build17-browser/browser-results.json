@@ -1,0 +1,397 @@
+{
+  "generatedAt": "2026-12-26T03:50:06.008Z",
+  "environment": {
+    "chromium": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.0.0 Safari/537.36",
+    "extensionVersion": "2.2.0",
+    "playwright": "see tests/browser/README.md",
+    "platform": "linux",
+    "note": "Headless Chromium loaded the unpacked extension with --load-extension. Mock local bridge on 127.0.0.1. Synthetic text only."
+  },
+  "totals": {
+    "checks": 76,
+    "passed": 76,
+    "failed": 0
+  },
+  "results": [
+    {
+      "name": "popup shows the extension version",
+      "pass": true,
+      "detail": "2.2.0"
+    },
+    {
+      "name": "popup starts without a saved token",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "popup says the token is needed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "wrong token is rejected by the bridge",
+      "pass": true,
+      "detail": "rejects=3"
+    },
+    {
+      "name": "popup explains a rejected token",
+      "pass": true,
+      "detail": "The bridge token was rejected. Copy the current token from Pencraft Settings."
+    },
+    {
+      "name": "correct token connects through the popup form",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "popup shows the connected port",
+      "pass": true,
+      "detail": "Connected to Pencraft on port 37043"
+    },
+    {
+      "name": "diagnostics copy produces a report",
+      "pass": true,
+      "detail": "1 clipboard write(s)"
+    },
+    {
+      "name": "diagnostics includes version and port",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "diagnostics never includes the bridge token",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "popup reports diagnostics copied",
+      "pass": true,
+      "detail": "Diagnostics copied. The bridge token is not included."
+    },
+    {
+      "name": "textarea text is sent to the local bridge",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "bubble shows both suggestions",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "underlines are drawn for spelling and grammar",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "tone badge appears for the mock tone",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "one overlay host and one bubble (no duplicate overlay)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "hover card shows the spelling fix",
+      "pass": true,
+      "detail": "Spelling Built-in Teh → The Did you mean the definite article? 2 fixes in this sentence Te"
+    },
+    {
+      "name": "hover card has Accept, Dismiss and Add to dictionary",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Accept replaces only the target span",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Accept reports one spelling fix to the bridge",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "hover card shows the grammar fix",
+      "pass": true,
+      "detail": "Grammar Built-in jump → jumps Use “jumps” with a singular subject. Accept Dismiss"
+    },
+    {
+      "name": "Dismiss hides the suggestion without changing text",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Dismiss does not report a fix",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "bubble opens the review panel with suggestions",
+      "pass": true,
+      "detail": "Pencraft × Review suggestions 1 Spelling Built-in recieve → receive Did you mean to spell “recieve” this way? Accept Dis"
+    },
+    {
+      "name": "Add to dictionary sends the word and clears the suggestion",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "review panel groups fixes in one sentence",
+      "pass": true,
+      "detail": "Pencraft × Review suggestions 2 Spelling Built-in Teh → The Did you mean the definite article? 2 fixes in this sentence Teh → The · jump → jumps Accept Fix sent"
+    },
+    {
+      "name": "Fix sentence applies both fixes in one step",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Fix sentence reports two fixes",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "AI draft is previewed before it replaces text",
+      "pass": true,
+      "detail": "Revised: The quick brown fox jumps over the lazy dog."
+    },
+    {
+      "name": "AI draft replaces the field only after confirming",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "backslash opens the snippet picker",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Escape closes the picker and restores the backslash",
+      "pass": true,
+      "detail": "\"\\\\\""
+    },
+    {
+      "name": "typing filters the snippet picker",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Enter inserts the chosen snippet",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "symbol snippets expand as you type",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "tone indicator can be turned off from the popup",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "tone indicator can be turned back on",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "turning off a site hides the bubble and saves the site",
+      "pass": true,
+      "detail": "[\"127.0.0.1\"]"
+    },
+    {
+      "name": "popup lists the site that was turned off",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "turning the site back on restores the bubble",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "dragging the bubble saves its position for the site",
+      "pass": true,
+      "detail": "{\"dx\":50,\"dy\":28}"
+    },
+    {
+      "name": "contenteditable accept changes only the first span",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "contenteditable accept applies the remaining fix",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "contenteditable fixes reported to the bridge",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "snippets do not expand in contenteditable",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ghost/placeholder text is not read or sent",
+      "pass": true,
+      "detail": "\"\\n      Write here. Teh\\n\""
+    },
+    {
+      "name": "real text in the ghost composer is still checked",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "control text field is still checked",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "protected field #pw is not checked",
+      "pass": true,
+      "detail": "no bridge message, no bubble"
+    },
+    {
+      "name": "protected field #otp is not checked",
+      "pass": true,
+      "detail": "no bridge message, no bubble"
+    },
+    {
+      "name": "protected field #card is not checked",
+      "pass": true,
+      "detail": "no bridge message, no bubble"
+    },
+    {
+      "name": "protected field #cardname is not checked",
+      "pass": true,
+      "detail": "no bridge message, no bubble"
+    },
+    {
+      "name": "protected field #cardplain is not checked",
+      "pass": true,
+      "detail": "no bridge message, no bubble"
+    },
+    {
+      "name": "protected field #cvvplain is not checked",
+      "pass": true,
+      "detail": "no bridge message, no bubble"
+    },
+    {
+      "name": "protected field #otpplain is not checked",
+      "pass": true,
+      "detail": "no bridge message, no bubble"
+    },
+    {
+      "name": "protected field #passplain is not checked",
+      "pass": true,
+      "detail": "no bridge message, no bubble"
+    },
+    {
+      "name": "protected field #ro is not checked",
+      "pass": true,
+      "detail": "no bridge message, no bubble"
+    },
+    {
+      "name": "protected field #dis is not checked",
+      "pass": true,
+      "detail": "no bridge message, no bubble"
+    },
+    {
+      "name": "protected field #rota is not checked",
+      "pass": true,
+      "detail": "no bridge message, no bubble"
+    },
+    {
+      "name": "protected field #ariaro is not checked",
+      "pass": true,
+      "detail": "no bridge message, no bubble"
+    },
+    {
+      "name": "protected field #ariadis is not checked",
+      "pass": true,
+      "detail": "no bridge message, no bubble"
+    },
+    {
+      "name": "no canary from protected fields reached the bridge",
+      "pass": true,
+      "detail": "0 message(s)"
+    },
+    {
+      "name": "page cannot reach chrome.runtime",
+      "pass": true,
+      "detail": "{\"hasRuntime\":false,\"statusReply\":null,\"storageKeys\":[],\"sendError\":\"\"}"
+    },
+    {
+      "name": "page storage has no token",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "overlay DOM does not contain the token",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "forged page messages do not create suggestions",
+      "pass": true,
+      "detail": "Pencraft × Review suggestions 1 Spelling Built-in Teh → The Did you mean the definite article? Accept Dismiss Add to dictionary Rewrite with"
+    },
+    {
+      "name": "forged messages do not change the applied fix",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "same-origin iframe field is checked",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "same-origin iframe fixes apply in place",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "cross-origin iframe field is checked",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "cross-origin iframe gets its own bubble",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "popup reports the bridge as unreachable when the app closes",
+      "pass": true,
+      "detail": "Pencraft is not reachable on 127.0.0.1. Is the app open?"
+    },
+    {
+      "name": "extension reconnects after the bridge restarts",
+      "pass": true,
+      "detail": "connections=5"
+    },
+    {
+      "name": "checks resume after reconnect",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "still one overlay after reconnect",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no uncaught page errors in any fixture",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}
