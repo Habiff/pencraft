@@ -219,11 +219,14 @@ reports in `pencraft-private/docs/evidence/native-windows/fixed-build17/`,
   installed sidecar `0268be8d43927b78bfc0a4d45d353a7627d24a1fddd5dc986eb71e47cb334529`
   (65,899,577 bytes).
 - Build18 exact-installer checks: build17 uninstall and build18 install exit 0
-  with matching hashes; cold fresh-boot traced check 3/3 PASS with restore
-  3,344 ms via foreground; warmed check 3/3 PASS; mixed actions 112/112 PASS,
-  hoverMiss=0. The post-install action probe's first hover timed out at 4.2 s
-  (`card-not-open`, preserved); the card was visible immediately after and the
-  dedicated cold/warm/mixed checks passed. Build16 logs/report untouched. No
+  with matching hashes (reinstall attempt 2 PASS including its post-install
+  action with an 8 s first-hover wait; attempt 1's 4.2 s first-hover timeout
+  and card-open screenshot are preserved). Clean fresh-boot first-launch trace
+  (boot 08:30:08, no earlier Pencraft process, fixture ready) cold check 3/3
+  PASS with restore 1,406 ms via foreground; earlier-boot cold check 3/3 with
+  3,344 ms restore; warmed checks 3/3 PASS on both boots; runtime edge suite
+  8/8 PASS (stale typing, field switch, password, repeated/fast/delayed);
+  mixed actions 112/112 PASS, hoverMiss=0. Build16 logs/report untouched. No
   public candidate 2.2.0 claim.
 
 ## Remaining genuine gaps
@@ -236,9 +239,11 @@ reports in `pencraft-private/docs/evidence/native-windows/fixed-build17/`,
   script pane unsupported; keyboard activation of suggestion-card buttons is
   unsupported by design (mouse and UIA InvokePattern pass); NuLL commit check
   blocked by GitHub API 422 (no Gitea retry). Build17 stress reran the
-  build16 suites listed above; build18 reran the focused cold/warm/mixed and
-  exact installer checks, not every build17 suite. Build17 keyboard
-  typing/undo is 2/2 on clean trials.
+  build16 suites listed above; build18 reran the focused cold/warm/mixed,
+  runtime edge and exact installer checks, not every build17 suite. A live
+  forced 4.2 s restore-timeout case and the no-HWND UIA fallback were not
+  induced at runtime on build18. Build17 keyboard typing/undo is 2/2 on
+  clean trials.
 - **Private site/live gaps:** this site candidate is not committed to public
   branches, not deployed, and `gh-pages` remains the old live build. Live GTM
   network delivery, Cloud GitHub OAuth, Stripe checkout, Cloud credits and
