@@ -190,7 +190,7 @@ follow-up commit `2e90f5f`:
 
 Native candidate branch `candidate/2.2.0` (local only, not pushed); full
 reports in `pencraft-private/docs/evidence/native-windows/fixed-build17/`,
-`build17-stress/` and `build18-focus-fix/`.
+`build17-stress/`, `build18-focus-fix/` and `build19-focus-workers/`.
 
 - build16 preserved installer
   `preserved-installers/Pencraft-Setup-build16.exe` sha256
@@ -214,7 +214,7 @@ reports in `pencraft-private/docs/evidence/native-windows/fixed-build17/`,
   without changing the 6,000 ms app timeout. Rebuilt installer preserved at
   `preserved-installers/Pencraft-Setup-build18.exe`, sha256
   `759fa671ad9795776f1e8a397d984b6bc20dd8325ea0b53c772b08763eef3946`
-  (216,648,699 bytes); installed `app.asar` remains
+  (216,648,699 bytes) and remains unchanged by the build19 rebuilds; installed `app.asar` remains
   `e395318954268c28cc59791b28fa7f86eca342a58033a462bca6c3227f3e810d`;
   installed sidecar `0268be8d43927b78bfc0a4d45d353a7627d24a1fddd5dc986eb71e47cb334529`
   (65,899,577 bytes).
@@ -228,6 +228,42 @@ reports in `pencraft-private/docs/evidence/native-windows/fixed-build17/`,
   8/8 PASS (stale typing, field switch, password, repeated/fast/delayed);
   mixed actions 112/112 PASS, hoverMiss=0. Build16 logs/report untouched. No
   public candidate 2.2.0 claim.
+- Build19 focus robustness commits `5e9b0438db8252dee91e11bf8dc0afc8c7c5d69d`
+  (bounded single-flight focus workers, bounded `focus_field` dispatch, UIA
+  focus proof for no-HWND WPF fields, `replace_span` 5 s write budget,
+  responsiveness probe) and `6f8ffecfcbdf3a373a2dd4f17ee42d4128ae6898`
+  (foreground activation inside the bounded worker), both on
+  `candidate/2.2.0` local only. Build18 source regression: 24 passed, 11 failed;
+  final build19 source: 35 passed, 0 failed.
+- Build19 preserved installers: iter1 `Pencraft-Setup-build19.exe` sha256
+  `bd497eab4c5ff10948b7ea5c89a705ad538de51c325bd9add65abd00dafd943d`
+  (216,648,253 bytes), r2 `Pencraft-Setup-build19r2.exe`
+  `84562cdb7a966dc4773ca4c2c88823bcadc5358d68ec77ebef886206b29a01e7`
+  (216,650,811), r3 `Pencraft-Setup-build19r3.exe`
+  `6152003fbb5a6e7663578b5fbee07921aeb1d653d1893321d9dada5ebf2418d4`
+  (216,651,098), final r4 `Pencraft-Setup-build19r4.exe`
+  `d55c0ad7cc81ce853f148b0f3d483de5be19c56417afe076c22f6b2ff1422645`
+  (216,648,779). Final installed `app.asar` remains
+  `e395318954268c28cc59791b28fa7f86eca342a58033a462bca6c3227f3e810d`;
+  installed sidecar `4eaf3db4511d92cc12dff5f0bcff24dda2b8366aef95c25497e3f21f9fcfbd15`
+  (65,902,110 bytes).
+- Build19 r3 checks (reinstall r2 -> r3 PASS; exact r3 installed): hardening
+  6/6 PASS and edge 8/8 PASS, mixed 108/112 (4 focus-timeout fails under
+  concurrent host polling, trace showed a 5,250 ms unbounded foreground
+  restore; fixed in `6f8ffecf`). Iteration failures (iter1 hardening 3/5, r2
+  4/6, r3 mixed 108/112) are preserved.
+- Build19r4 exact-installer checks on the final artifact: r3 -> r4 uninstall and
+  install exit 0 with matching hashes, post-install action PASS; hardening 6/6
+  PASS (hung target fails closed fast unresponsive to late edits, foreign
+  foreground refused, WPF no-HWND field focused via UIA proof); edge8 8/8 PASS;
+  mixed 110/112 (both misses were mouse-Accept actions with exact text and undo
+  where the card hid just after the harness's 900 ms close window; hoverMiss=0);
+  cold first launch after reboot 3/3 PASS (trace restores 26 ms and 1,633 ms);
+  warmed 3/3 PASS; Notepad at DPI 125% 3 pass + 1 keyboard-card NOT_SUPPORTED
+  (attempt 1 hit `document-not-found` on first slow start), DPI restored to
+  100%; final VM state hashes match, AutoAdminLogon restored to 0 and
+  DefaultPassword removed. Build17/build18 installers, all prior logs and
+  build16 report untouched.
 
 ## Remaining genuine gaps
 
@@ -236,14 +272,21 @@ reports in `pencraft-private/docs/evidence/native-windows/fixed-build17/`,
   steps are unverified on a Mac.
 - **Native limitations:** 150% DPI unsupported by the VM display (max 125%);
   multi-monitor unsupported (one monitor/controller); Windows PowerShell ISE
-  script pane unsupported; keyboard activation of suggestion-card buttons is
+  script pane not run; keyboard activation of suggestion-card buttons is
   unsupported by design (mouse and UIA InvokePattern pass); NuLL commit check
   blocked by GitHub API 422 (no Gitea retry). Build17 stress reran the
   build16 suites listed above; build18 reran the focused cold/warm/mixed,
-  runtime edge and exact installer checks, not every build17 suite. A live
-  forced 4.2 s restore-timeout case and the no-HWND UIA fallback were not
-  induced at runtime on build18. Build17 keyboard typing/undo is 2/2 on
-  clean trials.
+  runtime edge and exact installer checks. Build19 reran hardening (including a
+  live hung-target forced fail-closed and late-edit refusal, foreign-foreground
+  refusal and WPF no-HWND UIA focus), edge8, mixed, cold/warm, Notepad DPI 125%
+  and exact-installer checks on the final r4 artifact. On build19r4 the
+  keyboard typing/undo harness failed 3 runs: synthetic key delivery was late on
+  the loaded host, text was exact when awaited, but Ctrl+Z did not clear in 8
+  steps (same `undoSteps=8` flake as an earlier build17 log), so there is no
+  clean live keyboard typing/undo proof on r4. The worker-abandonment path was
+  not triggered at runtime (responsiveness probe short-circuits first) and is
+  covered by source tests only. Build17 keyboard typing/undo is 2/2 on clean
+  trials.
 - **Private site/live gaps:** this site candidate is not committed to public
   branches, not deployed, and `gh-pages` remains the old live build. Live GTM
   network delivery, Cloud GitHub OAuth, Stripe checkout, Cloud credits and
