@@ -7,8 +7,14 @@ or publish.
 
 **Working rules**
 
-- The private clone lives only in this chat workspace; nothing here was pushed
-  to the live repository, deployed or published.
+- The private clone was kept local during the 2026-12-24 to 2026-12-26
+  verification runs: nothing recorded here was pushed, deployed or published
+  during those runs. After verification, on 2026-12-26, `candidate/2.2.0`
+  (`8fb79a4`) and `private/site-buyer-path` (`b125a64`) were pushed to `origin`
+  (`https://github.com/Habiff/pencraft`); the public site remains the live
+  `gh-pages` build, with no merge, release, deploy or spend. Statements such as
+  "not pushed" or "no push" in dated evidence files describe their test-time
+  state.
 - Every claim carries a label: **VERIFIED** (observed here, with command and
   result), **SOURCE ONLY** (read in the source, not run as installed software),
   **SYNTHETIC HARNESS** (Node/browser test with mocks or sample text),
