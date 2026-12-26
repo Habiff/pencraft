@@ -1,0 +1,6 @@
+﻿06:37:40.038 KU begin 2026-12-26T06:37:39.910Z
+06:37:53.353 KU run=1 fixtureBeforeApp=False
+06:37:53.359 KU run=1 result=FAIL detail=fixture-not-found
+06:38:04.480 KU run=2 fixtureBeforeApp=False
+06:38:04.496 KU run=2 result=FAIL detail=fixture-not-found
+06:38:30.154 KU final procs=4 sidecar=1 fixture=False

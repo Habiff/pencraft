@@ -29,12 +29,15 @@ interactive user `tester`).
 | Post-reboot start | **PASS** after boot 05:46:59; app procs=4, sidecar=1, fixture=True, sidecar hash match | `post-reboot-start.log` |
 | Post-reboot actions (clean warmed run) | **3/3 PASS** (mouse Accept, UIA Fix sentence, repeated Fix + Accept; all exact, closed, undo) | `post-reboot-check.log` |
 | Notepad at 125% (app restarted at 125%) | **3/3 PASS, 0 fail, 1 NOT_SUPPORTED by design, hoverMiss=0**; `dpiDoc=120`, `dpiNotepad=120` | `notepad-125.log` |
-| Keyboard/card checks | Typing exact True; typing undo inconsistent in fixture; card button keyboard activation **NOT_SUPPORTED** (`cardExStyle=08200008`, no-activate) | `keyboard.log`, `ktype*.log`, `kprobe.log` |
+| Keyboard/card checks | Clean-app + clean-fixture typing/undo **2/2 PASS** (`typedExact=True`, one Ctrl+Z cleared); card button keyboard activation **NOT_SUPPORTED** (`cardExStyle=08200008`, no-activate) | `ku-probe.log`, `keyboard.log`, `ktype*.log`, `kprobe.log` |
 | DPI capability | 125% tested; 150% not supported (max step 1); restored to 100% (`cur=0`, fresh dpi=96); 1 adapter, 1 monitor | `dpi-*.log` |
 
-Final VM state at 06:22:59 UTC (boot 05:46:59): installed app hashes match,
-7 Pencraft processes, 1 sidecar, fixture present, scheduled task `Ready`,
-state `DONE`, display restored to 100% (1280x800).
+Final VM state at 06:44:31 UTC (boot 05:46:59), captured in
+`final-state.log`: installed app and sidecar hashes match, 5 Pencraft
+processes, 1 sidecar, fixture present, explorer present, 1 adapter / 1 monitor,
+`cur=0`, fresh dpi=96, display 1280x800. The log's `task=Running` line is
+because the capture script runs inside that task; after it completed, WinRM
+showed task `Ready`, state `DONE`, procs=5, sidecar=1.
 
 ## Failures, investigations, and residual findings
 
@@ -72,18 +75,28 @@ state `DONE`, display restored to 100% (1280x800).
      same run took 0.5–1.9 s. No native source fix or rebuilt installer is
      included here (no `desktop/node_modules` or NSIS toolchain in this
      workspace); the exact shipped build17 installer still has this behavior.
-3. **Keyboard typing undo is not reliably verified by this fixture script.**
-   In `keyboard.log`, typing was exact but eight Ctrl+Z presses did not clear
-   the text (`typing_result=FAIL`). `kprobe.log` shows Ctrl+Z toggled between
-   the previous field text and the typed text because the setup clear was on
-   the undo stack. On a freshly restarted empty fixture:
-   `ktype-attempt1.log` delivered 17 of 18 characters (last char dropped by
-   VM input) and one Ctrl+Z cleared the field; `ktype.log` delivered the exact
-   18-character text but four Ctrl+Z presses left it unchanged. Mixed (112/112)
-   and UIA (28/28) and edge (8/8) card-action undo assertions all passed via
-   Ctrl+Z. Card button activation with Enter is **NOT_SUPPORTED by design**
-   (`WS_EX_NOACTIVATE`, `cardExStyle=0x8200008`), observed consistently in
-   `keyboard.log` and `notepad-125.log`.
+3. **Keyboard typing undo: clean trials pass; earlier fixture-state failures
+   are preserved.** `keyboard.log` typed exact but eight Ctrl+Z presses did
+   not clear the text (`typing_result=FAIL`); `kprobe.log` shows Ctrl+Z
+   toggled between the previous field text and the typed text because the
+   setup clear was on the undo stack. `ktype-attempt1.log` delivered 17 of 18
+   characters (last char dropped by VM input) and one Ctrl+Z cleared the
+   field; `ktype.log` (typed in two SendInput chunks into a fixture restarted
+   while the old app kept running) delivered the exact 18-character text but
+   four Ctrl+Z presses left it unchanged. To resolve this,
+   `ku_once.ps1` ran two trials with a fresh Pencraft restart and a fresh
+   fixture with empty Editor B, sending each key with 130 ms spacing. Both
+   trials: `typedExact=True`, and one Ctrl+Z cleared the field to empty
+   (`ku-probe.log`: run 1 PASS, run 2 PASS). The earlier failed sequence was
+   not reproduced with a clean app and clean fixture; the controlled runs show
+   typing undo works on build17. Mixed (112/112), UIA (28/28) and edge (8/8)
+   card-action undo assertions also all passed via Ctrl+Z. Card button
+   activation with Enter is **NOT_SUPPORTED by design** (`WS_EX_NOACTIVATE`,
+   `cardExStyle=0x8200008`), observed consistently in `keyboard.log` and
+   `notepad-125.log`. Two early orchestration attempts could not create a new
+   fixture window from inside the runner task (`fixture-not-found`);
+   `ku-probe-attempt2.log` is kept (the first attempt's log was not fetched),
+   and the working trials used the fixture launched by the external task.
 4. **125% Notepad first attempt with an app started at 100%.** After
    `dpi_set1`, Notepad reported `dpiDoc=120`, `dpiNotepad=120`, but the
    Pencraft process running from before the scale change did not show
@@ -132,6 +145,9 @@ Final / referenced logs:
 - `dpi-set0.log`: `60a40e37501dccc891eac5c01111f9e3bb262818696e67ce8536923620c5a79b`
 - `notepad-125-attempt1-oldapp.log`: `fcf0008d6797d52efffeb28630b08e41ef03af991db03d288be8c94e78749269`
 - `notepad-125.log`: `6214bd39a73de8010566b362011d22f868501784fa04416214ebf01a5a40eca1`
+- `ku-probe.log`: `9d0985b3df7d9d79fd7a4151c6791ad9448f0d4f2933d7feb6e22bee22fc03bf`
+- `ku-probe-attempt2.log`: `9d680286bff67b2112b9722893bbe44e048afc1d3997c733d655ae92c8468fb4`
+- `final-state.log`: `f714294d81ff764129ba7849c111dc48bb017fd2eb47b6e171b3b97801886b24`
 
 Preserved earlier failures: `mixed112-attempt1.log` (`1afdb1d4…`),
 `mixed112-attempt2-partial.log` (`f162f421…`),
@@ -145,7 +161,25 @@ Key harness files: `b17common.ps1`
 `mixed112.ps1` `03315a74…`, `uia28.ps1` `c839523c…`, `specials.ps1`
 `0a88c00c…`, `edge8.ps1` `5b62d9bb…`, `restart.ps1` `ca8c3f21…`,
 `reinstall.ps1` `3e4c476f…`, `post_reboot_check.ps1` `30397cd0…`,
-`notepad125.ps1` `b059061b…`, `dpiops.ps1` `334da9ce…`.
+`notepad125.ps1` `b059061b…`, `dpiops.ps1` `334da9ce…`, `ku_once.ps1`
+`02b82f9658d457e853202f75821b88a4eee617d57c844bebfa74c98c7b9e127e`,
+`ku_probe.ps1` `02913ffa9621a007f7300d928713a1c788de38e79a99059c416607f6f276a4a7`,
+`final_verify.ps1` `42b62e587666d183e69978c3278a2c091ba161407f39e0b52c0406d60734ca03`.
+
+## Related documents not changed
+
+- `private-site-candidate/docs/evidence/site-candidate/README.md` contains a
+  native-limitations paragraph written before this stress run (it points to
+  `fixed-build17/` and says build16-only suites were not rerun on build17).
+  This file and commit `2bd161d9e15c2cd4e507112a50c240109aa10bf8` supersede
+  that paragraph for build17 native status. Site commit
+  `5b3537c0bb9610e607f74b317bf2230f63baaabe` was preserved unchanged.
+- `pencraft-private/LICENSING.md` at source commit
+  `13d1c046a3e70372b475b3ade8a73eaded56b382` lists Pencraft Cloud and Pencraft
+  Teams as `Planned`, while the hosted licensing page describes Cloud credits
+  with GitHub/Stripe and Teams commercial licensing as optional paid
+  offerings. Align the wording in a future authorized change; the site commit
+  was not modified here.
 
 ## Out of scope / not done here
 

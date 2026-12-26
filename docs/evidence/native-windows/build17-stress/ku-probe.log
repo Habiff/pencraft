@@ -1,0 +1,8 @@
+﻿06:40:02.420 KU run=1 begin 2026-12-26T06:40:02.228Z
+06:40:43.991 KU run=1 initial=[] typed=[keyboard undo test] typedExact=True fg=786466 fh=786466 card=[]
+06:40:44.951 KU run=1 undo1 text=[] fg=786466 card=[]
+06:40:44.964 KU run=1 SUMMARY typedExact=True undoCleared=True undoSteps=1 result=PASS
+06:41:43.990 KU run=2 begin 2026-12-26T06:41:43.855Z
+06:42:16.612 KU run=2 initial=[] typed=[keyboard undo test] typedExact=True fg=328432 fh=328432 card=[]
+06:42:17.481 KU run=2 undo1 text=[] fg=328432 card=[]
+06:42:17.481 KU run=2 SUMMARY typedExact=True undoCleared=True undoSteps=1 result=PASS
