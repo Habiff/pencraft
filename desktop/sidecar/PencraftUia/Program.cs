@@ -19,7 +19,7 @@ namespace PencraftUia;
 
 internal static class Program
 {
-    internal const string Version = "1.4.3";
+    internal const string Version = "1.4.4";
     internal const int MaxTextChars = 20_000;
 
     private static readonly object Gate = new();
@@ -34,7 +34,7 @@ internal static class Program
     private static readonly HashSet<string> IgnoredProcesses = new(StringComparer.OrdinalIgnoreCase) { "pencraft.exe" };
 
     private static ActiveControl? _active;
-    private static readonly Dictionary<long, string> _fieldIds = new();
+    private static readonly Dictionary<string, string> _fieldIds = new();
     // While Pencraft's own assist card has focus, keep tracking the field the
     // user was typing in so a draft can be inserted back into it.
     private static volatile bool _hold;
@@ -45,6 +45,12 @@ internal static class Program
     private static long _lastTextCheckTick;
     private static int _readScheduled;
     private static int _focusScheduled;
+    private static int _pollBusy;
+    private static int _focusRefreshBusy;
+    private static int _rectBusy;
+    private static readonly object FocusWorkerSync = new();
+    private static readonly object FocusCommandGate = new();
+    private static FocusWorkerState? _focusWorker;
 
     private static System.Threading.Timer? _readTimer;
     private static System.Threading.Timer? _pollTimer;
@@ -130,7 +136,29 @@ internal static class Program
                 // Capture this line per work item. A lambda that reads the shared
                 // loop variable can handle a later line twice and skip this one.
                 var queuedLine = line;
-                ThreadPool.QueueUserWorkItem(_ => HandleLine(queuedLine));
+                var receivedAt = Environment.TickCount64;
+                if (IsFocusCommand(queuedLine))
+                {
+                    // A focus request must run even when UIA reads for a hung target
+                    // have occupied the shared thread pool. Its own thread keeps the
+                    // bounded focus deadline intact; the gate serializes focus calls.
+                    var focusLine = queuedLine;
+                    var focusAt = receivedAt;
+                    var focusCmd = new Thread(() =>
+                    {
+                        lock (FocusCommandGate) HandleLine(focusLine, focusAt);
+                    })
+                    {
+                        IsBackground = true,
+                        Name = "pencraft-focus-cmd",
+                    };
+                    focusCmd.Start();
+                }
+                else
+                {
+                    var queuedAt = receivedAt;
+                    ThreadPool.QueueUserWorkItem(_ => HandleLine(queuedLine, queuedAt));
+                }
             }
         }
         catch
@@ -204,12 +232,37 @@ internal static class Program
         ScheduleRead();
     }
 
+    private static bool IsFocusCommand(string line)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(line);
+            return doc.RootElement.TryGetProperty("cmd", out var cmd) &&
+                cmd.ValueKind == JsonValueKind.String && cmd.GetString() == "focus_field";
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     private static void ScheduleFocus()
     {
         if (Interlocked.CompareExchange(ref _focusScheduled, 1, 0) != 0) return;
         ThreadPool.QueueUserWorkItem(_ =>
         {
-            try { Thread.Sleep(40); RefreshFocus(); }
+            try
+            {
+                // Do not stack refresh work behind a hung provider; one blocked
+                // refresh is enough and the next event refreshes after it ends.
+                if (Interlocked.CompareExchange(ref _focusRefreshBusy, 1, 0) != 0)
+                {
+                    Trace("focus refresh skipped busy");
+                    return;
+                }
+                try { Thread.Sleep(40); RefreshFocus(); }
+                finally { Interlocked.Exchange(ref _focusRefreshBusy, 0); }
+            }
             finally { Interlocked.Exchange(ref _focusScheduled, 0); }
         });
     }
@@ -223,18 +276,33 @@ internal static class Program
         catch { }
     }
 
+    // Poll and read work share one guard. If one callback is blocked inside a
+    // hung target's provider, later ticks skip instead of occupying more pool
+    // threads, so commands (including the dedicated focus thread) keep running.
+    private static bool RunPollExclusive(Action work)
+    {
+        if (Interlocked.CompareExchange(ref _pollBusy, 1, 0) != 0) return false;
+        try { work(); return true; }
+        finally { Interlocked.Exchange(ref _pollBusy, 0); }
+    }
+
     private static void ScheduledRead()
     {
-        if (Interlocked.Exchange(ref _readScheduled, 0) == 1) return;
+        if (Interlocked.CompareExchange(ref _readScheduled, 1, 0) != 0) return;
         ThreadPool.QueueUserWorkItem(_ =>
         {
-            try { PollRead(); }
+            try { RunPollExclusive(PollRead); }
             catch { }
             finally { Interlocked.Exchange(ref _readScheduled, 0); }
         });
     }
 
     private static void Poll()
+    {
+        RunPollExclusive(PollCore);
+    }
+
+    private static void PollCore()
     {
         try
         {
@@ -391,6 +459,7 @@ internal static class Program
 
     private static void EmitRectChanged()
     {
+        if (Interlocked.CompareExchange(ref _rectBusy, 1, 0) != 0) return;
         try
         {
             lock (Gate)
@@ -406,6 +475,7 @@ internal static class Program
             }
         }
         catch { }
+        finally { Interlocked.Exchange(ref _rectBusy, 0); }
     }
 
     // ------------------------------------------------------------------ Focus + reading
@@ -548,29 +618,38 @@ internal static class Program
                 return;
             }
 
-            var ctrlHwnd = SafeNativeHandle(el, fg);
+            var nativeHwnd = ElementNativeHandle(el);
+            var ownHwnd = nativeHwnd != IntPtr.Zero;
+            var ctrlHwnd = ownHwnd ? nativeHwnd : fg;
             var procName = ProcessName(pid);
             var title = WindowTitle(fg);
             var controlType = SafeControlType(el);
             var runtimeKey = RuntimeIdKey(el);
+            // A real child HWND is a stable field identity. Controls without their own
+            // HWND (WPF, WinUI, some Electron surfaces) use the UIA runtime identity so
+            // two fields in one window are never merged into one field.
+            var identityKey = ownHwnd
+                ? "hwnd:" + ctrlHwnd.ToInt64()
+                : "uia:" + fgKey + ":" + (runtimeKey.Length > 0 ? runtimeKey : "pid:" + pid + ":" + controlType);
 
-            // Same field means the same top window, process and edit control. Do not
-            // rely on Automation.Compare: UIA proxies can be recreated while Win32
+            // Same field means the same top window, process and exact control. Do not
+            // rely only on Automation.Compare: UIA proxies can be recreated while Win32
             // focus stays in the same control, and a false mismatch emitted a fresh
             // focus_changed that wiped the active suggestion and hid the card.
             var same = _active != null && _active.TopHwnd == fg && _active.Pid == pid &&
-                ((_active.ControlHwnd != IntPtr.Zero || ctrlHwnd != IntPtr.Zero)
-                    ? _active.ControlHwnd == ctrlHwnd
-                    : (Automation.Compare(_active.Element, el) || (runtimeKey.Length > 0 && _active.RuntimeKey == runtimeKey)));
+                (_active.IdentityKey == identityKey ||
+                    (!ownHwnd && !_active.OwnHwnd && _active.ControlHwnd == ctrlHwnd && SameElement(_active.Element, el)));
             if (!same)
             {
                 var previous = _active;
-                var fieldId = StableFieldId(ctrlHwnd.ToInt64());
+                var fieldId = StableFieldId(identityKey);
                 _active = new ActiveControl
                 {
                     TopHwnd = fg,
                     FieldId = fieldId,
                     ControlHwnd = ctrlHwnd,
+                    OwnHwnd = ownHwnd,
+                    IdentityKey = identityKey,
                     TopHwndKey = fgKey,
                     Pid = pid,
                     ProcessName = procName,
@@ -588,7 +667,7 @@ internal static class Program
                 _ = previous;
                 string dbgName = ""; string dbgClass = "";
                 try { dbgName = el.Current.Name ?? ""; dbgClass = el.Current.ClassName ?? ""; } catch { }
-                Trace("set-active hwnd=" + fgKey + " field=" + _active.FieldId + " control=" + ctrlHwnd.ToInt64() + " proc=" + procName + " textLen=" + text.Length + " type=" + controlType + " name=[" + dbgName + "] class=[" + dbgClass + "]");
+                Trace("set-active hwnd=" + fgKey + " field=" + _active.FieldId + " control=" + ctrlHwnd.ToInt64() + " own=" + ownHwnd + " proc=" + procName + " textLen=" + text.Length + " type=" + controlType + " name=[" + dbgName + "] class=[" + dbgClass + "]");
                 Emit("focus_changed", new Dictionary<string, object?>
                 {
                     ["hwnd"] = fgKey,
@@ -1007,17 +1086,23 @@ internal static class Program
         }
     }
 
-    private static IntPtr SafeNativeHandle(AutomationElement element, IntPtr fallback)
+    private static IntPtr ElementNativeHandle(AutomationElement element)
     {
         try
         {
             var h = element.Current.NativeWindowHandle;
-            return h != 0 ? new IntPtr(h) : fallback;
+            return h != 0 ? new IntPtr(h) : IntPtr.Zero;
         }
         catch
         {
-            return fallback;
+            return IntPtr.Zero;
         }
+    }
+
+    private static bool SameElement(AutomationElement? a, AutomationElement? b)
+    {
+        try { return a != null && b != null && Automation.Compare(a, b); }
+        catch { return false; }
     }
 
     private static string WindowTitle(IntPtr hwnd)
@@ -1084,18 +1169,49 @@ internal static class Program
         }
     }
 
-    private static bool TrySetForeground(IntPtr hwnd)
+    // Bounded responsiveness probe: a hung window does not answer WM_NULL
+    // within the timeout. Used before any call that can block on the target
+    // thread (SetForegroundWindow, SetFocus).
+    private static bool IsWindowResponsive(IntPtr hwnd, int timeoutMs)
+    {
+        try
+        {
+            if (hwnd == IntPtr.Zero || !IsWindow(hwnd)) return false;
+            if (IsHungAppWindow(hwnd)) return false;
+            var ok = SendMessageTimeout(hwnd, 0 /* WM_NULL */, IntPtr.Zero, IntPtr.Zero, SmtoAbortIfHung, (uint)Math.Max(1, timeoutMs), out _);
+            return ok != IntPtr.Zero;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static bool TrySetForeground(IntPtr hwnd) => TrySetForeground(hwnd, true);
+
+    private static bool TrySetForeground(IntPtr hwnd, bool probeTarget)
     {
         try
         {
             if (GetForegroundWindow() == hwnd) return true;
             if (!IsWindowVisible(hwnd)) return false;
+            // SetForegroundWindow sends activation messages synchronously and can
+            // block for many seconds on a hung target thread. Probe first with a
+            // bounded WM_NULL; a hung target is never activated or focused.
+            if (probeTarget && !IsWindowResponsive(hwnd, 150))
+            {
+                Trace("set-foreground target-unresponsive hwnd=" + hwnd.ToInt64());
+                return false;
+            }
             if (IsIconic(hwnd)) ShowWindow(hwnd, 9);
             var fg = GetForegroundWindow();
             uint pid;
             var fgThread = fg != IntPtr.Zero ? GetWindowThreadProcessId(fg, out pid) : 0;
             var curThread = GetCurrentThreadId();
-            if (fgThread != 0 && fgThread != curThread) AttachThreadInput(curThread, fgThread, true);
+            // Never attach to a hung foreground thread; the switch does not need it.
+            var attached = false;
+            if (fgThread != 0 && fgThread != curThread && !IsHungAppWindow(fg))
+                attached = AttachThreadInput(curThread, fgThread, true);
             try
             {
                 // A tap of Alt releases the Windows foreground lock for this switch.
@@ -1106,7 +1222,7 @@ internal static class Program
             }
             finally
             {
-                if (fgThread != 0 && fgThread != curThread) AttachThreadInput(curThread, fgThread, false);
+                if (attached) AttachThreadInput(curThread, fgThread, false);
             }
             for (var i = 0; i < 10; i++)
             {
@@ -1132,7 +1248,9 @@ internal static class Program
     {
         try
         {
-            if (act.ControlHwnd == IntPtr.Zero) return false;
+            // The fallback handle is the top window, not the field. Only a control
+            // that owns its own HWND can be proven focused through Win32.
+            if (!act.OwnHwnd || act.ControlHwnd == IntPtr.Zero) return false;
             if (GetForegroundWindow() != act.TopHwnd) return false;
             return FocusHwndOfWindow(act.TopHwnd) == act.ControlHwnd;
         }
@@ -1178,19 +1296,84 @@ internal static class Program
             if (FieldTargetStillValid(act, requireCurrent))
             {
                 if (HasWin32FieldFocus(act)) return true;
-                if (act.ControlHwnd == IntPtr.Zero && HasCurrentFieldFocus(act)) return true;
+                if (!act.OwnHwnd && HasCurrentFieldFocus(act)) return true;
             }
             if (Environment.TickCount64 >= untilTick) return false;
             Thread.Sleep(FocusPollStepMs);
         }
     }
 
-    // Attach this sidecar thread to the target UI thread and focus the exact
-    // tracked control. Win32 SetFocus is used only after the foreground window,
-    // process, root window and control handle were re-validated.
-    private static bool TrySetWin32Focus(ActiveControl act, bool requireCurrent)
+    // One focus-changing call at a time. A worker that exceeds the shared
+    // deadline is cancelled: if it has not started the call it stops, and if it
+    // is already blocked inside the call, its late completion is never reported
+    // as success. Done is not disposed because the abandoned worker still sets
+    // it in its finally block.
+    private sealed class FocusWorkerState
     {
-        if (act.ControlHwnd == IntPtr.Zero) return false;
+        public string Kind = "";
+        public volatile bool Cancelled;
+        public bool Result;
+        public readonly ManualResetEventSlim Done = new(false);
+    }
+
+    private static bool TryRunFocusWorker(string kind, int waitMs, Func<FocusWorkerState, bool> work)
+    {
+        FocusWorkerState state;
+        lock (FocusWorkerSync)
+        {
+            if (_focusWorker != null)
+            {
+                Trace("focus worker busy kind=" + kind + " running=" + _focusWorker.Kind);
+                return false;
+            }
+            state = new FocusWorkerState { Kind = kind };
+            _focusWorker = state;
+        }
+        var thread = new Thread(() =>
+        {
+            var ok = false;
+            try
+            {
+                if (state.Cancelled) Trace("focus worker cancelled-before-start kind=" + kind);
+                else ok = work(state);
+            }
+            catch (Exception ex) { Trace("focus worker ex kind=" + kind + " " + ex.Message); }
+            finally
+            {
+                state.Result = ok;
+                lock (FocusWorkerSync)
+                {
+                    if (ReferenceEquals(_focusWorker, state)) _focusWorker = null;
+                }
+                try { state.Done.Set(); } catch { }
+            }
+        })
+        {
+            IsBackground = true,
+            Name = "pencraft-focus-" + kind,
+        };
+        thread.Start();
+        if (waitMs < 0) waitMs = 0;
+        var finished = state.Done.Wait(waitMs);
+        if (!finished)
+        {
+            lock (FocusWorkerSync) state.Cancelled = true;
+            Trace("focus worker abandoned kind=" + kind + " waitMs=" + waitMs);
+            return false;
+        }
+        var result = state.Result;
+        Trace("focus worker done kind=" + kind + " ok=" + result + " waitMs=" + waitMs);
+        return result;
+    }
+
+    // Attach a bounded worker thread to the target UI thread and focus the exact
+    // tracked control. Win32 focus is used only for a control with its own HWND,
+    // after the foreground window, process, root window and handle were
+    // re-validated inside the worker. A hung target UI thread blocks only this
+    // worker, never the sidecar command thread or the replace gate.
+    private static bool TrySetWin32Focus(ActiveControl act, bool requireCurrent, long deadline)
+    {
+        if (!act.OwnHwnd || act.ControlHwnd == IntPtr.Zero) return false;
         if (!FieldTargetStillValid(act, requireCurrent) || GetForegroundWindow() != act.TopHwnd)
         {
             Trace("restore win32-focus invalid-target");
@@ -1202,47 +1385,50 @@ internal static class Program
             Trace("restore win32-focus bad-thread");
             return false;
         }
-        var currentThread = GetCurrentThreadId();
-        if (controlThread != currentThread && !AttachThreadInput(currentThread, controlThread, true))
+        var waitMs = (int)Math.Min(Math.Max(0, deadline - Environment.TickCount64), int.MaxValue);
+        if (waitMs <= 0) return false;
+        return TryRunFocusWorker("win32-focus", waitMs, state =>
         {
-            Trace("restore win32-focus attach-failed");
-            return false;
-        }
-        try
-        {
-            if (!FieldTargetStillValid(act, requireCurrent) || GetForegroundWindow() != act.TopHwnd) return false;
-            SetWin32Focus(act.ControlHwnd);
-        }
-        finally
-        {
-            if (controlThread != currentThread) AttachThreadInput(currentThread, controlThread, false);
-        }
-        return true;
+            if (state.Cancelled) { Trace("focus worker cancelled kind=win32-focus before-attach"); return false; }
+            var currentThread = GetCurrentThreadId();
+            var attached = controlThread == currentThread || AttachThreadInput(currentThread, controlThread, true);
+            if (!attached)
+            {
+                Trace("restore win32-focus attach-failed");
+                return false;
+            }
+            try
+            {
+                if (state.Cancelled) { Trace("focus worker cancelled kind=win32-focus after-attach"); return false; }
+                if (!FieldTargetStillValid(act, requireCurrent) || GetForegroundWindow() != act.TopHwnd)
+                {
+                    Trace("restore win32-focus invalid-before-set");
+                    return false;
+                }
+                SetWin32Focus(act.ControlHwnd);
+                return true;
+            }
+            finally
+            {
+                if (controlThread != currentThread) AttachThreadInput(currentThread, controlThread, false);
+            }
+        });
     }
 
-    // UIA SetFocus can block for seconds on a cold provider. Run it on a
-    // background thread and stop waiting at the shared restore deadline; the
-    // caller then fails closed without typing anywhere.
+    // UIA SetFocus can block for seconds on a cold provider. Run it through the
+    // same bounded single-flight worker and stop waiting at the shared restore
+    // deadline; the caller then fails closed without typing anywhere.
     private static bool TryBoundedUiaSetFocus(AutomationElement el, long deadline)
     {
         var remaining = deadline - Environment.TickCount64;
         if (remaining <= 0) return false;
         var waitMs = (int)Math.Min(remaining, FocusUiaWaitMs);
-        using var done = new ManualResetEventSlim(false);
-        var thread = new Thread(() =>
+        return TryRunFocusWorker("uia-focus", waitMs, state =>
         {
-            try { el.SetFocus(); }
-            catch (Exception ex) { Trace("restore uia-setfocus-ex " + ex.Message); }
-            finally { try { done.Set(); } catch { } }
-        })
-        {
-            IsBackground = true,
-            Name = "pencraft-uia-focus",
-        };
-        thread.Start();
-        var finished = done.Wait(waitMs);
-        Trace("restore uia-setfocus finished=" + finished + " waitMs=" + waitMs);
-        return finished;
+            if (state.Cancelled) { Trace("focus worker cancelled kind=uia-focus before-set"); return false; }
+            el.SetFocus();
+            return true;
+        });
     }
 
     /// <summary>
@@ -1270,7 +1456,7 @@ internal static class Program
                 if (FieldTargetStillValid(act, requireCurrent: true))
                 {
                     if (HasWin32FieldFocus(act)) { Trace("restore ok via=ready attempt=" + attempt + " ms=" + (Environment.TickCount64 - started)); return true; }
-                    if (act.ControlHwnd == IntPtr.Zero && HasCurrentFieldFocus(act)) { Trace("restore ok via=ready attempt=" + attempt + " ms=" + (Environment.TickCount64 - started)); return true; }
+                    if (!act.OwnHwnd && HasCurrentFieldFocus(act)) { Trace("restore ok via=ready attempt=" + attempt + " ms=" + (Environment.TickCount64 - started)); return true; }
                 }
                 else
                 {
@@ -1299,9 +1485,9 @@ internal static class Program
                     Trace("restore foreground-lost attempt=" + attempt + " fg=" + GetForegroundWindow().ToInt64());
                     continue;
                 }
-                if (act.ControlHwnd != IntPtr.Zero)
+                if (act.OwnHwnd)
                 {
-                    if (TrySetWin32Focus(act, true) &&
+                    if (TrySetWin32Focus(act, true, deadline) &&
                         WaitForFieldFocus(act, Math.Min(deadline, Environment.TickCount64 + FocusWin32ReadyMs), true))
                     {
                         Trace("restore ok via=win32-focus attempt=" + attempt + " ms=" + (Environment.TickCount64 - started));
@@ -1322,7 +1508,7 @@ internal static class Program
                     Thread.Sleep((int)Math.Min(40, Math.Max(0, deadline - Environment.TickCount64)));
             }
             var ok = FieldTargetStillValid(act, requireCurrent: true) &&
-                (act.ControlHwnd != IntPtr.Zero ? HasWin32FieldFocus(act) : HasCurrentFieldFocus(act));
+                (act.OwnHwnd ? HasWin32FieldFocus(act) : HasCurrentFieldFocus(act));
             Trace("restore failed elapsed=" + (Environment.TickCount64 - started) + " attempts=" + attempts + " fg=" + GetForegroundWindow().ToInt64() + " top=" + act.TopHwndKey + " ok=" + ok);
             return ok;
         }
@@ -1433,7 +1619,7 @@ internal static class Program
 
     // ------------------------------------------------------------------ Commands
 
-    private static void HandleLine(string line)
+    private static void HandleLine(string line, long receivedAt = 0)
     {
         string? id = null;
         try
@@ -1478,7 +1664,7 @@ internal static class Program
                     break;
                 case "replace_span":
                     var replaceStart = Environment.TickCount64;
-                    var replaceResult = HandleReplaceSpan(root, cid);
+                    var replaceResult = HandleReplaceSpan(root, cid, receivedAt);
                     Trace("replace_span done cid=" + cid + " ms=" + (Environment.TickCount64 - replaceStart) + " ok=" + replaceResult.GetValueOrDefault("ok") + " via=" + replaceResult.GetValueOrDefault("via") + " code=" + replaceResult.GetValueOrDefault("code") + " error=" + replaceResult.GetValueOrDefault("error") + " textLen=" + ((replaceResult.GetValueOrDefault("text") as string)?.Length ?? -1));
                     RespondOk(id, replaceResult);
                     break;
@@ -1679,7 +1865,7 @@ internal static class Program
             var element = act.Element;
             if (element == null || element.Current.IsPassword || IsSensitiveField(element)) return false;
             var winFocus = FocusHwndOfWindow(act.TopHwnd);
-            var sameField = (act.ControlHwnd != IntPtr.Zero && winFocus == act.ControlHwnd) || element.Current.HasKeyboardFocus;
+            var sameField = (act.OwnHwnd && act.ControlHwnd != IntPtr.Zero && winFocus == act.ControlHwnd) || element.Current.HasKeyboardFocus;
             if (!sameField) return false;
             var now = Environment.TickCount64;
             if (_emptyFgSince == 0) _emptyFgSince = now;
@@ -1707,7 +1893,10 @@ internal static class Program
             var element = act.Element;
             if (element == null || GetForegroundWindow() != act.TopHwnd) return false;
             var winFocus = FocusHwndOfWindow(act.TopHwnd);
-            if (act.ControlHwnd != IntPtr.Zero && winFocus != IntPtr.Zero && winFocus == act.ControlHwnd) return true;
+            // Win32 focus is proof only for a field with its own HWND. For a no-HWND
+            // field (WPF, WinUI) the top window being focused is not proof that the
+            // field itself has keyboard focus.
+            if (act.OwnHwnd && act.ControlHwnd != IntPtr.Zero && winFocus != IntPtr.Zero && winFocus == act.ControlHwnd) return true;
             if (element.Current.IsPassword) return false;
             var focused = AutomationElement.FocusedElement;
             if (focused == null) return false;
@@ -1761,7 +1950,31 @@ internal static class Program
         return SendInput((uint)inputs.Count, inputs.ToArray(), Marshal.SizeOf<INPUT>()) == (uint)inputs.Count;
     }
 
-    private static Dictionary<string, object?> HandleReplaceSpan(JsonElement root, string cid)
+    // Main's replace deadline is 7 s. Stop before any write once the request has
+    // used this much of it, so a hung target never receives a late edit after the
+    // app has already reported a timeout. The budget starts when the line is read
+    // from stdin, so queue and gate waits count against it.
+    private const int ReplaceWriteBudgetMs = 5000;
+
+    private static bool WithinWriteBudget(long writeDeadline, int marginMs)
+    {
+        return Environment.TickCount64 + marginMs < writeDeadline;
+    }
+
+    private static int BudgetedSendTimeout(long writeDeadline, int maxMs)
+    {
+        var remaining = writeDeadline - Environment.TickCount64;
+        if (remaining <= 0) return 0;
+        return (int)Math.Min(maxMs, remaining);
+    }
+
+    private static Dictionary<string, object?> WriteBudgetExhausted(string cid, string stage, long started)
+    {
+        Trace("replace_span cid=" + cid + " write-budget-exhausted stage=" + stage + " elapsed=" + (Environment.TickCount64 - started));
+        return ErrorResult("timeout", "The field did not respond in time. Pencraft will check it again.");
+    }
+
+    private static Dictionary<string, object?> HandleReplaceSpan(JsonElement root, string cid, long receivedAt)
     {
         var start = root.TryGetProperty("start", out var s) && s.TryGetInt32(out var sv) ? sv : -1;
         var end = root.TryGetProperty("end", out var e) && e.TryGetInt32(out var ev) ? ev : -1;
@@ -1772,9 +1985,12 @@ internal static class Program
         var wantControl = root.TryGetProperty("controlHwnd", out var wc) && wc.ValueKind == JsonValueKind.String ? wc.GetString() ?? "" : "";
         if (start < 0 || end < start || expected == null) return ErrorResult("bad_request", "Missing span information.");
         Trace("replace_span cid=" + cid + " start=" + start + " end=" + end + " expectedLen=" + expected.Length + " replLen=" + replacement.Length + " hold=" + _hold + " target=" + wantField + "/" + wantHwnd + "/" + wantControl);
+        var started = receivedAt > 0 ? receivedAt : Environment.TickCount64;
+        var writeDeadline = started + ReplaceWriteBudgetMs;
 
         lock (Gate)
         {
+            if (!WithinWriteBudget(writeDeadline, 300)) return WriteBudgetExhausted(cid, "enter", started);
             var act = _active;
             if (act == null) { Trace("replace_span cid=" + cid + " no_active_field"); return ErrorResult("no_active_field", "No active text field."); }
             var el = act.Element;
@@ -1816,6 +2032,9 @@ internal static class Program
                 EmitTextChanged(act);
                 return ErrorResult("text_changed", "The text changed. Pencraft will check it again.");
             }
+            // The target can stall inside ReadText or range.Select while it is hung.
+            // Once the request nears main's timeout, fail without selecting or writing.
+            if (!WithinWriteBudget(writeDeadline, 300)) return WriteBudgetExhausted(cid, "before_select", started);
 
             if (useTp)
             {
@@ -1845,11 +2064,12 @@ internal static class Program
                             Trace("replace_span cid=" + cid + " focus_failed hold=" + _hold + " active=" + (_active == null ? "none" : _active.FieldId));
                             return ErrorResult("focus_failed", "Click the original text box and try again.");
                         }
+                        if (!WithinWriteBudget(writeDeadline, 250)) return WriteBudgetExhausted(cid, "before_native", started);
                         // Win32 edit controls (Edit, RichEdit, Windows 11 Notepad,
                         // WinForms RichTextBox): replace through the control itself so
                         // the fix is one undo step. Typed keys merge with earlier typing
                         // in RichEdit, and Ctrl+Z would erase the writer's draft.
-                        if (TryNativeEditReplace(act, start, end, expected, replacement))
+                        if (TryNativeEditReplace(act, start, end, expected, replacement, writeDeadline))
                         {
                             Thread.Sleep(110);
                             var afterNative = ReadText(el, out _);
@@ -1871,7 +2091,8 @@ internal static class Program
                             }
                             return ErrorResult("verify_failed", "The text did not change as expected. Pencraft will check it again.");
                         }
-                        var sent = SendReplacement(act, replacement);
+                        if (!WithinWriteBudget(writeDeadline, 300)) return WriteBudgetExhausted(cid, "before_typed", started);
+                        var sent = SendReplacement(act, replacement, writeDeadline);
                         Thread.Sleep(130);
 
                         var after = ReadText(el, out _);
@@ -1908,6 +2129,7 @@ internal static class Program
                     return ErrorResult("field_changed", "The active text field changed.");
                 if (el.TryGetCurrentPattern(ValuePattern.Pattern, out var vpObj) && vpObj is ValuePattern vp && !vp.Current.IsReadOnly)
                 {
+                    if (!WithinWriteBudget(writeDeadline, 250)) return WriteBudgetExhausted(cid, "before_value", started);
                     var newValue = current.Substring(0, start) + replacement + current.Substring(end);
                     vp.SetValue(newValue);
                     Thread.Sleep(80);
@@ -1966,15 +2188,20 @@ internal static class Program
     /// action, so one Ctrl+Z restores the text from before the fix. Other
     /// apps keep the typed-key path below.
     /// </summary>
-    private static bool TryNativeEditReplace(ActiveControl act, int start, int end, string expected, string replacement)
+    private static bool TryNativeEditReplace(ActiveControl act, int start, int end, string expected, string replacement, long writeDeadline)
     {
         try
         {
             var hwnd = act.ControlHwnd;
-            if (!IsNativeEditControl(hwnd)) return false;
+            if (!act.OwnHwnd || !IsNativeEditControl(hwnd)) return false;
             if (!FieldTargetStillValid(act, requireCurrent: true) || !FieldFocusOkForEdit(act))
             {
                 Trace("native_edit refused focus=" + FieldFocusOkForEdit(act));
+                return false;
+            }
+            if (!WithinWriteBudget(writeDeadline, 250))
+            {
+                Trace("native_edit refused write-budget stage=getsel");
                 return false;
             }
             // Re-read the control's own selection just before writing. The UIA
@@ -1984,7 +2211,9 @@ internal static class Program
             var expectedNorm = expected.Replace("\r\n", "\n").Replace('\r', '\n');
             var newlines = 0;
             foreach (var ch in expectedNorm) if (ch == '\n') newlines++;
-            var gotSel = SendMessageTimeout(hwnd, 0x00B0 /* EM_GETSEL */, IntPtr.Zero, IntPtr.Zero, SmtoAbortIfHung, 1500, out var packed);
+            var getSelTimeout = BudgetedSendTimeout(writeDeadline, 1500);
+            if (getSelTimeout <= 0) return false;
+            var gotSel = SendMessageTimeout(hwnd, 0x00B0 /* EM_GETSEL */, IntPtr.Zero, IntPtr.Zero, SmtoAbortIfHung, (uint)getSelTimeout, out var packed);
             if (gotSel == IntPtr.Zero) { Trace("native_edit getsel-timeout"); return false; }
             var sel = packed.ToInt64();
             var selStart = (int)(sel & 0xFFFF);
@@ -1997,9 +2226,16 @@ internal static class Program
                 Trace("native_edit target-lost-before-write");
                 return false;
             }
+            if (!WithinWriteBudget(writeDeadline, 150))
+            {
+                Trace("native_edit target-lost-before-write write-budget");
+                return false;
+            }
+            var replaceTimeout = BudgetedSendTimeout(writeDeadline, 1500);
+            if (replaceTimeout <= 0) return false;
             // SendMessageTimeout: a hung target window must not block the sidecar
             // while Gate is held. wParam = TRUE records one undo action.
-            var sent = SendMessageTimeout(hwnd, 0x00C2 /* EM_REPLACESEL */, new IntPtr(1), text.Replace("\n", "\r\n"), SmtoAbortIfHung, 1500, out _);
+            var sent = SendMessageTimeout(hwnd, 0x00C2 /* EM_REPLACESEL */, new IntPtr(1), text.Replace("\n", "\r\n"), SmtoAbortIfHung, (uint)replaceTimeout, out _);
             Trace("native_edit replace sent=" + (sent != IntPtr.Zero));
             return sent != IntPtr.Zero;
         }
@@ -2010,7 +2246,7 @@ internal static class Program
         }
     }
 
-    private static bool SendReplacement(ActiveControl act, string replacement)
+    private static bool SendReplacement(ActiveControl act, string replacement, long writeDeadline)
     {
         var inputs = new List<INPUT>();
         var text = replacement.Replace("\r\n", "\n").Replace('\r', '\n');
@@ -2046,6 +2282,11 @@ internal static class Program
             // A focus change in the middle of a replacement must stop the rest
             // of the input instead of typing it into another window.
             if (!FieldFocusOkForEdit(act)) return false;
+            if (!WithinWriteBudget(writeDeadline, 150))
+            {
+                Trace("typed replace write-budget-exhausted");
+                return false;
+            }
             var count = Math.Min(chunkSize, inputs.Count - i);
             var chunk = inputs.GetRange(i, count).ToArray();
             if (SendInput((uint)count, chunk, Marshal.SizeOf<INPUT>()) != (uint)count) return false;
@@ -2160,13 +2401,13 @@ internal static class Program
         try { return string.Join(".", el.GetRuntimeId()); } catch { return ""; }
     }
 
-    private static string StableFieldId(long controlHwnd)
+    private static string StableFieldId(string identityKey)
     {
-        if (!_fieldIds.TryGetValue(controlHwnd, out var id))
+        if (!_fieldIds.TryGetValue(identityKey, out var id))
         {
             if (_fieldIds.Count > 512) _fieldIds.Clear();
             id = Guid.NewGuid().ToString("N");
-            _fieldIds[controlHwnd] = id;
+            _fieldIds[identityKey] = id;
         }
         return id;
     }
@@ -2176,6 +2417,8 @@ internal static class Program
         public IntPtr TopHwnd { get; init; }
         public string FieldId { get; init; } = "";
         public IntPtr ControlHwnd { get; init; }
+        public bool OwnHwnd { get; init; }
+        public string IdentityKey { get; init; } = "";
         public string TopHwndKey { get; init; } = "";
         public int Pid { get; init; }
         public string ProcessName { get; set; } = "";
@@ -2294,8 +2537,9 @@ internal static class Program
     [DllImport("user32.dll")]
     private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
 
-    [DllImport("user32.dll")]
-    private static extern bool IsWindowVisible(IntPtr hWnd);
+        [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr hWnd);
+
+    [DllImport("user32.dll")] private static extern bool IsHungAppWindow(IntPtr hWnd);
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern int GetWindowText(IntPtr hWnd, StringBuilder lpString, int nMaxCount);

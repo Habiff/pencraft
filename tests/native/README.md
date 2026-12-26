@@ -14,7 +14,24 @@ behaviour.
   focus before typing through a bounded 4,200 ms Win32 attach/readiness/retry
   path (foreground activation, exact control-handle focus, fail closed; UIA
   `SetFocus` is only a bounded background fallback for controls without an HWND)
-  instead of the old unbounded UIA call that blocked 7,985 ms on a cold start,
+  instead of the old unbounded UIA call that blocked 7,985 ms on a cold start.
+  Build19 adds the bounded single-flight focus worker: Win32 `SetFocus` and UIA
+  `SetFocus` run on one background worker with cancellation checks before the
+  call, the abandoned worker is never reported as success and its event is not
+  disposed, a hung target cannot hold the command thread or `replace_span` gate,
+  `focus_field` is dispatched on its own thread outside the shared pool, and
+  poll/read/rect/focus refresh callbacks do not stack behind a hung provider.
+  Before foreground activation, `TrySetForeground` probes the target with a
+  bounded 150 ms `WM_NULL` `SendMessageTimeout`, so a hung window is failed
+  fast instead of blocking the focus command thread inside
+  `SetForegroundWindow`. `replace_span` carries its stdin arrival time into a
+  5,000 ms write budget: a replace that waits on a hung target (in the queue,
+  the gate, UIA reads or range selection) returns `timeout` without selecting,
+  typing, calling `EM_REPLACESEL` or `ValuePattern.SetValue`, so no late edit
+  lands after main's 7 s replace timeout.
+  Controls without their own HWND (WPF, WinUI) prove focus through UIA, not
+  through the top window handle, and keep a UIA runtime field identity so two
+  fields in one window are not merged,
   checks real field focus (never overlay focus) before each `SendInput` chunk and
   native write, replaces spans in Win32 Edit/RichEdit controls through one
   undoable `EM_REPLACESEL` after re-checking the live selection (`EM_GETSEL`) and
