@@ -1,9 +1,10 @@
 # Private site candidate — P0 public buyer path (2026-12-25)
 
-Status: **PRIVATE, NOT DEPLOYED.** Branch `private/site-buyer-path` in worktree
-`/workspace/chats/8842a9275d2b1914c4804c83/private-site-candidate` (base
-`0e4687980f90b222df7b7481d9e491d5342093a1`). No public push, merge, release,
-deploy or spend. The public site remains the live `gh-pages` build.
+Status: **PUSHED BRANCH, NOT DEPLOYED.** Branch `private/site-buyer-path` in
+worktree `/workspace/chats/8842a9275d2b1914c4804c83/private-site-candidate`
+(base `0e4687980f90b222df7b7481d9e491d5342093a1`). It was pushed to
+`origin/private/site-buyer-path` on 2026-12-26 after verification; no merge,
+release, deploy or spend. The public site remains the live `gh-pages` build.
 
 ## Verified public facts (not the private candidate)
 
@@ -188,7 +189,8 @@ follow-up commit `2e90f5f`:
 
 ## Preserved native installer evidence (separate from the site candidate)
 
-Native candidate branch `candidate/2.2.0` (local only, not pushed); full
+Native candidate branch `candidate/2.2.0` (kept local during verification;
+pushed to `origin` on 2026-12-26); full
 reports in `pencraft-private/docs/evidence/native-windows/fixed-build17/`,
 `build17-stress/`, `build18-focus-fix/` and `build19-focus-workers/`.
 
@@ -233,7 +235,8 @@ reports in `pencraft-private/docs/evidence/native-windows/fixed-build17/`,
   focus proof for no-HWND WPF fields, `replace_span` 5 s write budget,
   responsiveness probe) and `6f8ffecfcbdf3a373a2dd4f17ee42d4128ae6898`
   (foreground activation inside the bounded worker), both on
-  `candidate/2.2.0` local only. Build18 source regression: 24 passed, 11 failed;
+  `candidate/2.2.0` (pushed to `origin` on 2026-12-26 after verification).
+  Build18 source regression: 24 passed, 11 failed;
   final build19 source: 35 passed, 0 failed.
 - Build19 preserved installers: iter1 `Pencraft-Setup-build19.exe` sha256
   `bd497eab4c5ff10948b7ea5c89a705ad538de51c325bd9add65abd00dafd943d`
