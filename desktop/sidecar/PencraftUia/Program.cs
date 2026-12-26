@@ -1468,17 +1468,53 @@ internal static class Program
                     Trace("restore lost-own-overlay attempt=" + attempt + " fg=" + GetForegroundWindow().ToInt64());
                     return false;
                 }
-                if (GetForegroundWindow() != act.TopHwnd && !TrySetForeground(act.TopHwnd))
+                if (GetForegroundWindow() != act.TopHwnd)
                 {
-                    Trace("restore set-foreground-failed attempt=" + attempt);
-                    continue;
-                }
-                // Foreground activation usually restores the last focused control
-                // in the target window. Let that happen before calling SetFocus.
-                if (WaitForFieldFocus(act, Math.Min(deadline, Environment.TickCount64 + FocusAutoReadyMs), true))
-                {
-                    Trace("restore ok via=foreground attempt=" + attempt + " ms=" + (Environment.TickCount64 - started));
-                    return true;
+                    // Foreground activation can block on a busy foreground window
+                    // (for example Pencraft's own main thread while it services a
+                    // UIA InvokePattern click). Run activation and its auto-focus
+                    // wait inside the bounded single-flight worker so the whole
+                    // restore stays inside its 4.2 s budget and a late activation
+                    // is never reported as success.
+                    var activateWait = (int)Math.Max(0, Math.Min(deadline - Environment.TickCount64, int.MaxValue));
+                    if (activateWait <= 0) break;
+                    var activated = TryRunFocusWorker("foreground", activateWait, state =>
+                    {
+                        if (state.Cancelled) { Trace("focus worker cancelled kind=foreground before-activate"); return false; }
+                        if (!FieldTargetStillValid(act, requireCurrent: true) || !OwnOverlayOwnsFocus(act))
+                        {
+                            Trace("restore activate invalid-owner attempt=" + attempt + " fg=" + GetForegroundWindow().ToInt64());
+                            return false;
+                        }
+                        if (!TrySetForeground(act.TopHwnd))
+                        {
+                            Trace("restore set-foreground-failed attempt=" + attempt);
+                            return false;
+                        }
+                        // Foreground activation usually restores the last focused
+                        // control in the target window. Let that happen before
+                        // calling SetFocus.
+                        var readyBy = Math.Min(deadline, Environment.TickCount64 + FocusAutoReadyMs);
+                        while (true)
+                        {
+                            if (state.Cancelled) { Trace("focus worker cancelled kind=foreground after-activate"); return false; }
+                            if (FieldTargetStillValid(act, requireCurrent: true) &&
+                                (HasWin32FieldFocus(act) || (!act.OwnHwnd && HasCurrentFieldFocus(act)))) return true;
+                            if (Environment.TickCount64 >= readyBy) return false;
+                            Thread.Sleep(FocusPollStepMs);
+                        }
+                    });
+                    if (activated)
+                    {
+                        Trace("restore ok via=foreground attempt=" + attempt + " ms=" + (Environment.TickCount64 - started));
+                        return true;
+                    }
+                    if (Environment.TickCount64 >= deadline) break;
+                    if (!FieldTargetStillValid(act, requireCurrent: true) || GetForegroundWindow() != act.TopHwnd)
+                    {
+                        Trace("restore activate-not-ready attempt=" + attempt + " fg=" + GetForegroundWindow().ToInt64() + " ms=" + (Environment.TickCount64 - started));
+                        continue;
+                    }
                 }
                 if (!FieldTargetStillValid(act, requireCurrent: true) || GetForegroundWindow() != act.TopHwnd)
                 {

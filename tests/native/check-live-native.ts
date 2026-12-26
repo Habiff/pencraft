@@ -772,7 +772,10 @@ async function main() {
     assert.ok(side.includes('private static bool TrySetForeground(IntPtr hwnd) => TrySetForeground(hwnd, true);'), 'single-argument TrySetForeground must keep probing by default')
     assert.ok(side.includes('private static bool TrySetForeground(IntPtr hwnd, bool probeTarget)'), 'probe must be switchable for internal callers only')
     const restore = side.slice(side.indexOf('private static bool RestoreFieldFocus(ActiveControl act)'), side.indexOf('// ------------------------------------------------------------------ Commands'))
-    assert.ok(restore.includes('if (GetForegroundWindow() != act.TopHwnd && !TrySetForeground(act.TopHwnd))'), 'restore must use the probing foreground switch')
+    assert.ok(restore.includes('TrySetForeground(act.TopHwnd)'), 'restore must use the probing foreground switch')
+    assert.ok(restore.includes('TryRunFocusWorker("foreground", activateWait, state =>'), 'restore must run foreground activation inside the bounded focus worker')
+    assert.ok(restore.includes('Trace("focus worker cancelled kind=foreground after-activate"); return false;'), 'a late activation must check cancellation before reporting focus')
+    assert.ok(restore.includes('if (Environment.TickCount64 >= deadline) break;'), 'an abandoned activation must end the restore loop at its deadline')
   })
 
   await test('native-source: main reconciles hover from the cursor when overlays appear under a still pointer', () => {

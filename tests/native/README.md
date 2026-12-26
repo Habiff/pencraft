@@ -24,7 +24,10 @@ behaviour.
   Before foreground activation, `TrySetForeground` probes the target with a
   bounded 150 ms `WM_NULL` `SendMessageTimeout`, so a hung window is failed
   fast instead of blocking the focus command thread inside
-  `SetForegroundWindow`. `replace_span` carries its stdin arrival time into a
+  `SetForegroundWindow`. Foreground activation and its auto-focus wait also run
+  inside the bounded single-flight worker, so a busy foreground thread cannot
+  stretch the 4.2 s restore budget and a late activation is never reported as
+  success. `replace_span` carries its stdin arrival time into a
   5,000 ms write budget: a replace that waits on a hung target (in the queue,
   the gate, UIA reads or range selection) returns `timeout` without selecting,
   typing, calling `EM_REPLACESEL` or `ValuePattern.SetValue`, so no late edit
