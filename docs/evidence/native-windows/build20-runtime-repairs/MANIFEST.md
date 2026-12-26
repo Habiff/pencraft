@@ -7,8 +7,11 @@ checksum and evidence files for independent review.
 
 - Base candidate (frozen, unchanged): `265ba6096930fdc4ea8f5e2da6a197a0b9684c91`
   on `candidate/2.2.0`.
-- Build20 source + evidence commit: recorded below after commit; see the
-  follow-up seal commit that updates this file.
+- Build20 source + evidence commit: `5e751e3d2032e2d9d45cbfaa8d90103d6966c805`
+  (tree `a9a94fc3ba9014420a803e9904486dc642b38776`, parent
+  `265ba6096930fdc4ea8f5e2da6a197a0b9684c91`; 83 files: 3 source files and
+  this directory). The follow-up docs-only seal commit records this hash in
+  `README.md` and this manifest. Nothing was pushed.
 - Site candidate branch `private/site-buyer-path`: commit
   `b125a640aa74e4b031d5d25e1628a710a9d28b63` (no tracked change needed; site
   build and inventory verified).

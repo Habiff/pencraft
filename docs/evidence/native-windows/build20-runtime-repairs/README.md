@@ -23,7 +23,12 @@ All paths are relative to the workspace root. Installers are preserved under
 
 - Base candidate commit: `265ba6096930fdc4ea8f5e2da6a197a0b9684c91` (HEAD of
   `candidate/2.2.0` before this work).
-- Build20 source changes (this commit):
+- Build20 source + evidence commit:
+  `5e751e3d2032e2d9d45cbfaa8d90103d6966c805` (tree
+  `a9a94fc3ba9014420a803e9904486dc642b38776`, parent `265ba60...`). The
+  follow-up docs-only commit records this hash here and in `MANIFEST.md`.
+  Nothing was pushed to any remote.
+- Build20 source changes:
   - `desktop/sidecar/PencraftUia/Program.cs` (version 1.4.5)
   - `tests/native/check-live-native.ts` (38 tests)
   - `tests/native/README.md`
