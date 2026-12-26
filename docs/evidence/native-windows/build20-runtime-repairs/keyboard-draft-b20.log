@@ -1,0 +1,5 @@
+﻿22:43:49.130 KEYBOARD-DRAFT artifact uia=691187A64DAD383D5228D8667E45E601A9C9935F0A9F6A5FB2B07BF617A98704 asar=E395318954268C28CC59791B28FA7F86ECA342A58033A462BCA6C3227F3E810D
+22:43:49.184 KEYBOARD-DRAFT begin 2026-12-26T22:43:49.184Z
+22:44:01.440 CHECK name=K-Editor-A-draft-typing-single-ctrl-z result=PASS setDraft=True draftOk=True typedExact=True typed=[They shipped the draft yesterday. more] typedMs=1299 draftPreserved=True undoMs=20 undoText=[They shipped the draft yesterday.] before=[fg=262756 isFixture=True at=262754] after=[fg=262756 isFixture=True at=262754]
+22:44:12.907 CHECK name=K-Editor-B-draft-typing-single-ctrl-z result=FAIL setDraft=True draftOk=True typedExact=True typed=[They shipped the draft yesterday. more] typedMs=1453 draftPreserved=False undoMs=7 undoText=[] before=[fg=262756 isFixture=True at=131378] after=[fg=262756 isFixture=True at=131378]
+22:44:12.925 KEYBOARD-DRAFT SUMMARY pass=1 fail=1

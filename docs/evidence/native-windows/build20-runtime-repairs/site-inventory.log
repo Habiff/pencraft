@@ -1,6 +1,9 @@
-SITE-INVENTORY begin 2026-12-26T21:10:22Z
-SITE-SOURCE commit b125a640aa74e4b031d5d25e1628a710a9d28b63 branch private/site-buyer-path (local worktree)
-SITE-BUILD npm run build exit=0 files_scanned=9
+SITE-INVENTORY begin 2026-12-26T22:59:17Z
+SITE-SOURCE-BEFORE private/site-buyer-path commit b125a640aa74e4b031d5d25e1628a710a9d28b63 (local worktree; verified earlier in site-inventory-private-candidate-b125a64.log)
+SITE-MAIN-COMMIT de9198c0cf89dc80d7715acccde15cd520d203e8 branch main (local commit, NOT pushed)
+SITE-MAIN-BUILD vite build exit=0 (clean worktree at de9198c with modified files; dist/ synced to workspace root and gh-pages)
+SITE-GHPAGES-COMMIT 973dd7692e7188e886fa4b91db2f49622d928086 branch gh-pages (local commit, NOT pushed/deployed)
+SITE-GHPAGES-SYNC diff -rq /tmp/gh-pages-site dist = SAME (32 files)
 RELEASE v2.1.3 draft=False prerelease=False published=2026-12-24T20:44:09Z
 RELEASE-ASSET Pencraft-Extension-Firefox.zip size=37796 https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Extension-Firefox.zip
 RELEASE-ASSET Pencraft-Extension-Firefox.zip.sha256 size=97 https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Extension-Firefox.zip.sha256
@@ -8,14 +11,19 @@ RELEASE-ASSET Pencraft-Extension.zip size=37744 https://github.com/Habiff/pencra
 RELEASE-ASSET Pencraft-Extension.zip.sha256 size=89 https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Extension.zip.sha256
 RELEASE-ASSET Pencraft-Setup.exe size=216590550 https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Setup.exe
 RELEASE-ASSET Pencraft-Setup.exe.sha256 size=85 https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Setup.exe.sha256
-PAGE-DOWNLOAD-LINKS count=3
+RELEASE-MACOS-ASSETS count=0
+PAGE-DOWNLOAD-LINKS main count=3 gh-pages count=3 (plus https://github.com/Habiff/pencraft/releases/latest)
 LINK https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Extension-Firefox.zip assetMatch=True http=200
 LINK https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Extension.zip assetMatch=True http=200
 LINK https://github.com/Habiff/pencraft/releases/download/v2.1.3/Pencraft-Setup.exe assetMatch=True http=200
 LINK-SET matchesWindowsAndExtensions=True found=Pencraft-Extension-Firefox.zip,Pencraft-Extension.zip,Pencraft-Setup.exe
-OTHER-RELEASE-LINK https://github.com/Habiff/pencraft/releases/tag/v2.1.3
-PAGE-MAC-ASSET-STRINGS count=0 values=[]
+PAGE-MAC-ASSET-STRINGS main count=0 gh-pages count=0 (searched Pencraft-mac, mac-arm64, mac-x64, .dmg, Apple Silicon, Intel Mac)
 README-RELEASE-DOWNLOAD-LINKS count=3 Pencraft-Extension-Firefox.zip,Pencraft-Extension.zip,Pencraft-Setup.exe
-README-MAC-DOWNLOAD-LINKS count=0 values=[]
-README-MAC-BUILD-COMMAND-MENTION True
-SITE-INVENTORY SUMMARY result=PASS
+README-MAC-DOWNLOAD-LINKS count=0 (only build-from-source commands npm run dist:mac and Pencraft-mac-<arch>.zip in dev docs)
+README-VERSION-LABEL 2.1.3
+DIST-FILES main count=32 gh-pages count=32
+DIST-INDEX-SHA256 main=774f3e9cf9b0581867a317dc2e836b26cdc386058142951ccbd046a5cdfd79a1 gh-pages=774f3e9cf9b0581867a317dc2e836b26cdc386058142951ccbd046a5cdfd79a1
+DIST-JS-SHA256 main=1d27c1e6437c9ec93ad7b6b552c4a74cb626bdbb125d02da7ba7010355d8b517 gh-pages=1d27c1e6437c9ec93ad7b6b552c4a74cb626bdbb125d02da7ba7010355d8b517 (asset index-Dp65Y4H7.js)
+DIST-CSS-SHA256 main=946188542e49d948cd66c6c18056b0793b14271bac63a5986e5fe22eed3ff8d1 gh-pages=946188542e49d948cd66c6c18056b0793b14271bac63a5986e5fe22eed3ff8d1 (asset index-CNOLCZzS.css)
+SITE-REMOTE-WARNING main and gh-pages are local commits only; origin/main and origin/gh-pages still serve the old bundle until the user pushes both branches. Site Playwright tests remain unavailable (Playwright not installed).
+SITE-INVENTORY SUMMARY result=PASS (local main main-fix and gh-pages sync; push/deploy pending user)

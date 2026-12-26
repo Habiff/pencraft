@@ -25,9 +25,12 @@ All paths are relative to the workspace root. Installers are preserved under
   `candidate/2.2.0` before this work).
 - Build20 source + evidence commit:
   `5e751e3d2032e2d9d45cbfaa8d90103d6966c805` (tree
-  `a9a94fc3ba9014420a803e9904486dc642b38776`, parent `265ba60...`). The
-  follow-up docs-only commit records this hash here and in `MANIFEST.md`.
-  Nothing was pushed to any remote.
+  `a9a94fc3ba9014420a803e9904486dc642b38776`, parent `265ba60...`).
+  Follow-ups on `candidate/2.2.0` (all local, nothing pushed): `86345b4...`
+  (docs seal), `88e7d053cf27c20e24b3a083be1284ad5b7420c4` (redacts the
+  hard-coded test VM password in `fixed-build17/scripts/wr.py`), this
+  evidence-update commit, and a final docs-only seal commit that records this
+  commit's hash here and in `MANIFEST.md`.
 - Build20 source changes:
   - `desktop/sidecar/PencraftUia/Program.cs` (version 1.4.5)
   - `tests/native/check-live-native.ts` (38 tests)
@@ -40,8 +43,11 @@ All paths are relative to the workspace root. Installers are preserved under
   certificate configured; NSIS target Mac-Catalina guard was patched only in
   `node_modules` for the local build and restored from the original file
   afterwards, as in build19).
-- Site source commit `b125a640aa74e4b031d5d25e1628a710a9d28b63`
-  (`private/site-buyer-path`): no tracked change was needed; inventory below.
+- Site: earlier candidate branch `private/site-buyer-path` at
+  `b125a640aa74e4b031d5d25e1628a710a9d28b63` (no tracked change). The public
+  `main` and `gh-pages` branches still advertised missing macOS downloads;
+  fixed locally in `main` `de9198c0cf89dc80d7715acccde15cd520d203e8` and
+  `gh-pages` `973dd7692e7188e886fa4b91db2f49622d928086` (not pushed/deployed).
 
 ## Source repairs
 
@@ -108,12 +114,13 @@ All logs below are in this directory.
 | --- | --- | --- |
 | Reinstall build19r4 -> build20 | **PASS**: setup hash/size match, r4 uninstall exit 0 and app/sidecar gone, install exit 0, sidecar/asar hashes match, post-install action exact/closed/undo | `b20-reinstall.log`, `runner-reinstall-b20.log`, `b20_reinstall.ps1` |
 | No-HWND ambiguity (two WPF controls, empty RuntimeId hook) and single-control fallback | **2/2 PASS**: N1 two controls `count=2 hwnds=[0,0]`, both hover attempts refused (`amb1=1 amb2=2 setActive1=0 setActive2=0 cardA=False cardB=False sidecarProcs=1`, trace `uia no-hwnd ambiguous fg=459634 type=Edit candidates=2`); N2 one control tracked via fallback identity, card at `102,145`, exact/closed/undo | `nohwnd-ambiguous-b20.log`, `runner-nohwnd-ambiguous-b20.log`, `norid-trace.log`, `norid-trace-uia.log`, `b20_nohwnd_ambiguous.ps1`, `b20_norid_fixture.ps1` |
-| Abandoned worker gate (test-only focus gate) | **2/2 PASS**: G1 gate entered 1,837 ms, worker abandoned at 4,651 ms, focus failed in 44 ms, `writesDuring=0`, no `restore ok` after abandon, `lateWrites=0`, text unchanged; after release `cancelled-after-gate` 130 ms later with no focus/write; G2 recovery exact/closed/undo and `fastReadbackTrace=1` | `worker-gate-b20.log`, `runner-worker-gate-b20.log`, `worker-gate-trace.log`, `worker-gate-trace-uia.log`, `b20_worker_gate.ps1` |
+| Abandoned worker gate (test-only focus gate) | **2/2 PASS**: G1 proves the gate holds the worker before its native focus/write call — gate entered 1,837 ms, worker abandoned at 4,651 ms, focus failed in 44 ms, `writesDuring=0`, no `restore ok` after abandon, `lateWrites=0`, text unchanged; after release `cancelled-after-gate` 130 ms later with no focus/write. The gate cannot interrupt a call already inside the OS API; B3/B3b cover a hung native call (bounded, refused, no late write) and the single-flight slot is released only in the worker's own `finally` after the call returns. G2 recovery exact/closed/undo and `fastReadbackTrace=1` | `worker-gate-b20.log`, `runner-worker-gate-b20.log`, `worker-gate-trace.log`, `worker-gate-trace-uia.log`, `b20_worker_gate.ps1` |
 | Typing and exact undo | **3/3 PASS** (`keyboard-b20.log`): Editor B and Editor A typed `keyboard undo test` exact (typed 4,350 ms / 9,858 ms, foreground/control stable), **one Ctrl+Z** cleared to `[]` (undo 102 ms / 97 ms; `emptyUndoRet=1/0`); card Accept through UIA `InvokePattern` exact/closed/undo; direct Enter on card `NOT_SUPPORTED` by design (`cardExStyle=8200008`, no-activate, button focus, card foreground). Earlier attempts are preserved: attempt 1 restored the old text because the harness cleared the editor onto the undo stack (no `EM_EMPTYUNDOBUFFER`, fixed in the harness, not the app); attempt 2 missed the hover for A1. | `keyboard-b20.log`, `keyboard-b20-attempt1.log`, `keyboard-b20-attempt2.log`, `runner-keyboard-b20.log`, `b20_keyboard.ps1` |
+| Existing-draft typing and undo (additional, same build20 artifact) | **1 PASS, 1 FAIL (control-native undo grouping)**: Editor A (RichTextBox) pasted draft, typed ` more`, one Ctrl+Z restored the draft (20 ms) PASS; Editor B (plain multiline Edit) pasted draft, typed ` more`, one Ctrl+Z cleared to `[]` (7 ms) FAIL — the native Edit control groups the paste and the following typing into one undo unit, and Pencraft sends no input while the user types. Control-native undo behavior, not an app-side bug; no app change and no threshold change. | `keyboard-draft-b20.log`, `b20_keyboard_draft.ps1` |
 | Late card close (24 mixed Accept/Fix, mouse/UIA) | **24/24 PASS**: every action `exact=True closed900=True undo=True`; all 24 used `native_edit fast-readback`; trace `card:win-hide` is 37 ms min / 60 ms median / 389 ms max after the native edit (`replace sent`) | `late-close-b20.log`, `late-close-trace.log`, `late-close-trace-uia.log`, `b20_late_close.ps1` |
 | Edge8 runtime suite | **8/8 PASS**, artifact line matches build20 sidecar/asar: stale typing, field switch, protected password, repeated mouse, repeated UIA, fast click, delayed action, delayed stale | `edge8-b20.log`, `runner-edge8-b20.log`, `b20_edge8.ps1` |
 | Hardening suite (session 1) | **6/6 PASS**: B0 warm baseline; B1 WPF no-HWND `controlHwnd=0 rect=88,131,944x200 hover=102,145 exact/closed/undo`; B2 foreign foreground refused (`inv=[mouse-card] elapsedMs=3592 cardClosed=True edAUnchanged=True decoyUnchanged=True rejectTraced=True uia focus_field result=False`); B3 hung target bounded (`resumeMs=9682 uiaMs=556 uiaOk=[false] helperFallback=False unresponsiveProbe=True restoreElapsed=531`, text unchanged); B3b late edit refused (`replaceTimeout=True mainFail=True lateWrite=False`); B3 recovery exact/closed/undo | `hardening-b20.log`, `runner-hardening-b20.log`, `b2-trace*.log`, `b3hung-trace*.log`, `b3late-trace*.log`, `b3-trace*.log`, `b20_hardening.ps1` |
-| Mixed 112 actions (56 per editor, Accept/Fix, mouse/UIA) | **110/112 PASS, 2 FAIL, hoverMiss=0**, acceptMouse=28 acceptUia=28 fixMouse=27 fixUia=27. Editor A 55/56 (i=54, Fix, UIA, `invoked=[Fix sentence (2)]`) and Editor B 55/56 (i=36, Fix, mouse), both `exact=True closed=False undo=True`: text exact and undo correct, card absent (`card=[]`) in the FAIL detail line. Trace: card window hid 302 ms (i=54) and 270 ms (i=36) after `native_edit replace sent`; the harness's 900 ms `WaitClosed` polling loop did not observe the hide (its poll/sleep overran the deadline on the loaded VM). Script and thresholds were **not** changed or loosened. Trace latency compare: replace sent -> sidecar replace done median 158 ms / max 583 ms (build19r4) vs 64 ms / 572 ms (build20); sent -> card hide median 230 ms / max 791 ms (build19r4) vs 175 ms / 757 ms (build20). | `mixed112-b20.log`, `mixed112-trace.log`, `mixed112-trace-uia.log`, `b20_mixed112.ps1` |
+| Mixed 112 actions (56 per editor, Accept/Fix, mouse/UIA) | **110/112 PASS, 2 FAIL, hoverMiss=0**, acceptMouse=28 acceptUia=28 fixMouse=27 fixUia=27. Editor A 55/56 (i=54, Fix, UIA, `invoked=[Fix sentence (2)]`) and Editor B 55/56 (i=36, Fix, mouse), both `exact=True closed=False undo=True`: text exact and undo correct, card absent (`card=[]`) in the FAIL detail line. Trace: card window hid 302 ms (i=54) and 270 ms (i=36) after `native_edit replace sent`; the harness's 900 ms `WaitClosed` check returned false, and the FAIL detail line read `card=[]` 31–34 ms later. Why `WaitClosed` did not observe the hide is un-instrumented. Script and thresholds were **not** changed or loosened. Trace latency: replace sent -> sidecar replace done median 158 ms / max 583 ms (build19r4) vs 64 ms / 572 ms (build20); sent -> card hide median 230 ms / max 791 ms (build19r4) vs 175 ms / 757 ms (build20); 5 of 113 sent -> card-hide events exceeded 500 ms (max 757 ms). | `mixed112-b20.log`, `mixed112-trace.log`, `mixed112-trace-uia.log`, `b20_mixed112.ps1` |
 | Cold first launch after reboot | **PASS**: reboot (soft) at 22:06:36Z; first Pencraft launch 22:10:09Z (`fixtureBefore=True`, boot 22:06:36, session 1, `appExe=True`, sidecar hash matches build20, `procs=4 uiaProcs=1 fixture=True traceMain=255 traceUia=190`); check at 22:11:24Z: mouse-accept, UIA Fix sentence, repeated Fix+Accept, all exact/closed/undo (**3/3**) | `cold-b20-start.log`, `cold-b20-check.log`, `cold-b20-trace.log`, `cold-b20-trace-uia.log`, `runner-cold-b20-*.log`, `b20_cold_start.ps1`, `b20_cold_check.ps1` |
 | Warmed check | **3/3 PASS** at 22:13:36Z, `procs=7 fixture=True`, same three actions exact/closed/undo | `warm-b20-check.log`, `warm-b20-trace.log`, `warm-b20-trace-uia.log`, `b20_cold_check.ps1` |
 | DPI 125% + Notepad | DPI 125% set (`cur=1 max=1`); Notepad **3 pass, 1 not supported, hoverMiss=0**: `dpiDoc=120 dpiNotepad=120`, underline seen `dpi=120`, mouse Accept, UIA Fix sentence and repeated Fix+Accept all exact/closed/undo; card keyboard Enter `NOT_SUPPORTED` (`cardExStyle=8200008 cardNoActivate=True buttonFocus=True`). Notepad attempt 1 failed `document-not-found` on the first slow Notepad start; attempt 2 passed. DPI restored to 100% (`cur=0 max=1`). | `notepad-125-b20.log`, `notepad-125-b20-attempt1-doc-not-found.log`, `dpi-set1-b20.log`, `dpi-set0-b20.log`, `notepad125-trace*.log`, `b20_notepad125.ps1`, `b20_dpi_set1.ps1`, `b20_dpi_set0.ps1`, `dpiops.ps1` |
@@ -133,19 +140,33 @@ with tracing for the DPI run) is kept in this directory.
   `Pencraft-Setup.exe` (216,590,550 bytes), `Pencraft-Extension.zip` (37,744),
   `Pencraft-Extension-Firefox.zip` (37,796) and their `.sha256` files. There
   are no macOS assets in the release.
-- `private-site-candidate` (`private/site-buyer-path`, `b125a64`) builds with
-  `npm run build` (exit 0). `dist/` and `README.md` link exactly three
-  downloads, all `v2.1.3`: `Pencraft-Setup.exe`, `Pencraft-Extension.zip`,
-  `Pencraft-Extension-Firefox.zip`; each matches the release API URL and
-  returns HTTP 200. No `Pencraft-mac`/`.dmg` download link or asset string
-  exists in `dist/` or `README.md`; the README mentions `npm run dist:mac` only
-  as a build-from-source command. The site states macOS is unavailable.
-- Log: `site-inventory.log` (`SITE-INVENTORY SUMMARY result=PASS`).
+- Earlier check on `private-site-candidate` (`private/site-buyer-path`,
+  `b125a64`) passed (see `site-inventory-private-candidate-b125a64.log`), but
+  the public `main` and `gh-pages` branches still advertised macOS downloads
+  (`README.md`, `src/content.ts`, Hero/FinalCta/Install buttons, and the
+  deployed JS bundle `index-Ck4Adc6B.js`).
+- Fixed locally: `main` commit
+  `de9198c0cf89dc80d7715acccde15cd520d203e8` removes the Mac download links
+  and buttons, bumps the site label to 2.1.3, and states that no macOS build
+  is published yet; `gh-pages` commit
+  `973dd7692e7188e886fa4b91db2f49622d928086` syncs the rebuilt `dist/`
+  (`index-Dp65Y4H7.js`). Neither branch was pushed or deployed.
+- Verified on the built `dist/` of `main` and the synced `gh-pages` worktree
+  (identical, 32 files): 3 download links only, all matching the v2.1.3
+  release API (`Pencraft-Setup.exe`, `Pencraft-Extension.zip`,
+  `Pencraft-Extension-Firefox.zip`), each returns HTTP 200; no
+  `Pencraft-mac`/`.dmg`/asset strings in the built site; `README.md` has 3
+  download links and no Mac download link (the `npm run dist:mac` command and
+  `Pencraft-mac-<arch>.zip` remain only in build-from-source docs).
+- Log: `site-inventory.log` (`SITE-INVENTORY SUMMARY result=PASS`, local
+  commits only). The public site still serves the old bundle until the user
+  pushes `main` and `gh-pages`.
 - v2.1.3 public release was not modified; no signing, release, deploy, live
   billing or provider changes were made.
 - Site Playwright tests (`tests/site/run.mjs`) could not run: Playwright is not
   installed in this workspace (`Playwright was not found`). Only the static
   build plus the release API/asset HTTP inventory above were verified.
+
 
 ## Residual limits and unverified paths
 
@@ -160,11 +181,28 @@ with tracing for the DPI run) is kept in this directory.
 - Card direct Enter activation remains `NOT_SUPPORTED` by design (the hover
   card is `WS_EX_NOACTIVATE`; accessible activation is through the UIA
   `InvokePattern` on its buttons).
-- The 2 `closed=False` rows in mixed112 are harness wait-window misses with
+- The 2 `closed=False` rows in mixed112 are harness wait-window misses: the
+  trace shows the card hid 302 ms / 270 ms after `native_edit replace sent`,
+  and the FAIL detail read `card=[]` 31–34 ms later. Why `WaitClosed` did not
+  observe the hide is un-instrumented. The dedicated 24-action late-close run
+  is 24/24. No timing threshold was loosened; 5 of 113 sent -> card-hide
+  events exceeded 500 ms (max 757 ms).
+- Test-only hooks ship in the release sidecar: `PencraftUia` 1.4.5 still
+  contains `PENCRAFT_UIA_TEST_EMPTY_RUNTIME_ID` and
+  `PENCRAFT_UIA_TEST_FOCUS_GATE`. They do nothing unless those environment
+  variables are set. They were kept so the tested build20 matches its source
+  exactly; removing them would require a new artifact and VM rerun.
+- G1 covers a focus worker held before the native call. A call already blocked
+  inside the OS API cannot be interrupted; B3/B3b cover a hung native target
+  (bounded call, refused late edit) and the single-flight slot stays held
+  until the worker returns.
   the card already hidden (see table); the dedicated 24-action late-close run
   is 24/24. No timing threshold was loosened and the single-flight lock is
   never released while the worker still owns the call.
-- The live site was not re-deployed, so the public website still shows the
+- Hosted site state: `main` (`de9198c`) and `gh-pages` (`973dd76`) are fixed in
+  local commits only. The public website still serves the old bundle with Mac
+  download links until the user pushes both branches. Site Playwright tests
+  remain unverified (not installed).
   previous release links (`/releases/latest` pointing at v2.1.3). The
   candidate site branch is verified locally only.
 
@@ -190,8 +228,13 @@ with tracing for the DPI run) is kept in this directory.
   `sha256sum -c SHA256SUMS`.
 - `MANIFEST.md` pins the artifact hashes, source file hashes and the evidence
   commit.
-- Evidence: all logs contain synthetic fixture text only (`Teh quick brown fox
-  ...`, `keyboard undo test`, decoy/Fixture names). No credentials, tokens,
-  email addresses or private keys were found in the new logs; a scan of the
-  whole `docs/evidence` tree found none either. The VM password appears only
-  in the local WinRM helper (`/tmp`, not committed).
+- Evidence hygiene: all build20 logs and this directory contain synthetic
+  fixture text only (`Teh quick brown fox ...`, `keyboard undo test`,
+  decoy/Fixture names). **One real exposure was found and reported privately
+  (value not printed):** `docs/evidence/native-windows/fixed-build17/scripts/wr.py`
+  (added in commit `13d1c04`, present on `origin/candidate/2.2.0`) contained a
+  hard-coded test VM WinRM password. It is redacted in commit
+  `88e7d053cf27c20e24b3a083be1284ad5b7420c4` to read
+  `PENCRAFT_VM_WINRM_PASSWORD` from the environment. The old value remains in
+  git history and must be treated as exposed. No other tracked file in
+  `pencraft-private` or the root site repository contained that value.
