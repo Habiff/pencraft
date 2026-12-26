@@ -1,0 +1,15 @@
+10:31:53.529 uia req cmd=focus_field id=r32 cid=cf7jpom-4 hold=True active=197102/6db5f121146e4f5894aa891cee02c09a
+10:31:53.532 uia focus_field cid=cf7jpom-4 hasFocus=false ownsOverlay=True fg=262876 top=197102
+10:31:53.725 uia set-foreground target-unresponsive hwnd=197102
+10:31:53.726 uia restore set-foreground-failed attempt=0
+10:31:53.880 uia set-foreground target-unresponsive hwnd=197102
+10:31:53.884 uia restore set-foreground-failed attempt=1
+10:31:54.038 uia set-foreground target-unresponsive hwnd=197102
+10:31:54.039 uia restore set-foreground-failed attempt=2
+10:31:54.040 uia restore failed elapsed=516 attempts=3 fg=262876 top=197102 ok=False
+10:31:54.041 uia focus_field cid=cf7jpom-4 result=False
+10:31:54.044 uia focus_field done cid=cf7jpom-4 ms=516 ok=False code=focus_failed
+10:31:54.045 uia resp id=r32 ok=true okField=False via= code=focus_failed
+10:31:54.768 uia set-active hwnd=328436 field=9243262beb0942518704a5079724d3b1 control=524806 own=True proc=powershell.exe textLen=31 type=Document name=[Decoy Box] class=[WindowsForms10.EDIT.app.0.3c1de71_r13_ad1]
+10:31:54.781 uia req cmd=hold id=r33 cid=cf7jpom-3 hold=True active=328436/9243262beb0942518704a5079724d3b1
+10:31:54.781 uia resp id=r33 ok=true okField=True via= code=

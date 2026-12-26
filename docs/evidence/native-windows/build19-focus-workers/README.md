@@ -21,7 +21,8 @@ All paths are relative to the workspace root. Installers are preserved under
 - Installed `resources/app.asar` stayed
   `E395318954268C28CC59791B28FA7F86ECA342A58033A462BCA6C3227F3E810D`
   (2,532,248 bytes) in every iteration.
-- Source commits on `candidate/2.2.0` (local only, not pushed):
+- Source commits on `candidate/2.2.0` (kept local during verification; pushed to
+  `origin` on 2026-12-26):
   - `5e9b0438db8252dee91e11bf8dc0afc8c7c5d69d` (tree
     `efc7355e833f9c1faac1923ed427de8ed8b94cb7`, parent
     `926ae2036cee63b3ffffd443780db97f2e473e21`): bounded single-flight focus
@@ -128,8 +129,9 @@ fetch by 5 s. The r3 mixed run had denser polling in its Editor A window.
 - Windows PowerShell ISE script pane: not run on build19 (no ISE script exists;
   build17 docs do not cover it).
 - macOS: not available. Live OAuth, Stripe checkout, Cloud credits, Teams
-  billing and upstream provider calls: not exercised. No push, release, deploy
-  or spending.
+  billing and upstream provider calls: not exercised. During verification there
+  was no push, release, deploy or spending; the branch and evidence were pushed
+  on 2026-12-26 after verification.
 - The worker-abandonment path (`workerAbandoned=True`) was not triggered at
   runtime in B3/B2 on r4: the 150 ms responsiveness probe short-circuits a hung
   target fast (`unresponsiveProbe=True`, `workerAbandoned=False`). The abandoned

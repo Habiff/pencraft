@@ -1,0 +1,72 @@
+ok   native-session: accept sends the exact span for a matching issue
+ok   native-session: accept rejects a stale issue and does not call replaceSpan
+ok   native-session: acceptSentence sends one span for a fresh sentence
+ok   native-session: acceptSentence rejects stale sentence spans and does not call replaceSpan
+ok   native-session: verified text_changed before the replace response keeps exact state and remaining issues
+ok   native-session: an external edit during replace is rejected, not guessed
+ok   native-session: supportsTextPattern recovery refreshes underlines for unchanged text
+ok   native-session: acceptSentence falls back to accept for one issue and rejects stale text
+ok   native-session: handleText drops issues whose original text moved or changed and clears the active issue
+ok   native-session: handleText keeps an issue whose span is unchanged
+ok   native-session: setActiveIssue accepts a valid id and rejects a stale id
+FAIL native-source: Program.cs restores field focus before typing and never skips the send silently: AssertionError [ERR_ASSERTION]: SendReplacement must come after the focus restore and guard
+    at file:///workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop/scripts/.check-live-native.mjs:2211:12
+    at test (file:///workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop/scripts/.check-live-native.mjs:1873:11)
+    at main (file:///workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop/scripts/.check-live-native.mjs:2199:9)
+FAIL native-source: Program.cs SendReplacement checks focus before each chunk: AssertionError [ERR_ASSERTION]: SendReplacement: start marker not found: private static bool SendReplacement(ActiveControl act, string replacement, long writeDeadline)
+    at between (file:///workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop/scripts/.check-live-native.mjs:1971:10)
+    at file:///workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop/scripts/.check-live-native.mjs:2231:18
+    at test (file:///workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop/scripts/.check-live-native.mjs:1873:11)
+    at main (file:///workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop/scripts/.check-live-native.mjs:2230:9)
+ok   native-source: Program.cs can bring the target window back without stealing from another app
+FAIL native-source: cold-start RestoreFieldFocus is bounded, attaches Win32 focus and fails closed: AssertionError [ERR_ASSERTION]: restore must focus the exact tracked control with Win32 inside the deadline
+    at file:///workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop/scripts/.check-live-native.mjs:2265:12
+    at test (file:///workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop/scripts/.check-live-native.mjs:1873:11)
+    at main (file:///workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop/scripts/.check-live-native.mjs:2255:9)
+FAIL native-source: focus workers are single-flight, cancellable and never report a late call as success: AssertionError [ERR_ASSERTION]: TryRunFocusWorker: start marker not found: private static bool TryRunFocusWorker(
+    at between (file:///workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop/scripts/.check-live-native.mjs:1971:10)
+    at file:///workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop/scripts/.check-live-native.mjs:2284:20
+    at test (file:///workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop/scripts/.check-live-native.mjs:1873:11)
+    at main (file:///workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop/scripts/.check-live-native.mjs:2283:9)
+FAIL native-source: focus_field runs off the shared thread pool and polls do not stack on a hung target: AssertionError [ERR_ASSERTION]: the stdin loop must detect focus_field without the pool
+    at file:///workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop/scripts/.check-live-native.mjs:2316:12
+    at test (file:///workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop/scripts/.check-live-native.mjs:1873:11)
+    at main (file:///workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop/scripts/.check-live-native.mjs:2315:9)
+FAIL native-source: no-HWND fields prove UIA focus and keep separate field identities: AssertionError [ERR_ASSERTION]: Win32 focus may only prove a field with its own HWND
+    at file:///workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop/scripts/.check-live-native.mjs:2328:12
+    at test (file:///workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop/scripts/.check-live-native.mjs:1873:11)
+    at main (file:///workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop/scripts/.check-live-native.mjs:2326:9)
+ok   native-source: edit guards require real field focus, never overlay focus
+ok   native-source: main.ts keeps a card hold while the hover card is visible
+ok   native-source: main.ts live:accept-sentence validates the card sender and restores focus
+ok   native-source: card.tsx buttons act on click only (mouse and keyboard), never on pointer down
+ok   native-source: card window avoids the Electron Windows hide/show click bug (electron/electron#56379)
+FAIL native-source: sidecar keeps one field ID per edit control across focus changes: AssertionError [ERR_ASSERTION]: field IDs must be remembered per field identity
+    at file:///workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop/scripts/.check-live-native.mjs:2418:12
+    at test (file:///workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop/scripts/.check-live-native.mjs:1873:11)
+    at main (file:///workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop/scripts/.check-live-native.mjs:2416:9)
+ok   native-source: sidecar tracks Win32 focus so field switches work when UIA focus is stale
+ok   native-source: live actions wait for a briefly detached field to re-attach
+ok   native-source: live-session coalesces span rectangle requests during fast typing
+ok   native-source: action trace is opt-in and never required for behavior
+FAIL native-source: Program.cs replaces spans in Win32 edit controls as one undo step: AssertionError [ERR_ASSERTION]: replace must try the native edit path first
+    at file:///workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop/scripts/.check-live-native.mjs:2477:12
+    at test (file:///workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop/scripts/.check-live-native.mjs:1873:11)
+    at main (file:///workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop/scripts/.check-live-native.mjs:2475:9)
+ok   native-source: Program.cs focus_field stays lock-free and checks the hwnd key
+FAIL native-source: Program.cs verifies exact replacement text and stable same-field focus: AssertionError [ERR_ASSERTION]: invoke transition must require real keyboard focus on the tracked element
+    at file:///workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop/scripts/.check-live-native.mjs:2519:12
+    at test (file:///workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop/scripts/.check-live-native.mjs:1873:11)
+    at main (file:///workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop/scripts/.check-live-native.mjs:2495:9)
+FAIL native-source: replace_span write budget refuses a late edit after main has timed out: AssertionError [ERR_ASSERTION]: replace write budget must end before main's 7 s replace deadline
+    at file:///workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop/scripts/.check-live-native.mjs:2529:12
+    at test (file:///workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop/scripts/.check-live-native.mjs:1873:11)
+    at main (file:///workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop/scripts/.check-live-native.mjs:2527:9)
+FAIL native-source: hung targets are probed before foreground activation so SetForegroundWindow cannot block the focus command: AssertionError [ERR_ASSERTION]: bounded responsiveness probe must exist
+    at file:///workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop/scripts/.check-live-native.mjs:2556:12
+    at test (file:///workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop/scripts/.check-live-native.mjs:1873:11)
+    at main (file:///workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop/scripts/.check-live-native.mjs:2554:9)
+ok   native-source: main reconciles hover from the cursor when overlays appear under a still pointer
+ok   native-source: live-session.ts keeps the stale span guards
+
+24 passed, 11 failed

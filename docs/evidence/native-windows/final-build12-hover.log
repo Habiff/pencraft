@@ -1,0 +1,10 @@
+HOVER begin
+H0 setup text-exact=True
+H0 geometry fixture=8,150,336x198 editorA=68,115,990,195 dpiFixture=96 screen=1280x800 underline=68,115,990x195 card=8,150,336x198 cardAtHover=66254|WindowsForms10.RichEdit20W.app.0.2934f1c_r8_ad1 atAcceptBtn=17040196|Chrome_RenderWidgetHostHWND fg=262836|Pencraft Editor Fixture
+H1 rapid-hover result=PASS cycles=14 opened=14 openMiss=0 stuck=0
+H2 multi-error-field result=FAIL card1=[] fixed1=False closed1=False card2=[] fixed2=False closed2=False undo1=False undo2=False
+H3 fast-click result=PASS exact=True closed=True undo=True text=[The quick brown fox jumps over the lazy dog. Then teh cat sleep.]
+H4 delayed-click result=PASS stillVisible=True exact=True closed=True undo=True card=[] text=[The quick brown fox jumps over the lazy dog. Then teh cat sleep.]
+H4 delayed-stale-typing result=PASS closed=True exact=True text=[X Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+HOVER SUMMARY pass=4 fail=1 hoverOpenMiss=0 stuck=0
+

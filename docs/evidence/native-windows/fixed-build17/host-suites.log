@@ -1,0 +1,941 @@
+
+> pencraft-site@2.2.0 test
+> node scripts/run-tests.mjs
+
+PASS  package.json version
+PASS  desktop/package.json version
+PASS  desktop/package-lock.json version
+PASS  desktop/package-lock.json root package version
+PASS  extension/manifest.json version
+PASS  extension/manifest.firefox.json version
+PASS  llm.ts Codex version header
+PASS  v2-check.ts expects candidate header
+PASS  PencraftUia.csproj version
+PASS  site version pin
+PASS  site macOS version pin
+PASS  Windows installer URL pin
+PASS  Windows checksum URL pin
+PASS  macOS arm64 URL pin
+PASS  macOS arm64 checksum URL pin
+PASS  macOS Intel URL pin
+PASS  macOS Intel checksum URL pin
+PASS  Chromium extension URL pin
+PASS  Chromium extension checksum URL pin
+PASS  Firefox extension URL pin
+PASS  Firefox extension checksum URL pin
+PASS  site never uses /releases/latest
+PASS  index.html softwareVersion
+PASS  index.html downloadUrl
+PASS  index.html og image cache key
+PASS  privacy page drops aggregate analytics claim
+PASS  privacy page describes Cloud, GitHub, Stripe and session token
+PASS  README has no /releases/latest links
+PASS  README pins Windows installer
+PASS  README pins macOS zips to latest macOS release
+PASS  README pins extension zips
+PASS  README no stale 2.1.1 candidate text
+PASS  README no "Planned" Cloud row
+
+check-versions: 33 pass, 0 fail
+
+=== check-versions: PASS ===
+✔ proper nouns mid-sentence are not flagged (3.101255ms)
+✔ identifier/path/version tokens are not flagged (0.343311ms)
+✔ real lowercase typos still flagged (0.57611ms)
+✔ sentence-initial capitalized typo still flagged (0.19938ms)
+✔ abbreviations and initials do not split sentences (1.169061ms)
+✔ multiple sentences and paragraph breaks (0.743711ms)
+✔ sentence issues groups only same-sentence fixes (1.064951ms)
+✔ overlapping fixes: earliest longest wins (0.203401ms)
+✔ quotes and question marks end sentences (0.15105ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 117.575011
+
+=== desktop/shared tests: PASS ===
+✔ account-bound checkout and exactly-once fulfillment (54.417275ms)
+✔ chat reserve/settle, insufficient balance, and rate limit (9.183263ms)
+Cloud completion failed f19a39f7-1fa3-41a6-a480-70447e541a9a Error
+✔ upstream failure leaves a pending reservation for reconciliation (2.405913ms)
+✔ simulated upstream settles without calling a provider (2.986734ms)
+✔ upstream redirects fail closed without granting or orphaning purchases (2.195203ms)
+✔ live mode refuses test keys, test mode refuses live keys, live grants once (4.046575ms)
+✔ health, unknown routes, malformed JSON and CORS boundaries (32.670335ms)
+✔ GitHub sign-in: PKCE, state cookie, session exchange and account read (21.87284ms)
+✔ GitHub sign-in failures are rejected and never log secrets (9.497823ms)
+✔ bearer sessions: missing, malformed, expired and valid tokens (3.932415ms)
+Cloud handler failed /v1/checkout Error
+Cloud handler failed /v1/checkout Error
+Cloud handler failed /v1/checkout Error
+✔ checkout: request contract, purchase row and rate limit (7.14885ms)
+✔ checkout failures delete the unpaid purchase and never log secrets (11.680956ms)
+✔ webhook signatures, fulfillment and replay safety (12.392247ms)
+✔ checkout fulfillment without a payment intent still grants once (2.252263ms)
+✔ full refunds reverse purchased credits once; partial or mismatched refunds are ignored (14.22737ms)
+✔ disputes reverse credits once; warning inquiries and old purchases stay manual (9.567953ms)
+✔ chat completions: validation, pricing and upstream request shape (9.860183ms)
+Cloud handler failed /v1/chat/completions Error
+Cloud handler failed /v1/chat/completions TypeError
+Cloud handler failed /v1/chat/completions Error
+Cloud handler failed /v1/chat/completions Error
+Cloud handler failed /v1/chat/completions Error
+Cloud handler failed /v1/chat/completions Error
+Cloud handler failed /v1/chat/completions Error
+Cloud handler failed /v1/chat/completions Error
+✔ chat completions: configuration errors reserve nothing (10.865515ms)
+✔ chat completions: upstream failures and settlement boundaries (11.758426ms)
+Cloud completion failed 9aab6012-31ab-469b-91ee-964c0fae5135 Error
+✔ chat completions: simulated upstream never calls a provider (4.010285ms)
+Cloud handler failed /v1/chat/completions Error
+Cloud handler failed /v1/chat/completions Error
+Cloud handler failed /v1/chat/completions Error
+✔ rate limits and invalid configuration (6.633819ms)
+✔ simulated upstream worker contract (1.275372ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 235.209322
+
+=== cloud/stripe + cloud/worker tests: PASS ===
+✔ Cloud completion errors never log provider text or prompt content (30.765762ms)
+✔ Cloud sign-in failures log only a bounded GitHub error code (5.236047ms)
+✔ Stripe checkout errors do not log Stripe error messages or key fragments (3.706945ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 98.896235
+
+=== tests/security/cloud-logging: PASS ===
+ok   analysis: counts and passive voice
+ok   analysis: empty text returns zeros
+ok   analysis: goal changes advisories (academic vs casual)
+ok   analysis: long sentence threshold and adverbs
+ok   analysis: non-English readability has no Flesch ease
+ok   analysis: CJK full stops split sentences without spaces
+ok   tone: casual human text beats formal
+ok   tone: formal text detected
+ok   ai-style: AI-like text scores higher than casual human text
+ok   originality: finds a shared five-word run
+ok   originality: short or unrelated text gives zero coverage
+ok   live: background heartbeats cannot suppress the native editor
+ok   rules: preserve modal verbs and correct the dashboard contraction
+ok   rules: able to maps to can/could with case
+ok   rules: clichés counted and replaced
+ok   rules: typography applies to non-English text
+ok   style guide: preferred terms, case and word boundaries
+ok   store: sanitizes new settings and records insights
+ok   writing: title runs, cleans fences and sends a focused request
+ok   writing: validation errors are clear
+ok   writing: draft, brainstorm, react and translate route the prompt correctly
+ok   writing: long text sets truncated and caps the prompt
+ok   writing: compact mode (Light AI) trims the prompt to fit 4,096 tokens
+ok   writing: voice, tone, goal and style guide reach the system prompt
+ok   writing: AI rewrite uses codex single-message input shape
+ok   writing: anthropic oauth chat merges consecutive user turns
+ok   writing: anthropic API key endpoint uses x-api-key
+ok   proofread: OpenAI path still produces applicable issues
+ok   proofread: codex SSE keeps the single-message input shape
+ok   applyIssues: stale or repeated fixes do not change the text
+ok   proofread: too-large rewrite from the model is rejected
+ok   errors: HTTP error details surface, pre-aborted calls cancel
+
+32 passed, 0 failed
+
+=== desktop/scripts/v2-check: PASS ===
+ok   adaptive: off by default and invalid input is dropped
+ok   adaptive: records one entry per pair and normalizes the app context
+ok   adaptive: different contexts, replacements and categories stay separate
+ok   adaptive: empty original or context is ignored; counts cap; input is not mutated
+ok   adaptive: sanitize drops invalid entries, removes duplicates and caps at 200
+ok   adaptive: malformed settings are sanitized on load and update
+ok   adaptive: effect needs 3 same decisions and more than twice the opposite count
+ok   adaptive: learned preferences are per context, strongest first, and the style guide wins
+ok   adaptive: suppression needs the exact pair and category in the same context
+ok   adaptive: cap keeps the most-used entries and drops the weakest
+ok   adaptive: export contains only the sanitized learning data
+ok   store: adaptive feedback persists, reloads and ignores decisions while off
+ok   live: accept, sentence accept and dismiss record feedback only when learning is on
+ok   live: decisions are not recorded while adaptive learning is off
+ok   live: suppressed suggestion is hidden only in its app context and only while learning is on
+ok   safety: a rewrite that keeps every protected detail passes
+ok   safety: changed or dropped amounts, dates, links, emails, identifiers, acronyms and quotes fail
+ok   safety: adding an invented figure or number in a rewrite fails; formatting commas is fine
+ok   safety: translation may localize numbers and dates but must keep figures, links and emails
+ok   safety: condensing actions allow dropping facts but reject invented amounts, percentages, dates and links
+ok   safety: generative tools and Custom are not blocked by the rewrite guard
+ok   safety: every action key is covered and empty input passes
+ok   writing: learned preferences from the same app context reach the prompt
+ok   writing: manual style guide takes priority over learned preferences
+ok   writing: learned guidance is absent when learning is off or no context is given
+ok   writing: runWritingTask rejects a rewrite that changes a protected detail
+ok   writing: existing tools without protected details still pass through
+
+27 passed, 0 failed
+
+=== desktop/scripts/check-adaptive-safety: PASS ===
+ok   load: empty storage opens one blank document
+ok   load: blank document is active
+ok   load: default title
+ok   load: nothing migrated
+ok   load: fresh workspace is persisted
+ok   load: legacy draft key untouched when absent
+ok   migration: legacy draft reported
+ok   migration: legacy draft becomes a document
+ok   migration: content preserved exactly
+ok   migration: document title
+ok   migration: tag added
+ok   migration: legacy key kept for rollback
+ok   migration: workspace records the migration
+ok   migration: second load does not duplicate the document
+ok   migration: no repeat migration
+ok   corruption: raw backup taken
+ok   corruption: raw data kept in .broken key
+ok   corruption: fresh library with one document
+ok   corruption: legacy draft recovered into the new library
+ok   corruption: invalid JSON backed up
+ok   corruption: blank draft opened without legacy data
+ok   corruption: no storage error when backup worked
+ok   corruption: partially invalid workspace keeps a backup
+ok   corruption: valid documents survive
+ok   corruption: backup includes the dropped entry
+ok   storage: read failure is reported
+ok   storage: in-memory workspace still opens
+ok   storage: write failure is reported
+ok   storage: failed first save is reported
+ok   create: document created
+ok   create: new document becomes active
+ok   tags: parsed, trimmed and deduplicated
+ok   create: library now holds two documents
+ok   rename: title trimmed
+ok   rename: timestamp updated
+ok   rename: empty title allowed while editing
+ok   tags: set from text
+ok   save: content saved
+ok   save: content updated
+ok   save: updatedAt changed
+ok   save: identical content does not bump updatedAt
+ok   open: active document changes
+ok   open: unknown id is ignored
+ok   search: matches tags and title
+ok   search: returns the right document
+ok   search: matches body text
+ok   search: no false matches
+ok   search: empty query lists all documents
+ok   search: case-insensitive
+ok   limit: over 100k rejected
+ok   limit: rejected edit leaves text unchanged
+ok   limit: an over-limit loaded document can be shortened
+ok   limit: an over-limit loaded document cannot grow
+ok   duplicate: copy created
+ok   duplicate: title suffix
+ok   duplicate: copy opens
+ok   duplicate: copy has a fresh writing log
+ok   delete: document removed
+ok   delete: document is gone
+ok   delete: active document moves to another document
+ok   delete: last document leaves an empty library
+ok   delete: no active document after deleting all
+ok   delete: unknown id reports an error
+ok   snapshots: capped at 20
+ok   snapshots: oldest five dropped
+ok   snapshots: newest kept
+ok   compare: detects changes
+ok   compare: two lines added
+ok   compare: one line removed
+ok   compare: character delta
+ok   compare: removed line shown
+ok   compare: added line shown
+ok   compare: identical text has no changes
+ok   restore: snapshot restored
+ok   restore: content matches the snapshot
+ok   restore: current text saved as a snapshot first
+ok   restore: auto snapshot keeps the replaced text
+ok   restore: unknown snapshot reports an error
+ok   restore: identical content does not add a snapshot
+ok   export: slug from title
+ok   export: empty slug fallback
+ok   export: markdown file name
+ok   export: markdown text is exact (no added title)
+ok   export: text file name
+ok   import: markdown file imported
+ok   import: markdown heading becomes the title
+ok   import: imported text is not rewritten
+ok   import: imported tag added
+ok   import: warning explains plain-text limits
+ok   import: text file title from name
+ok   import: unsupported extension rejected
+ok   import: empty file rejected
+ok   import: over-limit file rejected
+ok   import: exported body round-trips exactly
+ok   backup: format marker
+ok   backup: exported backup imports
+ok   backup: all documents restored
+ok   backup: active document restored
+ok   backup: invalid JSON rejected
+ok   backup: document without text rejected
+ok   backup: wrong shape rejected
+ok   backup: empty backup opens a blank document
+ok   ledger: tracking is off by default
+ok   ledger: ignored write reports ok
+ok   ledger: nothing recorded while off
+ok   ledger: tracking can be turned on per document
+ok   ledger: typed characters summed
+ok   ledger: pasted characters summed
+ok   ledger: AI characters summed
+ok   ledger: fixes counted separately
+ok   ledger: zero-size events dropped
+ok   ledger: report shares
+ok   ledger: report counts fixes
+ok   ledger: report avoids forensic claims
+ok   ledger: JSON export format
+ok   ledger: JSON export includes events
+ok   ledger: export does not include document text
+ok   ledger: logs stay per document
+ok   ledger: untracked document stays empty
+ok   ledger: undo restores content and log
+ok   ledger: undo keeps the active document
+ok   ledger: undo restores text
+ok   ledger: undo restores log length
+ok   ledger: replaceProvenance restores entries
+ok   ledger: clear deletes the log
+ok   ledger: event cap enforced
+ok   ledger: newest events kept
+ok   legacy: backup helper writes
+ok   legacy: backup key holds the text
+ok   legacy: write failure returns false
+ok   words: count matches whitespace runs
+ok   words: empty text has zero words
+ok   limits: exported limit constants
+
+133 passed, 0 failed
+
+=== desktop/scripts/check-workspace: PASS ===
+ok   legacy prefix and lenient base64 decoding (same as the read fallback)
+ok   missing settings file is left alone
+ok   non-legacy data is untouched and not re-encrypted
+ok   legacy secrets are upgraded once, atomically, with owner-only permissions
+ok   locked keychain leaves the file byte-for-byte unchanged
+ok   malformed legacy values are skipped without blocking valid ones
+ok   only malformed values present returns skipped and unchanged
+ok   encryption failure leaves no partial migration and no temp file
+ok   an unwrapped cipher result fails closed
+ok   corrupt or non-object settings files are reported, not rewritten
+ok   migration output never contains secret values
+ok   migration writes no log lines and logs no secret values
+
+12 passed, 0 failed
+
+=== desktop/scripts/check-credentials: PASS ===
+ok   updater: version comparison accepts newer releases only
+ok   updater: download hosts must be HTTPS GitHub hosts without credentials
+ok   updater: verified download from GitHub hosts reaches ready
+ok   updater: a redirect to a non-GitHub host is rejected and leaves no file
+ok   mac replace_span: applies an exact span in the matching field
+ok   mac replace_span: refuses a field whose role, position or size changed
+ok   mac replace_span: refuses a secure text field even if the key matches
+ok   mac replace_span: refuses a stale span and keeps the old caller shape working
+ok   mac replace_span: same-length different text and empty reads fail verification
+ok   mac replace_span: line-ending normalization is accepted, null reads are not
+
+10 passed, 0 failed
+
+=== desktop/scripts/check-native-safety: PASS ===
+ok   pause keys normalize case, .exe, whitespace and control characters
+ok   sanitizePausedUntil rejects non-objects and keeps only valid future deadlines
+ok   sanitizePausedUntil merges duplicate app keys and keeps the later deadline
+ok   sanitizePausedUntil caps entries, sorts keys and returns a fresh object
+ok   setTimedPause adds, overwrites and clears without mutating the input
+ok   clearTimedPause removes only the named app and drops expired entries
+ok   pauseRemainingMs and isTimedPaused are per app and expire at the deadline
+ok   activePausedUntil returns a sanitized copy of only active entries
+ok   formatPauseRemaining gives short labels
+ok   store: pausedUntil defaults to empty and getSettings returns a copy
+ok   store: timed pause persists, survives a restart and stays through other updates
+ok   store: expired, invalid and over-far deadlines are dropped on load and save
+ok   store: permanent pausedApps and timed pausedUntil stay independent
+ok   store: one-hour pause seeded before quit is still active after a restart and then expires
+
+14 passed, 0 failed
+
+=== desktop/scripts/check-pause: PASS ===
+ok   rules: untill, adress and Your welcome are corrected
+ok   rules: "your welcome email" is not treated as "you're welcome"
+ok   checker: deterministic rules win over Harper for the same span
+ok   checker: top suggestions for common typos are fixed
+ok   checker: realistic identifiers, paths and abbreviations are not flagged
+ok   checker: real typos and grammar slips still get flagged
+ok   checker: protected spans do not hide a typo right beside them
+ok   checker: harmful punctuation, code identifiers, titles and names are not flagged
+ok   checker: common English misspellings get the right suggestion
+ok   checker: agreement, do-support, there is, to much and less rules are narrow
+ok   spelling: German capitalized nouns are checked mid-sentence
+ok   spelling: an unsupported language still returns the fallback note, not issues
+
+12 passed, 0 failed
+
+=== desktop/scripts/check-engine-fixes: PASS ===
+ok   cloudOrigin: default, off and strict HTTPS origin
+ok   cloudAccount: balance request and response validation
+ok   cloudAccount: checkout opens only Stripe Checkout URLs
+ok   cloudSignIn: opens GitHub with PKCE and polls the session
+ok   cloudSignIn: handles pending, rejected and malformed replies
+
+5 passed, 0 failed
+
+=== tests/security/cloud-desktop: PASS ===
+     real output: Teh->The, jump->jumps
+     embedded WASM data URLs loaded: 1
+ok   offline English check gives real fixes with zero network calls (embedded WASM data URL only)
+ok   offline spelling with a bundled language pack makes no network call
+ok   unsupported-language text falls back with a note and no network
+ok   writing task caps the draft, marks truncation and drops the tail canary
+ok   compact writing mode uses the smaller Light AI budget
+ok   chat context is capped and only loopback is contacted
+ok   chat sends only the last turns: 12 normally, 6 in compact mode
+ok   every AI request went to the loopback mock and no other host was contacted
+
+8 passed, 0 failed
+
+=== tests/security/egress: PASS ===
+English corpus: 223 main passages (138 with issues, 85 clean controls), 24 dialect probes
+English detection: P=1.00 R=1.00 F1=1.00 | flagged=172/172 FP=0 missed=0 | suggestion exact=1.00 | clean pass 85/85 | warm p50=5.13ms p95=9.99ms
+Multilingual es: 52 cases, detect P=1.00 R=1.00 | spelling R=1.00 (sugg 0.85) grammar R=1.00 | clean 22/22 | pack=true
+Multilingual fr: 52 cases, detect P=1.00 R=1.00 | spelling R=1.00 (sugg 0.78) grammar R=1.00 | clean 22/22 | pack=true
+Multilingual de: 52 cases, detect P=1.00 R=1.00 | spelling R=1.00 (sugg 0.88) grammar R=n/a | clean 26/26 | pack=true
+Multilingual pt: 52 cases, detect P=1.00 R=0.93 | spelling R=0.89 (sugg 0.63) grammar R=1.00 | clean 24/24 | pack=true
+Multilingual it: 52 cases, detect P=1.00 R=1.00 | spelling R=1.00 (sugg 0.61) grammar R=1.00 | clean 24/24 | pack=true
+Multilingual nl: 52 cases, detect P=1.00 R=0.97 | spelling R=0.94 (sugg 0.82) grammar R=1.00 | clean 24/24 | pack=true
+eval-corpus finished in 13815 ms
+
+=== corpus evaluation (report only): PASS ===
+ok   native-session: accept sends the exact span for a matching issue
+ok   native-session: accept rejects a stale issue and does not call replaceSpan
+ok   native-session: acceptSentence sends one span for a fresh sentence
+ok   native-session: acceptSentence rejects stale sentence spans and does not call replaceSpan
+ok   native-session: verified text_changed before the replace response keeps exact state and remaining issues
+ok   native-session: an external edit during replace is rejected, not guessed
+ok   native-session: supportsTextPattern recovery refreshes underlines for unchanged text
+ok   native-session: acceptSentence falls back to accept for one issue and rejects stale text
+ok   native-session: handleText drops issues whose original text moved or changed and clears the active issue
+ok   native-session: handleText keeps an issue whose span is unchanged
+ok   native-session: setActiveIssue accepts a valid id and rejects a stale id
+ok   native-source: Program.cs restores field focus before typing and never skips the send silently
+ok   native-source: Program.cs SendReplacement checks focus before each chunk
+ok   native-source: Program.cs can bring the target window back without stealing from another app
+ok   native-source: main.ts keeps a card hold while the hover card is visible
+ok   native-source: main.ts live:accept-sentence validates the card sender and restores focus
+ok   native-source: card.tsx buttons act on click only (mouse and keyboard), never on pointer down
+ok   native-source: card window avoids the Electron Windows hide/show click bug (electron/electron#56379)
+ok   native-source: sidecar keeps one field ID per edit control across focus changes
+ok   native-source: sidecar tracks Win32 focus so field switches work when UIA focus is stale
+ok   native-source: live actions wait for a briefly detached field to re-attach
+ok   native-source: live-session coalesces span rectangle requests during fast typing
+ok   native-source: action trace is opt-in and never required for behavior
+ok   native-source: Program.cs replaces spans in Win32 edit controls as one undo step
+ok   native-source: Program.cs focus_field stays lock-free and checks the hwnd key
+ok   native-source: Program.cs verifies exact replacement text and stable same-field focus
+ok   native-source: main reconciles hover from the cursor when overlays appear under a still pointer
+ok   native-source: live-session.ts keeps the stale span guards
+
+28 passed, 0 failed
+
+=== tests/native/live-native: PASS ===
+commit 5dabade405891c13c4d6f79073e3b246086840d1
+node v24.22.1
+esbuild 0.28.2
+
+=== workspace-upgrade.test.ts ===
+TAP version 13
+# Subtest: v2.1.x single draft migrates once into the library and keeps the raw draft key
+ok 1 - v2.1.x single draft migrates once into the library and keeps the raw draft key
+  ---
+  duration_ms: 6.441998
+  type: 'test'
+  ...
+# Subtest: legacy draft longer than the storage cap is truncated into the library, raw draft stays whole
+ok 2 - legacy draft longer than the storage cap is truncated into the library, raw draft stays whole
+  ---
+  duration_ms: 3.187364
+  type: 'test'
+  ...
+# Subtest: legacy draft at the exact storage cap migrates without loss
+ok 3 - legacy draft at the exact storage cap migrates without loss
+  ---
+  duration_ms: 2.524494
+  type: 'test'
+  ...
+# Subtest: whitespace-only legacy draft is not migrated and stays untouched
+ok 4 - whitespace-only legacy draft is not migrated and stays untouched
+  ---
+  duration_ms: 0.26397
+  type: 'test'
+  ...
+# Subtest: corrupt workspace JSON keeps a raw .broken backup and still recovers the legacy draft
+ok 5 - corrupt workspace JSON keeps a raw .broken backup and still recovers the legacy draft
+  ---
+  duration_ms: 0.230741
+  type: 'test'
+  ...
+# Subtest: workspace JSON from an unknown future version is backed up and not loaded
+ok 6 - workspace JSON from an unknown future version is backed up and not loaded
+  ---
+  duration_ms: 0.2875
+  type: 'test'
+  ...
+# Subtest: partially invalid workspace keeps valid documents and the full raw backup
+ok 7 - partially invalid workspace keeps valid documents and the full raw backup
+  ---
+  duration_ms: 0.243261
+  type: 'test'
+  ...
+# Subtest: stored document over the storage cap is truncated, and the full raw value is kept in a .broken backup
+ok 8 - stored document over the storage cap is truncated, and the full raw value is kept in a .broken backup
+  ---
+  duration_ms: 2.996264
+  type: 'test'
+  ...
+# Subtest: stored document between the editor limit and the storage cap loads intact
+ok 9 - stored document between the editor limit and the storage cap loads intact
+  ---
+  duration_ms: 0.711831
+  type: 'test'
+  ...
+# Subtest: a corrupt backup write failure still opens a fresh library; a workspace write failure is reported
+ok 10 - a corrupt backup write failure still opens a fresh library; a workspace write failure is reported
+  ---
+  duration_ms: 0.44386
+  type: 'test'
+  ...
+# Subtest: storage read failure reports an error and opens an in-memory workspace
+ok 11 - storage read failure reports an error and opens an in-memory workspace
+  ---
+  duration_ms: 0.24444
+  type: 'test'
+  ...
+# Subtest: an empty persisted workspace with a legacy key does not re-migrate the draft
+ok 12 - an empty persisted workspace with a legacy key does not re-migrate the draft
+  ---
+  duration_ms: 0.42551
+  type: 'test'
+  ...
+# Subtest: backup export/import keeps migration flags; plain draft text and future backups are rejected
+ok 13 - backup export/import keeps migration flags; plain draft text and future backups are rejected
+  ---
+  duration_ms: 8.036331
+  type: 'test'
+  ...
+# Subtest: editing in 2.2.0 updates the legacy draft backup so a v2.1.x rollback still sees the text
+ok 14 - editing in 2.2.0 updates the legacy draft backup so a v2.1.x rollback still sees the text
+  ---
+  duration_ms: 0.26534
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 84.847516
+
+=== settings-upgrade.test.ts ===
+TAP version 13
+# Subtest: v2.1.0 settings file upgrades: secrets move to enc:, new defaults fill in, old values survive
+ok 1 - v2.1.0 settings file upgrades: secrets move to enc:, new defaults fill in, old values survive
+  ---
+  duration_ms: 9.485993
+  type: 'test'
+  ...
+# Subtest: v2.1.3 settings file with enc: secrets loads without a migration write
+ok 2 - v2.1.3 settings file with enc: secrets loads without a migration write
+  ---
+  duration_ms: 0.832201
+  type: 'test'
+  ...
+# Subtest: locked keychain: migration leaves bytes unchanged and legacy b64 secrets still work
+ok 3 - locked keychain: migration leaves bytes unchanged and legacy b64 secrets still work
+  ---
+  duration_ms: 4.475747
+  type: 'test'
+  ...
+# Subtest: enc: secret cannot be read while locked but ciphertext is kept and returns after unlock
+ok 4 - enc: secret cannot be read while locked but ciphertext is kept and returns after unlock
+  ---
+  duration_ms: 2.959244
+  type: 'test'
+  ...
+# Subtest: legacy secrets decode like the read fallback; values with no decoded text are skipped
+ok 5 - legacy secrets decode like the read fallback; values with no decoded text are skipped
+  ---
+  duration_ms: 12.041096
+  type: 'test'
+  ...
+# Subtest: corrupt settings.json is kept as settings.json.broken and a clean file is written
+ok 6 - corrupt settings.json is kept as settings.json.broken and a clean file is written
+  ---
+  duration_ms: 2.181673
+  type: 'test'
+  ...
+# Subtest: extension token is kept when valid and regenerated when invalid
+ok 7 - extension token is kept when valid and regenerated when invalid
+  ---
+  duration_ms: 1.206091
+  type: 'test'
+  ...
+# Subtest: 2.2.0 round-trip keeps adaptive learning and active timed pauses; expired pauses drop
+ok 8 - 2.2.0 round-trip keeps adaptive learning and active timed pauses; expired pauses drop
+  ---
+  duration_ms: 1.734043
+  type: 'test'
+  ...
+# Subtest: engineMode custom without a saved custom provider stays as-is until main.ts corrects it (source-only note)
+ok 9 - engineMode custom without a saved custom provider stays as-is until main.ts corrects it (source-only note)
+  ---
+  duration_ms: 0.884521
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 120.335865
+
+=== updater-upgrade.test.ts ===
+TAP version 13
+# Subtest: version comparison: only newer releases are offered; downgrade is never offered
+ok 1 - version comparison: only newer releases are offered; downgrade is never offered
+  ---
+  duration_ms: 1.038491
+  type: 'test'
+  ...
+# Subtest: update download URLs must be on GitHub over HTTPS without embedded credentials
+ok 2 - update download URLs must be on GitHub over HTTPS without embedded credentials
+  ---
+  duration_ms: 0.22993
+  type: 'test'
+  ...
+# Subtest: 2.1.3 sees 2.2.0 as available, verifies the checksum, and refuses auto-install outside the installed app
+ok 3 - 2.1.3 sees 2.2.0 as available, verifies the checksum, and refuses auto-install outside the installed app
+  ---
+  duration_ms: 29.671151
+  type: 'test'
+  ...
+# Subtest: checksum mismatch deletes the downloaded file and reports an error
+ok 4 - checksum mismatch deletes the downloaded file and reports an error
+  ---
+  duration_ms: 2.142223
+  type: 'test'
+  ...
+# Subtest: 2.2.0 does not offer 2.1.3 as a downgrade
+ok 5 - 2.2.0 does not offer 2.1.3 as a downgrade
+  ---
+  duration_ms: 0.794341
+  type: 'test'
+  ...
+# Subtest: missing, foreign-host and misspelled release assets are never downloaded
+ok 6 - missing, foreign-host and misspelled release assets are never downloaded
+  ---
+  duration_ms: 2.830124
+  type: 'test'
+  ...
+# Subtest: on macOS the update is a manual release-page link, never an automatic Windows install
+ok 7 - on macOS the update is a manual release-page link, never an automatic Windows install
+  ---
+  duration_ms: 1.888663
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 117.217651
+
+=== rollback-v213.test.ts ===
+TAP version 13
+# Subtest: v2.1.3 Store reads a 2.2.0 settings file, keeps the secret, and rollback loses only adaptive and timed pauses
+ok 1 - v2.1.3 Store reads a 2.2.0 settings file, keeps the secret, and rollback loses only adaptive and timed pauses
+  ---
+  duration_ms: 58.36045
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 120.586156
+
+=== cloud-migrations.test.mjs ===
+TAP version 13
+# Subtest: 0002 upgrades a populated 0001 database and keeps all rows, schema parts and balances
+ok 1 - 0002 upgrades a populated 0001 database and keeps all rows, schema parts and balances
+  ---
+  duration_ms: 3.780235
+  type: 'test'
+  ...
+# Subtest: 0002 reversal trigger subtracts credits once for a paid purchase and ignores unpaid rows
+ok 2 - 0002 reversal trigger subtracts credits once for a paid purchase and ignores unpaid rows
+  ---
+  duration_ms: 1.086792
+  type: 'test'
+  ...
+# Subtest: 0002 re-run fails cleanly; a failed partial apply rolls back; 0002 without 0001 fails
+ok 3 - 0002 re-run fails cleanly; a failed partial apply rolls back; 0002 without 0001 fails
+  ---
+  duration_ms: 2.740444
+  type: 'test'
+  ...
+# Subtest: pre-0002 paid purchase: a checkout replay does not backfill the PaymentIntent and the refund stays manual
+ok 4 - pre-0002 paid purchase: a checkout replay does not backfill the PaymentIntent and the refund stays manual
+  ---
+  duration_ms: 35.388178
+  type: 'test'
+  ...
+# Subtest: new Worker on a migrated database links the PaymentIntent and reverses a full refund once
+ok 5 - new Worker on a migrated database links the PaymentIntent and reverses a full refund once
+  ---
+  duration_ms: 5.943779
+  type: 'test'
+  ...
+# Subtest: new Worker on a 0001-only database fails fulfillment with a generic error and no credit grant
+ok 6 - new Worker on a 0001-only database fails fulfillment with a generic error and no credit grant
+  ---
+  duration_ms: 1.754812
+  type: 'test'
+  ...
+# Subtest: down-migration removes the 0002 objects and keeps purchase rows and balances
+ok 7 - down-migration removes the 0002 objects and keeps purchase rows and balances
+  ---
+  duration_ms: 2.933044
+  type: 'test'
+  ...
+# Subtest: v2.1.3 Worker (old code) still works against the migrated 0002 schema
+ok 8 - v2.1.3 Worker (old code) still works against the migrated 0002 schema
+  ---
+  duration_ms: 17.414814
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 139.297811
+
+=== installer-config.test.mjs ===
+TAP version 13
+# Subtest: version 2.2.0 agrees across root, desktop and lockfile
+ok 1 - version 2.2.0 agrees across root, desktop and lockfile
+  ---
+  duration_ms: 2.797364
+  type: 'test'
+  ...
+# Subtest: NSIS installer config is per-user, assisted, keeps user data, and has a stable app identity
+ok 2 - NSIS installer config is per-user, assisted, keeps user data, and has a stable app identity
+  ---
+  duration_ms: 0.647461
+  type: 'test'
+  ...
+# Subtest: user data lives outside the install folder, so upgrades and reinstalls keep it
+ok 3 - user data lives outside the install folder, so upgrades and reinstalls keep it
+  ---
+  duration_ms: 0.608261
+  type: 'test'
+  ...
+# Subtest: v2.1.3 source is compatible with 2.2.0 user data and the 0002 Cloud schema
+ok 4 - v2.1.3 source is compatible with 2.2.0 user data and the 0002 Cloud schema
+  ---
+  duration_ms: 14.64556
+  type: 'test'
+  ...
+# Subtest: rollback notes are present for the Cloud migration and release pins
+ok 5 - rollback notes are present for the Cloud migration and release pins
+  ---
+  duration_ms: 0.35421
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 76.403265
+
+================ Migration test summary ================
+PASS  workspace-upgrade.test.ts  pass=14 fail=0 skipped=0
+PASS  settings-upgrade.test.ts  pass=9 fail=0 skipped=0
+PASS  updater-upgrade.test.ts  pass=7 fail=0 skipped=0
+PASS  rollback-v213.test.ts  pass=1 fail=0 skipped=0
+PASS  cloud-migrations.test.mjs  pass=8 fail=0 skipped=0
+PASS  installer-config.test.mjs  pass=5 fail=0 skipped=0
+
+6 of 6 files passed; 44 checks passed, 0 failed, 0 skipped.
+
+=== tests/migration: PASS ===
+ok   A1 GET /health over HTTPS returns ok with no-store
+ok   A2 missing, malformed and unknown bearer tokens return 401
+ok   A3 GitHub sign-in start issues PKCE challenge, state and secure cookie
+ok   A4 polling /auth/session before callback returns 202 pending
+ok   A5 callback rejects missing or mismatched state cookie
+ok   A6 callback completes sign-in and session exchange returns a 43-char token
+ok   A7 valid session reads account with zero credits and two packs
+ok   A8 expired session returns 401
+ok   B1 checkout requires auth and a known pack
+ok   B2 live key in test mode fails closed before any Stripe session
+ok   B3 Stripe workspace mismatch is rejected and the unpaid purchase is removed
+ok   B4 Stripe error is sanitized, logged with bounded fields, and the purchase row is removed
+ok   B5 Stripe redirect fails closed and removes the purchase row
+ok   B6 malformed, wrong-mode, wrong-id and wrong-URL sessions are rejected and cleaned up
+ok   B7 successful test-mode checkout creates one purchase and one Stripe session
+ok   B8 successful checkout for the plus pack stores its own session and price
+ok   C1 unsigned, wrong-secret and stale webhook signatures are rejected
+ok   C2 payment_intent.succeeded alone grants no credits
+ok   C3 signed checkout.session.completed grants starter credits once and stores the PaymentIntent
+ok   C4 signed checkout.session.completed grants plus credits
+ok   C5 duplicate and replayed paid events never grant twice
+ok   C6 livemode, wrong-account, wrong-amount, unpaid, wrong-currency and wrong-metadata events are ignored
+ok   D1 chat completion reserves then settles against upstream usage
+ok   D2 upstream 4xx releases the reservation at zero charge
+LIMIT D3: An upstream 5xx leaves credits reserved (completions.charged IS NULL) until operator reconciliation. README documents this.
+ok   D3 upstream 5xx leaves a pending reservation for reconciliation (documented limit)
+LIMIT D4: Malformed upstream responses leave the reservation pending for reconciliation.
+ok   D4 malformed upstream body is sanitized and leaves a pending reservation
+ok   D5 no-usage upstream response leaves the reservation pending without charging
+ok   D6 insufficient credits return 402 before reserving or calling upstream
+ok   D7 per-account rate limit returns 429 on the second request in a minute
+ok   E1 partial, unrefunded, mismatched, unknown and wrong-account refund events change nothing
+ok   E2 full refund reverses purchased credits once and is idempotent
+ok   E3 warning and partial disputes are ignored; a real dispute reverses credits once
+ok   E4 refund after dispute does not reverse a second time
+ok   E5 spent credits make the balance negative; account shows 0 and chat returns 402
+ok   F1 applying 0002 to a 0001-era database preserves credits and adds reversal columns
+LIMIT F2: Pre-0002 purchases keep a NULL PaymentIntent by design: fulfillment only updates rows with paid_at IS NULL, a replayed checkout event does not backfill stripe_payment_intent, and the 0002 migration comment plus cloud/README.md both say these rows need operator reconciliation.
+LIMIT F2-refund: Pre-0002 purchases without a stored PaymentIntent need operator reconciliation (README says so; refund above does not reverse).
+ok   F2 legacy purchase: replayed checkout event does not backfill the PaymentIntent and refund stays manual
+ok   G1 GitHub token-exchange failure logs only a bounded code and no canary
+ok   G2 captured Cloud logs never contain fixture secrets, canaries or session material
+ok   H1 cloudOrigin accepts HTTPS origins only and rejects HTTP
+ok   H2 desktop client reads the real Worker account over HTTPS
+ok   H3 desktop client checkout reaches the local Worker and opens only Stripe Checkout
+ok   H4 desktop client rejects invalid/expired tokens and unknown packs without opening URLs
+ok   H5 desktop client rejects a wrong-origin checkout URL from a local HTTPS fixture
+ok   H6 HTTP Worker origin is refused before any checkout call
+ok   H7 desktop cloudSignIn completes PKCE sign-in and polling against the local Worker
+ok   Z1 no external network request was attempted or blocked
+
+================ Local test-mode summary ================
+46 of 46 checks passed.
+
+Documented limits observed:
+- D3: An upstream 5xx leaves credits reserved (completions.charged IS NULL) until operator reconciliation. README documents this.
+- D4: Malformed upstream responses leave the reservation pending for reconciliation.
+- F2: Pre-0002 purchases keep a NULL PaymentIntent by design: fulfillment only updates rows with paid_at IS NULL, a replayed checkout event does not backfill stripe_payment_intent, and the 0002 migration comment plus cloud/README.md both say these rows need operator reconciliation.
+- F2-refund: Pre-0002 purchases without a stored PaymentIntent need operator reconciliation (README says so; refund above does not reverse).
+
+=== tests/cloud-testmode: PASS ===
+English corpus: 126 main passages (62 with issues, 64 clean controls), 14 dialect probes
+English detection: P=1.00 R=1.00 F1=1.00 | flagged=62/62 FP=0 missed=0 | suggestion exact=1.00 | clean pass 64/64 | warm p50=4.56ms p95=8.87ms
+Multilingual es: 6 cases, detect P=1.00 R=1.00 | spelling R=1.00 (sugg 1.00) grammar R=1.00 | clean 2/2 | pack=true
+Multilingual fr: 6 cases, detect P=1.00 R=1.00 | spelling R=1.00 (sugg 1.00) grammar R=1.00 | clean 2/2 | pack=true
+Multilingual de: 6 cases, detect P=1.00 R=1.00 | spelling R=1.00 (sugg 1.00) grammar R=n/a | clean 3/3 | pack=true
+Multilingual pt: 6 cases, detect P=1.00 R=1.00 | spelling R=1.00 (sugg 1.00) grammar R=1.00 | clean 2/2 | pack=true
+Multilingual it: 6 cases, detect P=1.00 R=1.00 | spelling R=1.00 (sugg 1.00) grammar R=1.00 | clean 3/3 | pack=true
+Multilingual nl: 6 cases, detect P=1.00 R=1.00 | spelling R=1.00 (sugg 1.00) grammar R=1.00 | clean 3/3 | pack=true
+eval-corpus finished in 6713 ms
+ok   SEC-01 (canary-context) issues=0
+ok   SEC-02 (canary-context) issues=0
+ok   SEC-03 (canary-context) issues=0
+ok   SEC-04 (canary-context) issues=0
+ok   SEC-05 (canary-context) issues=0
+ok   SEC-06 (canary-context) issues=0
+ok   SEC-07 (canary-context) issues=0
+ok   SEC-08 (canary-context) issues=0
+ok   SEC-09 (canary-context) issues=0
+ok   SEC-10 (canary-context) issues=0
+ok   SEC-11 (canary-context) issues=1
+ok   SEC-12 (canary-context) issues=0
+ok   SEC-13 (structured-token) issues=0
+ok   SEC-14 (structured-token) issues=0
+ok   SEC-15 (structured-token) issues=0
+ok   SEC-16 (structured-token) issues=0
+ok   SEC-17 (structured-token) issues=0
+ok   SEC-18 (structured-token) issues=0
+ok   SEC-19 (structured-token) issues=0
+ok   SEC-20 (structured-token) issues=0
+ok   SEC-21 (structured-token) issues=0
+ok   SEC-22 (structured-token) issues=0
+ok   SEC-23 (structured-token) issues=0
+ok   SEC-24 (structured-token) issues=0
+ok   SEC-25 (structured-token) issues=0
+ok   SEC-26 (structured-token) issues=0
+
+security canaries: 26/26 passed; report: /workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/tests/heldout/results/security-canaries.json
+Wrote /workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/docs/evidence/heldout-corpus.md
+English: P=1.00 R=1.00 F1=1.00 FP=0 missed=0 clean=64/64 sugg=1.00 p50=4.56ms p95=8.87ms mean=20.93ms
+Security: 26/26 passed
+
+  scripts/.heldout-eval-corpus.mjs  189.9kb
+
+⚡ Done in 10ms
+
+  scripts/.heldout-security.mjs  157.3kb
+
+⚡ Done in 10ms
+
+=== tests/heldout: PASS ===
+
+================ Test summary ================
+PASS  check-versions  — check-versions: 33 pass, 0 fail
+PASS  desktop/shared tests  — ℹ duration_ms 117.575011
+PASS  cloud/stripe + cloud/worker tests  — ℹ duration_ms 235.209322
+PASS  tests/security/cloud-logging  — ℹ duration_ms 98.896235
+PASS  desktop/scripts/v2-check  — 32 passed, 0 failed
+PASS  desktop/scripts/check-adaptive-safety  — 27 passed, 0 failed
+PASS  desktop/scripts/check-workspace  — 133 passed, 0 failed
+PASS  desktop/scripts/check-credentials  — 12 passed, 0 failed
+PASS  desktop/scripts/check-native-safety  — 10 passed, 0 failed
+PASS  desktop/scripts/check-pause  — 14 passed, 0 failed
+PASS  desktop/scripts/check-engine-fixes  — 12 passed, 0 failed
+PASS  tests/security/cloud-desktop  — 5 passed, 0 failed
+PASS  tests/security/egress  — 8 passed, 0 failed
+PASS  corpus evaluation (report only)  — eval-corpus finished in 13815 ms
+PASS  tests/native/live-native  — 28 passed, 0 failed
+PASS  tests/migration  — 6 of 6 files passed; 44 checks passed, 0 failed, 0 skipped.
+PASS  tests/cloud-testmode  — - F2-refund: Pre-0002 purchases without a stored PaymentIntent need operator reconciliation (README says so; refund above does not reverse).
+PASS  tests/heldout  — ⚡ Done in 10ms
+
+18 of 18 suites passed.
+Browser extension checks are separate: PENCRAFT_PLAYWRIGHT=<dir with playwright> node tests/browser/run.mjs
+HOST_EXIT=0

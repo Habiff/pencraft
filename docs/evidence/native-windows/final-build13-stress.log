@@ -1,0 +1,34 @@
+STRESS begin
+STRESS edHwnd=66254 read=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+STRESS traceStart=2026-12-25T14:31:25.993Z
+STRESS geom fixture=40,40,1040x760 underline= dpiFixture=96 atHover=66254| screen=1280x800
+UIA i=1 mode=underline action=Accept invoked=Accept result=PASS detail=text-exact undo=PASS
+UIA i=2 mode=cardButton action=Fix sentence invoked=Fix sentence (2) result=PASS detail=text-exact undo=PASS
+UIA i=3 mode=underline action=Accept invoked=Accept result=PASS detail=text-exact undo=PASS
+UIA i=4 mode=cardButton action=Fix sentence invoked=Fix sentence (2) result=PASS detail=text-exact undo=PASS
+UIA i=5 mode=underline action=Accept invoked=Accept result=PASS detail=text-exact undo=PASS
+UIA i=6 mode=cardButton action=Fix sentence invoked=Fix sentence (2) result=PASS detail=text-exact undo=PASS
+UIA i=7 mode=underline action=Accept invoked=Accept result=PASS detail=text-exact undo=PASS
+UIA i=8 mode=cardButton action=Fix sentence invoked=Fix sentence (2) result=PASS detail=text-exact undo=PASS
+UIA i=9 mode=underline action=Accept invoked=Accept result=PASS detail=text-exact undo=PASS
+UIA i=10 mode=cardButton action=Fix sentence invoked=Fix sentence (2) result=PASS detail=text-exact undo=PASS
+UIA i=11 mode=underline action=Accept invoked=Accept result=PASS detail=text-exact undo=PASS
+UIA i=12 mode=cardButton action=Fix sentence invoked=Fix sentence (2) result=PASS detail=text-exact undo=PASS
+UIA i=13 mode=underline action=Accept invoked=Accept result=PASS detail=text-exact undo=PASS
+UIA i=14 mode=cardButton action=Fix sentence invoked=Fix sentence (2) result=PASS detail=text-exact undo=PASS
+UIA i=15 mode=underline action=Accept invoked=Accept result=PASS detail=text-exact undo=PASS
+UIA i=16 mode=cardButton action=Fix sentence invoked=Fix sentence (2) result=PASS detail=text-exact undo=PASS
+UIA i=17 mode=underline action=Accept invoked=Accept result=PASS detail=text-exact undo=PASS
+UIA i=18 mode=cardButton action=Fix sentence invoked=Fix sentence (2) result=PASS detail=text-exact undo=PASS
+UIA i=19 mode=underline action=Accept invoked=Accept result=PASS detail=text-exact undo=PASS
+UIA i=20 mode=cardButton action=Fix sentence invoked=Fix sentence (2) result=PASS detail=text-exact undo=PASS
+UIA i=21 mode=underline action=Accept invoked=Accept result=PASS detail=text-exact undo=PASS
+UIA i=22 mode=cardButton action=Fix sentence invoked=Fix sentence (2) result=PASS detail=text-exact undo=PASS
+UIA i=23 mode=underline action=Accept invoked=Accept result=PASS detail=text-exact undo=PASS
+UIA i=24 mode=cardButton action=Fix sentence invoked=Fix sentence (2) result=PASS detail=text-exact undo=PASS
+UIA seq=1 result=PASS detail=fix-sentence+accept uia exact undo2=PASS
+UIA seq=2 result=PASS detail=fix-sentence+accept uia exact undo2=PASS
+UIA seq=3 result=PASS detail=fix-sentence+accept uia exact undo2=PASS
+UIA seq=4 result=PASS detail=fix-sentence+accept uia exact undo2=PASS
+STRESS SUMMARY pass=28 fail=0 hoverMiss=0
+

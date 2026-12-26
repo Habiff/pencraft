@@ -1,0 +1,22 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261226121853
+Username: PENCRAFT-TEST\tester
+RunAs User: PENCRAFT-TEST\tester
+Configuration Name: 
+Machine: PENCRAFT-TEST (Microsoft Windows NT 10.0.26300.0)
+Host Application: powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File C:\PencraftTest\b17stress\run-current.ps1
+Process ID: 7076
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+**********************
+Windows PowerShell transcript end
+End time: 20261226122021
+**********************

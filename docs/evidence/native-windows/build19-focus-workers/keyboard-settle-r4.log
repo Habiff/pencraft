@@ -1,0 +1,4 @@
+﻿12:31:10.945 KEYBOARD artifact uia=4EAF3DB4511D92CC12DFF5F0BCFF24DDA2B8366AEF95C25497E3F21F9FCFBD15 asar=E395318954268C28CC59791B28FA7F86ECA342A58033A462BCA6C3227F3E810D
+12:31:11.384 KEYBOARD begin 2026-12-26T12:31:11.362Z
+12:31:34.832 KEYBOARD typing clearOk=True typedExact=True typed=[keyboard undo test] undoOk=False undoSteps=8 final=[keyboard undo test] result=FAIL
+12:31:51.013 KEYBOARD card-activation result=NOT_SUPPORTED detail=enter-did-not-activate cardExStyle=8200008 cardNoActivate=True buttonFocus=True cardForeground=True editorForeground=False exact=False closed=False cardOpen=True text=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.] focusErr=[]

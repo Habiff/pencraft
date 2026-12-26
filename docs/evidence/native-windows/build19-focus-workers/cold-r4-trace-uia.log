@@ -1,0 +1,105 @@
+12:20:32.535 uia req cmd=config id= cid=- hold=False active=none
+12:20:35.797 uia req cmd=hold id=r1 cid=- hold=False active=none
+12:20:35.803 uia resp id=r1 ok=true okField=True via= code=
+12:21:49.063 uia set-active hwnd=327742 field=d7baec39df4b4a4bb8fca9ab47c0dcaa control=327742 own=False proc=conhost.exe textLen=120 type=Document name=[Text Area] class=[]
+12:21:50.030 uia clear-active reason=window_hidden top=327742 field=d7baec39df4b4a4bb8fca9ab47c0dcaa hold=False
+12:21:53.982 uia set-active hwnd=131222 field=34a6a0ae756a4b35921222abceff4d4c control=197224 own=True proc=powershell.exe textLen=0 type=Document name=[Editor A] class=[WindowsForms10.RichEdit20W.app.0.3fb40ad_r8_ad1]
+12:21:56.966 uia req cmd=get_span_rects id=r2 cid=- hold=False active=131222/34a6a0ae756a4b35921222abceff4d4c
+12:21:57.153 uia resp id=r2 ok=true okField= via= code=
+12:22:01.730 uia req cmd=hold id=r3 cid=- hold=False active=131222/34a6a0ae756a4b35921222abceff4d4c
+12:22:01.731 uia resp id=r3 ok=true okField=True via= code=
+12:22:03.131 uia req cmd=focus_field id=r4 cid=c23kxcz-1 hold=True active=131222/34a6a0ae756a4b35921222abceff4d4c
+12:22:03.149 uia focus_field cid=c23kxcz-1 result=True
+12:22:03.149 uia focus_field done cid=c23kxcz-1 ms=0 ok=True code=
+12:22:03.150 uia resp id=r4 ok=true okField=True via= code=
+12:22:03.155 uia req cmd=replace_span id=r5 cid=c23kxcz-1 hold=True active=131222/34a6a0ae756a4b35921222abceff4d4c
+12:22:03.158 uia replace_span cid=c23kxcz-1 start=0 end=3 expectedLen=3 replLen=3 hold=True target=34a6a0ae756a4b35921222abceff4d4c/131222/197224
+12:22:03.339 uia native_edit getsel start=0 len=3 expected=3/3
+12:22:03.358 uia native_edit replace sent=True
+12:22:03.495 uia replace_span done cid=c23kxcz-1 ms=328 ok=True via=native_edit code= error= textLen=63
+12:22:03.495 uia resp id=r5 ok=true okField=True via=native_edit code=
+12:22:03.496 uia req cmd=hold id=r6 cid=c23kxcz-1 hold=True active=131222/34a6a0ae756a4b35921222abceff4d4c
+12:22:03.497 uia resp id=r6 ok=true okField=True via= code=
+12:22:03.701 uia req cmd=get_span_rects id=r7 cid=c23kxcz-1 hold=False active=131222/34a6a0ae756a4b35921222abceff4d4c
+12:22:03.996 uia resp id=r7 ok=true okField= via= code=
+12:22:04.056 uia req cmd=get_span_rects id=r8 cid=c23kxcz-1 hold=False active=131222/34a6a0ae756a4b35921222abceff4d4c
+12:22:04.476 uia resp id=r8 ok=true okField= via= code=
+12:22:04.560 uia req cmd=get_span_rects id=r9 cid=c23kxcz-1 hold=False active=131222/34a6a0ae756a4b35921222abceff4d4c
+12:22:05.163 uia resp id=r9 ok=true okField= via= code=
+12:22:05.170 uia req cmd=get_span_rects id=r10 cid=c23kxcz-1 hold=False active=131222/34a6a0ae756a4b35921222abceff4d4c
+12:22:05.474 uia resp id=r10 ok=true okField= via= code=
+12:22:07.743 uia req cmd=get_span_rects id=r11 cid=c23kxcz-1 hold=False active=131222/34a6a0ae756a4b35921222abceff4d4c
+12:22:08.175 uia resp id=r11 ok=true okField= via= code=
+12:22:12.231 uia req cmd=hold id=r12 cid=c23kxcz-1 hold=False active=131222/34a6a0ae756a4b35921222abceff4d4c
+12:22:12.232 uia resp id=r12 ok=true okField=True via= code=
+12:22:13.833 uia req cmd=focus_field id=r13 cid=c23kxcz-2 hold=True active=131222/34a6a0ae756a4b35921222abceff4d4c
+12:22:13.838 uia focus_field cid=c23kxcz-2 hasFocus=false ownsOverlay=True fg=66464 top=131222
+12:22:15.450 uia focus worker done kind=foreground ok=True waitMs=4200
+12:22:15.454 uia restore ok via=foreground attempt=0 ms=1625
+12:22:15.455 uia focus_field cid=c23kxcz-2 result=True
+12:22:15.456 uia focus_field done cid=c23kxcz-2 ms=1625 ok=True code=
+12:22:15.457 uia resp id=r13 ok=true okField=True via= code=
+12:22:15.460 uia req cmd=replace_span id=r14 cid=c23kxcz-2 hold=True active=131222/34a6a0ae756a4b35921222abceff4d4c
+12:22:15.460 uia replace_span cid=c23kxcz-2 start=0 end=43 expectedLen=43 replLen=44 hold=True target=34a6a0ae756a4b35921222abceff4d4c/131222/197224
+12:22:15.741 uia native_edit getsel start=0 len=43 expected=43/43
+12:22:15.757 uia native_edit replace sent=True
+12:22:15.908 uia replace_span done cid=c23kxcz-2 ms=453 ok=True via=native_edit code= error= textLen=64
+12:22:15.909 uia resp id=r14 ok=true okField=True via=native_edit code=
+12:22:15.969 uia req cmd=hold id=r15 cid=c23kxcz-2 hold=True active=131222/34a6a0ae756a4b35921222abceff4d4c
+12:22:15.975 uia resp id=r15 ok=true okField=True via= code=
+12:22:16.216 uia req cmd=get_span_rects id=r16 cid=c23kxcz-2 hold=False active=131222/34a6a0ae756a4b35921222abceff4d4c
+12:22:16.569 uia resp id=r16 ok=true okField= via= code=
+12:22:16.605 uia req cmd=get_span_rects id=r17 cid=c23kxcz-2 hold=False active=131222/34a6a0ae756a4b35921222abceff4d4c
+12:22:16.861 uia resp id=r17 ok=true okField= via= code=
+12:22:16.894 uia req cmd=get_span_rects id=r18 cid=c23kxcz-2 hold=False active=131222/34a6a0ae756a4b35921222abceff4d4c
+12:22:17.364 uia resp id=r18 ok=true okField= via= code=
+12:22:17.372 uia req cmd=get_span_rects id=r19 cid=c23kxcz-2 hold=False active=131222/34a6a0ae756a4b35921222abceff4d4c
+12:22:17.734 uia resp id=r19 ok=true okField= via= code=
+12:22:19.869 uia req cmd=get_span_rects id=r20 cid=c23kxcz-2 hold=False active=131222/34a6a0ae756a4b35921222abceff4d4c
+12:22:20.042 uia resp id=r20 ok=true okField= via= code=
+12:22:24.167 uia req cmd=hold id=r21 cid=c23kxcz-2 hold=False active=131222/34a6a0ae756a4b35921222abceff4d4c
+12:22:24.167 uia resp id=r21 ok=true okField=True via= code=
+12:22:25.215 uia req cmd=focus_field id=r22 cid=c23kxcz-3 hold=True active=131222/34a6a0ae756a4b35921222abceff4d4c
+12:22:25.246 uia focus_field cid=c23kxcz-3 hasFocus=false ownsOverlay=True fg=66464 top=131222
+12:22:25.498 uia focus worker done kind=foreground ok=True waitMs=4184
+12:22:25.499 uia restore ok via=foreground attempt=0 ms=266
+12:22:25.499 uia focus_field cid=c23kxcz-3 result=True
+12:22:25.500 uia focus_field done cid=c23kxcz-3 ms=266 ok=True code=
+12:22:25.508 uia resp id=r22 ok=true okField=True via= code=
+12:22:25.523 uia req cmd=replace_span id=r23 cid=c23kxcz-3 hold=True active=131222/34a6a0ae756a4b35921222abceff4d4c
+12:22:25.524 uia replace_span cid=c23kxcz-3 start=0 end=43 expectedLen=43 replLen=44 hold=True target=34a6a0ae756a4b35921222abceff4d4c/131222/197224
+12:22:26.150 uia native_edit getsel start=0 len=43 expected=43/43
+12:22:26.168 uia native_edit replace sent=True
+12:22:26.309 uia replace_span done cid=c23kxcz-3 ms=781 ok=True via=native_edit code= error= textLen=64
+12:22:26.310 uia resp id=r23 ok=true okField=True via=native_edit code=
+12:22:26.325 uia req cmd=hold id=r24 cid=c23kxcz-3 hold=True active=131222/34a6a0ae756a4b35921222abceff4d4c
+12:22:26.344 uia resp id=r24 ok=true okField=True via= code=
+12:22:26.499 uia req cmd=get_span_rects id=r25 cid=c23kxcz-3 hold=False active=131222/34a6a0ae756a4b35921222abceff4d4c
+12:22:26.781 uia resp id=r25 ok=true okField= via= code=
+12:22:26.793 uia req cmd=get_span_rects id=r26 cid=c23kxcz-3 hold=False active=131222/34a6a0ae756a4b35921222abceff4d4c
+12:22:26.874 uia resp id=r26 ok=true okField= via= code=
+12:22:26.959 uia req cmd=get_span_rects id=r27 cid=c23kxcz-3 hold=False active=131222/34a6a0ae756a4b35921222abceff4d4c
+12:22:27.064 uia resp id=r27 ok=true okField= via= code=
+12:22:27.488 uia req cmd=get_span_rects id=r28 cid=c23kxcz-3 hold=False active=131222/34a6a0ae756a4b35921222abceff4d4c
+12:22:27.598 uia resp id=r28 ok=true okField= via= code=
+12:22:39.893 uia req cmd=hold id=r29 cid=c23kxcz-3 hold=False active=131222/34a6a0ae756a4b35921222abceff4d4c
+12:22:39.896 uia resp id=r29 ok=true okField=True via= code=
+12:22:41.779 uia req cmd=focus_field id=r30 cid=c23kxcz-4 hold=True active=131222/34a6a0ae756a4b35921222abceff4d4c
+12:22:41.804 uia focus_field cid=c23kxcz-4 hasFocus=false ownsOverlay=True fg=66464 top=131222
+12:22:42.279 uia focus worker done kind=foreground ok=True waitMs=4200
+12:22:42.281 uia restore ok via=foreground attempt=0 ms=484
+12:22:42.282 uia focus_field cid=c23kxcz-4 result=True
+12:22:42.294 uia focus_field done cid=c23kxcz-4 ms=500 ok=True code=
+12:22:42.294 uia resp id=r30 ok=true okField=True via= code=
+12:22:42.371 uia req cmd=replace_span id=r31 cid=c23kxcz-4 hold=True active=131222/34a6a0ae756a4b35921222abceff4d4c
+12:22:42.372 uia replace_span cid=c23kxcz-4 start=50 end=53 expectedLen=3 replLen=3 hold=True target=34a6a0ae756a4b35921222abceff4d4c/131222/197224
+12:22:42.770 uia native_edit getsel start=50 len=3 expected=3/3
+12:22:42.817 uia native_edit replace sent=True
+12:22:42.942 uia replace_span done cid=c23kxcz-4 ms=579 ok=True via=native_edit code= error= textLen=64
+12:22:42.942 uia resp id=r31 ok=true okField=True via=native_edit code=
+12:22:43.042 uia req cmd=hold id=r32 cid=c23kxcz-4 hold=True active=131222/34a6a0ae756a4b35921222abceff4d4c
+12:22:43.047 uia resp id=r32 ok=true okField=True via= code=
+12:22:43.905 uia req cmd=get_span_rects id=r33 cid=c23kxcz-4 hold=False active=131222/34a6a0ae756a4b35921222abceff4d4c
+12:22:44.012 uia resp id=r33 ok=true okField= via= code=
+12:22:44.479 uia req cmd=get_span_rects id=r34 cid=c23kxcz-4 hold=False active=131222/34a6a0ae756a4b35921222abceff4d4c
+12:22:45.154 uia resp id=r34 ok=true okField= via= code=

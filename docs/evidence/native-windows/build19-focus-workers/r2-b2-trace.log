@@ -1,0 +1,11 @@
+{"t":"2026-12-26T10:17:45.894Z","pid":4336,"scope":"main","cid":"-","event":"ipc:live:hover","id":null}
+{"t":"2026-12-26T10:17:45.929Z","pid":4336,"scope":"card","cid":"-","event":"enter","id":"builtin-0-3-69qdvg","instance":"saorif"}
+{"t":"2026-12-26T10:17:45.931Z","pid":4336,"scope":"main","cid":"-","event":"ipc:live:card-active","id":"builtin-0-3-69qdvg"}
+{"t":"2026-12-26T10:17:45.931Z","pid":4336,"scope":"main","cid":"-","event":"hover","next":"builtin-0-3-69qdvg","underlineHover":null,"cardHover":"builtin-0-3-69qdvg","cardPin":null,"actionIssueId":null}
+{"t":"2026-12-26T10:17:46.377Z","pid":4336,"scope":"card","cid":"-","event":"leave","id":"builtin-0-3-69qdvg","instance":"saorif"}
+{"t":"2026-12-26T10:17:46.419Z","pid":4336,"scope":"main","cid":"-","event":"ipc:live:card-active","id":null}
+{"t":"2026-12-26T10:17:46.625Z","pid":4336,"scope":"uia","cid":"csaorif-2","event":"request","cmd":"hold","id":"r20","timeoutMs":2000}
+{"t":"2026-12-26T10:17:46.878Z","pid":4336,"scope":"main","cid":"-","event":"card:win-hide","visible":false,"focused":false,"wcId":4,"bounds":[8,150,336,198]}
+{"t":"2026-12-26T10:17:46.878Z","pid":4336,"scope":"main","cid":"-","event":"card:hide","activeIssueId":null,"active":true,"panelOpen":false}
+{"t":"2026-12-26T10:17:47.144Z","pid":4336,"scope":"card","cid":"-","event":"visibility","instance":"saorif","state":"hidden","hasFocus":false}
+{"t":"2026-12-26T10:17:47.151Z","pid":4336,"scope":"uia","cid":"csaorif-2","event":"response","cmd":"hold","id":"r20","ms":526,"ok":true}

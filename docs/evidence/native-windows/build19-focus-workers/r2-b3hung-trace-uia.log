@@ -1,0 +1,6 @@
+10:18:02.932 uia req cmd=focus_field id=r24 cid=csaorif-3 hold=True active=197102/ca88b3fcb48f4f4097563870847048f3
+10:18:02.937 uia focus_field cid=csaorif-3 hasFocus=false ownsOverlay=True fg=328642 top=197102
+10:18:11.156 uia restore ok via=foreground attempt=0 ms=8219
+10:18:11.156 uia focus_field cid=csaorif-3 result=True
+10:18:11.157 uia focus_field done cid=csaorif-3 ms=8219 ok=True code=
+10:18:11.157 uia resp id=r24 ok=true okField=True via= code=

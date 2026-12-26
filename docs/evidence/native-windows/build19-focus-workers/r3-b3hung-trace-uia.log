@@ -1,0 +1,12 @@
+10:32:07.182 uia req cmd=focus_field id=r37 cid=cf7jpom-5 hold=True active=197102/6db5f121146e4f5894aa891cee02c09a
+10:32:07.186 uia focus_field cid=cf7jpom-5 hasFocus=false ownsOverlay=True fg=262876 top=197102
+10:32:07.348 uia set-foreground target-unresponsive hwnd=197102
+10:32:07.351 uia restore set-foreground-failed attempt=0
+10:32:07.508 uia set-foreground target-unresponsive hwnd=197102
+10:32:07.508 uia restore set-foreground-failed attempt=1
+10:32:07.676 uia set-foreground target-unresponsive hwnd=197102
+10:32:07.677 uia restore set-foreground-failed attempt=2
+10:32:07.678 uia restore failed elapsed=485 attempts=3 fg=262876 top=197102 ok=False
+10:32:07.678 uia focus_field cid=cf7jpom-5 result=False
+10:32:07.679 uia focus_field done cid=cf7jpom-5 ms=485 ok=False code=focus_failed
+10:32:07.680 uia resp id=r37 ok=true okField=False via= code=focus_failed

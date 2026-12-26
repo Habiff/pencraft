@@ -1,0 +1,32 @@
+﻿10:38:50.123 uia req cmd=get_span_rects id=r236 cid=cf7jpom-30 hold=False active=197102/6db5f121146e4f5894aa891cee02c09a
+10:38:51.085 uia resp id=r236 ok=true okField= via= code=
+10:38:51.180 uia req cmd=get_span_rects id=r237 cid=cf7jpom-30 hold=False active=197102/6db5f121146e4f5894aa891cee02c09a
+10:38:52.323 uia resp id=r237 ok=true okField= via= code=
+10:38:55.155 uia req cmd=hold id=r238 cid=cf7jpom-30 hold=False active=197102/6db5f121146e4f5894aa891cee02c09a
+10:38:55.164 uia resp id=r238 ok=true okField=True via= code=
+10:38:57.702 uia req cmd=focus_field id=r239 cid=cf7jpom-31 hold=True active=197102/6db5f121146e4f5894aa891cee02c09a
+10:38:57.722 uia focus_field cid=cf7jpom-31 result=True
+10:38:57.723 uia focus_field done cid=cf7jpom-31 ms=16 ok=True code=
+10:38:57.724 uia resp id=r239 ok=true okField=True via= code=
+10:38:57.875 uia req cmd=replace_span id=r240 cid=cf7jpom-31 hold=True active=197102/6db5f121146e4f5894aa891cee02c09a
+10:38:57.877 uia replace_span cid=cf7jpom-31 start=0 end=3 expectedLen=3 replLen=3 hold=True target=6db5f121146e4f5894aa891cee02c09a/197102/327714
+10:38:58.918 uia native_edit getsel start=0 len=3 expected=3/3
+10:38:59.081 uia native_edit replace sent=True
+10:38:59.765 uia replace_span done cid=cf7jpom-31 ms=1891 ok=True via=native_edit code= error= textLen=63
+10:38:59.766 uia resp id=r240 ok=true okField=True via=native_edit code=
+10:39:02.232 uia req cmd=hold id=r241 cid=cf7jpom-31 hold=True active=197102/6db5f121146e4f5894aa891cee02c09a
+10:39:02.243 uia resp id=r241 ok=true okField=True via= code=
+10:39:04.926 uia req cmd=get_span_rects id=r242 cid=cf7jpom-31 hold=False active=197102/6db5f121146e4f5894aa891cee02c09a
+10:39:09.559 uia resp id=r242 ok=true okField= via= code=
+10:39:09.681 uia req cmd=get_span_rects id=r243 cid=cf7jpom-31 hold=False active=197102/6db5f121146e4f5894aa891cee02c09a
+10:39:10.887 uia resp id=r243 ok=true okField= via= code=
+10:39:18.317 uia req cmd=get_span_rects id=r244 cid=cf7jpom-31 hold=False active=197102/6db5f121146e4f5894aa891cee02c09a
+10:39:19.363 uia resp id=r244 ok=true okField= via= code=
+10:39:24.598 uia req cmd=hold id=r245 cid=cf7jpom-31 hold=False active=197102/6db5f121146e4f5894aa891cee02c09a
+10:39:24.609 uia resp id=r245 ok=true okField=True via= code=
+10:39:48.304 uia req cmd=focus_field id=r246 cid=cf7jpom-32 hold=True active=197102/6db5f121146e4f5894aa891cee02c09a
+10:39:48.765 uia focus_field cid=cf7jpom-32 hasFocus=false ownsOverlay=True fg=262876 top=197102
+10:39:53.980 uia restore ok via=foreground attempt=0 ms=5250
+10:39:53.984 uia focus_field cid=cf7jpom-32 result=True
+10:39:53.984 uia focus_field done cid=cf7jpom-32 ms=5625 ok=True code=
+10:39:53.984 uia resp id=r246 ok=true okField=True via= code=

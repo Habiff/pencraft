@@ -1,0 +1,37 @@
+ok   native-session: accept sends the exact span for a matching issue
+ok   native-session: accept rejects a stale issue and does not call replaceSpan
+ok   native-session: acceptSentence sends one span for a fresh sentence
+ok   native-session: acceptSentence rejects stale sentence spans and does not call replaceSpan
+ok   native-session: verified text_changed before the replace response keeps exact state and remaining issues
+ok   native-session: an external edit during replace is rejected, not guessed
+ok   native-session: supportsTextPattern recovery refreshes underlines for unchanged text
+ok   native-session: acceptSentence falls back to accept for one issue and rejects stale text
+ok   native-session: handleText drops issues whose original text moved or changed and clears the active issue
+ok   native-session: handleText keeps an issue whose span is unchanged
+ok   native-session: setActiveIssue accepts a valid id and rejects a stale id
+ok   native-source: Program.cs restores field focus before typing and never skips the send silently
+ok   native-source: Program.cs SendReplacement checks focus before each chunk
+ok   native-source: Program.cs can bring the target window back without stealing from another app
+ok   native-source: cold-start RestoreFieldFocus is bounded, attaches Win32 focus and fails closed
+ok   native-source: focus workers are single-flight, cancellable and never report a late call as success
+ok   native-source: focus_field runs off the shared thread pool and polls do not stack on a hung target
+ok   native-source: no-HWND fields prove UIA focus and keep separate field identities
+ok   native-source: edit guards require real field focus, never overlay focus
+ok   native-source: main.ts keeps a card hold while the hover card is visible
+ok   native-source: main.ts live:accept-sentence validates the card sender and restores focus
+ok   native-source: card.tsx buttons act on click only (mouse and keyboard), never on pointer down
+ok   native-source: card window avoids the Electron Windows hide/show click bug (electron/electron#56379)
+ok   native-source: sidecar keeps one field ID per edit control across focus changes
+ok   native-source: sidecar tracks Win32 focus so field switches work when UIA focus is stale
+ok   native-source: live actions wait for a briefly detached field to re-attach
+ok   native-source: live-session coalesces span rectangle requests during fast typing
+ok   native-source: action trace is opt-in and never required for behavior
+ok   native-source: Program.cs replaces spans in Win32 edit controls as one undo step
+ok   native-source: Program.cs focus_field stays lock-free and checks the hwnd key
+ok   native-source: Program.cs verifies exact replacement text and stable same-field focus
+ok   native-source: replace_span write budget refuses a late edit after main has timed out
+ok   native-source: hung targets are probed before foreground activation so SetForegroundWindow cannot block the focus command
+ok   native-source: main reconciles hover from the cursor when overlays appear under a still pointer
+ok   native-source: live-session.ts keeps the stale span guards
+
+35 passed, 0 failed

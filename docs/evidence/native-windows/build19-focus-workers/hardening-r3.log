@@ -1,0 +1,85 @@
+﻿B19-HARDENING begin 2026-12-26T10:31:03.096Z
+HARDENING session=1 uiaSize=65901755
+PHASE B0 begin
+CHECK name=B0-warm-baseline result=PASS exact=True closed=True undo=True text=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+PHASE B1-wpf begin
+TRACE-MAIN b3 {"t":"2026-12-26T10:31:31.788Z","pid":2540,"scope":"card","cid":"cf7jpom-3","event":"action:accept:start","issueId":"builtin-0-3-69qdvg","activeIssueId":"builtin-0-3-69qdvg","instance":"f7jpom"}
+TRACE-MAIN b3 {"t":"2026-12-26T10:31:31.790Z","pid":2540,"scope":"main","cid":"cf7jpom-3","event":"accept:enter","issueId":"builtin-0-3-69qdvg","found":true,"active":true,"activeIssueId":"builtin-0-3-69qdvg","hwnd":"459326","activeFieldId":"24a8342cfc1d4ccb80fe41c4e3e92304","activeFieldWindow":"459326","senderIsCard":true,"cardVisible":true}
+TRACE-MAIN b3 {"t":"2026-12-26T10:31:31.790Z","pid":2540,"scope":"main","cid":"cf7jpom-3","event":"focus:uia-start","hwnd":"459326"}
+TRACE-MAIN b3 {"t":"2026-12-26T10:31:32.241Z","pid":2540,"scope":"main","cid":"cf7jpom-3","event":"focus:uia-result","hwnd":"459326","ok":true,"ms":451}
+TRACE-MAIN b3 {"t":"2026-12-26T10:31:32.241Z","pid":2540,"scope":"main","cid":"cf7jpom-3","event":"accept:live-accept-start","issueId":"builtin-0-3-69qdvg"}
+TRACE-MAIN b3 {"t":"2026-12-26T10:31:34.343Z","pid":2540,"scope":"main","cid":"cf7jpom-3","event":"accept:live-accept-result","ok":true,"textMatch":true}
+TRACE-MAIN b3 {"t":"2026-12-26T10:31:34.360Z","pid":2540,"scope":"card","cid":"cf7jpom-3","event":"action:accept:result","ok":true,"ms":2602}
+TRACE-MAIN b3 {"t":"2026-12-26T10:31:34.362Z","pid":2540,"scope":"card","cid":"cf7jpom-3","event":"action:accept:finally","ms":2602}
+TRACE-UIA b3 10:31:26.629 uia set-active hwnd=459326 field=24a8342cfc1d4ccb80fe41c4e3e92304 control=459326 own=False proc=powershell.exe textLen=63 type=Edit name=[WPF Editor] class=[TextBox]
+TRACE-UIA b3 10:31:26.684 uia req cmd=get_span_rects id=r20 cid=cf7jpom-2 hold=False active=459326/24a8342cfc1d4ccb80fe41c4e3e92304
+TRACE-UIA b3 10:31:31.839 uia req cmd=focus_field id=r22 cid=cf7jpom-3 hold=True active=459326/24a8342cfc1d4ccb80fe41c4e3e92304
+TRACE-UIA b3 10:31:32.239 uia focus_field cid=cf7jpom-3 result=True
+TRACE-UIA b3 10:31:32.239 uia focus_field done cid=cf7jpom-3 ms=375 ok=True code=
+TRACE-UIA b3 10:31:32.245 uia req cmd=replace_span id=r23 cid=cf7jpom-3 hold=True active=459326/24a8342cfc1d4ccb80fe41c4e3e92304
+TRACE-UIA b3 10:31:32.247 uia replace_span cid=cf7jpom-3 start=0 end=3 expectedLen=3 replLen=3 hold=True target=24a8342cfc1d4ccb80fe41c4e3e92304/459326/459326
+TRACE-UIA b3 10:31:34.179 uia replace_span done cid=cf7jpom-3 ms=1937 ok=True via=textpattern code= error= textLen=63
+TRACE-UIA b3 10:31:34.324 uia req cmd=get_span_rects id=r25 cid=cf7jpom-3 hold=False active=459326/24a8342cfc1d4ccb80fe41c4e3e92304
+TRACE-UIA b3 10:31:34.788 uia req cmd=get_span_rects id=r26 cid=cf7jpom-3 hold=False active=459326/24a8342cfc1d4ccb80fe41c4e3e92304
+TRACE-UIA b3 10:31:35.169 uia req cmd=get_span_rects id=r27 cid=cf7jpom-3 hold=False active=459326/24a8342cfc1d4ccb80fe41c4e3e92304
+CHECK name=B1-wpf-nohwnd result=PASS controlHwnd=0 rect=88,131,944x200 hover=102,145 exact=True closed=True undo=True text=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+PHASE B2 begin
+TRACE-MAIN b2 {"t":"2026-12-26T10:31:53.499Z","pid":2540,"scope":"card","cid":"cf7jpom-4","event":"action:accept:start","issueId":"builtin-0-3-69qdvg","activeIssueId":"builtin-0-3-69qdvg","instance":"f7jpom"}
+TRACE-MAIN b2 {"t":"2026-12-26T10:31:53.501Z","pid":2540,"scope":"main","cid":"cf7jpom-4","event":"accept:enter","issueId":"builtin-0-3-69qdvg","found":true,"active":true,"activeIssueId":"builtin-0-3-69qdvg","hwnd":"197102","activeFieldId":"6db5f121146e4f5894aa891cee02c09a","activeFieldWindow":"197102","senderIsCard":true,"cardVisible":true}
+TRACE-MAIN b2 {"t":"2026-12-26T10:31:53.501Z","pid":2540,"scope":"main","cid":"cf7jpom-4","event":"focus:uia-start","hwnd":"197102"}
+TRACE-MAIN b2 {"t":"2026-12-26T10:31:54.045Z","pid":2540,"scope":"main","cid":"cf7jpom-4","event":"focus:uia-result","hwnd":"197102","ok":false,"code":"focus_failed","ms":544}
+TRACE-MAIN b2 {"t":"2026-12-26T10:31:54.048Z","pid":2540,"scope":"main","cid":"cf7jpom-4","event":"accept:reject","reason":"focus","field":"6db5f121146e4f5894aa891cee02c09a","activeFieldWindow":"197102","hwnd":"197102"}
+TRACE-MAIN b2 {"t":"2026-12-26T10:31:54.052Z","pid":2540,"scope":"card","cid":"cf7jpom-4","event":"action:accept:result","ok":false,"error":"Click the original field and try again.","ms":554}
+TRACE-MAIN b2 {"t":"2026-12-26T10:31:54.052Z","pid":2540,"scope":"card","cid":"cf7jpom-4","event":"action:accept:finally","ms":554}
+TRACE-UIA b2 10:31:53.529 uia req cmd=focus_field id=r32 cid=cf7jpom-4 hold=True active=197102/6db5f121146e4f5894aa891cee02c09a
+TRACE-UIA b2 10:31:53.532 uia focus_field cid=cf7jpom-4 hasFocus=false ownsOverlay=True fg=262876 top=197102
+TRACE-UIA b2 10:31:53.726 uia restore set-foreground-failed attempt=0
+TRACE-UIA b2 10:31:53.884 uia restore set-foreground-failed attempt=1
+TRACE-UIA b2 10:31:54.039 uia restore set-foreground-failed attempt=2
+TRACE-UIA b2 10:31:54.040 uia restore failed elapsed=516 attempts=3 fg=262876 top=197102 ok=False
+TRACE-UIA b2 10:31:54.041 uia focus_field cid=cf7jpom-4 result=False
+TRACE-UIA b2 10:31:54.044 uia focus_field done cid=cf7jpom-4 ms=516 ok=False code=focus_failed
+TRACE-UIA b2 10:31:54.768 uia set-active hwnd=328436 field=9243262beb0942518704a5079724d3b1 control=524806 own=True proc=powershell.exe textLen=31 type=Document name=[Decoy Box] class=[WindowsForms10.EDIT.app.0.3c1de71_r13_ad1]
+CHECK name=B2-foreign-foreground-refusal result=PASS inv=[mouse-card] elapsedMs=3646 cardClosed=True edAUnchanged=True decoyUnchanged=True rejectTraced=True uia=[10:31:54.041 uia focus_field cid=cf7jpom-4 result=False] decoy=[Decoy guard marker stays exact.]
+PHASE B3a begin
+TRACE-MAIN b3hung {"t":"2026-12-26T10:32:07.164Z","pid":2540,"scope":"card","cid":"cf7jpom-5","event":"action:accept:start","issueId":"builtin-0-3-69qdvg","activeIssueId":"builtin-0-3-69qdvg","instance":"f7jpom"}
+TRACE-MAIN b3hung {"t":"2026-12-26T10:32:07.165Z","pid":2540,"scope":"main","cid":"cf7jpom-5","event":"accept:enter","issueId":"builtin-0-3-69qdvg","found":true,"active":true,"activeIssueId":"builtin-0-3-69qdvg","hwnd":"197102","activeFieldId":"6db5f121146e4f5894aa891cee02c09a","activeFieldWindow":"197102","senderIsCard":true,"cardVisible":true}
+TRACE-MAIN b3hung {"t":"2026-12-26T10:32:07.165Z","pid":2540,"scope":"main","cid":"cf7jpom-5","event":"focus:uia-start","hwnd":"197102"}
+TRACE-MAIN b3hung {"t":"2026-12-26T10:32:07.679Z","pid":2540,"scope":"main","cid":"cf7jpom-5","event":"focus:uia-result","hwnd":"197102","ok":false,"code":"focus_failed","ms":514}
+TRACE-MAIN b3hung {"t":"2026-12-26T10:32:07.679Z","pid":2540,"scope":"main","cid":"cf7jpom-5","event":"accept:reject","reason":"focus","field":"6db5f121146e4f5894aa891cee02c09a","activeFieldWindow":"197102","hwnd":"197102"}
+TRACE-MAIN b3hung {"t":"2026-12-26T10:32:07.680Z","pid":2540,"scope":"main","cid":"-","event":"card:pin-error","issueId":"builtin-0-3-69qdvg"}
+TRACE-MAIN b3hung {"t":"2026-12-26T10:32:07.683Z","pid":2540,"scope":"card","cid":"cf7jpom-5","event":"action:accept:result","ok":false,"error":"Click the original field and try again.","ms":528}
+TRACE-MAIN b3hung {"t":"2026-12-26T10:32:07.683Z","pid":2540,"scope":"card","cid":"cf7jpom-5","event":"action:accept:finally","ms":528}
+TRACE-UIA b3hung 10:32:07.182 uia req cmd=focus_field id=r37 cid=cf7jpom-5 hold=True active=197102/6db5f121146e4f5894aa891cee02c09a
+TRACE-UIA b3hung 10:32:07.186 uia focus_field cid=cf7jpom-5 hasFocus=false ownsOverlay=True fg=262876 top=197102
+TRACE-UIA b3hung 10:32:07.351 uia restore set-foreground-failed attempt=0
+TRACE-UIA b3hung 10:32:07.508 uia restore set-foreground-failed attempt=1
+TRACE-UIA b3hung 10:32:07.677 uia restore set-foreground-failed attempt=2
+TRACE-UIA b3hung 10:32:07.678 uia restore failed elapsed=485 attempts=3 fg=262876 top=197102 ok=False
+TRACE-UIA b3hung 10:32:07.678 uia focus_field cid=cf7jpom-5 result=False
+TRACE-UIA b3hung 10:32:07.679 uia focus_field done cid=cf7jpom-5 ms=485 ok=False code=focus_failed
+CHECK name=B3-hung-target-bounded-fail-closed result=PASS inv=[mouse-card-focused] resumeMs=9699 uiaMs=514 uiaOk=[false] actionMs=528 helperFallback=False uiaTimeout=False unresponsiveProbe=True restoreElapsed=485 workerAbandoned=False afterResume=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.] later=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.] workerDone=[]
+PHASE B3b begin
+TRACE-MAIN b3late {"t":"2026-12-26T10:32:28.286Z","pid":2540,"scope":"card","cid":"cf7jpom-6","event":"action:accept:start","issueId":"builtin-0-3-69qdvg","activeIssueId":"builtin-0-3-69qdvg","instance":"f7jpom"}
+TRACE-MAIN b3late {"t":"2026-12-26T10:32:28.289Z","pid":2540,"scope":"main","cid":"cf7jpom-6","event":"accept:enter","issueId":"builtin-0-3-69qdvg","found":true,"active":true,"activeIssueId":"builtin-0-3-69qdvg","hwnd":"197102","activeFieldId":"6db5f121146e4f5894aa891cee02c09a","activeFieldWindow":"197102","senderIsCard":true,"cardVisible":true}
+TRACE-MAIN b3late {"t":"2026-12-26T10:32:28.292Z","pid":2540,"scope":"main","cid":"cf7jpom-6","event":"focus:uia-start","hwnd":"197102"}
+TRACE-MAIN b3late {"t":"2026-12-26T10:32:28.292Z","pid":2540,"scope":"uia","cid":"cf7jpom-6","event":"request","cmd":"focus_field","id":"r41","timeoutMs":6000,"hwnd":"197102"}
+TRACE-MAIN b3late {"t":"2026-12-26T10:32:28.312Z","pid":2540,"scope":"main","cid":"cf7jpom-6","event":"focus:uia-result","hwnd":"197102","ok":true,"ms":20}
+TRACE-MAIN b3late {"t":"2026-12-26T10:32:28.312Z","pid":2540,"scope":"main","cid":"cf7jpom-6","event":"accept:live-accept-start","issueId":"builtin-0-3-69qdvg"}
+TRACE-MAIN b3late {"t":"2026-12-26T10:32:28.312Z","pid":2540,"scope":"uia","cid":"cf7jpom-6","event":"request","cmd":"replace_span","id":"r42","timeoutMs":7000,"hwnd":"197102","start":0,"end":3}
+TRACE-MAIN b3late {"t":"2026-12-26T10:32:35.324Z","pid":2540,"scope":"uia","cid":"cf7jpom-6","event":"timeout","cmd":"replace_span","id":"r42","ms":7012}
+TRACE-MAIN b3late {"t":"2026-12-26T10:32:35.326Z","pid":2540,"scope":"main","cid":"cf7jpom-6","event":"accept:live-accept-result","ok":false,"error":"The Windows assistant took too long to answer.","textMatch":false}
+TRACE-MAIN b3late {"t":"2026-12-26T10:32:35.329Z","pid":2540,"scope":"main","cid":"cf7jpom-6","event":"accept:verify-failed","ok":false,"expectedText":"The quick brown fox jump over the lazy dog. Then teh cat sleep.","currentText":"Teh quick brown fox jump over the lazy dog. Then teh cat sleep."}
+TRACE-MAIN b3late {"t":"2026-12-26T10:32:35.330Z","pid":2540,"scope":"main","cid":"-","event":"card:pin-error","issueId":"builtin-0-3-69qdvg"}
+TRACE-MAIN b3late {"t":"2026-12-26T10:32:35.338Z","pid":2540,"scope":"card","cid":"cf7jpom-6","event":"action:accept:result","ok":false,"error":"The Windows assistant took too long to answer.","ms":7054}
+TRACE-MAIN b3late {"t":"2026-12-26T10:32:35.343Z","pid":2540,"scope":"card","cid":"cf7jpom-6","event":"action:accept:finally","ms":7054}
+TRACE-UIA b3late 10:32:28.296 uia req cmd=focus_field id=r41 cid=cf7jpom-6 hold=True active=197102/6db5f121146e4f5894aa891cee02c09a
+TRACE-UIA b3late 10:32:28.310 uia focus_field cid=cf7jpom-6 result=True
+TRACE-UIA b3late 10:32:28.310 uia focus_field done cid=cf7jpom-6 ms=0 ok=True code=
+TRACE-UIA b3late 10:32:28.320 uia req cmd=replace_span id=r42 cid=cf7jpom-6 hold=True active=197102/6db5f121146e4f5894aa891cee02c09a
+TRACE-UIA b3late 10:32:28.322 uia replace_span cid=cf7jpom-6 start=0 end=3 expectedLen=3 replLen=3 hold=True target=6db5f121146e4f5894aa891cee02c09a/197102/327714
+TRACE-UIA b3late 10:32:36.489 uia replace_span cid=cf7jpom-6 write-budget-exhausted stage=enter elapsed=8172
+TRACE-UIA b3late 10:32:36.490 uia replace_span done cid=cf7jpom-6 ms=8156 ok=False via= code=timeout error=The field did not respond in time. Pencraft will check it again. textLen=-1
+CHECK name=B3b-hung-target-late-edit-refused result=PASS resumeMs=9729 focusOk=[true] focusMs=20 replaceTimeout=True mainFail=True lateWrite=False afterResume=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.] later=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+CHECK name=B3-recovery-after-timeout result=PASS exact=True closed=True undo=True text=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+B19-HARDENING SUMMARY checks_passed=6 checks_failed=0

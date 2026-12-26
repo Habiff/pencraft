@@ -1,0 +1,19 @@
+﻿{"t":"2026-12-26T10:39:08.293Z","pid":2540,"scope":"card","cid":"cf7jpom-31","event":"action:accept:result","ok":true,"ms":10525}
+{"t":"2026-12-26T10:39:08.293Z","pid":2540,"scope":"card","cid":"cf7jpom-31","event":"action:accept:finally","ms":10525}
+{"t":"2026-12-26T10:39:24.590Z","pid":2540,"scope":"main","cid":"-","event":"hover:reconcile","underlineHover":"builtin-0-3-69qdvg","cardHover":null,"cursor":[88,137]}
+{"t":"2026-12-26T10:39:24.590Z","pid":2540,"scope":"main","cid":"-","event":"hover","next":"builtin-0-3-69qdvg","underlineHover":"builtin-0-3-69qdvg","cardHover":null,"cardPin":null,"actionIssueId":null}
+{"t":"2026-12-26T10:39:26.355Z","pid":2540,"scope":"main","cid":"-","event":"ipc:live:hover","id":"builtin-0-3-69qdvg"}
+{"t":"2026-12-26T10:39:26.355Z","pid":2540,"scope":"main","cid":"-","event":"hover","next":"builtin-0-3-69qdvg","underlineHover":"builtin-0-3-69qdvg","cardHover":null,"cardPin":null,"actionIssueId":null}
+{"t":"2026-12-26T10:39:30.366Z","pid":2540,"scope":"main","cid":"-","event":"hover","next":"builtin-0-3-69qdvg","underlineHover":"builtin-0-3-69qdvg","cardHover":"builtin-0-3-69qdvg","cardPin":null,"actionIssueId":null}
+{"t":"2026-12-26T10:39:30.366Z","pid":2540,"scope":"main","cid":"-","event":"hover:reconcile","underlineHover":null,"cardHover":"builtin-0-3-69qdvg","cursor":[181,318]}
+{"t":"2026-12-26T10:39:30.369Z","pid":2540,"scope":"main","cid":"-","event":"hover","next":"builtin-0-3-69qdvg","underlineHover":null,"cardHover":"builtin-0-3-69qdvg","cardPin":null,"actionIssueId":null}
+{"t":"2026-12-26T10:39:30.391Z","pid":2540,"scope":"main","cid":"-","event":"ipc:live:hover","id":null}
+{"t":"2026-12-26T10:39:30.391Z","pid":2540,"scope":"main","cid":"-","event":"hover","next":"builtin-0-3-69qdvg","underlineHover":null,"cardHover":"builtin-0-3-69qdvg","cardPin":null,"actionIssueId":null}
+{"t":"2026-12-26T10:39:47.640Z","pid":2540,"scope":"card","cid":"cf7jpom-32","event":"action:sentence:start","issueId":"builtin-0-3-69qdvg","activeIssueId":"builtin-0-3-69qdvg","instance":"f7jpom"}
+{"t":"2026-12-26T10:39:47.655Z","pid":2540,"scope":"main","cid":"cf7jpom-32","event":"sentence:enter","issueId":"builtin-0-3-69qdvg","found":true,"active":true,"activeIssueId":"builtin-0-3-69qdvg","hwnd":"197102","activeFieldId":"6db5f121146e4f5894aa891cee02c09a","activeFieldWindow":"197102","senderIsCard":true,"cardVisible":true}
+{"t":"2026-12-26T10:39:47.655Z","pid":2540,"scope":"main","cid":"cf7jpom-32","event":"focus:uia-start","hwnd":"197102"}
+{"t":"2026-12-26T10:39:53.704Z","pid":2540,"scope":"main","cid":"cf7jpom-32","event":"focus:uia-error","hwnd":"197102","ms":6049,"error":"The Windows assistant took too long to answer."}
+{"t":"2026-12-26T10:40:05.267Z","pid":2540,"scope":"main","cid":"cf7jpom-32","event":"sentence:reject","reason":"focus","field":"6db5f121146e4f5894aa891cee02c09a","activeFieldWindow":"197102","hwnd":"197102"}
+{"t":"2026-12-26T10:40:05.267Z","pid":2540,"scope":"main","cid":"-","event":"card:pin-error","issueId":"builtin-0-3-69qdvg"}
+{"t":"2026-12-26T10:40:07.511Z","pid":2540,"scope":"card","cid":"cf7jpom-32","event":"action:sentence:result","ok":false,"error":"Click the original field and try again.","ms":18550}
+{"t":"2026-12-26T10:40:07.757Z","pid":2540,"scope":"card","cid":"cf7jpom-32","event":"action:sentence:finally","ms":18550}

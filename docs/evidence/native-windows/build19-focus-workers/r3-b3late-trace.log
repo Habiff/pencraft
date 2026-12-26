@@ -1,0 +1,28 @@
+{"t":"2026-12-26T10:32:27.772Z","pid":2540,"scope":"main","cid":"-","event":"ipc:live:hover","id":null}
+{"t":"2026-12-26T10:32:27.810Z","pid":2540,"scope":"card","cid":"-","event":"enter","id":"builtin-0-3-69qdvg","instance":"f7jpom"}
+{"t":"2026-12-26T10:32:27.810Z","pid":2540,"scope":"main","cid":"-","event":"ipc:live:card-active","id":"builtin-0-3-69qdvg"}
+{"t":"2026-12-26T10:32:27.814Z","pid":2540,"scope":"main","cid":"-","event":"hover","next":"builtin-0-3-69qdvg","underlineHover":null,"cardHover":"builtin-0-3-69qdvg","cardPin":null,"actionIssueId":null}
+{"t":"2026-12-26T10:32:28.220Z","pid":2540,"scope":"card","cid":"cf7jpom-5","event":"win:pointerdown","instance":"f7jpom","target":"BUTTON","button":0,"detail":0,"trusted":true,"x":58,"y":168}
+{"t":"2026-12-26T10:32:28.223Z","pid":2540,"scope":"card","cid":"cf7jpom-6","event":"dom:pointerdown","instance":"f7jpom","target":"button.btn btn-accent","button":0,"buttons":1,"detail":0,"trusted":true,"x":58,"y":168,"btnDisabled":false,"btnText":"Accept","busy":""}
+{"t":"2026-12-26T10:32:28.226Z","pid":2540,"scope":"card","cid":"cf7jpom-6","event":"win:mousedown","instance":"f7jpom","target":"BUTTON","button":0,"detail":1,"trusted":true,"x":58,"y":168}
+{"t":"2026-12-26T10:32:28.226Z","pid":2540,"scope":"card","cid":"cf7jpom-6","event":"dom:mousedown","instance":"f7jpom","target":"button.btn btn-accent","button":0,"buttons":1,"detail":1,"trusted":true,"x":58,"y":168,"btnDisabled":false,"btnText":"Accept","busy":""}
+{"t":"2026-12-26T10:32:28.279Z","pid":2540,"scope":"card","cid":"cf7jpom-6","event":"win:pointerup","instance":"f7jpom","target":"BUTTON","button":0,"detail":0,"trusted":true,"x":58,"y":168}
+{"t":"2026-12-26T10:32:28.279Z","pid":2540,"scope":"card","cid":"cf7jpom-6","event":"dom:pointerup","instance":"f7jpom","target":"button.btn btn-accent","button":0,"buttons":0,"detail":0,"trusted":true,"x":58,"y":168,"btnDisabled":false,"btnText":"Accept","busy":""}
+{"t":"2026-12-26T10:32:28.283Z","pid":2540,"scope":"card","cid":"cf7jpom-6","event":"win:mouseup","instance":"f7jpom","target":"BUTTON","button":0,"detail":1,"trusted":true,"x":58,"y":168}
+{"t":"2026-12-26T10:32:28.283Z","pid":2540,"scope":"card","cid":"cf7jpom-6","event":"dom:mouseup","instance":"f7jpom","target":"button.btn btn-accent","button":0,"buttons":0,"detail":1,"trusted":true,"x":58,"y":168,"btnDisabled":false,"btnText":"Accept","busy":""}
+{"t":"2026-12-26T10:32:28.285Z","pid":2540,"scope":"card","cid":"cf7jpom-6","event":"win:click","instance":"f7jpom","target":"BUTTON","button":0,"detail":1,"trusted":true,"x":58,"y":168}
+{"t":"2026-12-26T10:32:28.285Z","pid":2540,"scope":"card","cid":"cf7jpom-6","event":"dom:click","instance":"f7jpom","target":"button.btn btn-accent","button":0,"buttons":0,"detail":1,"trusted":true,"x":58,"y":168,"btnDisabled":false,"btnText":"Accept","busy":""}
+{"t":"2026-12-26T10:32:28.286Z","pid":2540,"scope":"card","cid":"cf7jpom-6","event":"action:accept:start","issueId":"builtin-0-3-69qdvg","activeIssueId":"builtin-0-3-69qdvg","instance":"f7jpom"}
+{"t":"2026-12-26T10:32:28.289Z","pid":2540,"scope":"main","cid":"cf7jpom-6","event":"accept:enter","issueId":"builtin-0-3-69qdvg","found":true,"active":true,"activeIssueId":"builtin-0-3-69qdvg","hwnd":"197102","activeFieldId":"6db5f121146e4f5894aa891cee02c09a","activeFieldWindow":"197102","senderIsCard":true,"cardVisible":true}
+{"t":"2026-12-26T10:32:28.292Z","pid":2540,"scope":"main","cid":"cf7jpom-6","event":"focus:uia-start","hwnd":"197102"}
+{"t":"2026-12-26T10:32:28.292Z","pid":2540,"scope":"uia","cid":"cf7jpom-6","event":"request","cmd":"focus_field","id":"r41","timeoutMs":6000,"hwnd":"197102"}
+{"t":"2026-12-26T10:32:28.310Z","pid":2540,"scope":"uia","cid":"cf7jpom-6","event":"response","cmd":"focus_field","id":"r41","ms":18,"ok":true}
+{"t":"2026-12-26T10:32:28.312Z","pid":2540,"scope":"main","cid":"cf7jpom-6","event":"focus:uia-result","hwnd":"197102","ok":true,"ms":20}
+{"t":"2026-12-26T10:32:28.312Z","pid":2540,"scope":"main","cid":"cf7jpom-6","event":"accept:live-accept-start","issueId":"builtin-0-3-69qdvg"}
+{"t":"2026-12-26T10:32:28.312Z","pid":2540,"scope":"uia","cid":"cf7jpom-6","event":"request","cmd":"replace_span","id":"r42","timeoutMs":7000,"hwnd":"197102","start":0,"end":3}
+{"t":"2026-12-26T10:32:35.324Z","pid":2540,"scope":"uia","cid":"cf7jpom-6","event":"timeout","cmd":"replace_span","id":"r42","ms":7012}
+{"t":"2026-12-26T10:32:35.326Z","pid":2540,"scope":"main","cid":"cf7jpom-6","event":"accept:live-accept-result","ok":false,"error":"The Windows assistant took too long to answer.","textMatch":false}
+{"t":"2026-12-26T10:32:35.329Z","pid":2540,"scope":"main","cid":"cf7jpom-6","event":"accept:verify-failed","ok":false,"expectedText":"The quick brown fox jump over the lazy dog. Then teh cat sleep.","currentText":"Teh quick brown fox jump over the lazy dog. Then teh cat sleep."}
+{"t":"2026-12-26T10:32:35.330Z","pid":2540,"scope":"main","cid":"-","event":"card:pin-error","issueId":"builtin-0-3-69qdvg"}
+{"t":"2026-12-26T10:32:35.338Z","pid":2540,"scope":"card","cid":"cf7jpom-6","event":"action:accept:result","ok":false,"error":"The Windows assistant took too long to answer.","ms":7054}
+{"t":"2026-12-26T10:32:35.343Z","pid":2540,"scope":"card","cid":"cf7jpom-6","event":"action:accept:finally","ms":7054}

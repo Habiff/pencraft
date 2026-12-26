@@ -1,0 +1,16 @@
+  • electron-builder  version=26.18.0 os=7.0.0-38-generic
+  • loaded configuration  file=/workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop/electron-builder.yml
+  • executing @electron/rebuild  electronVersion=45.8.2 arch=x64 buildFromSource=false workspaceRoot=/workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop projectDir=./ appDir=./
+  • installing native dependencies  arch=x64
+  • completed installing native dependencies
+  • packaging       platform=win32 arch=x64 electron=45.8.2 appOutDir=release-focus/win-unpacked
+  • downloaded      label=electron progress=100%
+  • downloaded electron zip extracted successfully  output=/workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop/release-focus/win-unpacked
+  • searching for node modules  pm=npm searchDir=/workspace/chats/8842a9275d2b1914c4804c83/pencraft-private/desktop
+  • updating asar integrity executable resource  executablePath=release-focus/win-unpacked/Pencraft.exe
+  • no code signing certificate configured, signing is skipped  path=release-focus/win-unpacked/Pencraft.exe
+  • building        target=nsis file=release-focus/Pencraft-Setup.exe archs=x64 oneClick=false perMachine=false
+  • no code signing certificate configured, signing is skipped  path=/tmp/t-hb4CV4/elevate-staging-1/resources/elevate.exe
+  • no code signing certificate configured, signing is skipped  path=release-focus/Pencraft-Setup.__uninstaller.exe
+  • no code signing certificate configured, signing is skipped  path=release-focus/Pencraft-Setup.exe
+  • building block map  blockMapFile=release-focus/Pencraft-Setup.exe.blockmap

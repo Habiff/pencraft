@@ -1,0 +1,20 @@
+{"t":"2026-12-26T10:18:02.297Z","pid":4336,"scope":"main","cid":"-","event":"ipc:live:hover","id":null}
+{"t":"2026-12-26T10:18:02.308Z","pid":4336,"scope":"card","cid":"-","event":"enter","id":"builtin-0-3-69qdvg","instance":"saorif"}
+{"t":"2026-12-26T10:18:02.310Z","pid":4336,"scope":"main","cid":"-","event":"ipc:live:card-active","id":"builtin-0-3-69qdvg"}
+{"t":"2026-12-26T10:18:02.310Z","pid":4336,"scope":"main","cid":"-","event":"hover","next":"builtin-0-3-69qdvg","underlineHover":null,"cardHover":"builtin-0-3-69qdvg","cardPin":null,"actionIssueId":null}
+{"t":"2026-12-26T10:18:02.814Z","pid":4336,"scope":"card","cid":"csaorif-2","event":"win:pointerdown","instance":"saorif","target":"BUTTON","button":0,"detail":0,"trusted":true,"x":58,"y":168}
+{"t":"2026-12-26T10:18:02.820Z","pid":4336,"scope":"card","cid":"csaorif-3","event":"dom:pointerdown","instance":"saorif","target":"button.btn btn-accent","button":0,"buttons":1,"detail":0,"trusted":true,"x":58,"y":168,"btnDisabled":false,"btnText":"Accept","busy":""}
+{"t":"2026-12-26T10:18:02.822Z","pid":4336,"scope":"card","cid":"csaorif-3","event":"win:mousedown","instance":"saorif","target":"BUTTON","button":0,"detail":1,"trusted":true,"x":58,"y":168}
+{"t":"2026-12-26T10:18:02.822Z","pid":4336,"scope":"card","cid":"csaorif-3","event":"dom:mousedown","instance":"saorif","target":"button.btn btn-accent","button":0,"buttons":1,"detail":1,"trusted":true,"x":58,"y":168,"btnDisabled":false,"btnText":"Accept","busy":""}
+{"t":"2026-12-26T10:18:02.881Z","pid":4336,"scope":"card","cid":"csaorif-3","event":"win:pointerup","instance":"saorif","target":"BUTTON","button":0,"detail":0,"trusted":true,"x":58,"y":168}
+{"t":"2026-12-26T10:18:02.883Z","pid":4336,"scope":"card","cid":"csaorif-3","event":"dom:pointerup","instance":"saorif","target":"button.btn btn-accent","button":0,"buttons":0,"detail":0,"trusted":true,"x":58,"y":168,"btnDisabled":false,"btnText":"Accept","busy":""}
+{"t":"2026-12-26T10:18:02.883Z","pid":4336,"scope":"card","cid":"csaorif-3","event":"win:mouseup","instance":"saorif","target":"BUTTON","button":0,"detail":1,"trusted":true,"x":58,"y":168}
+{"t":"2026-12-26T10:18:02.883Z","pid":4336,"scope":"card","cid":"csaorif-3","event":"dom:mouseup","instance":"saorif","target":"button.btn btn-accent","button":0,"buttons":0,"detail":1,"trusted":true,"x":58,"y":168,"btnDisabled":false,"btnText":"Accept","busy":""}
+{"t":"2026-12-26T10:18:02.886Z","pid":4336,"scope":"card","cid":"csaorif-3","event":"win:click","instance":"saorif","target":"BUTTON","button":0,"detail":1,"trusted":true,"x":58,"y":168}
+{"t":"2026-12-26T10:18:02.886Z","pid":4336,"scope":"card","cid":"csaorif-3","event":"dom:click","instance":"saorif","target":"button.btn btn-accent","button":0,"buttons":0,"detail":1,"trusted":true,"x":58,"y":168,"btnDisabled":false,"btnText":"Accept","busy":""}
+{"t":"2026-12-26T10:18:02.887Z","pid":4336,"scope":"card","cid":"csaorif-3","event":"action:accept:start","issueId":"builtin-0-3-69qdvg","activeIssueId":"builtin-0-3-69qdvg","instance":"saorif"}
+{"t":"2026-12-26T10:18:02.890Z","pid":4336,"scope":"main","cid":"csaorif-3","event":"accept:enter","issueId":"builtin-0-3-69qdvg","found":true,"active":true,"activeIssueId":"builtin-0-3-69qdvg","hwnd":"197102","activeFieldId":"ca88b3fcb48f4f4097563870847048f3","activeFieldWindow":"197102","senderIsCard":true,"cardVisible":true}
+{"t":"2026-12-26T10:18:02.891Z","pid":4336,"scope":"main","cid":"csaorif-3","event":"focus:uia-start","hwnd":"197102"}
+{"t":"2026-12-26T10:18:02.892Z","pid":4336,"scope":"uia","cid":"csaorif-3","event":"request","cmd":"focus_field","id":"r24","timeoutMs":6000,"hwnd":"197102"}
+{"t":"2026-12-26T10:18:08.902Z","pid":4336,"scope":"uia","cid":"csaorif-3","event":"timeout","cmd":"focus_field","id":"r24","ms":6010}
+{"t":"2026-12-26T10:18:08.902Z","pid":4336,"scope":"main","cid":"csaorif-3","event":"focus:uia-error","hwnd":"197102","ms":6011,"error":"The Windows assistant took too long to answer."}

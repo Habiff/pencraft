@@ -1,0 +1,28 @@
+﻿NOTEPAD begin
+NOTEPAD win=786550 title=[*Teh quick brown fox jump over the l - Notepad] docHwnd=787148 docRect=108,177,756x314 dpi=96 class=[RichEditD2DPT] patterns=Value,Text
+SETUP pasted
+SETUP text-exact=True actual=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+UNDERLINE seen=True rect=108,177,756x314
+WORD Teh rect=missing
+HOVER via-scan word=Teh point=124,195 card=8,221,336x198 underline=108,177,756x314 at=787148 text=Teh quick brown fox jump over the lazy dog. Then teh cat sleep.
+N1 card=8,221,336x198 atAccept=656044
+N1 mouse-accept result=PASS exact=True closed=True text=[The quick brown fox jump over the lazy dog. Then teh cat sleep.]
+N1 undo fg=786550|*The quick brown fox jump over the l - Notepad
+N1 undo result=PASS fg=786550|*Teh quick brown fox jump over the l - Notepad text=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+HOVER via-scan word=Teh point=121,187 card=8,221,336x198 underline=108,177,756x314 at=787148 text=Teh quick brown fox jump over the lazy dog. Then teh cat sleep.
+N2 mouse-fix-sentence result=PASS exact=True closed=True text=[The quick brown fox jumps over the lazy dog. Then teh cat sleep.] card=[Spelling | Built-in | Teh | The | Did you mean the definite article? | 2 |  fixes in this sentence | Teh → The · jump → jumps | ]
+N2 undo fg=786550|*The quick brown fox jumps over the - Notepad
+N2 undo result=PASS fg=786550|*Teh quick brown fox jump over the l - Notepad text=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+HOVER via-scan word=Teh point=121,187 card=8,221,336x198 underline=108,177,756x314 at=787148 text=Teh quick brown fox jump over the lazy dog. Then teh cat sleep.
+N3 uia-fix-sentence result=PASS invoked=[Fix sentence (2)] exact=True closed=True card=[Spelling | Built-in | Teh | The | Did you mean the definite article? | 2 |  fixes in this sentence | Teh → The · jump → jumps | ] text=[The quick brown fox jumps over the lazy dog. Then teh cat sleep.]
+N3 undo fg=786550|*The quick brown fox jumps over the - Notepad
+N3 undo result=PASS fg=786550|*Teh quick brown fox jump over the l - Notepad text=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+HOVER via-scan word=Teh point=121,187 card=8,221,336x198 underline=108,177,756x314 at=787148 text=Teh quick brown fox jump over the lazy dog. Then teh cat sleep.
+N4 after-first underline=108,177,756x314 wordTehLow=missing
+HOVER via-scan word=teh point=522,195 card=368,221,336x198 underline=108,177,756x314 at=787148 text=The quick brown fox jumps over the lazy dog. Then teh cat sleep.
+N4 card2=[Spelling | Built-in | teh | the | Did you mean the definite article? | ] rect=368,221,336x198
+N4 second-correction result=PASS invoked=[Accept] exact=True closed=True text=[The quick brown fox jumps over the lazy dog. Then the cat sleep.]
+N4 undo1 fg=786550|*The quick brown fox jumps over the - Notepad
+N4 undo2 fg=786550|*The quick brown fox jumps over the - Notepad
+N4 undo result=PASS undo1=True undo2=True text=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+NOTEPAD SUMMARY pass=7 fail=0 hoverMiss=0

@@ -1,0 +1,8 @@
+SPECIAL begin
+SPECIAL s1-stale-typing result=PASS detail=closed=True text-as-typed=True actual=[X Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+SPECIAL s2-protected-password result=PASS detail=underline-over-password=False card=False
+SPECIAL s3-repeated-corrections result=PASS detail=closed1=True first=True closed2=True second=True undo1=True undo2=True underline=68,115,990x195 card2=[Spelling | Built-in | teh | the | Did you mean the definite article? | ]
+SPECIAL s4-focus-switch result=PASS detail=closed=True field-unchanged=True
+SPECIAL s5-cross-field result=PASS detail=closed1=True fixedB=True closed2=True fixedA=True
+SPECIAL s6-uia-accept result=PASS detail=invoked=Accept closed=True text=True actual=[The quick brown fox jump over the lazy dog. Then teh cat sleep.]
+

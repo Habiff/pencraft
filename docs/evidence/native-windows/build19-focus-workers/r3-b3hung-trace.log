@@ -1,0 +1,24 @@
+{"t":"2026-12-26T10:32:06.681Z","pid":2540,"scope":"main","cid":"-","event":"ipc:live:hover","id":null}
+{"t":"2026-12-26T10:32:06.691Z","pid":2540,"scope":"card","cid":"-","event":"enter","id":"builtin-0-3-69qdvg","instance":"f7jpom"}
+{"t":"2026-12-26T10:32:06.691Z","pid":2540,"scope":"main","cid":"-","event":"ipc:live:card-active","id":"builtin-0-3-69qdvg"}
+{"t":"2026-12-26T10:32:06.691Z","pid":2540,"scope":"main","cid":"-","event":"hover","next":"builtin-0-3-69qdvg","underlineHover":null,"cardHover":"builtin-0-3-69qdvg","cardPin":null,"actionIssueId":null}
+{"t":"2026-12-26T10:32:07.089Z","pid":2540,"scope":"card","cid":"cf7jpom-4","event":"win:pointerdown","instance":"f7jpom","target":"BUTTON","button":0,"detail":0,"trusted":true,"x":58,"y":168}
+{"t":"2026-12-26T10:32:07.089Z","pid":2540,"scope":"card","cid":"cf7jpom-5","event":"dom:pointerdown","instance":"f7jpom","target":"button.btn btn-accent","button":0,"buttons":1,"detail":0,"trusted":true,"x":58,"y":168,"btnDisabled":false,"btnText":"Accept","busy":""}
+{"t":"2026-12-26T10:32:07.092Z","pid":2540,"scope":"card","cid":"cf7jpom-5","event":"win:mousedown","instance":"f7jpom","target":"BUTTON","button":0,"detail":1,"trusted":true,"x":58,"y":168}
+{"t":"2026-12-26T10:32:07.093Z","pid":2540,"scope":"card","cid":"cf7jpom-5","event":"dom:mousedown","instance":"f7jpom","target":"button.btn btn-accent","button":0,"buttons":1,"detail":1,"trusted":true,"x":58,"y":168,"btnDisabled":false,"btnText":"Accept","busy":""}
+{"t":"2026-12-26T10:32:07.157Z","pid":2540,"scope":"card","cid":"cf7jpom-5","event":"win:pointerup","instance":"f7jpom","target":"BUTTON","button":0,"detail":0,"trusted":true,"x":58,"y":168}
+{"t":"2026-12-26T10:32:07.158Z","pid":2540,"scope":"card","cid":"cf7jpom-5","event":"dom:pointerup","instance":"f7jpom","target":"button.btn btn-accent","button":0,"buttons":0,"detail":0,"trusted":true,"x":58,"y":168,"btnDisabled":false,"btnText":"Accept","busy":""}
+{"t":"2026-12-26T10:32:07.158Z","pid":2540,"scope":"card","cid":"cf7jpom-5","event":"win:mouseup","instance":"f7jpom","target":"BUTTON","button":0,"detail":1,"trusted":true,"x":58,"y":168}
+{"t":"2026-12-26T10:32:07.160Z","pid":2540,"scope":"card","cid":"cf7jpom-5","event":"dom:mouseup","instance":"f7jpom","target":"button.btn btn-accent","button":0,"buttons":0,"detail":1,"trusted":true,"x":58,"y":168,"btnDisabled":false,"btnText":"Accept","busy":""}
+{"t":"2026-12-26T10:32:07.160Z","pid":2540,"scope":"card","cid":"cf7jpom-5","event":"win:click","instance":"f7jpom","target":"BUTTON","button":0,"detail":1,"trusted":true,"x":58,"y":168}
+{"t":"2026-12-26T10:32:07.160Z","pid":2540,"scope":"card","cid":"cf7jpom-5","event":"dom:click","instance":"f7jpom","target":"button.btn btn-accent","button":0,"buttons":0,"detail":1,"trusted":true,"x":58,"y":168,"btnDisabled":false,"btnText":"Accept","busy":""}
+{"t":"2026-12-26T10:32:07.164Z","pid":2540,"scope":"card","cid":"cf7jpom-5","event":"action:accept:start","issueId":"builtin-0-3-69qdvg","activeIssueId":"builtin-0-3-69qdvg","instance":"f7jpom"}
+{"t":"2026-12-26T10:32:07.165Z","pid":2540,"scope":"main","cid":"cf7jpom-5","event":"accept:enter","issueId":"builtin-0-3-69qdvg","found":true,"active":true,"activeIssueId":"builtin-0-3-69qdvg","hwnd":"197102","activeFieldId":"6db5f121146e4f5894aa891cee02c09a","activeFieldWindow":"197102","senderIsCard":true,"cardVisible":true}
+{"t":"2026-12-26T10:32:07.165Z","pid":2540,"scope":"main","cid":"cf7jpom-5","event":"focus:uia-start","hwnd":"197102"}
+{"t":"2026-12-26T10:32:07.165Z","pid":2540,"scope":"uia","cid":"cf7jpom-5","event":"request","cmd":"focus_field","id":"r37","timeoutMs":6000,"hwnd":"197102"}
+{"t":"2026-12-26T10:32:07.679Z","pid":2540,"scope":"uia","cid":"cf7jpom-5","event":"response","cmd":"focus_field","id":"r37","ms":514,"ok":true}
+{"t":"2026-12-26T10:32:07.679Z","pid":2540,"scope":"main","cid":"cf7jpom-5","event":"focus:uia-result","hwnd":"197102","ok":false,"code":"focus_failed","ms":514}
+{"t":"2026-12-26T10:32:07.679Z","pid":2540,"scope":"main","cid":"cf7jpom-5","event":"accept:reject","reason":"focus","field":"6db5f121146e4f5894aa891cee02c09a","activeFieldWindow":"197102","hwnd":"197102"}
+{"t":"2026-12-26T10:32:07.680Z","pid":2540,"scope":"main","cid":"-","event":"card:pin-error","issueId":"builtin-0-3-69qdvg"}
+{"t":"2026-12-26T10:32:07.683Z","pid":2540,"scope":"card","cid":"cf7jpom-5","event":"action:accept:result","ok":false,"error":"Click the original field and try again.","ms":528}
+{"t":"2026-12-26T10:32:07.683Z","pid":2540,"scope":"card","cid":"cf7jpom-5","event":"action:accept:finally","ms":528}

@@ -1,0 +1,2 @@
+$ cd desktop && npx tsc --noEmit
+tsc_exit=0

@@ -1,0 +1,32 @@
+{"t":"2026-12-26T10:31:52.989Z","pid":2540,"scope":"main","cid":"-","event":"ipc:live:hover","id":null}
+{"t":"2026-12-26T10:31:52.995Z","pid":2540,"scope":"card","cid":"-","event":"enter","id":"builtin-0-3-69qdvg","instance":"f7jpom"}
+{"t":"2026-12-26T10:31:52.996Z","pid":2540,"scope":"main","cid":"-","event":"ipc:live:card-active","id":"builtin-0-3-69qdvg"}
+{"t":"2026-12-26T10:31:52.996Z","pid":2540,"scope":"main","cid":"-","event":"hover","next":"builtin-0-3-69qdvg","underlineHover":null,"cardHover":"builtin-0-3-69qdvg","cardPin":null,"actionIssueId":null}
+{"t":"2026-12-26T10:31:53.418Z","pid":2540,"scope":"card","cid":"cf7jpom-3","event":"win:pointerdown","instance":"f7jpom","target":"BUTTON","button":0,"detail":0,"trusted":true,"x":58,"y":168}
+{"t":"2026-12-26T10:31:53.420Z","pid":2540,"scope":"card","cid":"cf7jpom-4","event":"dom:pointerdown","instance":"f7jpom","target":"button.btn btn-accent","button":0,"buttons":1,"detail":0,"trusted":true,"x":58,"y":168,"btnDisabled":false,"btnText":"Accept","busy":""}
+{"t":"2026-12-26T10:31:53.422Z","pid":2540,"scope":"card","cid":"cf7jpom-4","event":"win:mousedown","instance":"f7jpom","target":"BUTTON","button":0,"detail":1,"trusted":true,"x":58,"y":168}
+{"t":"2026-12-26T10:31:53.422Z","pid":2540,"scope":"card","cid":"cf7jpom-4","event":"dom:mousedown","instance":"f7jpom","target":"button.btn btn-accent","button":0,"buttons":1,"detail":1,"trusted":true,"x":58,"y":168,"btnDisabled":false,"btnText":"Accept","busy":""}
+{"t":"2026-12-26T10:31:53.496Z","pid":2540,"scope":"card","cid":"cf7jpom-4","event":"win:pointerup","instance":"f7jpom","target":"BUTTON","button":0,"detail":0,"trusted":true,"x":58,"y":168}
+{"t":"2026-12-26T10:31:53.497Z","pid":2540,"scope":"card","cid":"cf7jpom-4","event":"dom:pointerup","instance":"f7jpom","target":"button.btn btn-accent","button":0,"buttons":0,"detail":0,"trusted":true,"x":58,"y":168,"btnDisabled":false,"btnText":"Accept","busy":""}
+{"t":"2026-12-26T10:31:53.497Z","pid":2540,"scope":"card","cid":"cf7jpom-4","event":"win:mouseup","instance":"f7jpom","target":"BUTTON","button":0,"detail":1,"trusted":true,"x":58,"y":168}
+{"t":"2026-12-26T10:31:53.497Z","pid":2540,"scope":"card","cid":"cf7jpom-4","event":"dom:mouseup","instance":"f7jpom","target":"button.btn btn-accent","button":0,"buttons":0,"detail":1,"trusted":true,"x":58,"y":168,"btnDisabled":false,"btnText":"Accept","busy":""}
+{"t":"2026-12-26T10:31:53.499Z","pid":2540,"scope":"card","cid":"cf7jpom-4","event":"win:click","instance":"f7jpom","target":"BUTTON","button":0,"detail":1,"trusted":true,"x":58,"y":168}
+{"t":"2026-12-26T10:31:53.499Z","pid":2540,"scope":"card","cid":"cf7jpom-4","event":"dom:click","instance":"f7jpom","target":"button.btn btn-accent","button":0,"buttons":0,"detail":1,"trusted":true,"x":58,"y":168,"btnDisabled":false,"btnText":"Accept","busy":""}
+{"t":"2026-12-26T10:31:53.499Z","pid":2540,"scope":"card","cid":"cf7jpom-4","event":"action:accept:start","issueId":"builtin-0-3-69qdvg","activeIssueId":"builtin-0-3-69qdvg","instance":"f7jpom"}
+{"t":"2026-12-26T10:31:53.501Z","pid":2540,"scope":"main","cid":"cf7jpom-4","event":"accept:enter","issueId":"builtin-0-3-69qdvg","found":true,"active":true,"activeIssueId":"builtin-0-3-69qdvg","hwnd":"197102","activeFieldId":"6db5f121146e4f5894aa891cee02c09a","activeFieldWindow":"197102","senderIsCard":true,"cardVisible":true}
+{"t":"2026-12-26T10:31:53.501Z","pid":2540,"scope":"main","cid":"cf7jpom-4","event":"focus:uia-start","hwnd":"197102"}
+{"t":"2026-12-26T10:31:53.501Z","pid":2540,"scope":"uia","cid":"cf7jpom-4","event":"request","cmd":"focus_field","id":"r32","timeoutMs":6000,"hwnd":"197102"}
+{"t":"2026-12-26T10:31:54.045Z","pid":2540,"scope":"uia","cid":"cf7jpom-4","event":"response","cmd":"focus_field","id":"r32","ms":544,"ok":true}
+{"t":"2026-12-26T10:31:54.045Z","pid":2540,"scope":"main","cid":"cf7jpom-4","event":"focus:uia-result","hwnd":"197102","ok":false,"code":"focus_failed","ms":544}
+{"t":"2026-12-26T10:31:54.048Z","pid":2540,"scope":"main","cid":"cf7jpom-4","event":"accept:reject","reason":"focus","field":"6db5f121146e4f5894aa891cee02c09a","activeFieldWindow":"197102","hwnd":"197102"}
+{"t":"2026-12-26T10:31:54.048Z","pid":2540,"scope":"main","cid":"-","event":"card:pin-error","issueId":"builtin-0-3-69qdvg"}
+{"t":"2026-12-26T10:31:54.052Z","pid":2540,"scope":"card","cid":"cf7jpom-4","event":"action:accept:result","ok":false,"error":"Click the original field and try again.","ms":554}
+{"t":"2026-12-26T10:31:54.052Z","pid":2540,"scope":"card","cid":"cf7jpom-4","event":"action:accept:finally","ms":554}
+{"t":"2026-12-26T10:31:54.194Z","pid":2540,"scope":"card","cid":"-","event":"leave","id":"builtin-0-3-69qdvg","instance":"f7jpom"}
+{"t":"2026-12-26T10:31:54.194Z","pid":2540,"scope":"main","cid":"-","event":"ipc:live:card-active","id":null}
+{"t":"2026-12-26T10:31:54.194Z","pid":2540,"scope":"main","cid":"-","event":"hover","next":"builtin-0-3-69qdvg","underlineHover":null,"cardHover":null,"cardPin":"builtin-0-3-69qdvg","actionIssueId":null}
+{"t":"2026-12-26T10:31:54.768Z","pid":2540,"scope":"uia","cid":"cf7jpom-3","event":"request","cmd":"hold","id":"r33","timeoutMs":2000}
+{"t":"2026-12-26T10:31:54.806Z","pid":2540,"scope":"main","cid":"-","event":"card:win-hide","visible":false,"focused":false,"wcId":4,"bounds":[8,150,336,198]}
+{"t":"2026-12-26T10:31:54.806Z","pid":2540,"scope":"main","cid":"-","event":"card:hide","activeIssueId":null,"active":true,"panelOpen":false}
+{"t":"2026-12-26T10:31:54.950Z","pid":2540,"scope":"card","cid":"-","event":"visibility","instance":"f7jpom","state":"hidden","hasFocus":false}
+{"t":"2026-12-26T10:31:54.955Z","pid":2540,"scope":"uia","cid":"cf7jpom-3","event":"response","cmd":"hold","id":"r33","ms":187,"ok":true}

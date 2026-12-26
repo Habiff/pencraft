@@ -1,0 +1,146 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261226092322
+Username: PENCRAFT-TEST\tester
+RunAs User: PENCRAFT-TEST\tester
+Configuration Name: 
+Machine: PENCRAFT-TEST (Microsoft Windows NT 10.0.26300.0)
+Host Application: powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File C:\PencraftTest\b17stress\run-current.ps1
+Process ID: 1668
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+**********************
+Windows PowerShell transcript end
+End time: 20261226092445
+**********************
+**********************
+Windows PowerShell transcript start
+Start time: 20261226094540
+Username: PENCRAFT-TEST\tester
+RunAs User: PENCRAFT-TEST\tester
+Configuration Name: 
+Machine: PENCRAFT-TEST (Microsoft Windows NT 10.0.26300.0)
+Host Application: powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File C:\PencraftTest\b17stress\run-current.ps1
+Process ID: 3848
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+**********************
+Windows PowerShell transcript end
+End time: 20261226094711
+**********************
+**********************
+Windows PowerShell transcript start
+Start time: 20261226095139
+Username: PENCRAFT-TEST\tester
+RunAs User: PENCRAFT-TEST\tester
+Configuration Name: 
+Machine: PENCRAFT-TEST (Microsoft Windows NT 10.0.26300.0)
+Host Application: powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File C:\PencraftTest\b17stress\run-current.ps1
+Process ID: 5996
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+**********************
+Windows PowerShell transcript start
+Start time: 20261226100436
+Username: PENCRAFT-TEST\tester
+RunAs User: PENCRAFT-TEST\tester
+Configuration Name: 
+Machine: PENCRAFT-TEST (Microsoft Windows NT 10.0.26300.0)
+Host Application: powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File C:\PencraftTest\b17stress\run-current.ps1
+Process ID: 2772
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+**********************
+Windows PowerShell transcript start
+Start time: 20261226101616
+Username: PENCRAFT-TEST\tester
+RunAs User: PENCRAFT-TEST\tester
+Configuration Name: 
+Machine: PENCRAFT-TEST (Microsoft Windows NT 10.0.26300.0)
+Host Application: powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File C:\PencraftTest\b17stress\run-current.ps1
+Process ID: 9112
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+**********************
+Windows PowerShell transcript end
+End time: 20261226101849
+**********************
+**********************
+Windows PowerShell transcript start
+Start time: 20261226103102
+Username: PENCRAFT-TEST\tester
+RunAs User: PENCRAFT-TEST\tester
+Configuration Name: 
+Machine: PENCRAFT-TEST (Microsoft Windows NT 10.0.26300.0)
+Host Application: powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File C:\PencraftTest\b17stress\run-current.ps1
+Process ID: 1192
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+**********************
+Windows PowerShell transcript end
+End time: 20261226103251
+**********************
+**********************
+Windows PowerShell transcript start
+Start time: 20261226114109
+Username: PENCRAFT-TEST\tester
+RunAs User: PENCRAFT-TEST\tester
+Configuration Name: 
+Machine: PENCRAFT-TEST (Microsoft Windows NT 10.0.26300.0)
+Host Application: powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File C:\PencraftTest\b17stress\run-current.ps1
+Process ID: 8124
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+**********************
+Windows PowerShell transcript end
+End time: 20261226114306
+**********************
