@@ -72,10 +72,13 @@ Docs/test metadata also updated: `tests/native/README.md`,
 ## Evidence integrity
 
 - `SHA256SUMS` (`100` files) SHA-256:
-  `625de7146204e7cce6840f6366919db98803ee5df4c1c3bcd4cbaf400b10e7b4`. Verify from this directory with
+  `7b0f2849a2b7a00113f3e4cea04161eff39218ca7ea280eedc9f79ca57ee5232`. Verify from this directory with
   `sha256sum -c SHA256SUMS`.
 - Site evidence `docs/evidence/site/build21/` has its own `SHA256SUMS`
   (6 files) and records the 15/16 Chromium result (S9 fails).
+- Evidence addendum commit (child of the docs seal commit): replaces the
+  zero-byte `typecheck.log` with a non-empty transcript (`COMMAND`/`UTC`/`EXIT=0`),
+  regenerates this `SHA256SUMS` hash, and updates this manifest/README text.
 - `SHA256SUMS` covers every file in this directory except `README.md`,
   `SHA256SUMS` and `MANIFEST.md`. `README.md` and `MANIFEST.md` are sealed by
   the git commits above; the docs-only seal commit replaces only the

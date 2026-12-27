@@ -70,7 +70,7 @@ unchanged.
 | Check | Result | Log |
 | --- | --- | --- |
 | `node scripts/run-tests.mjs` | **18 of 18 suites passed**, exit 0 | `full-suite.log` |
-| `desktop`: `npx tsc --noEmit` | exit 0 | `typecheck.log` |
+| `desktop`: `npx tsc --noEmit` | exit 0 (non-empty transcript with command, UTC time and `EXIT=0`) | `typecheck.log` |
 | Native suite | **42 passed, 0 failed** | inside `full-suite.log` |
 | Shared suite (`badge-placement` etc.) | **18 passed, 0 failed** | `shared-tests.log` |
 | Badge placement unit tests | **9/9 passed** | inside `shared-tests.log` |
