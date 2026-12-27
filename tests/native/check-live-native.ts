@@ -123,6 +123,7 @@ function findSource(relativeToDesktop: string): string {
   const candidates = [
     resolve(process.cwd(), relativeToDesktop),
     resolve(process.cwd(), 'desktop', relativeToDesktop),
+    resolve(process.cwd(), '..', relativeToDesktop),
   ]
   const found = candidates.find((candidate) => existsSync(candidate))
   if (!found) throw new Error(`Run from desktop/ or the repository root: ${relativeToDesktop} was not found.`)
@@ -409,7 +410,7 @@ async function main() {
     assert.ok(program.includes('private static bool RestoreFieldFocus(ActiveControl act)'))
     assert.ok(program.includes('private static bool OwnOverlayOwnsFocus(ActiveControl act)'))
     assert.ok(program.includes('private static bool TrySetForeground(IntPtr hwnd)'))
-    assert.ok(program.includes('internal const string Version = "1.4.5";'))
+    assert.ok(program.includes('internal const string Version = "1.4.6";'))
     assert.ok(replace.includes('target_mismatch'), 'replace_span must reject a different target field')
     assert.ok(replace.includes('wantField.Length > 0 && act.FieldId != wantField'), 'replace_span must compare the stable field ID')
   })
@@ -848,6 +849,77 @@ async function main() {
     assert.ok(sessionSrc.includes('private expireStale(act: ActiveField, error: string)'))
     assert.ok(sessionSrc.includes('act.text.slice(issue.start, issue.end) !== issue.original'))
     assert.ok(sessionSrc.includes('const fresh = span.start >= 0 && span.end <= act.text.length && span.end > span.start &&'))
+  })
+
+  await test('native-source: Program.cs never captures browser UI or web fields', () => {
+    assert.ok(program.includes('private static readonly HashSet<string> BrowserProcesses'), 'Program.cs must define the hard browser process set')
+    for (const proc of ['chrome.exe', 'msedge.exe', 'brave.exe', 'firefox.exe', 'opera.exe', 'vivaldi.exe', 'arc.exe', 'chromium.exe', 'thorium.exe', 'iexplore.exe']) {
+      assert.ok(program.includes(`"${proc}"`), `browser set must include ${proc}`)
+    }
+    assert.ok(program.includes('private static bool IsBrowserProcessName(string proc)'), 'browser helper must exist')
+    const refresh = between(program, 'private static void RefreshFocusLocked(bool force)', 'private static bool TrySetForeground(IntPtr hwnd)', 'RefreshFocusLocked')
+    assert.ok(refresh.includes('if (IsBrowserProcessName(fgProc))'), 'foreground browser must be excluded')
+    assert.ok(refresh.includes('browser-excluded proc='), 'browser exclusion must be traced')
+    assert.ok(refresh.includes('if (IsBrowserProcessName(focusProc))'), 'focused browser elements must be excluded')
+    const findEditable = between(program, 'private static AutomationElement? FindEditable(AutomationElement focused)', '// Ghost/placeholder text', 'FindEditable')
+    assert.ok(findEditable.includes('if (IsBrowserProcess(focused)) return null;'), 'FindEditable must reject browser elements')
+    const fallbackLine = program.split('\n').find((line) => line.includes('return proc is "winword.exe"') && line.includes('notepad.exe')) || ''
+    assert.ok(fallbackLine.length > 0, 'document fallback process list must exist')
+    assert.ok(!/chrome\.exe|msedge\.exe|brave\.exe|firefox\.exe/.test(fallbackLine), 'document fallback must not list browser processes')
+    const replace = between(program, 'private static Dictionary<string, object?> HandleReplaceSpan(JsonElement root', 'private static bool VerifyReplaced(', 'HandleReplaceSpan')
+    assert.ok(replace.includes('browser_excluded'), 'replace_span must refuse browser fields')
+    const paste = between(program, 'private static Dictionary<string, object?> HandlePasteAtField', 'private static bool SendControlKey', 'HandlePasteAtField')
+    assert.ok(paste.includes('browser_excluded'), 'paste_at_field must refuse browser fields')
+    const focus = between(program, 'private static Dictionary<string, object?> HandleFocusField', '// The Win32 focus control of the foreground window', 'HandleFocusField')
+    assert.ok(focus.includes('browser_excluded'), 'focus_field must refuse browser fields')
+  })
+
+  await test('native-source: live-session hard-excludes browser processes from native tracking', () => {
+    const sessionSrc = findSource('electron/live-session.ts')
+    assert.ok(sessionSrc.includes('const NATIVE_EXCLUDED_BROWSER_PROCESSES = new Set(['), 'browser hard-exclusion set must exist')
+    for (const proc of ["'chrome.exe'", "'msedge.exe'", "'brave.exe'", "'firefox.exe'", "'opera.exe'", "'vivaldi.exe'", "'arc.exe'", "'chromium.exe'", "'thorium.exe'", "'iexplore.exe'"]) {
+      assert.ok(sessionSrc.includes(proc), `live-session browser set must include ${proc}`)
+    }
+    assert.ok(sessionSrc.includes('function isNativeExcludedBrowser(processName: string): boolean'), 'browser predicate must exist')
+    const shouldTrack = between(sessionSrc, 'private shouldTrack(', '/* ----------------------------- UIA events', 'shouldTrack')
+    assert.ok(shouldTrack.includes('if (isNativeExcludedBrowser(proc)) return false'), 'shouldTrack must exclude browsers even when extension is disconnected')
+    assert.ok(shouldTrack.includes('if (this.deps.isExtensionCovered(proc)) return false'), 'extension-covered apps must remain excluded')
+  })
+
+  await test('native-source: main.ts uses collision-aware external badge placement only', () => {
+    const src = findSource('electron/main.ts')
+    assert.ok(src.includes('placeBadgeOutsideField,'), 'main must import the shared placement module')
+    assert.ok(!src.includes('BUBBLE_INSET'), 'inside-field inset constant must be gone')
+    assert.ok(!src.includes('function bubbleAnchor('), 'inside-field anchor helper must be gone')
+    assert.ok(!src.includes('function bubbleBounds('), 'inside-field bounds helper must be gone')
+    const placement = between(src, 'function bubblePlacement(state: LiveState, control: LiveRect)', 'function setBubbleInteractive', 'bubblePlacement')
+    assert.ok(placement.includes('placeBadgeOutsideField(field, BUBBLE_BADGE, options)'), 'bubblePlacement must use the shared external placement')
+    assert.ok(placement.includes('placeBadgeAt(field, BUBBLE_BADGE, auto.x + saved.dx, auto.y + saved.dy'), 'saved offsets must be revalidated against collisions')
+    assert.ok(src.includes('bubbleFlip = placement.flip'), 'flip state must be tracked')
+    assert.ok(src.includes("win.webContents.send('live:state', { ...state, bubbleFlip: placement.flip })"), 'flip state must be sent to the renderer')
+    assert.ok(src.includes('function setBubbleInteractive(on: boolean)'), 'interactive hit region must be flip-aware')
+  })
+
+  await test('native-source: extension places its badge outside the field and avoids composer controls', () => {
+    const content = findSource('extension/content.js')
+    assert.ok(!content.includes('function pillPosition('), 'inside-field pill positioning must be gone')
+    assert.ok(content.includes('function placeBadgeOutsideField('), 'extension must use external anchors')
+    assert.ok(content.includes("const BADGE_SIDES = ['right', 'left', 'below', 'above']"), 'extension must try all four external sides')
+    assert.ok(content.includes('function collectComposerObstacles('), 'composer controls must be obstacles')
+    assert.ok(content.includes('if (rectsHit(win, field)) return null'), 'badge window must never intersect the field')
+    assert.ok(content.includes("const selector = 'button, [role=\"button\"], input[type=\"submit\"], input[type=\"button\"], [role=\"combobox\"]'"), 'send/voice controls must be collected as obstacles')
+    assert.ok(content.includes('if (node !== el &&'), 'placeholder exclusion must not skip the editable root itself')
+    assert.ok(content.includes('new ResizeObserver(() => scheduleRender())'), 'composer growth must trigger badge re-placement')
+    assert.ok(content.includes('new MutationObserver(onLayoutChange)'), 'composer control changes must trigger badge re-placement')
+    assert.ok(content.includes('clearLayoutObservers()'), 'layout observers must be cleaned up when a field changes')
+    assert.ok(content.includes("node.hasAttribute?.('data-placeholder')"), 'descendant placeholder nodes must still be skipped')
+    assert.ok(content.includes('return null') && content.includes('activePlacement = null'), 'placement must be able to hide the badge')
+    assert.ok(content.includes('.bwrap.ctls-left .bctls { right: 100%; top: 0; }'), 'controls must anchor outward on the left')
+    assert.ok(content.includes('.bwrap.ctls-right .bctls { left: 100%; top: 0; }'), 'controls must anchor outward on the right')
+    assert.ok(content.includes('.bwrap.ctls-above .bctls { bottom: 100%; left: 0; }'), 'controls must anchor outward above')
+    assert.ok(content.includes('.bwrap.ctls-below .bctls { top: 100%; left: 0; }'), 'controls must anchor outward below')
+    assert.ok(content.includes('if (drag.placement && !badgePlacementAt('), 'drag must be validated against field and controls')
+    assert.ok(content.includes('placeBadgeOutsideField(rectFromClient(control)'), 'tone badge must use external placement')
   })
 
   console.log(`\n${passed} passed, ${failed} failed`)

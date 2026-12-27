@@ -1,0 +1,21 @@
+04:41:18.959 uia req cmd=focus_field id=r71 cid=cjx6dtk-8 hold=True active=262312/ccfe4684aae645c0aa3ea4f961b3bbd4
+04:41:18.972 uia focus_field cid=cjx6dtk-8 hasFocus=false ownsOverlay=True fg=132106 top=262312
+04:41:19.169 uia set-foreground target-unresponsive hwnd=262312
+04:41:19.172 uia restore set-foreground-failed attempt=0
+04:41:19.173 uia focus worker done kind=foreground ok=False waitMs=4200
+04:41:19.174 uia restore activate-not-ready attempt=0 fg=132106 ms=203
+04:41:19.329 uia set-foreground target-unresponsive hwnd=262312
+04:41:19.332 uia restore set-foreground-failed attempt=1
+04:41:19.333 uia focus worker done kind=foreground ok=False waitMs=3997
+04:41:19.336 uia restore activate-not-ready attempt=1 fg=132106 ms=359
+04:41:19.486 uia set-foreground target-unresponsive hwnd=262312
+04:41:19.486 uia restore set-foreground-failed attempt=2
+04:41:19.488 uia focus worker done kind=foreground ok=False waitMs=3841
+04:41:19.488 uia restore activate-not-ready attempt=2 fg=132106 ms=515
+04:41:19.489 uia restore failed elapsed=515 attempts=3 fg=132106 top=262312 ok=False
+04:41:19.490 uia focus_field cid=cjx6dtk-8 result=False
+04:41:19.491 uia focus_field done cid=cjx6dtk-8 ms=515 ok=False code=focus_failed
+04:41:19.491 uia resp id=r71 ok=true okField=False via= code=focus_failed
+04:41:20.173 uia set-active hwnd=786968 field=16840cb4b0db4ad0afce42617641ea09 control=328536 own=True proc=powershell.exe textLen=31 type=Document name=[Decoy Box] class=[WindowsForms10.EDIT.app.0.3c1de71_r13_ad1]
+04:41:20.177 uia req cmd=hold id=r72 cid=cjx6dtk-7 hold=True active=786968/16840cb4b0db4ad0afce42617641ea09
+04:41:20.205 uia resp id=r72 ok=true okField=True via= code=

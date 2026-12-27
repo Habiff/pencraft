@@ -1,0 +1,34 @@
+﻿B21-HARDENING begin 2026-12-27T04:33:29.051Z
+HARDENING artifact uia=B386511D321781676F7564E546D38D56CD7981FE8353DA4A112E36949AEDF184 asar=5224AB6D0F7CCDBC533EFF7094D04214ECF7AB131A504E739ED08F870EDEFC5B
+HARDENING session=1 uiaSize=65903161
+PHASE B0 begin
+CHECK name=B0-warm-baseline result=FAIL setup=True card=False
+PHASE B1-wpf begin
+TRACE-MAIN b3 {"t":"2026-12-27T04:33:55.952Z","pid":7960,"scope":"card","cid":"cjx6dtk-5","event":"action:accept:start","issueId":"builtin-0-3-69qdvg","activeIssueId":"builtin-0-3-69qdvg","instance":"jx6dtk"}
+TRACE-MAIN b3 {"t":"2026-12-27T04:33:55.952Z","pid":7960,"scope":"main","cid":"cjx6dtk-5","event":"accept:enter","issueId":"builtin-0-3-69qdvg","found":true,"active":true,"activeIssueId":"builtin-0-3-69qdvg","hwnd":"132080","activeFieldId":"700c754366004c359f3f2426225527fe","activeFieldWindow":"132080","senderIsCard":true,"cardVisible":true}
+TRACE-MAIN b3 {"t":"2026-12-27T04:33:55.952Z","pid":7960,"scope":"main","cid":"cjx6dtk-5","event":"focus:uia-start","hwnd":"132080"}
+TRACE-MAIN b3 {"t":"2026-12-27T04:33:56.443Z","pid":7960,"scope":"main","cid":"cjx6dtk-5","event":"focus:uia-result","hwnd":"132080","ok":true,"ms":491}
+TRACE-MAIN b3 {"t":"2026-12-27T04:33:56.443Z","pid":7960,"scope":"main","cid":"cjx6dtk-5","event":"accept:live-accept-start","issueId":"builtin-0-3-69qdvg"}
+TRACE-MAIN b3 {"t":"2026-12-27T04:33:58.361Z","pid":7960,"scope":"main","cid":"cjx6dtk-5","event":"accept:live-accept-result","ok":true,"textMatch":true}
+TRACE-MAIN b3 {"t":"2026-12-27T04:33:58.396Z","pid":7960,"scope":"card","cid":"cjx6dtk-5","event":"action:accept:result","ok":true,"ms":2441}
+TRACE-MAIN b3 {"t":"2026-12-27T04:33:58.399Z","pid":7960,"scope":"card","cid":"cjx6dtk-5","event":"action:accept:finally","ms":2441}
+TRACE-UIA b3 04:33:50.632 uia set-active hwnd=132080 field=700c754366004c359f3f2426225527fe control=132080 own=False proc=powershell.exe textLen=63 type=Edit name=[WPF Editor] class=[TextBox]
+TRACE-UIA b3 04:33:50.686 uia req cmd=get_span_rects id=r38 cid=cjx6dtk-4 hold=False active=132080/700c754366004c359f3f2426225527fe
+TRACE-UIA b3 04:33:55.958 uia req cmd=focus_field id=r40 cid=cjx6dtk-5 hold=True active=132080/700c754366004c359f3f2426225527fe
+TRACE-UIA b3 04:33:56.442 uia focus_field cid=cjx6dtk-5 result=True
+TRACE-UIA b3 04:33:56.442 uia focus_field done cid=cjx6dtk-5 ms=468 ok=True code=
+TRACE-UIA b3 04:33:56.453 uia req cmd=replace_span id=r41 cid=cjx6dtk-5 hold=True active=132080/700c754366004c359f3f2426225527fe
+TRACE-UIA b3 04:33:56.454 uia replace_span cid=cjx6dtk-5 start=0 end=3 expectedLen=3 replLen=3 hold=True target=700c754366004c359f3f2426225527fe/132080/132080
+TRACE-UIA b3 04:33:58.239 uia replace_span done cid=cjx6dtk-5 ms=1797 ok=True via=textpattern code= error= textLen=63
+TRACE-UIA b3 04:33:58.359 uia req cmd=get_span_rects id=r43 cid=cjx6dtk-5 hold=False active=132080/700c754366004c359f3f2426225527fe
+TRACE-UIA b3 04:33:58.852 uia req cmd=get_span_rects id=r44 cid=cjx6dtk-5 hold=False active=132080/700c754366004c359f3f2426225527fe
+TRACE-UIA b3 04:33:59.234 uia req cmd=get_span_rects id=r45 cid=cjx6dtk-5 hold=False active=132080/700c754366004c359f3f2426225527fe
+CHECK name=B1-wpf-nohwnd result=PASS controlHwnd=0 rect=88,131,944x200 hover=102,145 exact=True closed=True undo=True text=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+PHASE B2 begin
+CHECK name=B2-foreign-foreground-refusal result=FAIL setup=True card=False decoy=197610
+PHASE B3a begin
+CHECK name=B3-hung-target-bounded-fail-closed result=FAIL setup=True card=False
+PHASE B3b begin
+CHECK name=B3b-hung-target-late-edit-refused result=FAIL setup=True card=False
+CHECK name=B3-recovery-after-timeout result=FAIL setup=True card=False
+B21-HARDENING SUMMARY checks_passed=1 checks_failed=5

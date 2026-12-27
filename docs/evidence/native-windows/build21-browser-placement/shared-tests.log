@@ -1,0 +1,26 @@
+✔ badge anchors beside the field by default, never inside it (1.303924ms)
+✔ badge moves left when there is no room on the right (1.120098ms)
+✔ badge uses above or below when both sides are blocked (0.498906ms)
+✔ badge avoids send and voice controls and picks a clear side (0.160131ms)
+✔ badge goes above a full-width bottom composer with a toolbar (0.302144ms)
+✔ hover controls are reserved and must also clear the field (0.350116ms)
+✔ badge hides when no safe space exists (0.360151ms)
+✔ placeBadgeAt rejects a dragged position over the field or an obstacle (0.254204ms)
+✔ badge stays inside the viewport for fields near every edge (0.514038ms)
+✔ proper nouns mid-sentence are not flagged (4.128919ms)
+✔ identifier/path/version tokens are not flagged (0.4226ms)
+✔ real lowercase typos still flagged (0.736848ms)
+✔ sentence-initial capitalized typo still flagged (0.254568ms)
+✔ abbreviations and initials do not split sentences (7.597889ms)
+✔ multiple sentences and paragraph breaks (1.001896ms)
+✔ sentence issues groups only same-sentence fixes (1.709567ms)
+✔ overlapping fixes: earliest longest wins (0.237956ms)
+✔ quotes and question marks end sentences (0.358738ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 120.05427

@@ -39,6 +39,18 @@ interface ActiveField {
   supportsTextPattern: boolean
 }
 
+// Browser windows belong to the extension. Native tracking never attaches to a
+// browser process (not the browser UI such as the Chrome omnibox, and not web
+// text fields), even while the extension is disconnected.
+const NATIVE_EXCLUDED_BROWSER_PROCESSES = new Set([
+  'chrome.exe', 'msedge.exe', 'brave.exe', 'firefox.exe', 'opera.exe',
+  'vivaldi.exe', 'arc.exe', 'chromium.exe', 'thorium.exe', 'iexplore.exe',
+])
+
+function isNativeExcludedBrowser(processName: string): boolean {
+  return NATIVE_EXCLUDED_BROWSER_PROCESSES.has(processName.toLowerCase())
+}
+
 const OFFLINE_DEBOUNCE_MS = 280
 const OFFLINE_IMMEDIATE_MS = 30
 const AI_DEBOUNCE_MS = 1050
@@ -174,6 +186,8 @@ export class LiveSession {
     if (!settings.liveCheckingEnabled) return false
     const proc = processName.toLowerCase()
     if (settings.pausedApps.some((item) => item === proc)) return false
+    // The extension owns browsers exclusively; native never duplicates it.
+    if (isNativeExcludedBrowser(proc)) return false
     if (this.deps.isExtensionCovered(proc)) return false
     return true
   }

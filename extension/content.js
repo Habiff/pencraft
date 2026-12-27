@@ -72,6 +72,12 @@
   let bubbleWrap = null
   let bubbleTile = null
   let bubblePos = { x: 0, y: 0 }
+  let activePlacement = null
+  let activeObstacles = []
+  let layoutResizeObserver = null
+  let layoutMutationObserver = null
+  let layoutBodyObserver = null
+  let layoutTimer = null
   let assistEl = null
   let assistParts = null
   let savedSel = null
@@ -115,9 +121,11 @@
     .bdot { position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; border-radius: 50%; background: #8b918b; box-shadow: 0 0 0 2px #fff; }
     .bdot.warn { background: #b45309; }
     .btile.checking::after { content: ''; position: absolute; inset: -3px; border-radius: 12px; border: 2px solid transparent; border-top-color: #17694f; animation: pc-spin .9s linear infinite; }
-    .bctls { position: absolute; top: 100%; right: 0; display: flex; align-items: center; gap: 2px; height: 30px; padding: 0 4px; border-radius: 999px; background: #fff; border: 1px solid rgba(17,20,19,.14); box-shadow: 0 2px 8px rgba(17,20,19,.16); visibility: hidden; opacity: 0; pointer-events: none; transition: opacity .12s ease; }
-    .bwrap.ctls-above .bctls { top: auto; bottom: 100%; }
-    .bwrap.ctls-right .bctls { right: auto; left: 0; }
+    .bctls { position: absolute; display: flex; align-items: center; gap: 2px; height: 30px; padding: 0 4px; border-radius: 999px; background: #fff; border: 1px solid rgba(17,20,19,.14); box-shadow: 0 2px 8px rgba(17,20,19,.16); visibility: hidden; opacity: 0; pointer-events: none; transition: opacity .12s ease; }
+    .bwrap.ctls-below .bctls { top: 100%; left: 0; }
+    .bwrap.ctls-above .bctls { bottom: 100%; left: 0; }
+    .bwrap.ctls-right .bctls { left: 100%; top: 0; }
+    .bwrap.ctls-left .bctls { right: 100%; top: 0; }
     .bwrap:hover .bctls, .bwrap:has(:focus-visible) .bctls { visibility: visible; opacity: 1; pointer-events: auto; }
     .bctl { width: 24px; height: 24px; border: 0; border-radius: 50%; background: transparent; color: #3d4440; display: grid; place-items: center; padding: 0; margin: 0; cursor: pointer; }
     .bctl:hover { background: #eef1ea; color: #111413; }
@@ -350,12 +358,16 @@
       if (style && (style.display === 'none' || style.visibility === 'hidden')) return
       // Ghost/placeholder/background indicator text is not user text:
       // aria-hidden, data-placeholder, placeholder/ghost classes and
-      // readonly islands inside a composer are never checked.
-      if (node.getAttribute?.('aria-hidden') === 'true' ||
-          node.hasAttribute?.('data-placeholder') ||
-          node.getAttribute?.('contenteditable') === 'false' ||
-          node.getAttribute?.('aria-readonly') === 'true' ||
-          /(?:^|\s)(?:placeholder|ghost-text|is-placeholder|ProseMirror-placeholder)(?:\s|$)/.test(node.className?.baseVal ?? node.className ?? '')) return
+      // readonly islands inside a composer are never checked. The editable
+      // root itself is never skipped: real composers such as ChatGPT and
+      // ProseMirror put data-placeholder / placeholder classes on the
+      // contenteditable element while its typed text is real user text.
+      if (node !== el &&
+          (node.getAttribute?.('aria-hidden') === 'true' ||
+           node.hasAttribute?.('data-placeholder') ||
+           node.getAttribute?.('contenteditable') === 'false' ||
+           node.getAttribute?.('aria-readonly') === 'true' ||
+           /(?:^|\s)(?:placeholder|ghost-text|is-placeholder|ProseMirror-placeholder)(?:\s|$)/.test(node.className?.baseVal ?? node.className ?? ''))) return
       const block = BLOCK_TAGS.has(tag)
       if (block && pos > 0 && lastChar !== '\n') push('\n')
       const children = node.shadowRoot ? node.shadowRoot.childNodes : node.childNodes
@@ -1367,29 +1379,136 @@
     panel.style.visibility = 'visible'
   }
 
-  function pillPosition(control) {
-    const off = bubbleOffsets[SITE] || { dx: 0, dy: 0 }
-    const maxX = Math.max(PEN_EDGE, window.innerWidth - PEN_SIZE - PEN_EDGE)
-    const maxY = Math.max(PEN_EDGE, window.innerHeight - PEN_SIZE - PEN_EDGE)
-    const gap = 8
-    let x = control.right - PEN_SIZE - 10
-    let y = control.bottom - PEN_SIZE - 8
-    if (control.height < PEN_SIZE * 2) {
-      y = control.top + (control.height - PEN_SIZE) / 2
-      if (control.right + gap <= maxX) {
-        x = control.right + gap
-      } else if (control.left - PEN_SIZE - gap >= PEN_EDGE) {
-        x = control.left - PEN_SIZE - gap
-      } else if (control.bottom + gap <= maxY) {
-        y = control.bottom + gap
+  /* ---------------- Collision-aware floating badge placement ----------------
+   * Keep in sync with desktop/shared/badge-placement.js. The badge anchors
+   * beside, above or below the field, never inside it. Nearby send/voice and
+   * toolbar controls are obstacles, and hover controls are reserved on the
+   * outward side. Returns null when no safe space exists (the badge is hidden).
+   */
+  const BADGE_GAP = 8
+  const BADGE_STEP = 8
+  const BADGE_SIDES = ['right', 'left', 'below', 'above']
+  const BADGE_PADS = {
+    right: { left: 0, top: 0, right: 66, bottom: 0 },
+    left: { left: 66, top: 0, right: 0, bottom: 0 },
+    above: { left: 0, top: 36, right: 30, bottom: 0 },
+    below: { left: 0, top: 0, right: 30, bottom: 36 },
+  }
+
+  function rectsHit(a, b) {
+    return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y
+  }
+
+  function expandRect(rect, pad) {
+    const left = pad && pad.left ? pad.left : 0
+    const top = pad && pad.top ? pad.top : 0
+    const right = pad && pad.right ? pad.right : 0
+    const bottom = pad && pad.bottom ? pad.bottom : 0
+    return { x: rect.x - left, y: rect.y - top, width: rect.width + left + right, height: rect.height + top + bottom }
+  }
+
+  function scanBadgeValues(start, end, step) {
+    const out = []
+    if (start === end) return [start]
+    if (start < end) {
+      for (let value = start; value < end; value += step) out.push(value)
+      out.push(end)
+    } else {
+      for (let value = start; value > end; value -= step) out.push(value)
+      out.push(end)
+    }
+    return [...new Set(out)]
+  }
+
+  function badgeWindowAt(field, size, x, y, pad, obstacles) {
+    const viewport = { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight }
+    const tile = { x, y, width: size.width, height: size.height }
+    const win = expandRect(tile, pad)
+    if (win.x < viewport.x + PEN_EDGE || win.y < viewport.y + PEN_EDGE ||
+        win.x + win.width > viewport.x + viewport.width - PEN_EDGE ||
+        win.y + win.height > viewport.y + viewport.height - PEN_EDGE) return null
+    if (rectsHit(win, field)) return null
+    for (const obstacle of obstacles) {
+      const padded = expandRect(obstacle, { left: 4, top: 4, right: 4, bottom: 4 })
+      if (rectsHit(win, padded)) return null
+    }
+    return { x, y, width: size.width, height: size.height, window: win, pad: pad || {} }
+  }
+
+  function badgePlacementAt(field, size, x, y, pad, obstacles) {
+    return badgeWindowAt(field, size, x, y, pad, obstacles)
+  }
+
+  function placeBadgeOutsideField(field, size, obstacles, padsForSide = BADGE_PADS) {
+    for (const side of BADGE_SIDES) {
+      if (padsForSide && !padsForSide[side]) continue
+      const pad = padsForSide ? padsForSide[side] : null
+      const positions = []
+      if (side === 'right' || side === 'left') {
+        const x = side === 'right' ? field.x + field.width + BADGE_GAP : field.x - BADGE_GAP - size.width
+        for (const y of scanBadgeValues(field.y + field.height - size.height, field.y, BADGE_STEP)) positions.push({ x, y })
       } else {
-        y = control.top - PEN_SIZE - gap
+        const y = side === 'below' ? field.y + field.height + BADGE_GAP : field.y - BADGE_GAP - size.height
+        for (const x of scanBadgeValues(field.x, field.x + field.width - size.width, BADGE_STEP)) positions.push({ x, y })
+      }
+      for (const pos of positions) {
+        const placed = badgePlacementAt(field, size, pos.x, pos.y, pad, obstacles)
+        if (placed) return { ...placed, side, pad }
       }
     }
-    return {
-      x: clamp(x + off.dx, PEN_EDGE, maxX),
-      y: clamp(y + off.dy, PEN_EDGE, maxY),
+    return null
+  }
+
+  // Buttons and toolbar controls in the composer neighbourhood are obstacles:
+  // the badge must never cover send, voice, attach or similar controls.
+  function collectComposerObstacles(el, control) {
+    const obstacles = []
+    const seen = new Set()
+    const field = { x: control.left, y: control.top, width: control.width, height: control.height }
+    const nearField = (r) => (
+      r.x < field.x + field.width + 88 && r.x + r.width > field.x - 88 &&
+      r.y < field.y + field.height + 88 && r.y + r.height > field.y - 88
+    )
+    const add = (node) => {
+      if (!node || node === el || el.contains(node) || node.contains(el) || seen.has(node)) return
+      if (host && (node === host || host.contains(node))) return
+      const r = node.getBoundingClientRect()
+      if (r.width < 2 || r.height < 2) return
+      if (r.right < 0 || r.bottom < 0 || r.left > window.innerWidth || r.top > window.innerHeight) return
+      const rect = rectFromClient(r)
+      if (!nearField(rect)) return
+      seen.add(node)
+      obstacles.push(rect)
     }
+    const selector = 'button, [role="button"], input[type="submit"], input[type="button"], [role="combobox"]'
+    let node = el.parentElement
+    for (let depth = 0; depth < 6 && node && node !== document.body && node !== document.documentElement; depth += 1, node = node.parentElement) {
+      const box = node.getBoundingClientRect()
+      if (box.width < 2 || box.height < 2) continue
+      if (box.width * box.height > Math.max(1200000, control.width * control.height * 12)) break
+      for (const controlNode of node.querySelectorAll(selector)) add(controlNode)
+    }
+    for (const controlNode of el.querySelectorAll(selector)) add(controlNode)
+    return obstacles
+  }
+
+  function rectFromClient(r) {
+    return { x: r.left, y: r.top, width: r.width, height: r.height }
+  }
+
+  function computeBadgePlacement(el, control) {
+    const field = rectFromClient(control)
+    const size = { width: PEN_SIZE, height: PEN_SIZE }
+    const obstacles = collectComposerObstacles(el, control)
+    activeObstacles = obstacles
+    const auto = placeBadgeOutsideField(field, size, obstacles)
+    if (!auto) return null
+    const off = bubbleOffsets[SITE] || { dx: 0, dy: 0 }
+    if (off.dx || off.dy) {
+      const moved = badgePlacementAt(field, size, auto.x + off.dx, auto.y + off.dy, auto.pad, obstacles)
+      if (moved) return { ...moved, side: auto.side, autoX: auto.x, autoY: auto.y, field, obstacles }
+    }
+    return { ...auto, autoX: auto.x, autoY: auto.y, field, obstacles }
   }
 
   function saveBubblePrefs(prefs) {
@@ -1781,7 +1900,7 @@
       prevent(event)
       saveSelection()
       const start = bubbleOffsets[SITE] || { dx: 0, dy: 0 }
-      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, dx: start.dx, dy: start.dy, moved: false, wrap, baseX: bubblePos.x, baseY: bubblePos.y }
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, dx: start.dx, dy: start.dy, moved: false, wrap, baseX: bubblePos.x, baseY: bubblePos.y, placement: activePlacement }
       try {
         tile.setPointerCapture(event.pointerId)
       } catch {
@@ -1797,6 +1916,8 @@
       tile.classList.add('dragging')
       const nx = clamp(drag.baseX + mx, 6, Math.max(6, window.innerWidth - 40))
       const ny = clamp(drag.baseY + my, 6, Math.max(6, window.innerHeight - 40))
+      // Dragging can never move the badge over the field or a send/voice control.
+      if (drag.placement && !badgePlacementAt(drag.placement.field, { width: PEN_SIZE, height: PEN_SIZE }, nx, ny, drag.placement.pad, drag.placement.obstacles)) return
       wrap.style.left = `${Math.round(nx)}px`
       wrap.style.top = `${Math.round(ny)}px`
       drag.nx = nx
@@ -1808,8 +1929,16 @@
       drag = null
       tile.classList.remove('dragging')
       if (d.moved && typeof d.nx === 'number') {
-        bubbleOffsets = { ...bubbleOffsets, [SITE]: { dx: Math.round(d.dx + (d.nx - d.baseX)), dy: Math.round(d.dy + (d.ny - d.baseY)) } }
-        saveBubblePrefs({ pcBubble: bubbleOffsets })
+        const valid = d.placement && badgePlacementAt(d.placement.field, { width: PEN_SIZE, height: PEN_SIZE }, d.nx, d.ny, d.placement.pad, d.placement.obstacles)
+        if (valid) {
+          bubbleOffsets = { ...bubbleOffsets, [SITE]: { dx: Math.round(d.nx - d.placement.autoX), dy: Math.round(d.ny - d.placement.autoY) } }
+          saveBubblePrefs({ pcBubble: bubbleOffsets })
+        } else {
+          const next = { ...bubbleOffsets }
+          delete next[SITE]
+          bubbleOffsets = next
+          saveBubblePrefs({ pcBubble: bubbleOffsets })
+        }
         scheduleRender()
         return
       }
@@ -1835,14 +1964,20 @@
 
   // Update the single bubble node in place. Rebuilding the button on every
   // render would drop keyboard focus and end the field session.
-  function updateBubble(control) {
+  function updateBubble(control, placement) {
+    if (!placement) {
+      activePlacement = null
+      if (bubbleWrap?.isConnected) bubbleWrap.remove()
+      return null
+    }
     ensureBubble()
-    const pos = pillPosition(control)
-    bubblePos = pos
     const wrap = bubbleWrap
+    const pos = { x: placement.x, y: placement.y }
+    bubblePos = pos
+    activePlacement = placement
     const tile = bubbleTile
-    wrap.classList.toggle('ctls-above', pos.y + PEN_SIZE + 30 > window.innerHeight)
-    wrap.classList.toggle('ctls-right', pos.x < 30)
+    wrap.classList.remove('ctls-left', 'ctls-right', 'ctls-above', 'ctls-below')
+    wrap.classList.add(`ctls-${placement.side}`)
     tile.className = 'btile'
     tile.textContent = ''
     tile.innerHTML = PEN_SVG
@@ -1891,6 +2026,7 @@
     layer.textContent = ''
     measured.clear()
     if (!active || !active.el || !active.el.isConnected || siteOff) {
+      activePlacement = null
       if (bubbleWrap?.isConnected) bubbleWrap.remove()
       if (assistEl) assistEl.classList.remove('open')
       return
@@ -1900,6 +2036,7 @@
     if (control.width < 4 || control.height < 4 || control.right <= 0 || control.bottom <= 0 || control.left >= window.innerWidth || control.top >= window.innerHeight) {
       hoverCard?.node.remove()
       hoverCard = null
+      activePlacement = null
       if (bubbleWrap?.isConnected) bubbleWrap.remove()
       if (assistEl) assistEl.classList.remove('open')
       return
@@ -1930,9 +2067,14 @@
       }
     }
 
-    const pillPos = updateBubble(control)
+    const placement = computeBadgePlacement(el, control)
+    const pillPos = updateBubble(control, placement)
+    if (!pillPos) {
+      menuOpen = false
+      if (panelOpen) closeAssist(false)
+    }
 
-    if (menuOpen) {
+    if (menuOpen && pillPos) {
       const menu = h('div', 'bmenu')
       const item = (label, fn) => {
         const b = h('button', '', label)
@@ -1972,11 +2114,18 @@
       const badge = h('div', 'tone-badge')
       badge.append(h('span', '', TONE_EMOJI[tone.key] || ''), h('span', '', tone.label || tone.key))
       badge.title = `Tone: ${tone.label || tone.key} (${Math.round(tone.confidence * 100)}% confidence)`
-      badge.style.left = `${clamp(pillPos.x - 94, 6, Math.max(6, window.innerWidth - 100))}px`
-      badge.style.top = `${pillPos.y + 7}px`
       layer.appendChild(badge)
       const rect = badge.getBoundingClientRect()
-      if (control.height < PEN_SIZE * 2 && rect.left < control.right && rect.right > control.left && rect.top < control.bottom && rect.bottom > control.top) badge.remove()
+      // The tone badge uses the same outside-field anchors and also avoids the
+      // badge window and composer controls; it is hidden when no safe spot exists.
+      const toneObstacles = placement ? activeObstacles.concat([placement.window]) : activeObstacles
+      const tonePlacement = placeBadgeOutsideField(rectFromClient(control), { width: Math.ceil(rect.width), height: Math.ceil(rect.height) }, toneObstacles, null)
+      if (tonePlacement) {
+        badge.style.left = `${Math.round(tonePlacement.x)}px`
+        badge.style.top = `${Math.round(tonePlacement.y)}px`
+      } else {
+        badge.remove()
+      }
     }
 
     if (snippetPicker && pickerEl) {
@@ -2002,7 +2151,7 @@
     }
 
     if (panelOpen) updateAssist()
-    placeAssist(control, pillPos.x, pillPos.y)
+    if (pillPos) placeAssist(control, pillPos.x, pillPos.y)
   }
 
   /* ------------------------------ Hover logic ------------------------------ */
@@ -2057,9 +2206,54 @@
     if (bridgeConnected) safeSend({ type: 'field-focus', active: Boolean(active && document.hasFocus() && active.el.isConnected && active.el.getClientRects().length) })
   }
 
+  // Composer layouts change without input events: ChatGPT grows as lines are
+  // typed, and send/voice/attach controls appear or move. Re-measure the badge
+  // placement whenever the field, its composer or the page layout changes.
+  function clearLayoutObservers() {
+    if (layoutResizeObserver) { layoutResizeObserver.disconnect(); layoutResizeObserver = null }
+    if (layoutMutationObserver) { layoutMutationObserver.disconnect(); layoutMutationObserver = null }
+    if (layoutBodyObserver) { layoutBodyObserver.disconnect(); layoutBodyObserver = null }
+    if (layoutTimer) { clearTimeout(layoutTimer); layoutTimer = null }
+  }
+
+  function watchLayout(el) {
+    clearLayoutObservers()
+    if (typeof ResizeObserver === 'function') {
+      layoutResizeObserver = new ResizeObserver(() => scheduleRender())
+      let node = el
+      for (let depth = 0; depth < 4 && node && node !== document.body && node !== document.documentElement; depth += 1, node = node.parentElement) {
+        layoutResizeObserver.observe(node)
+      }
+    }
+    const onLayoutChange = () => {
+      if (layoutTimer) clearTimeout(layoutTimer)
+      layoutTimer = setTimeout(() => {
+        layoutTimer = null
+        scheduleRender()
+      }, 40)
+    }
+    if (typeof MutationObserver === 'function') {
+      let root = el.parentElement
+      for (let depth = 0; depth < 3 && root && root !== document.body && root !== document.documentElement; depth += 1) {
+        if (!root.parentElement || root.parentElement === document.body || root.parentElement === document.documentElement) break
+        root = root.parentElement
+      }
+      if (root && root !== document.body && root !== document.documentElement) {
+        layoutMutationObserver = new MutationObserver(onLayoutChange)
+        layoutMutationObserver.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'disabled', 'aria-hidden'] })
+        // Alpine/React toggles on the body (full-width or low composer layouts)
+        // can move the field; watch body class/style only, never its children.
+        if (document.body) {
+          layoutBodyObserver = new MutationObserver(onLayoutChange)
+          layoutBodyObserver.observe(document.body, { attributes: true, attributeFilter: ['class', 'style'] })
+        }
+      }
+    }
+  }
+
   function activate(hit, force) {
     if (!sitePrefsReady || siteOff || !hit || !hit.el || !hit.el.isConnected) return
-    if (active && active.el === hit.el) return
+    if (active && active.el === hit.el) { watchLayout(hit.el); return }
     if (active) deactivate()
     active = hit
     issues = []
@@ -2074,6 +2268,7 @@
     writeError = ''
     currentText = readText()
     ensureUi()
+    watchLayout(hit.el)
     sendUrl()
     if (bridgeConnected) {
       scheduleOffline(currentText, force ? 20 : 40)
@@ -2102,6 +2297,9 @@
     panelOpen = false
     measured.clear()
     clearHideTimer()
+    clearLayoutObservers()
+    activePlacement = null
+    activeObstacles = []
     tone = null
     snippetPicker = null
     removePicker()

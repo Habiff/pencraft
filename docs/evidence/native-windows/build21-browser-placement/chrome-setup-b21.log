@@ -1,0 +1,9 @@
+﻿03:37:51.791 CHROME-SETUP begin 2026-12-27T03:37:51.669Z
+03:37:53.404 CHROME-SETUP installed uia=B386511D321781676F7564E546D38D56CD7981FE8353DA4A112E36949AEDF184 asar=5224AB6D0F7CCDBC533EFF7094D04214ECF7AB131A504E739ED08F870EDEFC5B extContent=57270551E55787F721B5D8382045ED66634B6A2B92BBBC4C86C76FA0554A6DFB extensionDirExists=True
+03:37:58.484 CHROME-SETUP bridge port=47631 tokenLoaded=True tokenLength=48
+03:37:58.831 CHROME-SETUP launched pid=4120 chromeVersion=159.0.8154.112
+03:38:11.709 CHROME-SETUP storageSet= extensionId=jdgacmnikahcaojbkcfpjihmalccljof
+03:38:12.362 CHROME-SETUP connected=True state={"connected":true,"socket":true,"ready":1,"port":47631,"enabled":true}
+03:38:15.951 CHROME-SETUP page title=Pencraft test: ChatGPT-style multiline composer|http://10.0.2.2:8099/chatgpt.html|prompt=true
+03:38:16.034 CHROME-SETUP window hwnd=1049168 fg=1049168
+03:38:16.672 CHROME-SETUP SUMMARY ready=True page=Pencraft test: ChatGPT-style multiline composer|http://10.0.2.2:8099/chatgpt.html|prompt=true

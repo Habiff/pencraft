@@ -1,4 +1,4 @@
-// Pencraft UI Automation sidecar.
+﻿// Pencraft UI Automation sidecar.
 // A persistent, lightweight Windows process that watches the focused editable
 // control with UI Automation and Win32 hooks and talks to the Electron main
 // process with newline-delimited JSON on stdin/stdout. It never reads or writes
@@ -19,7 +19,7 @@ namespace PencraftUia;
 
 internal static class Program
 {
-    internal const string Version = "1.4.5";
+    internal const string Version = "1.4.6";
     internal const int MaxTextChars = 20_000;
 
     private static readonly object Gate = new();
@@ -32,6 +32,15 @@ internal static class Program
 
     private static readonly HashSet<int> OwnPids = new();
     private static readonly HashSet<string> IgnoredProcesses = new(StringComparer.OrdinalIgnoreCase) { "pencraft.exe" };
+    // Browser windows are owned by the Pencraft browser extension. The native
+    // assistant never captures browser UI (including the Chrome omnibox) or web
+    // text fields, so the extension keeps exclusive ownership of eligible web
+    // fields and there is never a duplicate native overlay in a browser.
+    private static readonly HashSet<string> BrowserProcesses = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "chrome.exe", "msedge.exe", "brave.exe", "firefox.exe", "opera.exe",
+        "vivaldi.exe", "arc.exe", "chromium.exe", "thorium.exe", "iexplore.exe",
+    };
 
     private static ActiveControl? _active;
     private static readonly Dictionary<string, string> _fieldIds = new();
@@ -526,6 +535,14 @@ internal static class Program
             _lastForeground = fgKey;
             GetWindowThreadProcessId(fg, out var fgPid);
             var fgProc = ProcessName((int)fgPid);
+            if (IsBrowserProcessName(fgProc))
+            {
+                _lastForeground = fgKey;
+                if (_active != null || force)
+                    Trace("browser-excluded fg=" + fgKey + " proc=" + fgProc + " active=" + (_active != null) + " hold=" + _hold);
+                ClearActiveLocked("blur", "browser-excluded proc=" + fgProc);
+                return;
+            }
             if (_hold && _active != null && (OwnPids.Contains((int)fgPid) || IsIgnored(fgProc)))
             {
                 return;
@@ -564,6 +581,13 @@ internal static class Program
             }
             int pid;
             try { pid = focused.Current.ProcessId; } catch { pid = (int)fgPid; }
+            var focusProc = ProcessName(pid);
+            if (IsBrowserProcessName(focusProc))
+            {
+                Trace("browser-excluded-focus pid=" + pid + " proc=" + focusProc + " fg=" + fgKey);
+                ClearActiveLocked("blur", "browser-excluded-focus proc=" + focusProc);
+                return;
+            }
             if (OwnPids.Contains(pid) || IsIgnoredProcess(pid) || IsIgnored(ProcessName(pid)))
             {
                 // Pencraft's own non-activating windows (the bubble, the fix card) can take
@@ -935,7 +959,7 @@ internal static class Program
                 {
                     // Some providers do not implement the attribute; allow known editors.
                     var proc = ProcessName(element.Current.ProcessId);
-                    return proc is "winword.exe" or "soffice.bin" or "notepad.exe" or "wordpad.exe" or "onenote.exe" or "chrome.exe" or "msedge.exe" or "brave.exe" or "firefox.exe";
+                    return proc is "winword.exe" or "soffice.bin" or "notepad.exe" or "wordpad.exe" or "onenote.exe";
                 }
             }
             // Chromium/Electron contenteditable controls can appear as Custom, Group or Pane.
@@ -970,12 +994,16 @@ internal static class Program
         }
     }
 
+    private static bool IsBrowserProcessName(string proc)
+    {
+        return !string.IsNullOrEmpty(proc) && BrowserProcesses.Contains(proc);
+    }
+
     private static bool IsBrowserProcess(AutomationElement element)
     {
         try
         {
-            var proc = ProcessName(element.Current.ProcessId);
-            return proc is "chrome.exe" or "msedge.exe" or "brave.exe" or "firefox.exe" or "opera.exe" or "vivaldi.exe" or "arc.exe";
+            return IsBrowserProcessName(ProcessName(element.Current.ProcessId));
         }
         catch
         {
@@ -985,6 +1013,9 @@ internal static class Program
 
     private static AutomationElement? FindEditable(AutomationElement focused)
     {
+        // Browser UI and web fields belong to the browser extension. Native UIA
+        // must never promote them to a tracked field.
+        if (IsBrowserProcess(focused)) return null;
         // Never promote a protected or read-only edit to its containing document.
         if (focused.Current.IsPassword || !focused.Current.IsEnabled || IsSensitiveField(focused)) return null;
         if (IsEditable(focused)) return focused;
@@ -1930,6 +1961,7 @@ internal static class Program
         // checks focus again.
         var act = _active;
         if (act == null || act.Element == null) { Trace("focus_field cid=" + cid + " no_field"); return ErrorResult("no_field", "Click the original field and try again."); }
+        if (IsBrowserProcessName(act.ProcessName)) { Trace("focus_field cid=" + cid + " browser_excluded proc=" + act.ProcessName); return ErrorResult("browser_excluded", "Browser fields are handled by the Pencraft extension."); }
         if (root.TryGetProperty("hwnd", out var hwndEl) && hwndEl.ValueKind == JsonValueKind.String)
         {
             var want = hwndEl.GetString() ?? "";
@@ -2039,6 +2071,11 @@ internal static class Program
             var act = _active;
             if (act == null || act.Element == null || IsSensitiveField(act.Element) || act.FieldId != fieldId || !HasCurrentFieldFocus(act))
                 return ErrorResult("field_changed", "Click the original text box and open Pencraft again.");
+            if (IsBrowserProcessName(act.ProcessName))
+            {
+                Trace("paste_at_field browser_excluded proc=" + act.ProcessName);
+                return ErrorResult("browser_excluded", "Browser fields are handled by the Pencraft extension.");
+            }
 
             if (replace)
             {
@@ -2111,6 +2148,11 @@ internal static class Program
             if (!WithinWriteBudget(writeDeadline, 300)) return WriteBudgetExhausted(cid, "enter", started);
             var act = _active;
             if (act == null) { Trace("replace_span cid=" + cid + " no_active_field"); return ErrorResult("no_active_field", "No active text field."); }
+            if (IsBrowserProcessName(act.ProcessName))
+            {
+                Trace("replace_span cid=" + cid + " browser_excluded proc=" + act.ProcessName);
+                return ErrorResult("browser_excluded", "Browser fields are handled by the Pencraft extension.");
+            }
             var el = act.Element;
             if (el == null) { Trace("replace_span cid=" + cid + " no_element"); return ErrorResult("no_active_field", "No active text field."); }
             // Target identity: never write into a different field or control than

@@ -1,0 +1,11 @@
+﻿QA-EXTRA artifact uia=B386511D321781676F7564E546D38D56CD7981FE8353DA4A112E36949AEDF184 asar=5224AB6D0F7CCDBC533EFF7094D04214ECF7AB131A504E739ED08F870EDEFC5B
+QA-EXTRA begin 2026-12-27T04:16:13.627Z
+CHECK name=E1-stale-typing result=PASS closed=True exact=True text=[X Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+CHECK name=E2-field-switch result=PASS closedA=True Aunchanged1=True Bexact=True closedB=True Aunchanged2=True undoB=True Btext=[Teh quick brown fox jump over the lazy dog.]
+CHECK name=E3-protected-password result=PASS underlineOverPw=False card=False underline=[]
+CHECK name=E4-repeated-mouse result=PASS fix1=True closed1=True fix2=True closed2=True undo1=True undo2=True text=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+CHECK name=E5-repeated-uia result=PASS inv1=[Fix sentence (2)] fix1=True closed1=True inv2=[Accept] fix2=True closed2=True undo1=True undo2=True text=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+CHECK name=E6-fast result=PASS exact=True closed=True undo=True text=[The quick brown fox jump over the lazy dog. Then teh cat sleep.]
+CHECK name=E7-delayed result=PASS exact=True closed=True undo=True text=[The quick brown fox jumps over the lazy dog. Then teh cat sleep.]
+CHECK name=E8-delayed-stale result=PASS closed=True exact=True text=[X Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+QA-EXTRA SUMMARY checks_passed=8 checks_failed=0

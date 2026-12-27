@@ -1,0 +1,34 @@
+04:41:55.896 uia req cmd=focus_field id=r80 cid=cjx6dtk-10 hold=True active=262312/ccfe4684aae645c0aa3ea4f961b3bbd4
+04:41:55.918 uia focus_field cid=cjx6dtk-10 result=True
+04:41:55.920 uia focus_field done cid=cjx6dtk-10 ms=0 ok=True code=
+04:41:55.920 uia resp id=r80 ok=true okField=True via= code=
+04:41:55.929 uia req cmd=replace_span id=r81 cid=cjx6dtk-10 hold=True active=262312/ccfe4684aae645c0aa3ea4f961b3bbd4
+04:41:55.930 uia replace_span cid=cjx6dtk-10 start=0 end=3 expectedLen=3 replLen=3 hold=True target=ccfe4684aae645c0aa3ea4f961b3bbd4/262312/197338
+04:42:04.039 uia replace_span cid=cjx6dtk-10 write-budget-exhausted stage=enter elapsed=8109
+04:42:04.042 uia replace_span done cid=cjx6dtk-10 ms=8109 ok=False via= code=timeout error=The field did not respond in time. Pencraft will check it again. textLen=-1
+04:42:04.042 uia resp id=r81 ok=true okField=False via= code=timeout
+04:42:11.332 uia req cmd=hold id=r82 cid=cjx6dtk-10 hold=True active=262312/ccfe4684aae645c0aa3ea4f961b3bbd4
+04:42:11.333 uia resp id=r82 ok=true okField=True via= code=
+04:42:12.368 uia req cmd=get_span_rects id=r83 cid=cjx6dtk-10 hold=False active=262312/ccfe4684aae645c0aa3ea4f961b3bbd4
+04:42:12.546 uia resp id=r83 ok=true okField= via= code=
+04:42:16.549 uia req cmd=hold id=r84 cid=cjx6dtk-10 hold=False active=262312/ccfe4684aae645c0aa3ea4f961b3bbd4
+04:42:16.550 uia resp id=r84 ok=true okField=True via= code=
+04:42:17.182 uia req cmd=focus_field id=r85 cid=cjx6dtk-11 hold=True active=262312/ccfe4684aae645c0aa3ea4f961b3bbd4
+04:42:17.198 uia focus_field cid=cjx6dtk-11 result=True
+04:42:17.199 uia focus_field done cid=cjx6dtk-11 ms=0 ok=True code=
+04:42:17.202 uia resp id=r85 ok=true okField=True via= code=
+04:42:17.226 uia req cmd=replace_span id=r86 cid=cjx6dtk-11 hold=True active=262312/ccfe4684aae645c0aa3ea4f961b3bbd4
+04:42:17.227 uia replace_span cid=cjx6dtk-11 start=0 end=43 expectedLen=43 replLen=44 hold=True target=ccfe4684aae645c0aa3ea4f961b3bbd4/262312/197338
+04:42:17.590 uia native_edit getsel start=0 len=43 expected=43/43
+04:42:17.606 uia native_edit replace sent=True
+04:42:17.616 uia replace_span cid=cjx6dtk-11 native_edit fast-readback ms=390
+04:42:17.617 uia replace_span done cid=cjx6dtk-11 ms=390 ok=True via=native_edit code= error= textLen=64
+04:42:17.617 uia resp id=r86 ok=true okField=True via=native_edit code=
+04:42:17.643 uia req cmd=hold id=r87 cid=cjx6dtk-11 hold=True active=262312/ccfe4684aae645c0aa3ea4f961b3bbd4
+04:42:17.665 uia resp id=r87 ok=true okField=True via= code=
+04:42:17.856 uia req cmd=get_span_rects id=r88 cid=cjx6dtk-11 hold=False active=262312/ccfe4684aae645c0aa3ea4f961b3bbd4
+04:42:18.526 uia resp id=r88 ok=true okField= via= code=
+04:42:18.555 uia req cmd=get_span_rects id=r89 cid=cjx6dtk-11 hold=False active=262312/ccfe4684aae645c0aa3ea4f961b3bbd4
+04:42:18.750 uia resp id=r89 ok=true okField= via= code=
+04:42:18.791 uia req cmd=get_span_rects id=r90 cid=cjx6dtk-11 hold=False active=262312/ccfe4684aae645c0aa3ea4f961b3bbd4
+04:42:18.984 uia resp id=r90 ok=true okField= via= code=

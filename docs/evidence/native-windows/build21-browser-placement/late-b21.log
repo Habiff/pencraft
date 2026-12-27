@@ -1,0 +1,27 @@
+﻿04:09:02.143 LATE artifact uia=B386511D321781676F7564E546D38D56CD7981FE8353DA4A112E36949AEDF184 asar=5224AB6D0F7CCDBC533EFF7094D04214ECF7AB131A504E739ED08F870EDEFC5B
+04:09:02.177 LATE begin 04:09:02.177
+04:09:12.003 LATE i=1 action=Accept act=mouse exact=True exactMs=1134 closed900=True after900Ms=1152 lateCloseMs=-1 cardNow=[] result=PASS
+04:09:28.677 LATE i=2 action=Fix act=uia exact=True exactMs=1575 closed900=True after900Ms=1576 lateCloseMs=-1 cardNow=[] result=PASS
+04:09:45.258 LATE i=3 action=Accept act=uia exact=True exactMs=1630 closed900=True after900Ms=1648 lateCloseMs=-1 cardNow=[] result=PASS
+04:10:01.033 LATE i=4 action=Fix act=mouse exact=True exactMs=758 closed900=True after900Ms=827 lateCloseMs=-1 cardNow=[] result=PASS
+04:10:16.771 LATE i=5 action=Accept act=mouse exact=True exactMs=798 closed900=True after900Ms=816 lateCloseMs=-1 cardNow=[] result=PASS
+04:10:45.944 LATE i=6 action=Fix act=uia exact=True exactMs=1673 closed900=True after900Ms=1781 lateCloseMs=-1 cardNow=[] result=PASS
+04:11:02.861 LATE i=7 action=Accept act=uia exact=True exactMs=1545 closed900=True after900Ms=1556 lateCloseMs=-1 cardNow=[] result=PASS
+04:11:18.494 LATE i=8 action=Fix act=mouse exact=True exactMs=747 closed900=True after900Ms=750 lateCloseMs=-1 cardNow=[] result=PASS
+04:11:34.199 LATE i=9 action=Accept act=mouse exact=True exactMs=763 closed900=True after900Ms=765 lateCloseMs=-1 cardNow=[] result=PASS
+04:11:50.329 LATE i=10 action=Fix act=uia exact=True exactMs=1425 closed900=True after900Ms=1522 lateCloseMs=-1 cardNow=[] result=PASS
+04:12:08.067 LATE i=11 action=Accept act=uia exact=True exactMs=2520 closed900=True after900Ms=2568 lateCloseMs=-1 cardNow=[] result=PASS
+04:12:24.263 LATE i=12 action=Fix act=mouse exact=True exactMs=802 closed900=True after900Ms=804 lateCloseMs=-1 cardNow=[] result=PASS
+04:12:41.176 LATE i=13 action=Accept act=mouse exact=True exactMs=1014 closed900=True after900Ms=1015 lateCloseMs=-1 cardNow=[] result=PASS
+04:12:59.601 LATE i=14 action=Fix act=uia exact=True exactMs=1593 closed900=True after900Ms=1594 lateCloseMs=-1 cardNow=[] result=PASS
+04:13:16.283 LATE i=15 action=Accept act=uia exact=True exactMs=1565 closed900=True after900Ms=1656 lateCloseMs=-1 cardNow=[] result=PASS
+04:13:32.726 LATE i=16 action=Fix act=mouse exact=True exactMs=778 closed900=True after900Ms=956 lateCloseMs=-1 cardNow=[] result=PASS
+04:13:49.174 LATE i=17 action=Accept act=mouse exact=True exactMs=785 closed900=True after900Ms=832 lateCloseMs=-1 cardNow=[] result=PASS
+04:14:06.696 LATE i=18 action=Fix act=uia exact=True exactMs=1708 closed900=True after900Ms=1791 lateCloseMs=-1 cardNow=[] result=PASS
+04:14:24.892 LATE i=19 action=Accept act=uia exact=True exactMs=2618 closed900=True after900Ms=2732 lateCloseMs=-1 cardNow=[] result=PASS
+04:14:40.626 LATE i=20 action=Fix act=mouse exact=True exactMs=800 closed900=True after900Ms=805 lateCloseMs=-1 cardNow=[] result=PASS
+04:14:56.599 LATE i=21 action=Accept act=mouse exact=True exactMs=792 closed900=True after900Ms=818 lateCloseMs=-1 cardNow=[] result=PASS
+04:15:13.674 LATE i=22 action=Fix act=uia exact=True exactMs=2022 closed900=True after900Ms=2024 lateCloseMs=-1 cardNow=[] result=PASS
+04:15:30.615 LATE i=23 action=Accept act=uia exact=True exactMs=1822 closed900=True after900Ms=1904 lateCloseMs=-1 cardNow=[] result=PASS
+04:15:47.285 LATE i=24 action=Fix act=mouse exact=True exactMs=819 closed900=True after900Ms=899 lateCloseMs=-1 cardNow=[] result=PASS
+04:15:55.016 LATE SUMMARY pass=24 fail=0

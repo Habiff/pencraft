@@ -83,6 +83,14 @@ async function waitUntil(predicate, { timeout = 7000, interval = 50, label = 'co
   throw new Error(`Timeout waiting for ${label} (last: ${seen})`)
 }
 
+function rectsIntersect(a, b) {
+  return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y
+}
+
+async function boxOf(page, selector) {
+  return page.locator(selector).first().boundingBox()
+}
+
 async function scenario(name, fn) {
   console.log(`\n== ${name}`)
   try {
@@ -558,6 +566,129 @@ try {
     check('checks resume after reconnect', (await page.locator('.bcount').textContent()) === '1')
     check('still one overlay after reconnect', (await page.locator('#pencraft-extension-root').count()) === 1 && (await page.locator('.bwrap').count()) === 1)
     await page.close()
+  })
+
+
+  // -------------------------------------------------------------------------
+  await scenario('Floating badge placement: ChatGPT composer, controls, no-space hide, zoom and DPI', async () => {
+    await resetSiteState()
+    const page = await context.newPage()
+    watchPage(page, pageErrors)
+    await page.goto(`http://127.0.0.1:${primary.port}/chatgpt.html`)
+    await waitUntil(() => bridge.connections === 1, { label: 'bridge connection' })
+    await page.click('#prompt')
+    await page.keyboard.type('Teh quick brown fox jump over the lazy dog.')
+    await waitUntil(async () => (await page.locator('.bcount').textContent().catch(() => '')) === '2', { label: 'composer bubble count 2' })
+    const geometry = async () => page.evaluate(() => {
+      const shadow = document.querySelector('#pencraft-extension-root')?.shadowRoot
+      const rect = (selector) => {
+        const el = shadow?.querySelector(selector) || document.querySelector(selector)
+        if (!el) return null
+        const r = el.getBoundingClientRect()
+        return { x: r.left, y: r.top, width: r.width, height: r.height, right: r.right, bottom: r.bottom }
+      }
+      const wrap = shadow?.querySelector('.bwrap') || document.querySelector('.bwrap')
+      return {
+        prompt: rect('#prompt'),
+        send: rect('#send'),
+        voice: rect('#voice'),
+        attach: rect('#attach'),
+        wrap: rect('.bwrap'),
+        wrapClass: wrap ? wrap.className : '',
+        tone: rect('.tone-badge'),
+        wraps: shadow ? shadow.querySelectorAll('.bwrap').length : 0,
+        hosts: document.querySelectorAll('#pencraft-extension-root').length,
+        tiles: shadow ? shadow.querySelectorAll('.btile').length : 0,
+      }
+    })
+    const outside = (g) => Boolean(g.prompt && g.wrap) && !rectsIntersect(g.wrap, g.prompt)
+    const clearOfControls = (g) => Boolean(g.wrap && g.send && g.voice && g.attach) &&
+      !rectsIntersect(g.wrap, g.send) && !rectsIntersect(g.wrap, g.voice) && !rectsIntersect(g.wrap, g.attach)
+    let g = await geometry()
+    check('one badge and one overlay host in the ChatGPT composer', g.wraps === 1 && g.hosts === 1 && g.tiles === 1, JSON.stringify({ wraps: g.wraps, hosts: g.hosts, tiles: g.tiles }))
+    check('badge is anchored outside the multiline composer, never inside the field', outside(g), JSON.stringify({ prompt: g.prompt, wrap: g.wrap }))
+    check('badge and its hover controls avoid send, voice and attach buttons', clearOfControls(g) && g.wrapClass.includes('ctls-left'), JSON.stringify({ wrap: g.wrap, cls: g.wrapClass, send: g.send, voice: g.voice, attach: g.attach }))
+    await page.locator('.bwrap').hover()
+    await page.waitForTimeout(200)
+    const controls = await page.evaluate(() => {
+      const shadow = document.querySelector('#pencraft-extension-root')?.shadowRoot
+      const el = shadow?.querySelector('.bctls')
+      if (!el) return null
+      const r = el.getBoundingClientRect()
+      return { x: r.left, y: r.top, width: r.width, height: r.height, visibility: getComputedStyle(el).visibility, opacity: getComputedStyle(el).opacity }
+    })
+    check('hover controls are visible and anchor outward, away from the composer', Boolean(controls) && controls.visibility === 'visible' && controls.opacity === '1' && !rectsIntersect(controls, g.prompt) && !rectsIntersect(controls, g.send) && !rectsIntersect(controls, g.voice) && !rectsIntersect(controls, g.attach), JSON.stringify(controls))
+    await page.screenshot({ path: join(EVIDENCE_DIR, 'chatgpt-composer-outside.png') })
+
+    // Multiline growth: the composer grows as lines are typed; the badge must move with it.
+    await page.click('#prompt')
+    await page.keyboard.press('Control+End')
+    await page.keyboard.type('\nsecond line\nthird line\nfourth line')
+    await waitUntil(async () => ((await page.locator('#prompt').boundingBox())?.height || 0) > 100, { label: 'composer grew with multiline text' })
+    await page.waitForTimeout(400)
+    g = await geometry()
+    check('multiline composer growth keeps one outside badge clear of controls', outside(g) && clearOfControls(g) && g.wraps === 1 && g.tiles === 1 && g.prompt.height > 100, JSON.stringify({ prompt: g.prompt, wrap: g.wrap, cls: g.wrapClass }))
+
+    // Hiding the control column frees the right side; the badge must re-anchor right.
+    await page.evaluate(() => { document.querySelector('.tools').style.display = 'none' })
+    await waitUntil(async () => (await geometry()).wrapClass.includes('ctls-right'), { label: 'badge re-anchors right when controls hide' })
+    g = await geometry()
+    check('badge re-anchors to the right side and stays outside the field', outside(g) && g.wraps === 1 && g.wrap.x > g.prompt.right, JSON.stringify({ prompt: g.prompt, wrap: g.wrap }))
+    await page.evaluate(() => { document.querySelector('.tools').style.display = '' })
+
+    // Wide layout with controls present: sides are blocked, so the badge goes below.
+    await page.evaluate(() => { document.body.classList.add('full') })
+    await waitUntil(async () => (await geometry()).wrapClass.includes('ctls-below'), { label: 'badge re-anchors below a full-width field' })
+    g = await geometry()
+    check('badge goes below when left and right sides collide', outside(g) && clearOfControls(g) && g.wrap.y >= g.prompt.bottom && g.wrapClass.includes('ctls-below'), JSON.stringify({ prompt: g.prompt, wrap: g.wrap, cls: g.wrapClass }))
+
+    // Push the composer low in the viewport: below has no room, so the badge goes above.
+    await page.evaluate(() => { document.body.classList.add('low') })
+    await waitUntil(async () => (await geometry()).wrapClass.includes('ctls-above'), { label: 'badge re-anchors above near the bottom edge' })
+    g = await geometry()
+    check('badge goes above when below has no space', outside(g) && clearOfControls(g) && g.wrap.y + g.wrap.height <= g.prompt.y && g.wrapClass.includes('ctls-above'), JSON.stringify({ prompt: g.prompt, wrap: g.wrap, cls: g.wrapClass }))
+    await page.evaluate(() => { document.body.classList.remove('full', 'low') })
+
+    // Browser zoom (125%) and DPI (150%) simulate a smaller CSS viewport and
+    // higher devicePixelRatio, the same layout change as Chromium zoom/DPI.
+    const cdp = await context.newCDPSession(page)
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 800, height: 608, deviceScaleFactor: 1.25, mobile: false })
+    await page.waitForTimeout(700)
+    await waitUntil(async () => (await page.locator('.bwrap').count()) === 1, { label: 'single badge at 125% zoom' })
+    g = await geometry()
+    const dprZoom = await page.evaluate(() => window.devicePixelRatio)
+    check('125% browser zoom keeps one outside badge clear of controls', outside(g) && clearOfControls(g) && g.wraps === 1 && g.tiles === 1 && dprZoom === 1.25, `dpr=${dprZoom}; ${JSON.stringify({ prompt: g.prompt, wrap: g.wrap, cls: g.wrapClass })}`)
+
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 667, height: 506, deviceScaleFactor: 1.5, mobile: false })
+    await page.waitForTimeout(700)
+    await waitUntil(async () => (await page.locator('.bwrap').count()) === 1, { label: 'single badge at 150% DPI' })
+    g = await geometry()
+    const dprDpi = await page.evaluate(() => window.devicePixelRatio)
+    check('150% DPI keeps one outside badge clear of controls', outside(g) && clearOfControls(g) && g.wraps === 1 && dprDpi === 1.5, `dpr=${dprDpi}; ${JSON.stringify({ prompt: g.prompt, wrap: g.wrap, cls: g.wrapClass })}`)
+    await cdp.send('Emulation.clearDeviceMetricsOverride')
+    await page.close()
+
+    // No safe space exists: the badge is hidden instead of covering the field.
+    await resetSiteState()
+    const tight = await context.newPage()
+    watchPage(tight, pageErrors)
+    await tight.goto(`http://127.0.0.1:${primary.port}/nospace.html`)
+    await waitUntil(() => bridge.connections === 1, { label: 'bridge connection (nospace)' })
+    await tight.click('#prompt')
+    await tight.keyboard.type('Teh quick brown fox')
+    await waitUntil(() => bridge.checkMessages().some((m) => (m.text || '').includes('Teh quick')), { label: 'check sent (nospace)' })
+    await tight.waitForTimeout(600)
+    const tightState = await tight.evaluate(() => ({ wraps: document.querySelectorAll('.bwrap').length, tiles: document.querySelectorAll('.btile').length, tone: document.querySelectorAll('.tone-badge').length }))
+    check('badge is hidden when no safe outside space exists', tightState.wraps === 0 && tightState.tiles === 0, JSON.stringify(tightState))
+    await tight.evaluate(() => { document.body.classList.add('roomy') })
+    await waitUntil(async () => (await tight.locator('.bwrap').count()) === 1, { label: 'badge returns when space frees up' })
+    const tightG = await tight.evaluate(() => {
+      const r = (el) => { const b = el.getBoundingClientRect(); return { x: b.left, y: b.top, width: b.width, height: b.height } }
+      const shadow = document.querySelector('#pencraft-extension-root')?.shadowRoot
+      return { prompt: r(document.querySelector('#prompt')), wrap: r(shadow?.querySelector('.bwrap')), host: document.querySelectorAll('#pencraft-extension-root').length }
+    })
+    check('badge reappears outside the field when safe space returns', !rectsIntersect(tightG.prompt, tightG.wrap) && tightG.host === 1, JSON.stringify(tightG))
+    await tight.close()
   })
 
   check('no uncaught page errors in any fixture', pageErrors.length === 0, pageErrors.slice(0, 3).join(' | '))

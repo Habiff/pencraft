@@ -25,6 +25,15 @@ import { fileURLToPath } from 'node:url'
 import type { PencraftApi } from '../shared/api'
 import { fixedSentenceText, sentenceIssues } from '../shared/sentence.js'
 import {
+  placeBadgeAt,
+  placeBadgeOutsideField,
+  type BadgePad,
+  type BadgePlacement,
+  type BadgePlacementOptions,
+  type BadgeRect,
+  type BadgeSide,
+} from '../shared/badge-placement'
+import {
   formatAccelerator,
   isOverlayReservedAccelerator,
   isValidAccelerator,
@@ -1100,10 +1109,9 @@ async function updateUnderlineWindow(state: LiveState) {
 // clicks through to the app below.
 
 const BUBBLE_TILE = 32
-const BUBBLE_INSET = 8
 const bubblePositionsFile = () => join(app.getPath('userData'), 'bubble-positions.json')
 let bubblePositions: Record<string, { dx: number; dy: number }> | null = null
-let bubbleDrag: { timer: NodeJS.Timeout; startCursor: Electron.Point; startBounds: Electron.Rectangle; moved: boolean } | null = null
+let bubbleDrag: { timer: NodeJS.Timeout; startCursor: Electron.Point; startBounds: Electron.Rectangle; moved: boolean; ctx: BubbleContext } | null = null
 let bubbleInteractive = false
 const pauseExpiryTimers = new Map<string, NodeJS.Timeout>()
 
@@ -1191,38 +1199,85 @@ function isTempPaused(processName: string): boolean {
   return store ? isTimedPaused(store.getSettings().pausedUntil, processName) : false
 }
 
-/** Default bubble spot: inside the field's bottom-right corner. */
-function bubbleAnchor(control: LiveRect): Electron.Point {
-  return {
-    x: Math.round(control.x + control.width - BUBBLE_INSET - BUBBLE_TILE - 6),
-    y: Math.round(control.y + control.height - BUBBLE_INSET - BUBBLE_TILE - 6),
-  }
+/* The floating badge never sits inside the field. It uses collision-aware
+ * anchors beside, above or below the field, and hides when no safe place
+ * exists. Hover controls are reserved on the outer side of the tile so they
+ * cannot cover the field either. */
+const BUBBLE_GAP = 8
+const BUBBLE_EDGE = 4
+const BUBBLE_BADGE = { width: BUBBLE_TILE, height: BUBBLE_TILE } as const
+// Window = tile + padding. The normal layout keeps hover controls on the left
+// of the tile; the flipped layout keeps them on the right.
+const BUBBLE_PAD_LEFT: BadgePad = { left: BUBBLE_WIN_W - BUBBLE_TILE - 6, top: 6, right: 6, bottom: 6 }
+const BUBBLE_PAD_RIGHT: BadgePad = { left: 6, top: 6, right: BUBBLE_WIN_W - BUBBLE_TILE - 6, bottom: 6 }
+const BUBBLE_HOVER_PADS: Record<BadgeSide, BadgePad[]> = {
+  right: [BUBBLE_PAD_RIGHT, BUBBLE_PAD_LEFT],
+  left: [BUBBLE_PAD_LEFT, BUBBLE_PAD_RIGHT],
+  below: [BUBBLE_PAD_LEFT, BUBBLE_PAD_RIGHT],
+  above: [BUBBLE_PAD_LEFT, BUBBLE_PAD_RIGHT],
 }
 
-function bubbleBounds(state: LiveState, control: LiveRect): Electron.Rectangle {
-  const anchor = bubbleAnchor(control)
-  const saved = loadBubblePositions()[bubbleKey(state)]
-  // Tile top-left in screen coordinates, then the window around it (controls sit to the left).
-  let tileX = anchor.x + (saved?.dx ?? 0)
-  let tileY = anchor.y + (saved?.dy ?? 0)
-  const display = screen.getDisplayNearestPoint({ x: Math.round(tileX), y: Math.round(tileY) })
+interface BubbleContext {
+  state: LiveState
+  field: BadgeRect
+  pad: BadgePad
+  options: BadgePlacementOptions
+  side: BadgeSide
+  flip: boolean
+  autoX: number
+  autoY: number
+  bounds: Electron.Rectangle
+}
+
+let bubbleFlip = false
+let bubbleLastPlacement: BubbleContext | null = null
+
+function bubblePlacement(state: LiveState, control: LiveRect): BubbleContext | null {
+  const field: BadgeRect = { x: control.x, y: control.y, width: control.width, height: control.height }
+  const display = screen.getDisplayNearestPoint({
+    x: Math.round(control.x + control.width / 2),
+    y: Math.round(control.y + control.height / 2),
+  })
   const wa = display.workArea
-  if (!saved && (control.height < 64 || control.width < 150)) {
-    const right = control.x + control.width + 6
-    if (right + BUBBLE_TILE + 6 <= wa.x + wa.width) {
-      tileX = right
-      tileY = control.y + (control.height - BUBBLE_TILE) / 2
-    } else {
-      tileY = control.y >= wa.y + 44 ? control.y - 40 : control.y + control.height + 6
-    }
+  const options: BadgePlacementOptions = {
+    viewport: { x: wa.x, y: wa.y, width: wa.width, height: wa.height },
+    gap: BUBBLE_GAP,
+    edge: BUBBLE_EDGE,
+    step: 8,
+    hoverPads: BUBBLE_HOVER_PADS,
   }
-  tileX = clampValue(tileX, wa.x + BUBBLE_WIN_W - BUBBLE_TILE, wa.x + wa.width - BUBBLE_TILE - 6)
-  tileY = clampValue(tileY, wa.y + 4, wa.y + wa.height - BUBBLE_TILE - 6)
-  return {
-    x: Math.round(tileX - (BUBBLE_WIN_W - BUBBLE_TILE - 6)),
-    y: Math.round(tileY - 6),
+  const auto = placeBadgeOutsideField(field, BUBBLE_BADGE, options)
+  if (!auto || !auto.side) return null
+  let chosen: BadgePlacement = auto
+  const saved = loadBubblePositions()[bubbleKey(state)]
+  if (saved && (saved.dx !== 0 || saved.dy !== 0)) {
+    const moved = placeBadgeAt(field, BUBBLE_BADGE, auto.x + saved.dx, auto.y + saved.dy, auto.pad, options)
+    if (moved) chosen = { ...moved, side: auto.side }
+  }
+  const pad = chosen.pad
+  const left = Math.round(pad.left ?? 0)
+  const top = Math.round(pad.top ?? 0)
+  const tileX = Math.round(chosen.x)
+  const tileY = Math.round(chosen.y)
+  const bounds = {
+    x: tileX - left,
+    y: tileY - top,
     width: BUBBLE_WIN_W,
     height: BUBBLE_WIN_H,
+  }
+  // Re-check the rounded window so rounding can never push it into the field.
+  const checked = placeBadgeAt(field, BUBBLE_BADGE, bounds.x + left, bounds.y + top, pad, options)
+  if (!checked) return null
+  return {
+    state,
+    field,
+    pad,
+    options,
+    side: auto.side,
+    flip: left < Math.round(pad.right ?? 0),
+    autoX: Math.round(auto.x),
+    autoY: Math.round(auto.y),
+    bounds,
   }
 }
 
@@ -1231,7 +1286,10 @@ function setBubbleInteractive(on: boolean) {
   if (pillWin && !pillWin.isDestroyed()) {
     if (process.platform === 'win32') {
       // Keep the pen interactive before Chromium forwards the first mouse move.
-      pillWin.setShape(on ? [] : [{ x: BUBBLE_WIN_W - 44, y: 0, width: 44, height: BUBBLE_WIN_H }])
+      const hit = bubbleFlip
+        ? { x: 0, y: 0, width: 44, height: BUBBLE_WIN_H }
+        : { x: BUBBLE_WIN_W - 44, y: 0, width: 44, height: BUBBLE_WIN_H }
+      pillWin.setShape(on ? [] : [hit])
       return
     }
     if (on) pillWin.setIgnoreMouseEvents(false)
@@ -1243,14 +1301,28 @@ async function updatePillWindow(state: LiveState) {
   const control = state.controlRect
   const visible = state.active && state.showFloatingPill && Boolean(control)
   if (!visible || !control) {
+    bubbleLastPlacement = null
     if (bubbleDrag) endBubbleDrag()
     if (pillWin && !pillWin.isDestroyed() && pillWin.isVisible() && !bubbleDrag) pillWin.hide()
     return
   }
   const win = await ensureLiveWindow('pill')
   if (lastLiveState !== state || win.isDestroyed()) return
-  if (!bubbleDrag) win.setBounds(bubbleBounds(state, control))
-  win.webContents.send('live:state', state)
+  const placement = bubblePlacement(state, control)
+  if (!placement) {
+    // No safe space outside the field: hide the badge instead of covering text
+    // or controls.
+    bubbleLastPlacement = null
+    if (bubbleDrag) endBubbleDrag()
+    if (win.isVisible()) win.hide()
+    return
+  }
+  bubbleLastPlacement = placement
+  bubbleFlip = placement.flip
+  if (!bubbleDrag) {
+    win.setBounds(placement.bounds)
+    win.webContents.send('live:state', { ...state, bubbleFlip: placement.flip })
+  }
   if (!win.isVisible()) {
     setBubbleInteractive(false)
     win.showInactive()
@@ -1260,12 +1332,15 @@ async function updatePillWindow(state: LiveState) {
 
 function startBubbleDrag() {
   if (!pillWin || pillWin.isDestroyed() || bubbleDrag) return
+  const ctx = bubbleLastPlacement
+  if (!ctx) return
   const startCursor = screen.getCursorScreenPoint()
   const startBounds = pillWin.getBounds()
   const started = Date.now()
   const drag = {
     startCursor,
     startBounds,
+    ctx,
     moved: false,
     timer: setInterval(() => {
       if (!pillWin || pillWin.isDestroyed() || Date.now() - started > 12000) {
@@ -1278,7 +1353,12 @@ function startBubbleDrag() {
       const dy = now.y - startCursor.y
       if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 4) return
       drag.moved = true
-      pillWin.setBounds({ ...startBounds, x: startBounds.x + dx, y: startBounds.y + dy })
+      const proposed = { ...startBounds, x: startBounds.x + dx, y: startBounds.y + dy }
+      const tileX = proposed.x + Math.round(ctx.pad.left ?? 0)
+      const tileY = proposed.y + Math.round(ctx.pad.top ?? 0)
+      // Dragging can never move the badge over the field or off the screen.
+      if (!placeBadgeAt(ctx.field, BUBBLE_BADGE, tileX, tileY, ctx.pad, ctx.options)) return
+      pillWin.setBounds(proposed)
     }, 16),
   }
   bubbleDrag = drag
@@ -1290,17 +1370,22 @@ function endBubbleDrag(): { moved: boolean } {
   clearInterval(drag.timer)
   bubbleDrag = null
   if (!drag.moved || !pillWin || pillWin.isDestroyed()) return { moved: false }
+  const ctx = drag.ctx
   const state = lastLiveState
-  const control = state?.controlRect
-  if (state && control) {
+  if (state && ctx && lastLiveState === ctx.state && state.controlRect) {
     const bounds = pillWin.getBounds()
-    const tileX = bounds.x + (BUBBLE_WIN_W - BUBBLE_TILE - 6)
-    const tileY = bounds.y + 6
-    const anchor = bubbleAnchor(control)
+    const tileX = bounds.x + Math.round(ctx.pad.left ?? 0)
+    const tileY = bounds.y + Math.round(ctx.pad.top ?? 0)
+    const valid = placeBadgeAt(ctx.field, BUBBLE_BADGE, tileX, tileY, ctx.pad, ctx.options)
     const positions = loadBubblePositions()
-    positions[bubbleKey(state)] = { dx: Math.round(tileX - anchor.x), dy: Math.round(tileY - anchor.y) }
+    if (valid) {
+      positions[bubbleKey(state)] = { dx: Math.round(tileX - ctx.autoX), dy: Math.round(tileY - ctx.autoY) }
+    } else {
+      // Never save a position that covers the field: snap back to the anchor.
+      delete positions[bubbleKey(state)]
+    }
     saveBubblePositions()
-    pillWin.setBounds(bubbleBounds(state, control))
+    void updatePillWindow(state)
   }
   if (assistWin && !assistWin.isDestroyed() && assistWin.isVisible()) positionAssist(assistWin)
   return { moved: true }

@@ -62,9 +62,15 @@ behaviour.
   `live-session.ts` keeps the stale span guards. Run the cold-start regression
   against the old source with `PENCRAFT_PROGRAM_CS=/path/to/old/Program.cs` to
   prove it fails before the fix and passes with the fixed source. With the
-  version line of the build19r4 source normalised to the new version, the
-  build20 suite gives **38 passed, 0 failed** on the fixed source and **34
+  version line of the build19r4 source normalised to the new version,   the build20 suite gives **38 passed, 0 failed** on the fixed source and **34
   passed, 4 failed** on the build19r4 source (the four new invariants fail).
+  Build21 excludes browser processes (including browser UI such as the Chrome
+  omnibox) from native tracking in both `Program.cs` and `live-session.ts` so
+  the extension owns browser fields exclusively, replaces the inside-field
+  native badge with the shared collision-aware external placement module, and
+  checks that the extension places its badge outside the field and clear of
+  composer controls (hiding it when no safe space exists).
+  The build21 suite gives **42 passed, 0 failed**.
 
 ## Run
 

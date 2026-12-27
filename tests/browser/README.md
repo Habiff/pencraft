@@ -26,6 +26,7 @@ The runner writes:
 - Hostile page fixture: forged `postMessage` results cannot create or change suggestions; the page cannot read the token.
 - Iframes: same-origin and cross-origin editable fields with the `all_frames` content script.
 - Bridge restart: popup shows unreachable, extension reconnects, checks resume, one overlay only.
+- External badge placement (build21): one badge and one host, anchored beside/above/below the field and never inside it; hover controls stay outside the field and clear of send/voice/attach controls; relocates right/left/below/above when space or obstacles require it; hides when no safe space exists and reappears when space returns; ChatGPT-style multiline composer growth, 125% zoom, simulated 150% DPI, and wrong-target isolation (the decoy field is unchanged).
 
 ## Files
 

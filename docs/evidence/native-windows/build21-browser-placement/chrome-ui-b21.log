@@ -1,0 +1,17 @@
+﻿03:44:20.917 CHROME-UI begin 2026-12-27T03:44:20.844Z
+03:44:24.023 CHROME-UI artifact uia=B386511D321781676F7564E546D38D56CD7981FE8353DA4A112E36949AEDF184 asar=5224AB6D0F7CCDBC533EFF7094D04214ECF7AB131A504E739ED08F870EDEFC5B extContent=57270551E55787F721B5D8382045ED66634B6A2B92BBBC4C86C76FA0554A6DFB
+03:44:32.919 CHECK name=VM-U1 Chrome focus excludes native overlays and keeps one extension badge result=PASS foreground=1049168 chrome=1049168 overlays=[] wraps=1 hosts=1 tiles=1 traceUia=1897 traceMain=0
+03:44:40.522 CHECK name=VM-U2 Chrome address bar typing produces zero native overlays result=PASS overlays=[] screenshot=C:\PencraftTest\logs\b21\chrome-omnibox.png traceGrew=True traceUia=1931 traceMain=0
+03:44:51.089 CHECK name=VM-U3 new tab and address-bar navigation stay excluded from native capture result=PASS overlays=[] pageTargets=2 screenshot=C:\PencraftTest\logs\b21\chrome-tab2.png
+03:44:53.084 CHECK name=VM-U4 switching back to the fixture tab hides native overlays and keeps one badge result=PASS overlays=[] wraps=1 hosts=1 tiles=1 count=2
+03:44:54.050 CHECK name=VM-U5 switching to a second tab keeps native overlays hidden result=PASS overlays=[]
+03:44:56.666 CHECK name=VM-U6 closing second tab returns to one badge with native overlays hidden result=PASS overlays=[] wraps=1 hosts=1 traceUia=1969 traceMain=0
+03:44:59.626 CHECK name=VM-U7 second Chrome window stays excluded from native capture result=PASS overlays=[] screenshot=C:\PencraftTest\logs\b21\chrome-new-window.png
+03:45:03.154 CHECK name=VM-U8 after closing second window Chrome keeps one badge and no native overlays result=PASS wraps=1 hosts=1 overlays=[]
+03:45:12.658 CHECK name=VM-U9 real Chrome zoom changes DPR and keeps one outside badge result=PASS zoomOutDpr=0.800000011920929 iw=1260 wraps=1 outside=True shot=C:\PencraftTest\logs\b21\chrome-zoom-out.png reset1Dpr=1 zoomInDpr=1.100000023841858 iw=916 wraps=1 hosts=1 outside=True shot=C:\PencraftTest\logs\b21\chrome-zoom-in.png reset2Dpr=1
+03:45:21.095 CHECK name=VM-U10 extension disconnect leaves one badge and zero native takeover in Chrome result=PASS swBefore={"connected":true,"socket":true,"ready":1,"port":47631,"enabled":true} swOffline={"connected":false,"socket":false,"ready":-1,"port":47631,"enabled":true} overlays=[] wraps=1 hosts=1 tiles=1 label=[Pencraft is not connected. Open the Pencraft app.] traceUia=2038
+03:45:27.813 CHECK name=VM-U11 extension reconnects, checks resume and still one badge result=PASS swOnline={"connected":true,"socket":true,"ready":1,"port":47631,"enabled":true} countBefore=2 countAfter=3 wraps=1 hosts=1 overlays=[]
+03:46:03.415 CHECK name=VM-U12 Notepad native capture works while Chrome is excluded result=PASS notepadOverlays=[Pencraft status=866,453,112x44] screenshot=C:\PencraftTest\logs\b21\chrome-notepad.png
+03:46:06.923 CHECK name=VM-U13 switching Notepad to Chrome hides every native overlay and keeps one badge result=PASS overlaysAfter=[] wraps=1 hosts=1 tiles=1
+03:46:06.998 CHECK name=VM-U14 browser-excluded evidence recorded in native traces result=PASS traceUia=2115 traceMain=0
+03:46:07.002 CHROME-UI SUMMARY checks_passed=14 checks_failed=0

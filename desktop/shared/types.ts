@@ -325,6 +325,8 @@ export interface LiveState {
   showFloatingPill: boolean
   showInlineUnderlines: boolean
   supportsUnderlines: boolean
+  /** Native pill layout: true when hover controls sit to the right of the tile. */
+  bubbleFlip?: boolean
 }
 
 export interface LiveInfo {

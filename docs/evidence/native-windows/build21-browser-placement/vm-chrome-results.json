@@ -1,0 +1,46 @@
+{
+  "passed": 8,
+  "failed": 0,
+  "results": [
+    {
+      "name": "VM-C1 connected bubble shows two issues in Chrome composer",
+      "ok": true,
+      "detail": "{\"count\":\"2\",\"wraps\":1,\"hosts\":1,\"tiles\":1}"
+    },
+    {
+      "name": "VM-C2 badge is outside the composer and clear of send/voice/attach",
+      "ok": true,
+      "detail": "{\"prompt\":{\"x\":155,\"y\":141,\"width\":652,\"height\":88,\"right\":807,\"bottom\":229},\"wrap\":{\"x\":115,\"y\":197,\"width\":32,\"height\":32,\"right\":147,\"bottom\":229},\"cls\":\"bwrap ctls-left\"}"
+    },
+    {
+      "name": "VM-C3 hover controls avoid all composer controls",
+      "ok": true,
+      "detail": "{\"x\":55,\"y\":197,\"width\":60,\"height\":30,\"right\":115,\"bottom\":227,\"visibility\":\"visible\",\"opacity\":\"1\"}"
+    },
+    {
+      "name": "VM-C4 multiline growth keeps one outside badge clear of controls",
+      "ok": true,
+      "detail": "{\"promptH\":116,\"wrap\":{\"x\":115,\"y\":197,\"width\":32,\"height\":32,\"right\":147,\"bottom\":229},\"cls\":\"bwrap ctls-left\",\"wraps\":1}"
+    },
+    {
+      "name": "VM-C5 assist lists issues for the focused composer",
+      "ok": true,
+      "detail": "rows=2"
+    },
+    {
+      "name": "VM-C6 extension corrects only the target composer and edits the intended word",
+      "ok": true,
+      "detail": "{\"promptStart\":\"The quick brown fox jump over the lazy d\",\"decoy\":\"decoy must not change\",\"wraps\":1,\"hosts\":1}"
+    },
+    {
+      "name": "VM-C7 editing after closing assist keeps exactly one badge",
+      "ok": true,
+      "detail": "{\"wraps\":1,\"hosts\":1,\"tiles\":1,\"count\":\"2\"}"
+    },
+    {
+      "name": "VM-C8 no uncaught page errors in real Chrome fixture",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

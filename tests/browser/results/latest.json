@@ -1,15 +1,15 @@
 {
-  "generatedAt": "2026-12-25T17:48:55.010Z",
+  "generatedAt": "2026-12-27T02:59:53.490Z",
   "environment": {
-    "chromium": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.0.0 Safari/537.36",
+    "chromium": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.0.0 Safari/537.36",
     "extensionVersion": "2.2.0",
     "playwright": "see tests/browser/README.md",
     "platform": "linux",
     "note": "Headless Chromium loaded the unpacked extension with --load-extension. Mock local bridge on 127.0.0.1. Synthetic text only."
   },
   "totals": {
-    "checks": 76,
-    "passed": 76,
+    "checks": 88,
+    "passed": 88,
     "failed": 0
   },
   "results": [
@@ -31,7 +31,7 @@
     {
       "name": "wrong token is rejected by the bridge",
       "pass": true,
-      "detail": "rejects=2"
+      "detail": "rejects=3"
     },
     {
       "name": "popup explains a rejected token",
@@ -46,7 +46,7 @@
     {
       "name": "popup shows the connected port",
       "pass": true,
-      "detail": "Connected to Pencraft on port 38411"
+      "detail": "Connected to Pencraft on port 42769"
     },
     {
       "name": "diagnostics copy produces a report",
@@ -376,7 +376,7 @@
     {
       "name": "extension reconnects after the bridge restarts",
       "pass": true,
-      "detail": "connections=5"
+      "detail": "connections=4"
     },
     {
       "name": "checks resume after reconnect",
@@ -387,6 +387,66 @@
       "name": "still one overlay after reconnect",
       "pass": true,
       "detail": ""
+    },
+    {
+      "name": "one badge and one overlay host in the ChatGPT composer",
+      "pass": true,
+      "detail": "{\"wraps\":1,\"hosts\":1,\"tiles\":1}"
+    },
+    {
+      "name": "badge is anchored outside the multiline composer, never inside the field",
+      "pass": true,
+      "detail": "{\"prompt\":{\"x\":151,\"y\":141,\"width\":652,\"height\":88,\"right\":803,\"bottom\":229},\"wrap\":{\"x\":111,\"y\":197,\"width\":32,\"height\":32,\"right\":143,\"bottom\":229}}"
+    },
+    {
+      "name": "badge and its hover controls avoid send, voice and attach buttons",
+      "pass": true,
+      "detail": "{\"wrap\":{\"x\":111,\"y\":197,\"width\":32,\"height\":32,\"right\":143,\"bottom\":229},\"cls\":\"bwrap ctls-left\",\"send\":{\"x\":813,\"y\":193,\"width\":36,\"height\":36,\"right\":849,\"bottom\":229},\"voice\":{\"x\":813,\"y\":151,\"width\":36,\"height\":36,\"right\":849,\"bottom\":187},\"attach\":{\"x\":813,\"y\":109,\"width\":36,\"height\":36,\"right\":849,\"bottom\":145}}"
+    },
+    {
+      "name": "hover controls are visible and anchor outward, away from the composer",
+      "pass": true,
+      "detail": "{\"x\":51,\"y\":197,\"width\":60,\"height\":30,\"visibility\":\"visible\",\"opacity\":\"1\"}"
+    },
+    {
+      "name": "multiline composer growth keeps one outside badge clear of controls",
+      "pass": true,
+      "detail": "{\"prompt\":{\"x\":151,\"y\":113,\"width\":652,\"height\":116,\"right\":803,\"bottom\":229},\"wrap\":{\"x\":111,\"y\":197,\"width\":32,\"height\":32,\"right\":143,\"bottom\":229},\"cls\":\"bwrap ctls-left\"}"
+    },
+    {
+      "name": "badge re-anchors to the right side and stays outside the field",
+      "pass": true,
+      "detail": "{\"prompt\":{\"x\":151,\"y\":109,\"width\":698,\"height\":116,\"right\":849,\"bottom\":225},\"wrap\":{\"x\":857,\"y\":193,\"width\":32,\"height\":32,\"right\":889,\"bottom\":225}}"
+    },
+    {
+      "name": "badge goes below when left and right sides collide",
+      "pass": true,
+      "detail": "{\"prompt\":{\"x\":3,\"y\":81,\"width\":888,\"height\":116,\"right\":891,\"bottom\":197},\"wrap\":{\"x\":11,\"y\":205,\"width\":32,\"height\":32,\"right\":43,\"bottom\":237},\"cls\":\"bwrap ctls-below\"}"
+    },
+    {
+      "name": "badge goes above when below has no space",
+      "pass": true,
+      "detail": "{\"prompt\":{\"x\":3,\"y\":661,\"width\":888,\"height\":116,\"right\":891,\"bottom\":777},\"wrap\":{\"x\":11,\"y\":621,\"width\":32,\"height\":32,\"right\":43,\"bottom\":653},\"cls\":\"bwrap ctls-above\"}"
+    },
+    {
+      "name": "125% browser zoom keeps one outside badge clear of controls",
+      "pass": true,
+      "detail": "dpr=1.25; {\"prompt\":{\"x\":51,\"y\":113,\"width\":652,\"height\":116,\"right\":703,\"bottom\":229},\"wrap\":{\"x\":51,\"y\":237,\"width\":32,\"height\":32,\"right\":83,\"bottom\":269},\"cls\":\"bwrap ctls-below\"}"
+    },
+    {
+      "name": "150% DPI keeps one outside badge clear of controls",
+      "pass": true,
+      "detail": "dpr=1.5; {\"prompt\":{\"x\":35,\"y\":113,\"width\":652,\"height\":116,\"right\":687,\"bottom\":229},\"wrap\":{\"x\":35,\"y\":237,\"width\":32,\"height\":32,\"right\":67,\"bottom\":269},\"cls\":\"bwrap ctls-below\"}"
+    },
+    {
+      "name": "badge is hidden when no safe outside space exists",
+      "pass": true,
+      "detail": "{\"wraps\":0,\"tiles\":0,\"tone\":0}"
+    },
+    {
+      "name": "badge reappears outside the field when safe space returns",
+      "pass": true,
+      "detail": "{\"prompt\":{\"x\":10,\"y\":10,\"width\":470,\"height\":330},\"wrap\":{\"x\":488,\"y\":308,\"width\":32,\"height\":32},\"host\":1}"
     },
     {
       "name": "no uncaught page errors in any fixture",

@@ -1,0 +1,1 @@
+2026-12-27T02:09Z password rotation of disposable test VM user tester: BEFORE old credential authenticated; after Set-LocalUser old credential rejected with InvalidCredentialsError; new credential authenticated (user=tester computer=PENCRAFT-TEST); AutoAdminLogon forced 0 and DefaultPassword removed. No credential printed.

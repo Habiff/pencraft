@@ -1,0 +1,6 @@
+﻿04:02:32.469 GATE artifact uia=B386511D321781676F7564E546D38D56CD7981FE8353DA4A112E36949AEDF184 asar=5224AB6D0F7CCDBC533EFF7094D04214ECF7AB131A504E739ED08F870EDEFC5B
+04:02:32.518 GATE begin 2026-12-27T04:02:32.518Z
+04:02:51.317 GATE procs=5 uiaProcs=1
+04:03:10.534 CHECK name=G1-abandoned-worker-cancelled-no-late-focus-or-text result=PASS enteredMs=703 abandonedMs=4041 focusFailMs=10 textDuring=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.] writesDuring=0 gateEnteredTrace=1 busyTrace=0 cancelledAfterGateMs=147 releaseTrace=1 restoreOkAfterAbandon=0 lateWrites=0 textAfterRelease=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+04:03:24.512 CHECK name=G2-recovery-after-release result=PASS exact=True closed=True undo=True fastReadbackTrace=1 text=[Teh quick brown fox jump over the lazy dog. Then teh cat sleep.]
+04:03:41.143 GATE SUMMARY pass=2 fail=0

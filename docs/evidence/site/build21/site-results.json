@@ -1,0 +1,97 @@
+{
+  "baseUrl": "http://127.0.0.1:4190/pencraft/",
+  "passed": 15,
+  "failed": 1,
+  "results": [
+    {
+      "name": "S1 home page loads with HTTP 200",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "S2 no uncaught page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S3 no failed local asset responses",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S4 no Mac ZIP download anchors or Download for Mac controls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S5 no Download for Mac buttons",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S6 every ZIP link is a supported Windows/browser-extension asset",
+      "ok": true,
+      "detail": "Chrome, Edge, Brave, Arc & Opera zip -> https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Extension.zip; Firefox zip -> https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Extension-Firefox.zip"
+    },
+    {
+      "name": "S7 Windows installer links point to the official release asset only",
+      "ok": true,
+      "detail": "https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Setup.exe; https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Setup.exe; https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Setup.exe; https://github.com/Habiff/pencraft/releases/latest/download/Pencraft-Setup.exe"
+    },
+    {
+      "name": "S8 version label is v2.1.3 and macOS unavailability is stated",
+      "ok": true,
+      "detail": "versionFound=true macNote=true"
+    },
+    {
+      "name": "S9 JSON-LD softwareVersion is 2.1.3 with no stale 2.1.0",
+      "ok": false,
+      "detail": "jsonLdLen=1169"
+    },
+    {
+      "name": "S10 all same-page section links resolve to real section ids",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S11 all local scripts, styles, icons and media return 200",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S12 desktop layout has no horizontal overflow at 1440px",
+      "ok": true,
+      "detail": "scrollWidth=1440 innerWidth=1440"
+    },
+    {
+      "name": "S13 mobile-390 layout has no horizontal overflow",
+      "ok": true,
+      "detail": "scrollWidth=390 innerWidth=390"
+    },
+    {
+      "name": "S13 mobile-320 layout has no horizontal overflow",
+      "ok": true,
+      "detail": "scrollWidth=320 innerWidth=320"
+    },
+    {
+      "name": "S14 in-page Install navigation loads the repaired page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S15 no console errors during navigation",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "requestedAssets": [
+    "http://127.0.0.1:4190/pencraft/",
+    "http://127.0.0.1:4190/pencraft/assets/index-CNOLCZzS.css",
+    "http://127.0.0.1:4190/pencraft/assets/index-Dp65Y4H7.js",
+    "http://127.0.0.1:4190/pencraft/fonts/instrument-serif-italic.woff2",
+    "http://127.0.0.1:4190/pencraft/fonts/manrope.woff2",
+    "http://127.0.0.1:4190/pencraft/screenshots/screenshot-ai.jpg",
+    "http://127.0.0.1:4190/pencraft/screenshots/screenshot-live.jpg",
+    "http://127.0.0.1:4190/pencraft/screenshots/screenshot-write.jpg"
+  ]
+}

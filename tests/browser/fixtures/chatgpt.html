@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Pencraft test: ChatGPT-style multiline composer</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { font: 16px/1.5 system-ui, sans-serif; margin: 0; background: #fff; }
+      .shell { padding: 28px 24px; }
+      h1 { margin: 0 0 20px; font-size: 20px; }
+      .composer { display: flex; align-items: flex-end; gap: 10px; width: 720px; margin: 40px auto 0; padding: 10px; border: 1px solid #c9c9c9; border-radius: 24px; background: #fff; }
+      #prompt { flex: 1 1 auto; min-height: 88px; max-height: 180px; overflow: auto; padding: 10px 12px; outline: none; line-height: 1.5; white-space: pre-wrap; word-wrap: break-word; background: #fff; }
+      #prompt:empty::before { content: attr(data-placeholder); color: #8b918b; }
+      .tools { flex: 0 0 36px; display: flex; flex-direction: column; gap: 6px; }
+      .tools button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid #d4d4d4; background: #f4f4f4; font: 700 14px/1 system-ui, sans-serif; cursor: pointer; }
+      #send { background: #111413; color: #fff; border-color: #111413; }
+      body.full .shell { padding-left: 0; padding-right: 0; }
+      body.full .composer { width: 100vw; margin: 2px 0 0; padding: 2px; gap: 4px; border-radius: 0; }
+      body.full #prompt { min-height: 64px; }
+      body.full .tools { flex-direction: row; flex: 0 0 auto; }
+      body.full .tools button { width: 30px; height: 30px; }
+      body.low .composer { margin-top: 600px; }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <h1>ChatGPT-style composer</h1>
+      <form class="composer" id="composer" onsubmit="return false">
+        <div id="prompt" contenteditable="true" role="textbox" aria-label="Message ChatGPT" data-placeholder="Message ChatGPT"></div>
+        <div class="tools">
+          <button id="attach" type="button" aria-label="Attach files">+</button>
+          <button id="voice" type="button" aria-label="Use voice mode">mic</button>
+          <button id="send" type="button" aria-label="Send message">↑</button>
+        </div>
+      </form>
+    </div>
+  </body>
+</html>
