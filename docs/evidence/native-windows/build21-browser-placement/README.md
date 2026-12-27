@@ -25,7 +25,7 @@ unchanged.
   `candidate/2.2.0` before this work; ancestors keep the build20 source
   `5e751e3...`, redaction `88e7d05...`, evidence update `45ef7c2...` and docs
   seals).
-- Build21 source + evidence commit: recorded in `MANIFEST.md` (`__BUILD21_COMMIT__`),
+- Build21 source + evidence commit: recorded in `MANIFEST.md` (`045e5aad80113dbe8e5d0b90120589ba623f777c`),
   followed by a docs-only seal commit that records that hash here and in
   `MANIFEST.md`. All local, nothing pushed.
 - Build log: `build21-installer-build.log` (`EXIT=0`; code signing skipped, no

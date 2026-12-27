@@ -10,8 +10,8 @@ checksum, source hashes and evidence files for independent review.
   `5e751e3d2032e2d9d45cbfaa8d90103d6966c805`, docs/evidence follow-ups,
   password-redaction commit `88e7d053cf27c20e24b3a083be1284ad5b7420c4`, and
   build20 docs seal `5bfbf4114b2683da35c069c8edc75d291938888b`).
-- Build21 source + evidence commit: `__BUILD21_COMMIT__`
-  (tree `__BUILD21_TREE__`, parent `5bfbf4114b2683da35c069c8edc75d291938888b`;
+- Build21 source + evidence commit: `045e5aad80113dbe8e5d0b90120589ba623f777c`
+  (tree `4a21257d4e8fc877a5662240f79d34aa2ea0dda9`, parent `5bfbf4114b2683da35c069c8edc75d291938888b`;
   `136` files: build21 source/tests/fixtures, browser evidence
   updates, held-out snapshots, build21 native evidence directory, and site
   evidence directory `docs/evidence/site/build21/`).
