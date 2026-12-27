@@ -1,4 +1,3 @@
 User-agent: *
-Allow: /
-
+Allow: /pencraft/
 Sitemap: https://habiff.github.io/pencraft/sitemap.xml
