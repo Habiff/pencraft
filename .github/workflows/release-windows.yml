@@ -1,0 +1,57 @@
+name: Release Windows installer
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to build and upload assets to
+        required: true
+        default: v2.2.0
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Build Windows installer and upload release assets
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Build desktop
+        working-directory: desktop
+        run: |
+          npm ci --no-audit --no-fund
+          npm run fetch:assets
+          npm run typecheck
+          npm run build
+          npm run build:sidecar
+      - name: Package installer and extension
+        working-directory: desktop
+        run: |
+          npx electron-builder --win nsis --x64 --publish never
+          npm run pack:extension
+      - name: Checksums
+        working-directory: desktop/release
+        shell: pwsh
+        run: |
+          foreach ($f in @("Pencraft-Setup.exe","Pencraft-Extension.zip","Pencraft-Extension-Firefox.zip")) {
+            $h = (Get-FileHash $f -Algorithm SHA256).Hash.ToLower()
+            "$h  $f" | Out-File -Encoding ascii "$f.sha256"
+            Get-Content "$f.sha256"
+          }
+          Get-ChildItem Pencraft-* | Select-Object Name, Length
+      - name: Upload release assets
+        working-directory: desktop/release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload ${{ inputs.tag }} Pencraft-Setup.exe Pencraft-Setup.exe.sha256 Pencraft-Extension.zip Pencraft-Extension.zip.sha256 Pencraft-Extension-Firefox.zip Pencraft-Extension-Firefox.zip.sha256 --clobber --repo ${{ github.repository }}
