@@ -1,0 +1,1 @@
+export function sameExactText(a: string, b: string): boolean

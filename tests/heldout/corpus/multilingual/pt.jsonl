@@ -1,0 +1,6 @@
+{"id":"PT-01","language":"pt","text":"Voçê já terminou o relatório mensal?","expected":[{"original":"Voçê","replacement":"Você","category":"Spelling","tag":"typo"}]}
+{"id":"PT-02","language":"pt","text":"Precisamos de mais atênção aos detalhes do contrato.","expected":[{"original":"atênção","replacement":"atenção","category":"Spelling","tag":"typo"}]}
+{"id":"PT-03","language":"pt","text":"Nós não nos vemos a muito tempo.","expected":[{"original":"a muito tempo","replacement":"há muito tempo","category":"Grammar","tag":"haver"}]}
+{"id":"PT-04","language":"pt","text":"O gerente assinou o contrato sem perceber o errro no valor.","expected":[{"original":"errro","replacement":"erro","category":"Spelling","tag":"typo"}]}
+{"id":"PT-05","language":"pt","text":"A explicação do professor foi clara e objetiva.","expected":[]}
+{"id":"PT-06","language":"pt","text":"O cliente confirmou a reunião para sexta-feira.","expected":[]}

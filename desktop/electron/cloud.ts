@@ -3,8 +3,8 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { shell } from 'electron'
 
 export function cloudOrigin() {
-  const raw = process.env.PENCRAFT_CLOUD_ORIGIN
-  if (!raw) return ''
+  const raw = process.env.PENCRAFT_CLOUD_ORIGIN ?? 'https://pencraft-cloud.habiff.si'
+  if (!raw || raw === 'off') return ''
   try {
     const url = new URL(raw)
     return url.protocol === 'https:' && url.origin === raw ? url.origin : ''

@@ -18,6 +18,13 @@
   const AI_DEBOUNCE = 1050
   const INPUT_TYPES = new Set(['text', 'search', 'email', 'url', 'tel', ''])
   const BLOCK_TAGS = new Set(['DIV', 'P', 'LI', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'BLOCKQUOTE', 'PRE', 'TR', 'SECTION', 'ARTICLE', 'UL', 'OL', 'TABLE', 'TBODY'])
+  // Sensitive fields are never read or sent to the bridge, even when a site
+  // does not label them with autocomplete. Keep these patterns conservative:
+  // they only match whole tokens or common security wording.
+  const SENSITIVE_AUTOCOMPLETE = /(?:^|\s)(?:current-password|new-password|one-time-code|cc-[\w-]+|password)(?:\s|$)/i
+  const SENSITIVE_ATTRIBUTE = /(?:^|[^a-z0-9])(?:password|passwd|passcode|pwd|otp|totp|mfa|2fa|cvv2?|cvc|csc|cardnumber|card-number|card_number|creditcard|credit-card|credit_card|debitcard|debit-card|debit_card|iban|routingnumber|routing-number|routing_number|securitycode|security-code|security_code|onetimecode|one-time-code|one_time_code|socialsecurity|social-security|ssn)(?:$|[^a-z0-9])/i
+  const SENSITIVE_LABEL = /\b(?:password|passcode|one[- ]time (?:code|password)|verification code|security code|card number|credit card|debit card|cardholder|name on card|expir(?:y|ation) date|cvv|cvc|iban|routing number|social security|ssn)\b/i
+  const SENSITIVE_ATTRIBUTES = ['name', 'id', 'placeholder', 'aria-label', 'data-testid']
 
   let bridgeConnected = false
   let checkError = ''
@@ -38,6 +45,12 @@
   let hoverIssueId = null
   let panelOpen = false
   let renderQueued = false
+  let correctionBusy = false
+  let correctionSequence = 0
+  let correctionError = ''
+  let correctionAlert = null
+  let actionPress = null
+  let actionPressTimer = null
   let mirror = null
   const measured = new Map()
   const pending = new Map()
@@ -50,6 +63,7 @@
   let tone = null
   let showTone = true
   let snippetPicker = null // { at } while the backslash chooser is open
+  let pickerEl = null // kept alive in the shadow root so unrelated renders cannot drop focus
   let snippetFilter = ''
   let snippetIndex = 0
   let expanding = false
@@ -61,6 +75,15 @@
   let sitePrefsReady = false
   let drag = null
   let menuOpen = false
+  let bubbleWrap = null
+  let bubbleTile = null
+  let bubblePos = { x: 0, y: 0 }
+  let activePlacement = null
+  let activeObstacles = []
+  let layoutResizeObserver = null
+  let layoutMutationObserver = null
+  let layoutBodyObserver = null
+  let layoutTimer = null
   let assistEl = null
   let assistParts = null
   let savedSel = null
@@ -88,6 +111,9 @@
     .underlay, .layer { position: fixed; inset: 0; pointer-events: none; }
     .ul { position: fixed; height: 3px; border-radius: 3px; opacity: .92; pointer-events: none; box-shadow: 0 1px 0 rgba(255,255,255,.55); transition: height .1s ease, opacity .1s ease; }
     .ul.active { height: 4px; opacity: 1; }
+    .ul.sentence { height: 4px; opacity: 1; background: #c8f169; box-shadow: 0 0 0 1px rgba(23,105,79,.55); }
+    .sentence-summary { display: flex; flex-direction: column; gap: 1px; font-size: 11px; line-height: 1.35; color: #5f6661; background: #e7f1ec; border-radius: 8px; padding: 5px 8px; margin-top: 6px; }
+    .sentence-summary strong { color: #17694f; }
     .ul.Spelling { background: #e04646; }
     .ul.Grammar { background: #e05a2b; }
     .ul.Clarity { background: #2563eb; }
@@ -101,9 +127,11 @@
     .bdot { position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; border-radius: 50%; background: #8b918b; box-shadow: 0 0 0 2px #fff; }
     .bdot.warn { background: #b45309; }
     .btile.checking::after { content: ''; position: absolute; inset: -3px; border-radius: 12px; border: 2px solid transparent; border-top-color: #17694f; animation: pc-spin .9s linear infinite; }
-    .bctls { position: absolute; top: 100%; right: 0; display: flex; align-items: center; gap: 2px; height: 30px; padding: 0 4px; border-radius: 999px; background: #fff; border: 1px solid rgba(17,20,19,.14); box-shadow: 0 2px 8px rgba(17,20,19,.16); visibility: hidden; opacity: 0; pointer-events: none; transition: opacity .12s ease; }
-    .bwrap.ctls-above .bctls { top: auto; bottom: 100%; }
-    .bwrap.ctls-right .bctls { right: auto; left: 0; }
+    .bctls { position: absolute; display: flex; align-items: center; gap: 2px; height: 30px; padding: 0 4px; border-radius: 999px; background: #fff; border: 1px solid rgba(17,20,19,.14); box-shadow: 0 2px 8px rgba(17,20,19,.16); visibility: hidden; opacity: 0; pointer-events: none; transition: opacity .12s ease; }
+    .bwrap.ctls-below .bctls { top: 100%; left: 0; }
+    .bwrap.ctls-above .bctls { bottom: 100%; left: 0; }
+    .bwrap.ctls-right .bctls { left: 100%; top: 0; }
+    .bwrap.ctls-left .bctls { right: 100%; top: 0; }
     .bwrap:hover .bctls, .bwrap:has(:focus-visible) .bctls { visibility: visible; opacity: 1; pointer-events: auto; }
     .bctl { width: 24px; height: 24px; border: 0; border-radius: 50%; background: transparent; color: #3d4440; display: grid; place-items: center; padding: 0; margin: 0; cursor: pointer; }
     .bctl:hover { background: #eef1ea; color: #111413; }
@@ -217,7 +245,10 @@
     style.textContent = STYLE
     underlay = h('div', 'underlay')
     layer = h('div', 'layer')
-    shadow.append(style, underlay, layer)
+    correctionAlert = h('div', 'tone-badge')
+    correctionAlert.setAttribute('role', 'status')
+    correctionAlert.hidden = true
+    shadow.append(style, underlay, layer, correctionAlert)
     shadow.append(buildAssist())
     document.documentElement.appendChild(host)
     ui = { host, shadow, underlay, layer }
@@ -230,12 +261,40 @@
     return el
   }
 
+  function sensitiveLabelText(el) {
+    let text = ''
+    try {
+      if (el.labels && el.labels.length) text += ' ' + Array.from(el.labels).map((label) => label.textContent || '').join(' ')
+    } catch {
+      // ignore
+    }
+    try {
+      const wrapping = el.closest?.('label')
+      if (wrapping) text += ' ' + (wrapping.textContent || '')
+    } catch {
+      // ignore
+    }
+    return text
+  }
+
+  function isSensitiveField(el) {
+    if (SENSITIVE_AUTOCOMPLETE.test(el.getAttribute('autocomplete') || '')) return true
+    for (const name of SENSITIVE_ATTRIBUTES) {
+      const value = el.getAttribute(name) || el[name] || ''
+      if (typeof value === 'string' && value && (SENSITIVE_ATTRIBUTE.test(value) || SENSITIVE_LABEL.test(value))) return true
+    }
+    const label = sensitiveLabelText(el)
+    if (label && SENSITIVE_LABEL.test(label)) return true
+    return false
+  }
+
   function isEditableElement(el) {
     if (!(el instanceof Element) || el === document.body || el === document.documentElement) return null
     if (el.getRootNode() === ui?.shadow) return null
     if (el.closest('[aria-readonly="true"],[aria-disabled="true"],[contenteditable="false"]') ||
         /(?:password|one-time-code|cc-)/i.test(el.getAttribute('autocomplete') || '') ||
         getComputedStyle(el).webkitTextSecurity && getComputedStyle(el).webkitTextSecurity !== 'none') return null
+    if (isSensitiveField(el)) return null
     const tag = el.tagName
     if (tag === 'TEXTAREA') {
       if (el.disabled || el.readOnly) return null
@@ -249,6 +308,7 @@
     if (el.isContentEditable) {
       let root = el
       while (root.parentElement && root.parentElement.isContentEditable) root = root.parentElement
+      if (isSensitiveField(root)) return null
       if (root.getAttribute('aria-disabled') === 'true') return null
       const role = root.getAttribute('role')
       if (root === document.body || root === document.documentElement) return null
@@ -305,6 +365,18 @@
         style = null
       }
       if (style && (style.display === 'none' || style.visibility === 'hidden')) return
+      // Ghost/placeholder/background indicator text is not user text:
+      // aria-hidden, data-placeholder, placeholder/ghost classes and
+      // readonly islands inside a composer are never checked. The editable
+      // root itself is never skipped: real composers such as ChatGPT and
+      // ProseMirror put data-placeholder / placeholder classes on the
+      // contenteditable element while its typed text is real user text.
+      if (node !== el &&
+          (node.getAttribute?.('aria-hidden') === 'true' ||
+           node.hasAttribute?.('data-placeholder') ||
+           node.getAttribute?.('contenteditable') === 'false' ||
+           node.getAttribute?.('aria-readonly') === 'true' ||
+           /(?:^|\s)(?:placeholder|ghost-text|is-placeholder|ProseMirror-placeholder)(?:\s|$)/.test(node.className?.baseVal ?? node.className ?? ''))) return
       const block = BLOCK_TAGS.has(tag)
       if (block && pos > 0 && lastChar !== '\n') push('\n')
       const children = node.shadowRoot ? node.shadowRoot.childNodes : node.childNodes
@@ -632,6 +704,7 @@
   function textChanged(text) {
     if (text === currentText) return
     currentText = text
+    correctionSequence++
     cancelTimers()
     checkSeq++
     aiIssues = []
@@ -644,71 +717,226 @@
 
   /* ------------------------------ Apply fixes ------------------------------ */
 
-  function applyIssue(issue) {
-    if (!active) return false
-    const el = active.el
+  const IS_FIREFOX = /\bFirefox\//.test(navigator.userAgent || '')
+
+  // Read one raw character from the editable's text map. extractEditable keeps
+  // a 1:1 offset map even when it normalizes non-breaking spaces for checks.
+  function rawCharAt(el, index) {
+    const { map } = extractEditable(el)
+    for (const entry of map) {
+      if (index >= entry.start && index < entry.end) {
+        const raw = entry.node.nodeValue || ''
+        const offset = index - entry.start
+        return { node: entry.node, offset, char: raw[offset] || '' }
+      }
+    }
+    return null
+  }
+
+  function escapeHtmlText(text) {
+    return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  }
+
+  // Corrections must operate on the exact eligible field that received the
+  // suggestion. Never steal focus from another app or field to make a fix.
+  function correctionFieldMatches(target, allowOwnUi = true) {
+    if (!target || active !== target || !target.el.isConnected || !bridgeConnected ||
+        siteOff || document.hidden || !document.hasFocus()) return false
+    const eligible = isEditableElement(target.el)
+    if (!eligible || eligible.el !== target.el || eligible.kind !== target.kind) return false
+    const focused = focusedElement()
+    if (allowOwnUi && host && (focused === host || host.shadowRoot?.contains(focused))) return true
+    const focusHit = editableFromTarget(focused)
+    return Boolean(focusHit && focusHit.el === target.el && focusHit.kind === target.kind)
+  }
+
+  function fullCorrectionText(target) {
+    return target.kind === 'input' ? String(target.el.value || '') : extractEditable(target.el).text
+  }
+
+  async function applyIssue(issue, target, snapshot) {
+    if (!correctionFieldMatches(target) || currentText !== snapshot) return false
+    const el = target.el
+    const before = fullCorrectionText(target)
+    if (before.slice(0, MAX_CHARS) !== snapshot || !Number.isInteger(issue.start) ||
+        !Number.isInteger(issue.end) || issue.start < 0 || issue.end < issue.start ||
+        issue.end > snapshot.length || typeof issue.original !== 'string' ||
+        typeof issue.replacement !== 'string' || before.slice(issue.start, issue.end) !== issue.original) return false
+    if (issue.start === issue.end && target.kind !== 'input') {
+      correctionError = 'This editor needs a manual insertion to preserve formatting.'
+      return false
+    }
+    const expected = before.slice(0, issue.start) + issue.replacement + before.slice(issue.end)
+    if (expected === before) return false
     try {
-      if (active.kind === 'input') {
-        return replaceInputRange(el, issue.start, issue.end, issue.replacement)
-      }
-      const { map } = extractEditable(el)
-      const range = rangeFromMap(map, issue.start, issue.end)
-      if (!range) return false
+      // Only restore focus from our own UI; never steal focus from another field.
       el.focus({ preventScroll: true })
-      const selection = window.getSelection()
-      if (!selection) return false
-      selection.removeAllRanges()
-      selection.addRange(range)
-      let ok = false
-      try {
-        ok = document.execCommand('insertText', false, issue.replacement)
-      } catch {
-        ok = false
+      if (!correctionFieldMatches(target, false) || fullCorrectionText(target) !== before) return false
+      if (target.kind === 'input') {
+        el.setSelectionRange(issue.start, issue.end)
+        if (el.selectionStart !== issue.start || el.selectionEnd !== issue.end) return false
+      } else {
+        const { map } = extractEditable(el)
+        const range = rangeFromMap(map, issue.start, issue.end)
+        // A range spanning different DOM text nodes may flatten formatting or
+        // remove an excluded noneditable island. Only a proven single-node
+        // edit is supported until the host's rich-text transaction is verified.
+        if (!range || range.startContainer !== range.endContainer || range.startContainer?.nodeType !== 3) {
+          correctionError = 'This correction crosses formatting boundaries. Edit it manually to preserve formatting.'
+          return false
+        }
+        if (range.toString().replace(/\u00a0/g, ' ') !== issue.original) return false
+        const selection = window.getSelection()
+        if (!selection) return false
+        selection.removeAllRanges()
+        selection.addRange(range)
       }
-      if (ok) return true
-      const working = range.cloneRange()
-      working.deleteContents()
-      const node = document.createTextNode(issue.replacement)
-      working.insertNode(node)
-      const after = document.createRange()
-      after.setStartAfter(node)
-      after.collapse(true)
-      selection.removeAllRanges()
-      selection.addRange(after)
-      el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertReplacementText', data: issue.replacement }))
-      return true
+      if (!correctionFieldMatches(target, false) || fullCorrectionText(target) !== before) return false
+      // Native insertText supports an ordinary undo transaction. There is no
+      // alternate setter/DOM mutation after failure or a partial host edit.
+      let nativeOk = false
+      if (IS_FIREFOX && target.kind === 'ce') {
+        // Firefox turns a plain space after insertText into U+00A0. Include the
+        // following same-node space in one native insertHTML transaction.
+        const last = rawCharAt(el, issue.end - 1)
+        const next = rawCharAt(el, issue.end)
+        if (last && next && next.node === last.node && next.char === ' ' && next.offset === last.offset + 1) {
+          const { map } = extractEditable(el)
+          const wide = rangeFromMap(map, issue.start, issue.end + 1)
+          if (wide && wide.startContainer === wide.endContainer && wide.startContainer?.nodeType === 3) {
+            const selection = window.getSelection()
+            selection.removeAllRanges()
+            selection.addRange(wide)
+            nativeOk = document.execCommand('insertHTML', false, escapeHtmlText(issue.replacement) + ' ')
+          } else {
+            nativeOk = document.execCommand('insertText', false, issue.replacement)
+          }
+        } else {
+          nativeOk = document.execCommand('insertText', false, issue.replacement)
+        }
+      } else {
+        nativeOk = document.execCommand('insertText', false, issue.replacement)
+      }
+      // Hosts can synchronously or asynchronously reject controlled-field input.
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      const expectedText = target.kind === 'ce' && IS_FIREFOX && nativeOk &&
+        before.slice(issue.end, issue.end + 1) === ' ' && issue.end > issue.start
+        ? before.slice(0, issue.start) + issue.replacement + ' ' + before.slice(issue.end + 1)
+        : expected
+      return active === target && fullCorrectionText(target) === expectedText
     } catch {
       return false
     }
   }
 
-  function acceptIssue(issue) {
-    if (!active || !issues.some((item) => item.id === issue.id)) return false
-    const before = readText()
-    if (before !== currentText || before.slice(issue.start, issue.end) !== issue.original) {
-      textChanged(before)
-      return false
+  async function performCorrection(target, snapshot, issue, count, category) {
+    if (correctionBusy) return false
+    correctionBusy = true
+    correctionSequence++
+    correctionError = ''
+    try {
+      const ok = await applyIssue(issue, target, snapshot)
+      if (active !== target) return false
+      if (ok) safeSend({ type: 'pc-fix-accepted', count, category })
+      else if (!correctionError) correctionError = 'Could not safely change this text. Pencraft will check it again.'
+      hoverIssueId = null
+      cancelTimers()
+      checkSeq++
+      aiIssues = []
+      coreIssues = []
+      issues = []
+      aiText = ''
+      currentText = readText()
+      rebuildIssues()
+      scheduleOffline(currentText, 260)
+      return ok
+    } finally {
+      correctionBusy = false
     }
-    if (!applyIssue(issue)) return false
-    safeSend({ type: 'pc-fix-accepted', count: 1, category: issue.category })
-    hoverIssueId = null
-    const textAfter = readText()
-    const changed = textAfter !== currentText
-    cancelTimers()
-    checkSeq++
-    aiIssues = []
-    aiText = ''
-    if (changed) currentText = textAfter
-    const delta = issue.replacement.length - (issue.end - issue.start)
-    const replaceEnd = issue.start + issue.replacement.length
-    const shift = (item) =>
-      item.end <= issue.start ? item : item.start >= issue.end ? { ...item, start: item.start + delta, end: item.end + delta } : item
-    const survives = (item) => !(item.start < replaceEnd && item.end > issue.start)
-    coreIssues = coreIssues.filter((item) => item.id !== issue.id && survives(item)).map(shift)
-    aiIssues = aiIssues.filter((item) => item.id !== issue.id && survives(item)).map(shift)
-    rebuildIssues()
-    scheduleOffline(currentText, 260)
-    return true
+  }
+
+  function rejectStaleCorrection(target) {
+    if (active === target && !correctionBusy) {
+      correctionError = 'This suggestion changed. Review the current suggestions before trying again.'
+      scheduleRender()
+    }
+    return false
+  }
+
+  function sameCorrection(issue, candidate) {
+    return candidate.id === issue.id && candidate.start === issue.start && candidate.end === issue.end &&
+      candidate.original === issue.original && candidate.replacement === issue.replacement &&
+      candidate.category === issue.category && candidate.source === issue.source
+  }
+
+  async function acceptIssue(issue, target, snapshot) {
+    if (!correctionFieldMatches(target) || currentText !== snapshot ||
+        !issues.some((item) => sameCorrection(issue, item))) return rejectStaleCorrection(target)
+    return performCorrection(target, snapshot, issue, 1, issue.category)
+  }
+
+  /* Sentence fix-all: hover highlights every fix in the sentence. */
+  const ABBREVIATIONS = new Set(['mr','mrs','ms','dr','prof','sr','jr','st','vs','etc','e.g','i.e','a.m','p.m','u.s','u.k','approx','dept','fig','no','vol','pp','al'])
+  function sentenceSpans(text) {
+    const spans = []
+    let start = 0
+    const boundary = /[.!?…]+["'”’)\]]*(?=\s|$)/g
+    let match
+    while ((match = boundary.exec(text)) !== null) {
+      const end = match.index + match[0].length
+      const word = (text.slice(start, match.index).match(/([A-Za-z][A-Za-z.]*)$/) || [])[1] || ''
+      const bare = word.replace(/\.$/, '').toLowerCase()
+      if (ABBREVIATIONS.has(bare) || /^[A-Z]$/.test(word)) {
+        const next = text.slice(end).match(/^\s+([A-Z])/)
+        if (!(['etc','a.m','p.m','u.s','u.k'].includes(bare) && next)) continue
+      }
+      spans.push({ start, end })
+      start = end
+      while (start < text.length && /[ \t]/.test(text[start])) start++
+    }
+    const out = []
+    for (const span of [...spans, { start, end: text.length }]) {
+      let cursor = span.start
+      for (let i = span.start; i < span.end; i++) {
+        if (text[i] === '\n') { if (i > cursor) out.push({ start: cursor, end: i }); cursor = i + 1 }
+      }
+      if (span.end > cursor) out.push({ start: cursor, end: span.end })
+    }
+    return out.filter((span) => text.slice(span.start, span.end).trim().length > 0)
+  }
+  function sentenceGroup(issue) {
+    const spans = sentenceSpans(currentText)
+    const span = spans.find((s) => issue.start >= s.start && issue.start < s.end)
+      || spans.find((s) => issue.end > s.start && issue.end <= s.end)
+      || { start: 0, end: currentText.length }
+    const inside = issues
+      .filter((item) => item.start >= span.start && item.end <= span.end)
+      .sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start))
+    const picked = []
+    let covered = -1
+    for (const item of inside) {
+      if (item.start < covered) continue
+      picked.push(item)
+      covered = Math.max(covered, item.end)
+    }
+    return { span, issues: picked }
+  }
+  async function acceptSentence(issue, target, snapshot, displayed) {
+    if (!correctionFieldMatches(target) || currentText !== snapshot ||
+        !issues.some((item) => sameCorrection(issue, item))) return rejectStaleCorrection(target)
+    const { span, issues: group } = sentenceGroup(issue)
+    // Apply exactly what the button displayed. Never include suggestions that
+    // arrived while the pointer was held or after a check completed.
+    if (!displayed || displayed.span.start !== span.start || displayed.span.end !== span.end ||
+        displayed.issues.length !== group.length || group.length <= 1 ||
+        !group.every((item, index) => sameCorrection(displayed.issues[index], item) &&
+          snapshot.slice(item.start, item.end) === item.original)) return rejectStaleCorrection(target)
+    const original = snapshot.slice(span.start, span.end)
+    let replacement = original
+    for (const item of [...group].sort((a, b) => b.start - a.start)) {
+      replacement = replacement.slice(0, item.start - span.start) + item.replacement + replacement.slice(item.end - span.start)
+    }
+    return performCorrection(target, snapshot, { start: span.start, end: span.end, original, replacement }, group.length, issue.category)
   }
 
   function dismissIssue(issue) {
@@ -735,6 +963,13 @@
 
   /* ------------------------------ Snippets & tone ------------------------------ */
 
+  function removePicker() {
+    if (pickerEl) {
+      pickerEl.remove()
+      pickerEl = null
+    }
+  }
+
   function openSnippetPicker() {
     if (!active || active.kind !== 'input' || snippets.length === 0) return false
     const el = active.el
@@ -758,6 +993,10 @@
     snippetIndex = 0
     panelOpen = false
     currentText = readText()
+    ensureUi()
+    removePicker()
+    pickerEl = buildPicker()
+    ui.shadow.appendChild(pickerEl)
     scheduleRender()
     return true
   }
@@ -767,6 +1006,7 @@
     snippetPicker = null
     snippetFilter = ''
     snippetIndex = 0
+    removePicker()
     if (restoreBackslash && picker && active && active.kind === 'input') {
       // Escape cancels the picker and puts the typed backslash back.
       expanding = true
@@ -793,6 +1033,7 @@
     snippetPicker = null
     snippetFilter = ''
     snippetIndex = 0
+    removePicker()
     if (!active || !picker || active.kind !== 'input' || !snippet) {
       scheduleRender()
       return
@@ -948,15 +1189,22 @@
   }
 
   function buildActions(issue, errNode) {
+    const target = active
+    const snapshot = currentText
     const actions = h('div', 'actions')
+    if (correctionError) {
+      errNode.textContent = correctionError
+      errNode.style.display = 'block'
+    }
     const accept = h('button', 'btn primary', 'Accept')
     accept.type = 'button'
+    accept.addEventListener('pointerdown', beginActionPress)
     accept.addEventListener('mousedown', prevent)
-    accept.addEventListener('click', (event) => {
+    accept.addEventListener('click', async (event) => {
       event.preventDefault()
       event.stopPropagation()
-      if (!acceptIssue(issue)) {
-        errNode.textContent = 'Could not change the text in this field.'
+      if (!(await acceptIssue(issue, target, snapshot))) {
+        errNode.textContent = correctionError || 'Could not change the text in this field.'
         errNode.style.display = 'block'
       }
     })
@@ -968,7 +1216,26 @@
       event.stopPropagation()
       dismissIssue(issue)
     })
-    actions.append(accept, dismiss)
+    actions.append(accept)
+    const sentence = sentenceGroup(issue)
+    const displayedSentence = { span: { ...sentence.span }, issues: sentence.issues.map((item) => ({ ...item })) }
+    const group = displayedSentence.issues
+    if (group.length > 1) {
+      const fixAll = h('button', 'btn primary', `Fix sentence (${group.length})`)
+      fixAll.type = 'button'
+      fixAll.addEventListener('pointerdown', beginActionPress)
+      fixAll.addEventListener('mousedown', prevent)
+      fixAll.addEventListener('click', async (event) => {
+        event.preventDefault()
+        event.stopPropagation()
+        if (!(await acceptSentence(issue, target, snapshot, displayedSentence))) {
+          errNode.textContent = correctionError || 'Could not change the text in this field.'
+          errNode.style.display = 'block'
+        }
+      })
+      actions.append(fixAll)
+    }
+    actions.append(dismiss)
     if (issue.category === 'Spelling') {
       const dict = h('button', 'btn', 'Add to dictionary')
       dict.type = 'button'
@@ -989,7 +1256,16 @@
     const change = h('div', 'change')
     change.append(h('span', 'old', issue.original), h('span', 'arrow', '\u2192'), h('span', 'new', issue.replacement || 'remove'))
     const note = h('div', 'note', issue.note || '')
-    return [chips, change, note, buildActions(issue, errNode)]
+    const group = sentenceGroup(issue).issues
+    const parts = [chips, change, note]
+    if (group.length > 1) {
+      const summary = h('div', 'sentence-summary')
+      summary.append(h('strong', '', `${group.length} fixes in this sentence`))
+      summary.append(h('span', '', group.map((item) => `${item.original} \u2192 ${item.replacement || 'remove'}`).join(' \u00b7 ')))
+      parts.push(summary)
+    }
+    parts.push(buildActions(issue, errNode))
+    return parts
   }
 
   function buildCard(issue) {
@@ -1074,29 +1350,136 @@
     panel.style.visibility = 'visible'
   }
 
-  function pillPosition(control) {
-    const off = bubbleOffsets[SITE] || { dx: 0, dy: 0 }
-    const maxX = Math.max(PEN_EDGE, window.innerWidth - PEN_SIZE - PEN_EDGE)
-    const maxY = Math.max(PEN_EDGE, window.innerHeight - PEN_SIZE - PEN_EDGE)
-    const gap = 8
-    let x = control.right - PEN_SIZE - 10
-    let y = control.bottom - PEN_SIZE - 8
-    if (control.height < PEN_SIZE * 2) {
-      y = control.top + (control.height - PEN_SIZE) / 2
-      if (control.right + gap <= maxX) {
-        x = control.right + gap
-      } else if (control.left - PEN_SIZE - gap >= PEN_EDGE) {
-        x = control.left - PEN_SIZE - gap
-      } else if (control.bottom + gap <= maxY) {
-        y = control.bottom + gap
+  /* ---------------- Collision-aware floating badge placement ----------------
+   * Keep in sync with desktop/shared/badge-placement.js. The badge anchors
+   * beside, above or below the field, never inside it. Nearby send/voice and
+   * toolbar controls are obstacles, and hover controls are reserved on the
+   * outward side. Returns null when no safe space exists (the badge is hidden).
+   */
+  const BADGE_GAP = 8
+  const BADGE_STEP = 8
+  const BADGE_SIDES = ['right', 'left', 'below', 'above']
+  const BADGE_PADS = {
+    right: { left: 0, top: 0, right: 66, bottom: 0 },
+    left: { left: 66, top: 0, right: 0, bottom: 0 },
+    above: { left: 0, top: 36, right: 30, bottom: 0 },
+    below: { left: 0, top: 0, right: 30, bottom: 36 },
+  }
+
+  function rectsHit(a, b) {
+    return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y
+  }
+
+  function expandRect(rect, pad) {
+    const left = pad && pad.left ? pad.left : 0
+    const top = pad && pad.top ? pad.top : 0
+    const right = pad && pad.right ? pad.right : 0
+    const bottom = pad && pad.bottom ? pad.bottom : 0
+    return { x: rect.x - left, y: rect.y - top, width: rect.width + left + right, height: rect.height + top + bottom }
+  }
+
+  function scanBadgeValues(start, end, step) {
+    const out = []
+    if (start === end) return [start]
+    if (start < end) {
+      for (let value = start; value < end; value += step) out.push(value)
+      out.push(end)
+    } else {
+      for (let value = start; value > end; value -= step) out.push(value)
+      out.push(end)
+    }
+    return [...new Set(out)]
+  }
+
+  function badgeWindowAt(field, size, x, y, pad, obstacles) {
+    const viewport = { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight }
+    const tile = { x, y, width: size.width, height: size.height }
+    const win = expandRect(tile, pad)
+    if (win.x < viewport.x + PEN_EDGE || win.y < viewport.y + PEN_EDGE ||
+        win.x + win.width > viewport.x + viewport.width - PEN_EDGE ||
+        win.y + win.height > viewport.y + viewport.height - PEN_EDGE) return null
+    if (rectsHit(win, field)) return null
+    for (const obstacle of obstacles) {
+      const padded = expandRect(obstacle, { left: 4, top: 4, right: 4, bottom: 4 })
+      if (rectsHit(win, padded)) return null
+    }
+    return { x, y, width: size.width, height: size.height, window: win, pad: pad || {} }
+  }
+
+  function badgePlacementAt(field, size, x, y, pad, obstacles) {
+    return badgeWindowAt(field, size, x, y, pad, obstacles)
+  }
+
+  function placeBadgeOutsideField(field, size, obstacles, padsForSide = BADGE_PADS) {
+    for (const side of BADGE_SIDES) {
+      if (padsForSide && !padsForSide[side]) continue
+      const pad = padsForSide ? padsForSide[side] : null
+      const positions = []
+      if (side === 'right' || side === 'left') {
+        const x = side === 'right' ? field.x + field.width + BADGE_GAP : field.x - BADGE_GAP - size.width
+        for (const y of scanBadgeValues(field.y + field.height - size.height, field.y, BADGE_STEP)) positions.push({ x, y })
       } else {
-        y = control.top - PEN_SIZE - gap
+        const y = side === 'below' ? field.y + field.height + BADGE_GAP : field.y - BADGE_GAP - size.height
+        for (const x of scanBadgeValues(field.x, field.x + field.width - size.width, BADGE_STEP)) positions.push({ x, y })
+      }
+      for (const pos of positions) {
+        const placed = badgePlacementAt(field, size, pos.x, pos.y, pad, obstacles)
+        if (placed) return { ...placed, side, pad }
       }
     }
-    return {
-      x: clamp(x + off.dx, PEN_EDGE, maxX),
-      y: clamp(y + off.dy, PEN_EDGE, maxY),
+    return null
+  }
+
+  // Buttons and toolbar controls in the composer neighbourhood are obstacles:
+  // the badge must never cover send, voice, attach or similar controls.
+  function collectComposerObstacles(el, control) {
+    const obstacles = []
+    const seen = new Set()
+    const field = { x: control.left, y: control.top, width: control.width, height: control.height }
+    const nearField = (r) => (
+      r.x < field.x + field.width + 88 && r.x + r.width > field.x - 88 &&
+      r.y < field.y + field.height + 88 && r.y + r.height > field.y - 88
+    )
+    const add = (node) => {
+      if (!node || node === el || el.contains(node) || node.contains(el) || seen.has(node)) return
+      if (host && (node === host || host.contains(node))) return
+      const r = node.getBoundingClientRect()
+      if (r.width < 2 || r.height < 2) return
+      if (r.right < 0 || r.bottom < 0 || r.left > window.innerWidth || r.top > window.innerHeight) return
+      const rect = rectFromClient(r)
+      if (!nearField(rect)) return
+      seen.add(node)
+      obstacles.push(rect)
     }
+    const selector = 'button, [role="button"], input[type="submit"], input[type="button"], [role="combobox"]'
+    let node = el.parentElement
+    for (let depth = 0; depth < 6 && node && node !== document.body && node !== document.documentElement; depth += 1, node = node.parentElement) {
+      const box = node.getBoundingClientRect()
+      if (box.width < 2 || box.height < 2) continue
+      if (box.width * box.height > Math.max(1200000, control.width * control.height * 12)) break
+      for (const controlNode of node.querySelectorAll(selector)) add(controlNode)
+    }
+    for (const controlNode of el.querySelectorAll(selector)) add(controlNode)
+    return obstacles
+  }
+
+  function rectFromClient(r) {
+    return { x: r.left, y: r.top, width: r.width, height: r.height }
+  }
+
+  function computeBadgePlacement(el, control) {
+    const field = rectFromClient(control)
+    const size = { width: PEN_SIZE, height: PEN_SIZE }
+    const obstacles = collectComposerObstacles(el, control)
+    activeObstacles = obstacles
+    const auto = placeBadgeOutsideField(field, size, obstacles)
+    if (!auto) return null
+    const off = bubbleOffsets[SITE] || { dx: 0, dy: 0 }
+    if (off.dx || off.dy) {
+      const moved = badgePlacementAt(field, size, auto.x + off.dx, auto.y + off.dy, auto.pad, obstacles)
+      if (moved) return { ...moved, side: auto.side, autoX: auto.x, autoY: auto.y, field, obstacles }
+    }
+    return { ...auto, autoX: auto.x, autoY: auto.y, field, obstacles }
   }
 
   function saveBubblePrefs(prefs) {
@@ -1315,8 +1698,18 @@
   }
 
   function updateAssist() {
-    if (!assistEl || !assistParts) return
+    if (!assistEl || !assistParts || actionPress !== null) return
     const p = assistParts
+    // Rebuilding the list must not drop keyboard focus inside the panel.
+    const focusedInList = ui?.shadow?.activeElement
+    let restoreFocus = null
+    if (focusedInList instanceof Element && p.list.contains(focusedInList)) {
+      const row = focusedInList.closest('.row')
+      restoreFocus = {
+        rowIndex: row ? Array.from(p.list.children).indexOf(row) : -1,
+        label: (focusedInList.textContent || '').trim(),
+      }
+    }
     const hasText = Boolean(currentText.trim())
     p.reviewCount.textContent = String(issues.length)
     p.reviewCount.className = `a-count${issues.length ? ' on' : ''}`
@@ -1333,6 +1726,18 @@
         err.style.display = 'none'
         row.append(...buildIssueContent(issue, err), err)
         p.list.append(row)
+      }
+    }
+    if (restoreFocus) {
+      const row = restoreFocus.rowIndex >= 0 ? p.list.children[restoreFocus.rowIndex] : null
+      const pool = row ? Array.from(row.querySelectorAll('button')) : Array.from(p.list.querySelectorAll('button'))
+      const target = pool.find((button) => (button.textContent || '').trim() === restoreFocus.label)
+      if (target) {
+        try {
+          target.focus({ preventScroll: true })
+        } catch {
+          // ignore
+        }
       }
     }
     p.writeHead.textContent = hasText ? 'Rewrite with AI' : 'Write with AI'
@@ -1432,11 +1837,9 @@
     assistEl.style.top = `${Math.round(y)}px`
   }
 
-  function buildBubble(control) {
-    const pos = pillPosition(control)
+  function ensureBubble() {
+    if (bubbleWrap) return
     const wrap = h('div', 'bwrap')
-    if (pos.y + PEN_SIZE + 30 > window.innerHeight) wrap.classList.add('ctls-above')
-    if (pos.x < 30) wrap.classList.add('ctls-right')
     const ctls = h('div', 'bctls')
     const power = h('button', 'bctl')
     power.type = 'button'
@@ -1462,31 +1865,13 @@
     ctls.append(power, gear)
     const tile = h('button', 'btile')
     tile.type = 'button'
-    tile.innerHTML = PEN_SVG
-    const checking = issues.length === 0 && (offlinePending || aiPending)
-    let label
-    if (!bridgeConnected) {
-      tile.append(h('span', 'bdot'))
-      label = 'Pencraft is not connected. Open the Pencraft app.'
-    } else if (checkError) {
-      tile.append(h('span', 'bdot warn'))
-      label = checkError
-    } else if (issues.length > 0) {
-      tile.append(h('span', 'bcount', issues.length > 99 ? '99+' : String(issues.length)))
-      label = `${issues.length} suggestion${issues.length === 1 ? '' : 's'}. Click to review or write with AI.`
-    } else {
-      if (checking) tile.classList.add('checking')
-      label = 'Pencraft. Click to write or rewrite with AI. Drag to move.'
-    }
-    tile.title = label
-    tile.setAttribute('aria-label', label)
     tile.addEventListener('mousedown', prevent)
     tile.addEventListener('pointerdown', (event) => {
       if (event.button !== 0) return
       prevent(event)
       saveSelection()
       const start = bubbleOffsets[SITE] || { dx: 0, dy: 0 }
-      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, dx: start.dx, dy: start.dy, moved: false, wrap, baseX: pos.x, baseY: pos.y }
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, dx: start.dx, dy: start.dy, moved: false, wrap, baseX: bubblePos.x, baseY: bubblePos.y, placement: activePlacement }
       try {
         tile.setPointerCapture(event.pointerId)
       } catch {
@@ -1502,6 +1887,8 @@
       tile.classList.add('dragging')
       const nx = clamp(drag.baseX + mx, 6, Math.max(6, window.innerWidth - 40))
       const ny = clamp(drag.baseY + my, 6, Math.max(6, window.innerHeight - 40))
+      // Dragging can never move the badge over the field or a send/voice control.
+      if (drag.placement && !badgePlacementAt(drag.placement.field, { width: PEN_SIZE, height: PEN_SIZE }, nx, ny, drag.placement.pad, drag.placement.obstacles)) return
       wrap.style.left = `${Math.round(nx)}px`
       wrap.style.top = `${Math.round(ny)}px`
       drag.nx = nx
@@ -1513,8 +1900,16 @@
       drag = null
       tile.classList.remove('dragging')
       if (d.moved && typeof d.nx === 'number') {
-        bubbleOffsets = { ...bubbleOffsets, [SITE]: { dx: Math.round(d.dx + (d.nx - d.baseX)), dy: Math.round(d.dy + (d.ny - d.baseY)) } }
-        saveBubblePrefs({ pcBubble: bubbleOffsets })
+        const valid = d.placement && badgePlacementAt(d.placement.field, { width: PEN_SIZE, height: PEN_SIZE }, d.nx, d.ny, d.placement.pad, d.placement.obstacles)
+        if (valid) {
+          bubbleOffsets = { ...bubbleOffsets, [SITE]: { dx: Math.round(d.nx - d.placement.autoX), dy: Math.round(d.ny - d.placement.autoY) } }
+          saveBubblePrefs({ pcBubble: bubbleOffsets })
+        } else {
+          const next = { ...bubbleOffsets }
+          delete next[SITE]
+          bubbleOffsets = next
+          saveBubblePrefs({ pcBubble: bubbleOffsets })
+        }
         scheduleRender()
         return
       }
@@ -1534,10 +1929,167 @@
       if (drag && drag.id === event.pointerId) drag = null
     })
     wrap.append(tile, ctls)
-    layer.appendChild(wrap)
+    bubbleWrap = wrap
+    bubbleTile = tile
+  }
+
+  // Update the single bubble node in place. Rebuilding the button on every
+  // render would drop keyboard focus and end the field session.
+  function updateBubble(control, placement) {
+    if (!placement) {
+      activePlacement = null
+      if (bubbleWrap?.isConnected) bubbleWrap.remove()
+      return null
+    }
+    ensureBubble()
+    const wrap = bubbleWrap
+    const pos = { x: placement.x, y: placement.y }
+    bubblePos = pos
+    activePlacement = placement
+    const tile = bubbleTile
+    wrap.classList.remove('ctls-left', 'ctls-right', 'ctls-above', 'ctls-below')
+    wrap.classList.add(`ctls-${placement.side}`)
+    tile.className = 'btile'
+    tile.textContent = ''
+    tile.innerHTML = PEN_SVG
+    const checking = issues.length === 0 && (offlinePending || aiPending)
+    let label
+    if (!bridgeConnected) {
+      tile.append(h('span', 'bdot'))
+      label = 'Pencraft is not connected. Open the Pencraft app.'
+    } else if (checkError) {
+      tile.append(h('span', 'bdot warn'))
+      label = checkError
+    } else if (issues.length > 0) {
+      tile.append(h('span', 'bcount', issues.length > 99 ? '99+' : String(issues.length)))
+      label = `${issues.length} suggestion${issues.length === 1 ? '' : 's'}. Click to review or write with AI.`
+    } else {
+      if (checking) tile.classList.add('checking')
+      label = 'Pencraft. Click to write or rewrite with AI. Drag to move.'
+    }
+    tile.title = label
+    tile.setAttribute('aria-label', label)
     wrap.style.left = `${Math.round(pos.x)}px`
     wrap.style.top = `${Math.round(pos.y)}px`
-    if (menuOpen) {
+    if (!wrap.isConnected) ui.shadow.appendChild(wrap)
+    return pos
+  }
+
+  // Rendering replaces action DOM nodes. Hold their identity across a genuine
+  // press/release so checker results and layout ticks cannot swallow the click.
+  function beginActionPress(event) {
+    if (!event.isPrimary || event.button !== 0 || actionPress !== null) return
+    actionPress = event.pointerId
+    clearTimeout(actionPressTimer)
+    actionPressTimer = setTimeout(() => finishActionPress(), 5000)
+  }
+
+  function finishActionPress(event) {
+    if (actionPress === null || (event && event.pointerId !== actionPress)) return
+    clearTimeout(actionPressTimer)
+    actionPressTimer = null
+    actionPress = null
+    scheduleRender()
+  }
+
+  function scheduleRender() {
+    if (renderQueued) return
+    renderQueued = true
+    requestAnimationFrame(() => {
+      renderQueued = false
+      render()
+    })
+  }
+
+  function updateCorrectionAlert(pillPos) {
+    if (!correctionAlert) return
+    const message = active && !siteOff && pillPos && activePlacement ? correctionError : ''
+    if (correctionAlert.textContent !== message) correctionAlert.textContent = message
+    correctionAlert.hidden = !message
+    if (!message) return
+    // The alert is secondary to the correction card/panel. It must never cover
+    // the field or composer controls: if no safe outside position exists, hide it.
+    const width = Math.min(240, Math.max(80, window.innerWidth - 16))
+    correctionAlert.style.maxWidth = `${width}px`
+    const height = correctionAlert.offsetHeight || 54
+    const field = activePlacement.field
+    const size = { width, height }
+    const obstacles = activeObstacles.concat([activePlacement.window])
+    const placed = badgePlacementAt(field, size, pillPos.x + 32 - width, pillPos.y - height - 8, activePlacement.pad, obstacles) ||
+      badgePlacementAt(field, size, pillPos.x, pillPos.y + PEN_SIZE + 8, activePlacement.pad, obstacles) ||
+      badgePlacementAt(field, size, pillPos.x + 32 - width, pillPos.y + PEN_SIZE + 8, activePlacement.pad, obstacles)
+    if (!placed) {
+      correctionAlert.hidden = true
+      return
+    }
+    correctionAlert.style.left = `${Math.round(placed.x)}px`
+    correctionAlert.style.top = `${Math.round(placed.y)}px`
+  }
+
+  function render() {
+    if (!ui) return
+    // Keep the bubble and action target alive while the user is dragging or
+    // holding a correction button. Releasing schedules a fresh render.
+    if (drag || actionPress !== null) return
+    if (hoverCard && (!active || siteOff || panelOpen || !active.el.isConnected ||
+        !issues.some(item => item === hoverCard.issue && item.id === hoverIssueId))) {
+      hoverCard.node.remove()
+      hoverCard = null
+    }
+    underlay.textContent = ''
+    layer.textContent = ''
+    measured.clear()
+    if (!active || !active.el || !active.el.isConnected || siteOff) {
+      activePlacement = null
+      if (bubbleWrap?.isConnected) bubbleWrap.remove()
+      if (assistEl) assistEl.classList.remove('open')
+      return
+    }
+    const el = active.el
+    const control = el.getBoundingClientRect()
+    if (control.width < 4 || control.height < 4 || control.right <= 0 || control.bottom <= 0 || control.left >= window.innerWidth || control.top >= window.innerHeight) {
+      hoverCard?.node.remove()
+      hoverCard = null
+      activePlacement = null
+      if (bubbleWrap?.isConnected) bubbleWrap.remove()
+      if (assistEl) assistEl.classList.remove('open')
+      return
+    }
+
+    let ceData = null
+    if (active.kind === 'ce') {
+      ceData = extractEditable(el)
+      // Keep currentText in sync if the page changed the text without an input event.
+      const fresh = ceData.text.slice(0, MAX_CHARS)
+      if (fresh !== currentText && !offlinePending && !offlineTimer) textChanged(fresh)
+    }
+
+    for (const issue of bridgeConnected ? issues : []) {
+      const rects =
+        active.kind === 'input'
+          ? inputRects(el, currentText, issue.start, issue.end)
+          : ceRects(ceData.map, issue.start, issue.end, control)
+      if (rects.length) measured.set(issue.id, rects)
+      for (const rect of rects) {
+        const inSentence = hoverIssueId && hoverIssueId !== issue.id
+          && sentenceGroup(issues.find((item) => item.id === hoverIssueId) || issue).issues.some((item) => item.id === issue.id)
+        const line = h('span', `ul ${issue.category}${hoverIssueId === issue.id ? ' active' : inSentence ? ' sentence' : ''}`)
+        line.style.left = `${rect.x}px`
+        line.style.top = `${rect.y + rect.height + 1}px`
+        line.style.width = `${Math.max(4, rect.width)}px`
+        underlay.appendChild(line)
+      }
+    }
+
+    const placement = computeBadgePlacement(el, control)
+    const pillPos = updateBubble(control, placement)
+    updateCorrectionAlert(pillPos)
+    if (!pillPos) {
+      menuOpen = false
+      if (panelOpen) closeAssist(false)
+    }
+
+    if (menuOpen && pillPos) {
       const menu = h('div', 'bmenu')
       const item = (label, fn) => {
         const b = h('button', '', label)
@@ -1567,88 +2119,33 @@
       layer.appendChild(menu)
       const mw = menu.offsetWidth || 210
       const mh = menu.offsetHeight || 90
-      menu.style.left = `${Math.round(clamp(pos.x + 32 - mw, 6, window.innerWidth - mw - 6))}px`
-      let my = pos.y - mh - 8
-      if (my < 6) my = pos.y + 40
+      menu.style.left = `${Math.round(clamp(pillPos.x + 32 - mw, 6, window.innerWidth - mw - 6))}px`
+      let my = pillPos.y - mh - 8
+      if (my < 6) my = pillPos.y + 40
       menu.style.top = `${Math.round(my)}px`
     }
-    return pos
-  }
-
-  function scheduleRender() {
-    if (renderQueued) return
-    renderQueued = true
-    requestAnimationFrame(() => {
-      renderQueued = false
-      render()
-    })
-  }
-
-  function render() {
-    if (!ui) return
-    // Keep the bubble node alive while it is being dragged.
-    if (drag) return
-    if (hoverCard && (!active || siteOff || panelOpen || !active.el.isConnected ||
-        !issues.some(item => item === hoverCard.issue && item.id === hoverIssueId))) {
-      hoverCard.node.remove()
-      hoverCard = null
-    }
-    underlay.textContent = ''
-    layer.textContent = ''
-    measured.clear()
-    if (!active || !active.el || !active.el.isConnected || siteOff) {
-      if (assistEl) assistEl.classList.remove('open')
-      return
-    }
-    const el = active.el
-    const control = el.getBoundingClientRect()
-    if (control.width < 4 || control.height < 4 || control.right <= 0 || control.bottom <= 0 || control.left >= window.innerWidth || control.top >= window.innerHeight) {
-      hoverCard?.node.remove()
-      hoverCard = null
-      if (assistEl) assistEl.classList.remove('open')
-      return
-    }
-
-    let ceData = null
-    if (active.kind === 'ce') {
-      ceData = extractEditable(el)
-      // Keep currentText in sync if the page changed the text without an input event.
-      const fresh = ceData.text.slice(0, MAX_CHARS)
-      if (fresh !== currentText && !offlinePending && !offlineTimer) textChanged(fresh)
-    }
-
-    for (const issue of bridgeConnected ? issues : []) {
-      const rects =
-        active.kind === 'input'
-          ? inputRects(el, currentText, issue.start, issue.end)
-          : ceRects(ceData.map, issue.start, issue.end, control)
-      if (rects.length) measured.set(issue.id, rects)
-      for (const rect of rects) {
-        const line = h('span', `ul ${issue.category}${hoverIssueId === issue.id ? ' active' : ''}`)
-        line.style.left = `${rect.x}px`
-        line.style.top = `${rect.y + rect.height + 1}px`
-        line.style.width = `${Math.max(4, rect.width)}px`
-        underlay.appendChild(line)
-      }
-    }
-
-    const pillPos = buildBubble(control)
 
     if (showTone && tone && tone.confidence >= 0.35 && tone.key !== 'neutral') {
       const badge = h('div', 'tone-badge')
       badge.append(h('span', '', TONE_EMOJI[tone.key] || ''), h('span', '', tone.label || tone.key))
       badge.title = `Tone: ${tone.label || tone.key} (${Math.round(tone.confidence * 100)}% confidence)`
-      badge.style.left = `${clamp(pillPos.x - 94, 6, Math.max(6, window.innerWidth - 100))}px`
-      badge.style.top = `${pillPos.y + 7}px`
       layer.appendChild(badge)
       const rect = badge.getBoundingClientRect()
-      if (control.height < PEN_SIZE * 2 && rect.left < control.right && rect.right > control.left && rect.top < control.bottom && rect.bottom > control.top) badge.remove()
+      // The tone badge uses the same outside-field anchors and also avoids the
+      // badge window and composer controls; it is hidden when no safe spot exists.
+      const toneObstacles = placement ? activeObstacles.concat([placement.window]) : activeObstacles
+      const tonePlacement = placeBadgeOutsideField(rectFromClient(control), { width: Math.ceil(rect.width), height: Math.ceil(rect.height) }, toneObstacles, null)
+      if (tonePlacement) {
+        badge.style.left = `${Math.round(tonePlacement.x)}px`
+        badge.style.top = `${Math.round(tonePlacement.y)}px`
+      } else {
+        badge.remove()
+      }
     }
 
-    if (snippetPicker) {
-      const picker = buildPicker()
-      layer.appendChild(picker)
-      placePicker(picker, control)
+    if (snippetPicker && pickerEl) {
+      if (!pickerEl.isConnected) ui.shadow.appendChild(pickerEl)
+      placePicker(pickerEl, control)
     }
 
     const hovered = !panelOpen && hoverIssueId ? issues.find((issue) => issue.id === hoverIssueId) : null
@@ -1669,7 +2166,7 @@
     }
 
     if (panelOpen) updateAssist()
-    placeAssist(control, pillPos.x, pillPos.y)
+    if (pillPos) placeAssist(control, pillPos.x, pillPos.y)
   }
 
   /* ------------------------------ Hover logic ------------------------------ */
@@ -1724,9 +2221,54 @@
     if (bridgeConnected) safeSend({ type: 'field-focus', active: Boolean(active && document.hasFocus() && active.el.isConnected && active.el.getClientRects().length) })
   }
 
+  // Composer layouts change without input events: ChatGPT grows as lines are
+  // typed, and send/voice/attach controls appear or move. Re-measure the badge
+  // placement whenever the field, its composer or the page layout changes.
+  function clearLayoutObservers() {
+    if (layoutResizeObserver) { layoutResizeObserver.disconnect(); layoutResizeObserver = null }
+    if (layoutMutationObserver) { layoutMutationObserver.disconnect(); layoutMutationObserver = null }
+    if (layoutBodyObserver) { layoutBodyObserver.disconnect(); layoutBodyObserver = null }
+    if (layoutTimer) { clearTimeout(layoutTimer); layoutTimer = null }
+  }
+
+  function watchLayout(el) {
+    clearLayoutObservers()
+    if (typeof ResizeObserver === 'function') {
+      layoutResizeObserver = new ResizeObserver(() => scheduleRender())
+      let node = el
+      for (let depth = 0; depth < 4 && node && node !== document.body && node !== document.documentElement; depth += 1, node = node.parentElement) {
+        layoutResizeObserver.observe(node)
+      }
+    }
+    const onLayoutChange = () => {
+      if (layoutTimer) clearTimeout(layoutTimer)
+      layoutTimer = setTimeout(() => {
+        layoutTimer = null
+        scheduleRender()
+      }, 40)
+    }
+    if (typeof MutationObserver === 'function') {
+      let root = el.parentElement
+      for (let depth = 0; depth < 3 && root && root !== document.body && root !== document.documentElement; depth += 1) {
+        if (!root.parentElement || root.parentElement === document.body || root.parentElement === document.documentElement) break
+        root = root.parentElement
+      }
+      if (root && root !== document.body && root !== document.documentElement) {
+        layoutMutationObserver = new MutationObserver(onLayoutChange)
+        layoutMutationObserver.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'disabled', 'aria-hidden'] })
+        // Alpine/React toggles on the body (full-width or low composer layouts)
+        // can move the field; watch body class/style only, never its children.
+        if (document.body) {
+          layoutBodyObserver = new MutationObserver(onLayoutChange)
+          layoutBodyObserver.observe(document.body, { attributes: true, attributeFilter: ['class', 'style'] })
+        }
+      }
+    }
+  }
+
   function activate(hit, force) {
     if (!sitePrefsReady || siteOff || !hit || !hit.el || !hit.el.isConnected) return
-    if (active && active.el === hit.el) return
+    if (active && active.el === hit.el) { watchLayout(hit.el); return }
     if (active) deactivate()
     active = hit
     issues = []
@@ -1741,6 +2283,7 @@
     writeError = ''
     currentText = readText()
     ensureUi()
+    watchLayout(hit.el)
     sendUrl()
     if (bridgeConnected) {
       scheduleOffline(currentText, force ? 20 : 40)
@@ -1752,6 +2295,7 @@
     if (!active) return
     active = null
     writeSeq++
+    correctionSequence++
     writeBusy = false
     drag = null
     menuOpen = false
@@ -1769,8 +2313,12 @@
     panelOpen = false
     measured.clear()
     clearHideTimer()
+    clearLayoutObservers()
+    activePlacement = null
+    activeObstacles = []
     tone = null
     snippetPicker = null
+    removePicker()
     snippetFilter = ''
     snippetIndex = 0
     scheduleRender()
@@ -1791,6 +2339,7 @@
       panelOpen = false
       tone = null
       snippetPicker = null
+      removePicker()
     }
     if (next && active) {
       scheduleOffline(currentText, 30)
@@ -1807,15 +2356,18 @@
     if (!hit) return
     if (!active) return
     if (!(target === active.el || (active.kind === 'ce' && active.el.contains(target)))) return
-    if (!expanding && active.kind === 'input' && event.inputType === 'insertText' && event.data === '\\') {
+    if (!expanding && !correctionBusy && !snippetPicker && active.kind === 'input' && event.inputType === 'insertText' && event.data === '\\') {
       // Refresh snippets first so edits made in Pencraft show up without a reload.
+      const target = active
+      const pickerSequence = correctionSequence
+      const pickerText = currentText
       void (async () => {
         try {
           await fetchSnippets()
         } catch {
           // keep the last list when the bridge is offline
         }
-        if (!active || active.kind !== 'input') return
+        if (!active || active !== target || active.kind !== 'input' || correctionBusy || correctionSequence !== pickerSequence || currentText !== pickerText) return
         if (openSnippetPicker()) return
         const next = readText()
         if (next !== currentText) textChanged(next)
@@ -1829,7 +2381,7 @@
     } else {
       scheduleRender()
     }
-    if (!expanding && !snippetPicker) maybeAutoExpand(event)
+    if (!correctionBusy && !expanding && !snippetPicker) maybeAutoExpand(event)
   }
 
   /* -------------------------------- Events -------------------------------- */
@@ -1885,7 +2437,56 @@
     true,
   )
 
+  document.addEventListener('pointerup', (event) => {
+    if (event.pointerId === actionPress) setTimeout(() => finishActionPress(event), 0)
+  }, true)
+  document.addEventListener('pointercancel', (event) => finishActionPress(event), true)
   document.addEventListener('input', onInputEvent, true)
+  // Escape closes the snippet picker even before its search box has taken focus.
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key === 'Escape' && host && host.shadowRoot && event.composedPath().includes(host)) {
+        const target = event.composedPath()[0]
+        // The AI box has its own Escape handler that closes the panel and refocuses the field.
+        if (target instanceof Element && (target.tagName === 'TEXTAREA' || target.tagName === 'INPUT') && assistEl && assistEl.contains(target)) return
+        if (panelOpen) {
+          event.preventDefault()
+          event.stopPropagation()
+          closeAssist(true)
+        } else if (bubbleWrap && bubbleWrap.contains(target)) {
+          event.preventDefault()
+          event.stopPropagation()
+          if (active && active.el.isConnected) {
+            try {
+              active.el.focus({ preventScroll: true })
+            } catch {
+              // ignore
+            }
+          }
+        }
+        return
+      }
+      // Tab from a field with suggestions moves to the bubble instead of
+      // jumping to the next field and dropping the suggestions.
+      if (event.key === 'Tab' && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey &&
+          active && host && issues.length > 0 && bridgeConnected && !panelOpen && !snippetPicker && !menuOpen) {
+        const focused = focusedElement()
+        const inField = focused === active.el || (active.kind === 'ce' && focused instanceof Node && active.el.contains(focused))
+        if (inField && bubbleTile && bubbleWrap?.isConnected) {
+          event.preventDefault()
+          event.stopPropagation()
+          bubbleTile.focus({ preventScroll: true })
+        }
+        return
+      }
+      if (!snippetPicker || event.key !== 'Escape') return
+      event.preventDefault()
+      event.stopPropagation()
+      closeSnippetPicker(true, true)
+    },
+    true,
+  )
   document.addEventListener('pointermove', onPointerMove, { capture: true, passive: true })
   document.addEventListener('selectionchange', () => {
     // Selection changes are handled through scroll/render events below.

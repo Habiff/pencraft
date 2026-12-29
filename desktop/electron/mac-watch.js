@@ -22,6 +22,11 @@ function run(argv) {
   var maxChars = Number(config.maxTextChars) || 20000;
   var VERSION = '1.3.0';
   var editableRoles = { AXTextArea: 1, AXTextField: 1, AXComboBox: 1, AXSearchField: 1 };
+  // AXSecureTextField covers password boxes. Single-line fields labelled as a
+  // card, OTP, passcode, PIN or similar credential are skipped as well. Whole
+  // text areas are not matched by title, so a document named after a policy is
+  // still checked.
+  var sensitivePattern = /(?:^|[^a-z0-9])(?:password|passcode|pass[ _-]*code|pass[ _-]*phrase|one[ _-]*time(?:[ _-]*code)?|otp|totp|2fa|mfa|verification[ _-]*code|security[ _-]*code|cvv2?|cvc2?|csc|card[ _-]*number|credit[ _-]*card|debit[ _-]*card|card[ _-]*holder|cardholder|expir(?:y|ation)(?:[ _-]*date)?|iban|routing[ _-]*number|sort[ _-]*code|ssn|social[ _-]*security|pin)(?:$|[^a-z0-9])/i;
   var se = null;
   try { se = Application('System Events'); } catch (e) { se = null; }
 
@@ -71,6 +76,21 @@ function run(argv) {
     if (!editable) return null;
     if (subrole === 'AXSecureTextField') return null;
     if (safe(function () { return el.enabled(); }, true) === false) return null;
+    var readOnly = attr(el, 'AXReadOnly');
+    if (readOnly === true || readOnly === 1) return null;
+    if (role === 'AXTextField' || role === 'AXComboBox' || role === 'AXSearchField') {
+      var labelParts = [
+        attr(el, 'AXTitle'),
+        attr(el, 'AXDescription'),
+        attr(el, 'AXPlaceholderValue'),
+        attr(el, 'AXIdentifier'),
+        safe(function () { return el.name(); }, '')
+      ];
+      for (var li = 0; li < labelParts.length; li++) {
+        var part = labelParts[li];
+        if (typeof part === 'string' && sensitivePattern.test(part)) return null;
+      }
+    }
 
     var value = safe(function () { return el.value(); }, null);
     if (value === null || value === undefined) value = attr(el, 'AXValue');

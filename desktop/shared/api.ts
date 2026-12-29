@@ -126,13 +126,15 @@ export interface PencraftApi {
     getState(): Promise<LiveState>
     onState(callback: (state: LiveState) => void): () => void
     onPanelState(callback: (state: LiveState | null) => void): () => void
-    accept(issueId: string): Promise<{ ok: boolean; error?: string }>
+    accept(issueId: string, cid?: string, expected?: { start: number; end: number; original: string; replacement: string; correctionTarget?: string }): Promise<{ ok: boolean; error?: string; text?: string }>
+    acceptSentence(issueId: string, cid?: string, expected?: { start: number; end: number; original: string; replacement: string; correctionTarget?: string }): Promise<{ ok: boolean; error?: string; count?: number; text?: string }>
     dismiss(issueId: string): Promise<{ ok: boolean }>
     addToDictionary(issueId: string): Promise<{ ok: boolean; error?: string }>
     hover(issueId: string | null): void
     openPanel(): void
     closePanel(): void
     setCardActive(issueId: string | null): void
+    trace(cid: string, scope: string, event: string, data?: Record<string, unknown>): void
   }
   bubble: {
     dragStart(): Promise<{ ok: boolean }>

@@ -1,0 +1,6 @@
+{"id":"ES-01","language":"es","text":"El informe está listo, pero falta la firmma del gerente.","expected":[{"original":"firmma","replacement":"firma","category":"Spelling","tag":"typo"}]}
+{"id":"ES-02","language":"es","text":"Necesitamos confirmar la direccion antes del viernes.","expected":[{"original":"direccion","replacement":"dirección","category":"Spelling","tag":"accent"}]}
+{"id":"ES-03","language":"es","text":"La reunion empieza a las nueve en la sala grande.","expected":[{"original":"reunion","replacement":"reunión","category":"Spelling","tag":"accent"}]}
+{"id":"ES-04","language":"es","text":"Vamos a el mercado esta tarde.","expected":[{"original":"a el","replacement":"al","category":"Grammar","tag":"contraction"}]}
+{"id":"ES-05","language":"es","text":"El equipo revisó el presupuesto y encontró dos errores pequeños.","expected":[]}
+{"id":"ES-06","language":"es","text":"Mañana enviaremos las facturas a todos los clientes.","expected":[]}

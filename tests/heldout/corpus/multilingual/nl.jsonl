@@ -1,0 +1,6 @@
+{"id":"NL-01","language":"nl","text":"Het rapport is klaar, maar de handtekenig van de directeur ontbreekt.","expected":[{"original":"handtekenig","replacement":"handtekening","category":"Spelling","tag":"typo"}]}
+{"id":"NL-02","language":"nl","text":"Hij word morgen verwacht op het kantoor.","expected":[{"original":"Hij word","replacement":"Hij wordt","category":"Grammar","tag":"wordt"}]}
+{"id":"NL-03","language":"nl","text":"De presentatie was heel interesant voor het hele team.","expected":[{"original":"interesant","replacement":"interessant","category":"Spelling","tag":"typo"}]}
+{"id":"NL-04","language":"nl","text":"De vergadering is verplaatst naar dinsdagmiddag.","expected":[]}
+{"id":"NL-05","language":"nl","text":"Zij heeft haar sleutels in de auto laten liggen.","expected":[]}
+{"id":"NL-06","language":"nl","text":"Wij moeten de factuur voor maandag versturen.","expected":[]}

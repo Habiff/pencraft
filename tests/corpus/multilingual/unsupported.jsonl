@@ -1,0 +1,4 @@
+{"id":"ML-UN-01","language":"zh","text":"你好，这是一个中文句子。","notes":"Chinese has no offline dictionary; expect a clear note."}
+{"id":"ML-UN-02","language":"ja","text":"こんにちは、これは日本語の文章です。","notes":"Japanese has no offline dictionary; expect a clear note."}
+{"id":"ML-UN-03","language":"ko","text":"안녕하세요, 이것은 한국어 문장입니다.","notes":"Korean pack is downloadable, not bundled; expect a download hint."}
+{"id":"ML-UN-04","language":"id","text":"Saya mau pergi ke pasar untuk membeli buah apel.","notes":"Indonesian pack is downloadable, not bundled; expect a download hint."}

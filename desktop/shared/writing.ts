@@ -1,6 +1,17 @@
 // Writing tools, defaults and labels shared by the main process and renderers.
 
-import type { IssueCategory, Snippet, StyleRule, VoiceProfile, VoiceTone, WritingGoal, WritingPreferences } from './types'
+import type {
+  AdaptiveEffect,
+  AdaptiveEntry,
+  AdaptiveSettings,
+  IssueCategory,
+  Snippet,
+  StyleRule,
+  VoiceProfile,
+  VoiceTone,
+  WritingGoal,
+  WritingPreferences,
+} from './types'
 
 export type WritingActionKey =
   | 'improve'
@@ -205,6 +216,17 @@ export const VOICE_TONES: Array<{ key: VoiceTone; label: string }> = [
 
 export const MAX_STYLE_RULES = 200
 export const MAX_SNIPPETS = 100
+/** Most learned fix pairs kept on this PC. Oldest, least-used entries are dropped first. */
+export const MAX_ADAPTIVE_ENTRIES = 200
+/** A learned preference or suppression needs this many matching user decisions. */
+export const ADAPTIVE_MIN_FEEDBACK = 3
+/** Accepted (or dismissed) must be more than twice the opposite count. */
+export const ADAPTIVE_RATIO = 2
+/** Longest original or replacement text kept for a learned entry. */
+export const MAX_ADAPTIVE_TERM = 120
+/** Counts per entry are capped so the local file cannot grow without bound. */
+export const MAX_ADAPTIVE_COUNT = 9999
+
 export const MAX_STYLE_TERM = 80
 export const MAX_SNIPPET_TRIGGER = 32
 export const MAX_SNIPPET_EXPANSION = 2000
@@ -228,4 +250,76 @@ export function defaultSnippets(): Snippet[] {
 
 export function defaultStyleRules(): StyleRule[] {
   return []
+}
+
+/** Adaptive learning starts off and empty until the user turns it on. */
+export function defaultAdaptiveSettings(): AdaptiveSettings {
+  return { enabled: false, entries: [] }
+}
+
+/** App names are lowercased and lose a trailing .exe so contexts stay stable per app. */
+export function normalizeLearnContext(raw: unknown): string {
+  if (typeof raw !== 'string') return ''
+  return raw.trim().toLowerCase().replace(/\.exe$/i, '').slice(0, 64)
+}
+
+/** Identity of a learned pair: same context, wording, replacement and category. */
+export function adaptiveEntryKey(entry: Pick<AdaptiveEntry, 'context' | 'original' | 'replacement' | 'category'>): string {
+  return [
+    normalizeLearnContext(entry.context),
+    entry.original.trim().toLowerCase(),
+    entry.replacement.trim().toLowerCase(),
+    entry.category.toLowerCase(),
+  ].join('\u0000')
+}
+
+/** Deterministic rule: clear majority after at least three decisions on this pair alone. */
+export function adaptiveEffect(entry: Pick<AdaptiveEntry, 'accepted' | 'dismissed'>): AdaptiveEffect {
+  const accepted = Math.max(0, Math.floor(entry.accepted))
+  const dismissed = Math.max(0, Math.floor(entry.dismissed))
+  if (accepted >= ADAPTIVE_MIN_FEEDBACK && accepted > ADAPTIVE_RATIO * dismissed) return 'prefer'
+  if (dismissed >= ADAPTIVE_MIN_FEEDBACK && dismissed > ADAPTIVE_RATIO * accepted) return 'suppress'
+  return 'neutral'
+}
+
+/** Validate settings read from disk or sent through IPC. Bad entries are dropped, never trusted. */
+export function sanitizeAdaptiveSettings(raw: unknown): AdaptiveSettings {
+  const fallback = defaultAdaptiveSettings()
+  if (!raw || typeof raw !== 'object') return fallback
+  const record = raw as Record<string, unknown>
+  const enabled = record.enabled === true
+  if (!Array.isArray(record.entries)) return { enabled, entries: [] }
+  const entries: AdaptiveEntry[] = []
+  const seen = new Set<string>()
+  const count = (value: unknown): number => {
+    if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return 0
+    return Math.min(MAX_ADAPTIVE_COUNT, Math.floor(value))
+  }
+  for (const item of record.entries) {
+    if (!item || typeof item !== 'object') continue
+    const row = item as Record<string, unknown>
+    const context = normalizeLearnContext(row.context)
+    const original = typeof row.original === 'string' ? row.original.trim().slice(0, MAX_ADAPTIVE_TERM) : ''
+    const replacement = typeof row.replacement === 'string' ? row.replacement.trim().slice(0, MAX_ADAPTIVE_TERM) : ''
+    const category = typeof row.category === 'string' && ALL_ISSUE_CATEGORIES.includes(row.category as IssueCategory) ? (row.category as IssueCategory) : null
+    if (!context || !original || !category) continue
+    const accepted = count(row.accepted)
+    const dismissed = count(row.dismissed)
+    if (accepted + dismissed === 0) continue
+    const entry: AdaptiveEntry = {
+      context,
+      original,
+      replacement,
+      category,
+      accepted,
+      dismissed,
+      updatedAt: typeof row.updatedAt === 'number' && Number.isFinite(row.updatedAt) && row.updatedAt > 0 ? Math.floor(row.updatedAt) : 0,
+    }
+    const key = adaptiveEntryKey(entry)
+    if (seen.has(key)) continue
+    seen.add(key)
+    entries.push(entry)
+    if (entries.length >= MAX_ADAPTIVE_ENTRIES) break
+  }
+  return { enabled, entries }
 }

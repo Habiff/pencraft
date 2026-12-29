@@ -1,0 +1,64 @@
+{"id":"EN-HC-01","dialect":"en","register":"email","text":"Hi Dr. Patel, thank you for sending the revised schedule. I will review it on Monday morning.","expected":[]}
+{"id":"EN-HC-02","dialect":"en","register":"email","text":"Please confirm whether the 2:30 p.m. call still works for your team.","expected":[]}
+{"id":"EN-HC-03","dialect":"en","register":"email","text":"The invoice 4821 was paid on 14 March 2026, and the receipt is attached.","expected":[]}
+{"id":"EN-HC-04","dialect":"en","register":"email","text":"You can reach me at priya.shah@example.com or by phone at +1 555 010 4182.","expected":[]}
+{"id":"EN-HC-05","dialect":"en","register":"email","text":"Thanks again for your patience while we resolved the delivery issue.","expected":[]}
+{"id":"EN-HC-06","dialect":"en","register":"email","text":"I have copied Mr. Novak on this message so he has the latest version.","expected":[]}
+{"id":"EN-HC-07","dialect":"en","register":"email","text":"Our office will be closed from 24 December to 1 January inclusive.","expected":[]}
+{"id":"EN-HC-08","dialect":"en","register":"email","text":"If anything is unclear, please reply to this email and I will explain.","expected":[]}
+{"id":"EN-HC-09","dialect":"en","register":"email","text":"The meeting notes are in the shared folder, along with the updated budget.","expected":[]}
+{"id":"EN-HC-10","dialect":"en","register":"email","text":"We appreciate your quick response and look forward to working with you.","expected":[]}
+{"id":"EN-HC-11","dialect":"en","register":"business","text":"The quarterly results exceeded expectations, with revenue up 12% year over year.","expected":[]}
+{"id":"EN-HC-12","dialect":"en","register":"business","text":"Our team will present the proposal to the board on Wednesday at 10:00.","expected":[]}
+{"id":"EN-HC-13","dialect":"en","register":"business","text":"The merger is expected to close in the second quarter, subject to regulatory approval.","expected":[]}
+{"id":"EN-HC-14","dialect":"en","register":"business","text":"Please note that the deadline for applications is 30 September 2026.","expected":[]}
+{"id":"EN-HC-15","dialect":"en","register":"business","text":"We have hired three new engineers to support the expansion of the platform.","expected":[]}
+{"id":"EN-HC-16","dialect":"en","register":"business","text":"The customer satisfaction score rose from 4.1 to 4.4 this year.","expected":[]}
+{"id":"EN-HC-17","dialect":"en","register":"business","text":"All employees must complete the security training by the end of the month.","expected":[]}
+{"id":"EN-HC-18","dialect":"en","register":"business","text":"The supplier agreed to reduce the delivery time from ten days to six.","expected":[]}
+{"id":"EN-HC-19","dialect":"en","register":"business","text":"Our strategy focuses on sustainable growth rather than short-term gains.","expected":[]}
+{"id":"EN-HC-20","dialect":"en","register":"business","text":"The committee will review the feedback and share its recommendations in April.","expected":[]}
+{"id":"EN-HC-21","dialect":"en","register":"accounting","text":"The balance sheet shows total assets of $2.4 million and liabilities of $1.1 million.","expected":[]}
+{"id":"EN-HC-22","dialect":"en","register":"accounting","text":"Please submit your expense receipts by Friday so we can process the reimbursement.","expected":[]}
+{"id":"EN-HC-23","dialect":"en","register":"accounting","text":"Depreciation is calculated using the straight-line method over seven years.","expected":[]}
+{"id":"EN-HC-24","dialect":"en","register":"accounting","text":"The audit confirmed that the accounts comply with the current reporting standard.","expected":[]}
+{"id":"EN-HC-25","dialect":"en","register":"accounting","text":"We received payment of €3,500 on 3 November, which matches invoice 2291.","expected":[]}
+{"id":"EN-HC-26","dialect":"en","register":"accounting","text":"The budget for travel has decreased by 8% compared with last year.","expected":[]}
+{"id":"EN-HC-27","dialect":"en","register":"legal","text":"The agreement is governed by the laws of the Republic of Slovenia.","expected":[]}
+{"id":"EN-HC-28","dialect":"en","register":"legal","text":"Either party may terminate this contract by giving thirty days' written notice.","expected":[]}
+{"id":"EN-HC-29","dialect":"en","register":"legal","text":"The parties acknowledge that the confidentiality obligations survive termination.","expected":[]}
+{"id":"EN-HC-30","dialect":"en","register":"legal","text":"No amendment to this agreement is valid unless it is signed by both parties.","expected":[]}
+{"id":"EN-HC-31","dialect":"en","register":"legal","text":"The court dismissed the claim because the filing was submitted after the deadline.","expected":[]}
+{"id":"EN-HC-32","dialect":"en","register":"legal","text":"Please review clause 8.2 and confirm that the wording reflects our discussion.","expected":[]}
+{"id":"EN-HC-33","dialect":"en","register":"academic","text":"Previous studies have examined the relationship between sleep and memory in adults.","expected":[]}
+{"id":"EN-HC-34","dialect":"en","register":"academic","text":"The sample consisted of 240 students from four universities in northern Europe.","expected":[]}
+{"id":"EN-HC-35","dialect":"en","register":"academic","text":"These findings support the hypothesis that regular exercise improves mood.","expected":[]}
+{"id":"EN-HC-36","dialect":"en","register":"academic","text":"The interviews were recorded, transcribed and coded by two independent researchers.","expected":[]}
+{"id":"EN-HC-37","dialect":"en","register":"academic","text":"According to Smith and Lee (2021), the effect was small but statistically significant.","expected":[]}
+{"id":"EN-HC-38","dialect":"en","register":"academic","text":"The limitations of this study include the short follow-up period and small sample size.","expected":[]}
+{"id":"EN-HC-39","dialect":"en","register":"academic","text":"Further research is needed to determine whether the results generalize to other settings.","expected":[]}
+{"id":"EN-HC-40","dialect":"en","register":"academic","text":"The survey response rate was 68%, which is consistent with similar online studies.","expected":[]}
+{"id":"EN-HC-41","dialect":"en","register":"casual","text":"We had a great time at the beach yesterday, even though the water was cold.","expected":[]}
+{"id":"EN-HC-42","dialect":"en","register":"casual","text":"Can you pick up some milk and bread on your way home?","expected":[]}
+{"id":"EN-HC-43","dialect":"en","register":"casual","text":"My sister is visiting next weekend, and we plan to bake cookies together.","expected":[]}
+{"id":"EN-HC-44","dialect":"en","register":"casual","text":"I finally finished that book you recommended — the ending was surprising.","expected":[]}
+{"id":"EN-HC-45","dialect":"en","register":"casual","text":"Let's meet at the cafe near the station around 6:30.","expected":[]}
+{"id":"EN-HC-46","dialect":"en","register":"casual","text":"The dog ran around the yard for an hour and then fell asleep on the sofa.","expected":[]}
+{"id":"EN-HC-47","dialect":"en","register":"casual","text":"Thanks for helping me move the furniture; I could not have done it alone.","expected":[]}
+{"id":"EN-HC-48","dialect":"en","register":"casual","text":"We should watch the new documentary tonight if it is still available.","expected":[]}
+{"id":"EN-HC-49","dialect":"en","register":"code","text":"Use the getElementById method to locate the form element in the document.","expected":[]}
+{"id":"EN-HC-50","dialect":"en","register":"code","text":"The function returns null when the user ID is not found in the database.","expected":[]}
+{"id":"EN-HC-51","dialect":"en","register":"code","text":"Run npm install before you start the local development server.","expected":[]}
+{"id":"EN-HC-52","dialect":"en","register":"code","text":"The configuration file uses YAML and contains three environments.","expected":[]}
+{"id":"EN-HC-53","dialect":"en","register":"code","text":"Please open a pull request and wait for the continuous integration checks to pass.","expected":[]}
+{"id":"EN-HC-54","dialect":"en","register":"code","text":"The cache key includes the version number and the hash of the input file.","expected":[]}
+{"id":"EN-HC-55","dialect":"en","register":"code","text":"Our script exports a CSV file with columns for date, amount and currency.","expected":[]}
+{"id":"EN-HC-56","dialect":"en","register":"code","text":"The API version is v2, and the older endpoint is deprecated but still supported.","expected":[]}
+{"id":"EN-HC-57","dialect":"en","register":"technical","text":"The new release fixes a crash on startup when the network is unavailable.","expected":[]}
+{"id":"EN-HC-58","dialect":"en","register":"technical","text":"The service listens on port 8080 and logs only request counts and status codes.","expected":[]}
+{"id":"EN-HC-59","dialect":"en","register":"technical","text":"Latency improved from 420 ms to 180 ms after we added an index.","expected":[]}
+{"id":"EN-HC-60","dialect":"en","register":"technical","text":"The tests run on Node 24 and finish in about twelve seconds.","expected":[]}
+{"id":"EN-HC-61","dialect":"en","register":"technical","text":"All user text is processed on the device unless the person enables an external model.","expected":[]}
+{"id":"EN-HC-62","dialect":"en","register":"technical","text":"The backup job runs at 02:00 UTC and keeps the last seven copies.","expected":[]}
+{"id":"EN-HC-63","dialect":"en","register":"technical","text":"You can disable the feature in Settings without deleting your existing documents.","expected":[]}
+{"id":"EN-HC-64","dialect":"en","register":"technical","text":"The troubleshooting guide explains how to reset the connection and export a diagnostic file.","expected":[]}

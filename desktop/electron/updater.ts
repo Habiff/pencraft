@@ -91,12 +91,13 @@ export function isNewerVersion(latest: string, current: string): boolean {
   return a.pre > b.pre
 }
 
-function isGitHubDownload(url: string): boolean {
+export function isGitHubDownload(url: string): boolean {
   try {
     const parsed = new URL(url)
     if (parsed.protocol !== 'https:') return false
+    if (parsed.username || parsed.password) return false
     const host = parsed.hostname.toLowerCase()
-    return host === 'github.com' || host === 'objects.githubusercontent.com' || host.endsWith('.githubusercontent.com')
+    return host === 'github.com' || host.endsWith('.githubusercontent.com')
   } catch {
     return false
   }
@@ -299,13 +300,21 @@ export class UpdateManager {
   private async fetchFile(url: string, signal: AbortSignal): Promise<Response> {
     const headers = { 'User-Agent': `Pencraft/${this.deps.currentVersion}` }
     for (let attempt = 0; ; attempt += 1) {
+      let response: Response
       try {
-        const response = await fetch(url, { headers, signal, redirect: 'follow' })
-        const retryable = response.status === 404 || response.status === 429 || response.status >= 500
-        if (!retryable || attempt >= 2) return response
+        response = await fetch(url, { headers, signal, redirect: 'follow' })
       } catch (error) {
         if (signal.aborted || attempt >= 2) throw error
+        await wait(700 * (attempt + 1), signal)
+        continue
       }
+      // Check the final URL after redirects: a download must start and end on GitHub.
+      if (response.url && !isGitHubDownload(response.url)) {
+        try { await response.body?.cancel() } catch { /* ignore */ }
+        throw new Error('The update download came from an unexpected host, so it was stopped.')
+      }
+      const retryable = response.status === 404 || response.status === 429 || response.status >= 500
+      if (!retryable || attempt >= 2) return response
       await wait(700 * (attempt + 1), signal)
     }
   }

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Pencraft test: secure and protected fields</title>
+    <style>
+      body { font: 15px/1.5 system-ui, sans-serif; margin: 24px; max-width: 760px; }
+      label { display: block; margin-top: 12px; font-weight: 600; }
+      input, textarea, [contenteditable] { width: 100%; font: inherit; padding: 7px; margin-top: 3px; box-sizing: border-box; }
+      textarea, [contenteditable] { min-height: 60px; border: 1px solid #bbb; }
+    </style>
+  </head>
+  <body>
+    <h1>Secure and protected fields</h1>
+    <label for="normal">Normal text field (control)</label>
+    <input id="normal" type="text" autocomplete="off" />
+
+    <label for="pw">Password (type=password)</label>
+    <input id="pw" type="password" autocomplete="current-password" />
+
+    <label for="otp">One-time code (autocomplete)</label>
+    <input id="otp" type="text" autocomplete="one-time-code" />
+
+    <label for="card">Card number (autocomplete)</label>
+    <input id="card" type="text" autocomplete="cc-number" />
+
+    <label for="cardname">Name on card (autocomplete)</label>
+    <input id="cardname" type="text" autocomplete="cc-name" />
+
+    <label for="cardplain">Card number (name/placeholder only)</label>
+    <input id="cardplain" name="cardnumber" type="text" placeholder="Card number" />
+
+    <label for="cvvplain">Security code (name/placeholder only)</label>
+    <input id="cvvplain" name="cvv" type="text" placeholder="Security code" />
+
+    <label for="otpplain">Verification code (name/placeholder only)</label>
+    <input id="otpplain" name="otp" type="text" placeholder="Verification code" />
+
+    <label for="passplain">Passcode (name/placeholder only)</label>
+    <input id="passplain" name="passcode" type="text" placeholder="Passcode" />
+
+    <label for="ro">Read-only input</label>
+    <input id="ro" type="text" readonly value="Read only field" />
+
+    <label for="dis">Disabled input</label>
+    <input id="dis" type="text" disabled value="Disabled field" />
+
+    <label for="rota">Read-only textarea</label>
+    <textarea id="rota" readonly>Read only textarea</textarea>
+
+    <label>Contenteditable with aria-readonly</label>
+    <div id="ariaro" contenteditable="true" role="textbox" aria-readonly="true">Protected contenteditable text</div>
+
+    <label>Contenteditable with aria-disabled wrapper</label>
+    <div aria-disabled="true"><div id="ariadis" contenteditable="true" role="textbox">Disabled contenteditable text</div></div>
+  </body>
+</html>

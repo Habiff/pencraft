@@ -174,6 +174,34 @@ export interface CustomConfigPublic {
   hasApiKey: boolean
 }
 
+export type AdaptiveEffect = 'prefer' | 'suppress' | 'neutral'
+
+/** One learned fix preference. Context is the app name (lowercase) where it was learned. */
+export interface AdaptiveEntry {
+  context: string
+  original: string
+  replacement: string
+  category: IssueCategory
+  accepted: number
+  dismissed: number
+  updatedAt: number
+}
+
+/** Opt-in, local-only learning from accepted and dismissed fixes. Off by default. */
+export interface AdaptiveSettings {
+  enabled: boolean
+  entries: AdaptiveEntry[]
+}
+
+/** A single accepted or dismissed fix, recorded only when adaptive learning is on. */
+export interface AdaptiveFeedback {
+  context: string
+  original: string
+  replacement: string
+  category: IssueCategory
+  outcome: 'accepted' | 'dismissed'
+}
+
 export interface Settings {
   shortcut: string
   launchAtLogin: boolean
@@ -186,6 +214,8 @@ export interface Settings {
   lightIdleMinutes: number
   liveCheckingEnabled: boolean
   pausedApps: string[]
+  /** Timed per-app pauses: app key -> epoch milliseconds. Kept across restarts. */
+  pausedUntil: Record<string, number>
   personalDictionary: string[]
   showFloatingPill: boolean
   showInlineUnderlines: boolean
@@ -194,6 +224,7 @@ export interface Settings {
   styleRules: StyleRule[]
   snippets: Snippet[]
   voice: VoiceProfile
+  adaptive: AdaptiveSettings
 }
 
 export interface SettingsPatch {
@@ -208,6 +239,7 @@ export interface SettingsPatch {
   lightIdleMinutes?: number
   liveCheckingEnabled?: boolean
   pausedApps?: string[]
+  pausedUntil?: Record<string, number>
   personalDictionary?: string[]
   showFloatingPill?: boolean
   showInlineUnderlines?: boolean
@@ -216,6 +248,7 @@ export interface SettingsPatch {
   styleRules?: StyleRule[]
   snippets?: Snippet[]
   voice?: VoiceProfile
+  adaptive?: AdaptiveSettings
 }
 
 export type LightState = 'unavailable' | 'not-installed' | 'downloading' | 'installing' | 'stopped' | 'starting' | 'ready' | 'error'
@@ -285,17 +318,24 @@ export interface LiveState {
   error: string
   panelOpen: boolean
   activeIssueId: string | null
+  /** Issues in the same sentence as the active issue (hover highlight + fix-all). */
+  sentenceIssueIds: string[]
   controlRect: LiveRect | null
   clipRect: LiveRect | null
+  /** Invalidates a rendered card after any field/suggestion change. */
+  correctionTarget: string
   showFloatingPill: boolean
   showInlineUnderlines: boolean
   supportsUnderlines: boolean
+  /** Native pill layout: true when hover controls sit to the right of the tile. */
+  bubbleFlip?: boolean
 }
 
 export interface LiveInfo {
   enabled: boolean
   available: boolean
   pausedApps: string[]
+  pausedUntil: Record<string, number>
   activeProcess: string | null
   activeTitle: string | null
   extensionCovered: boolean

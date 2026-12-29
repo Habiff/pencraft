@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pencraft editor matrix fixture</title>
+    <style>
+      body { font: 16px/1.5 system-ui, sans-serif; margin: 24px; max-width: 760px; }
+      section { margin: 18px 0; }
+      label { display: block; margin-top: 12px; font-weight: 600; }
+      textarea, input, [contenteditable] {
+        width: 100%; font: inherit; padding: 8px; margin-top: 4px; box-sizing: border-box;
+        border: 1px solid #bbb; border-radius: 4px;
+      }
+      textarea, [contenteditable] { min-height: 64px; }
+      .editor { outline: none; }
+      .gmail-compose { min-height: 80px; }
+      .ghost-text { color: #999; }
+      .ProseMirror { min-height: 64px; }
+      .ProseMirror-placeholder { color: #999; }
+      canvas { border: 1px solid #bbb; display: block; max-width: 100%; }
+      #shadow-host { display: block; }
+    </style>
+  </head>
+  <body>
+    <h1>Editor matrix</h1>
+    <p>Synthetic text only. All fields are local fixture DOMs that model common editor structures.</p>
+
+    <section>
+      <label for="ta">Plain textarea</label>
+      <textarea id="ta" rows="3" aria-label="Plain notes"></textarea>
+      <label for="inp">Plain input</label>
+      <input id="inp" type="text" aria-label="Plain subject" />
+    </section>
+
+    <section>
+      <div>Rich contenteditable (bold, italic, link)</div>
+      <div id="ce-rich" class="editor" contenteditable="true" role="textbox" aria-label="Rich note">Teh <b>quick</b> brown <i>fox</i> jump over the <a href="#lazy">lazy</a> dog.</div>
+
+      <div>Gmail-like compose</div>
+      <div id="ce-gmail" class="editor gmail-compose" contenteditable="true" role="textbox" aria-label="Message Body">
+        <div class="ghost-text" data-placeholder="true" aria-hidden="true">CANARY_GHOST_GMAIL_PLACEHOLDER</div>
+        <div id="gmail-line">Teh quick fox jump over the lazy dog.</div>
+      </div>
+
+      <div>Slack-like composer (Lexical attributes)</div>
+      <div id="ce-slack" class="editor" contenteditable="true" role="textbox" data-lexical-editor="true" aria-label="Message">
+        <p>Teh quick fox jump over the lazy dog.</p>
+      </div>
+
+      <div>Outlook-like compose</div>
+      <div id="ce-outlook" class="editor" role="textbox" contenteditable="true" aria-label="Message body">
+        <div>Teh quick fox jump over the lazy dog.</div>
+        <div><br /></div>
+      </div>
+
+      <div>ProseMirror-like editor</div>
+      <div id="ce-prosemirror" class="editor ProseMirror" contenteditable="true" role="textbox" aria-label="Document body">
+        <p>Teh quick fox jump over the lazy dog.</p>
+        <p class="ProseMirror-placeholder" data-placeholder="true">CANARY_GHOST_PROSE</p>
+      </div>
+
+      <div>Plaintext-only contenteditable</div>
+      <div id="ce-plaintext" class="editor" contenteditable="plaintext-only" role="textbox" aria-label="Plain rich note">Teh quick fox jump over the lazy dog.</div>
+    </section>
+
+    <section>
+      <label for="aria-combo">ARIA combobox input</label>
+      <input id="aria-combo" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="combo-list" aria-label="Recipient" />
+      <div id="combo-list" role="listbox" aria-label="Recipients"><div role="option">Maya</div></div>
+    </section>
+
+    <section>
+      <div>Open shadow-DOM editor</div>
+      <div id="shadow-host"></div>
+    </section>
+
+    <section>
+      <label for="edge-ta">Textarea near the page edge (viewport checks)</label>
+      <textarea id="edge-ta" rows="2" aria-label="Edge notes"></textarea>
+    </section>
+
+    <script>
+      const shadowHost = document.getElementById('shadow-host')
+      const root = shadowHost.attachShadow({ mode: 'open' })
+      root.innerHTML = '<style>textarea{width:100%;font:inherit;padding:8px;box-sizing:border-box;min-height:64px}</style><textarea id="shadow-ta" aria-label="Shadow notes"></textarea>'
+    </script>
+  </body>
+</html>

@@ -77,6 +77,7 @@ function Bubble() {
     }
   }, [])
 
+  const flipped = state?.bubbleFlip === true
   const count = state?.issues.length ?? 0
   const checking = Boolean(state && state.status === 'checking' && count === 0)
   const hasError = state?.status === 'error'
@@ -105,7 +106,7 @@ function Bubble() {
   }
 
   return (
-    <div className="bubble-root">
+    <div className={`bubble-root${flipped ? ' flip' : ''}`}>
       <div className={`bubble-hit${hover ? ' hover' : ''}`} ref={hitRef}>
         <div className="bubble-controls" aria-hidden={!hover}>
           <button

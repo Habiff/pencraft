@@ -9,6 +9,7 @@ const productLinks = [
   { label: 'Features', href: '#features' },
   { label: 'Videos', href: '#videos' },
   { label: 'Privacy & data flow', href: '#privacy' },
+  { label: 'Pencraft Cloud', href: '#cloud' },
   { label: 'Privacy policy', href: site.privacyUrl },
   { label: 'Browser extension', href: '#use-cases' },
   { label: 'Install', href: '#install' },
@@ -96,7 +97,7 @@ export function Footer() {
               </li>
               <li>
                 <a href={site.rumeUrl} target="_blank" rel="noreferrer">
-                  Rume by Habiff
+                  Rume by habiff.si
                   <ExternalIcon />
                 </a>
               </li>

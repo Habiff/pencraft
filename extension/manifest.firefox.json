@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Pencraft \u2014 writing assistant",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "description": "Live spelling, grammar, tone and snippets with the Pencraft desktop app. MIT-licensed core. Optional AI uses your configured provider.",
   "browser_specific_settings": {
     "gecko": {
@@ -15,6 +15,9 @@
   "host_permissions": [
     "http://127.0.0.1/*"
   ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; connect-src 'self' ws://127.0.0.1:* http://127.0.0.1:*"
+  },
   "background": {
     "scripts": [
       "background.js"

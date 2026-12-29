@@ -3,9 +3,13 @@
 // checks plus a slower AI pass with cancellation), keeps issue positions in
 // sync with the screen, and applies single fixes without the clipboard.
 
-import type { Issue, LiveIssue, LiveRect, LiveState, LiveStatus, Settings } from '../shared/types'
+import type { AdaptiveFeedback, Issue, LiveIssue, LiveRect, LiveState, LiveStatus, Settings } from '../shared/types'
 import { mergeIssues, proofreadWithLlm, type LlmEndpoint } from './engine/llm'
+import { isSuggestionSuppressed } from './engine/adaptive'
 import type { LiveFieldClient } from './uia'
+import { fixedSentenceText, sentenceIssues } from '../shared/sentence.js'
+import { sameExactText } from '../shared/exact-text'
+import { normalizeLearnContext } from '../shared/writing'
 
 export interface LiveOfflineResult {
   issues: Issue[]
@@ -20,10 +24,13 @@ export interface LiveSessionDeps {
   isExtensionCovered: (processName: string) => boolean
   addDictionaryWord: (word: string) => string[]
   onState: (state: LiveState) => void
+  /** Called with one accepted or dismissed fix when adaptive learning is enabled. */
+  recordFeedback?: (event: AdaptiveFeedback) => void
 }
 
 interface ActiveField {
   hwnd: string
+  fieldId: string
   controlHwnd: string
   processName: string
   title: string
@@ -31,6 +38,22 @@ interface ActiveField {
   controlRect: LiveRect
   clipRect: LiveRect
   supportsTextPattern: boolean
+  /** Monotonic token for the field and visible suggestion generation. */
+  correctionTarget: string
+  /** Last rendered suggestion contract, used to invalidate stale cards. */
+  correctionContract?: string
+}
+
+// Browser windows belong to the extension. Native tracking never attaches to a
+// browser process (not the browser UI such as the Chrome omnibox, and not web
+// text fields), even while the extension is disconnected.
+const NATIVE_EXCLUDED_BROWSER_PROCESSES = new Set([
+  'chrome.exe', 'msedge.exe', 'brave.exe', 'firefox.exe', 'opera.exe',
+  'vivaldi.exe', 'arc.exe', 'chromium.exe', 'thorium.exe', 'iexplore.exe',
+])
+
+function isNativeExcludedBrowser(processName: string): boolean {
+  return NATIVE_EXCLUDED_BROWSER_PROCESSES.has(processName.toLowerCase())
 }
 
 const OFFLINE_DEBOUNCE_MS = 280
@@ -87,6 +110,10 @@ export class LiveSession {
   private dismissed = new Set<string>()
   private paragraphCache = new Map<string, Issue[]>()
   private supportsUnderlines = false
+  private lastRectRectsAt = 0
+  private rectRetryTimer: ReturnType<typeof setTimeout> | null = null
+  private rectRetryCount = 0
+  private rectTrailingTimer: ReturnType<typeof setTimeout> | null = null
   private uiaAvailable = false
   private offlineTimer: NodeJS.Timeout | null = null
   private aiTimer: NodeJS.Timeout | null = null
@@ -95,6 +122,10 @@ export class LiveSession {
   private aiRun = 0
   private rectSeq = 0
   private lastAiText = ''
+  /** Invalidates stale rendered correction cards across text/field changes. */
+  private targetEpoch = 0
+  /** Only one native correction may mutate at a time. */
+  private correcting = false
 
   constructor(private readonly deps: LiveSessionDeps) {
     const uia = deps.uia
@@ -145,8 +176,10 @@ export class LiveSession {
       error: this.error,
       panelOpen: this.panelOpen,
       activeIssueId: this.activeIssueId,
+      sentenceIssueIds: this.sentenceIssueIds(),
       controlRect: active?.controlRect ?? null,
       clipRect: active?.clipRect ?? null,
+      correctionTarget: active?.correctionTarget ?? '',
       // The bubble is always shown in a tracked field so people know Pencraft is there.
       showFloatingPill: true,
       showInlineUnderlines: settings.showInlineUnderlines,
@@ -163,6 +196,8 @@ export class LiveSession {
     if (!settings.liveCheckingEnabled) return false
     const proc = processName.toLowerCase()
     if (settings.pausedApps.some((item) => item === proc)) return false
+    // The extension owns browsers exclusively; native never duplicates it.
+    if (isNativeExcludedBrowser(proc)) return false
     if (this.deps.isExtensionCovered(proc)) return false
     return true
   }
@@ -183,6 +218,7 @@ export class LiveSession {
     this.cancelTimers()
     this.active = {
       hwnd,
+      fieldId: typeof payload.fieldId === 'string' ? payload.fieldId : '',
       controlHwnd: typeof payload.controlHwnd === 'string' ? payload.controlHwnd : hwnd,
       processName,
       title: typeof payload.title === 'string' ? payload.title : '',
@@ -190,6 +226,7 @@ export class LiveSession {
       controlRect,
       clipRect: clipRect ?? controlRect,
       supportsTextPattern: payload.supportsTextPattern === true,
+      correctionTarget: String(++this.targetEpoch),
     }
     this.dismissed.clear()
     this.paragraphCache.clear()
@@ -211,7 +248,8 @@ export class LiveSession {
   private handleText(payload: Record<string, unknown>) {
     const hwnd = typeof payload.hwnd === 'string' ? payload.hwnd : ''
     const act = this.active
-    if (!act || hwnd !== act.hwnd) return
+    const fieldId = typeof payload.fieldId === 'string' ? payload.fieldId : ''
+    if (!act || hwnd !== act.hwnd || (act.fieldId && fieldId !== act.fieldId)) return
     if (!this.shouldTrack(act.processName)) {
       this.clearActive()
       return
@@ -220,21 +258,43 @@ export class LiveSession {
     const clipRect = rectFrom(payload.clipRect)
     if (controlRect) act.controlRect = controlRect
     if (clipRect) act.clipRect = clipRect
+    // The sidecar reports the real TextPattern support on every text event. A
+    // first read can miss it and later recover; refresh it even when the text is
+    // unchanged so underlines are not hidden for the whole field.
+    const becameUnderlined = payload.supportsTextPattern === true && !act.supportsTextPattern
+    if (payload.supportsTextPattern === true) act.supportsTextPattern = true
     const incoming = typeof payload.text === 'string' ? payload.text.slice(0, MAX_LIVE_CHARS) : ''
-    if (incoming === act.text) return
+    if (incoming === act.text) {
+      if (becameUnderlined) this.rebuildIssues()
+      return
+    }
     act.text = incoming
+    act.correctionTarget = String(++this.targetEpoch)
     this.error = ''
     const wasAiPending = this.cancelAi()
     this.cancelOfflineTimer()
+    // A suggestion is only valid while its exact source text still sits at its
+    // old offsets. Drop anything the edit moved or changed right away so a
+    // click on a stale card never applies the wrong span to the new text.
+    const stillMatches = (issue: Issue): boolean =>
+      issue.start >= 0 && issue.end >= issue.start && issue.end <= incoming.length &&
+      incoming.slice(issue.start, issue.end) === issue.original
+    const dropped = this.issues.some((issue) => !stillMatches(issue))
+    if (dropped) {
+      this.coreIssues = this.coreIssues.filter(stillMatches)
+      this.aiIssues = this.aiIssues.filter(stillMatches)
+      this.issues = this.issues.filter(stillMatches)
+      if (this.activeIssueId && !this.issues.some((issue) => issue.id === this.activeIssueId)) this.activeIssueId = null
+    }
     const hadStaleAi = this.aiText !== '' && this.aiText !== incoming
     if (hadStaleAi) {
       this.aiText = ''
       this.aiIssues = []
       this.issues = this.issues.filter((issue) => issue.source !== 'ai')
-      this.coreIssues = this.coreIssues.filter((issue) => issue.end <= incoming.length)
+      this.coreIssues = this.coreIssues.filter(stillMatches)
       if (this.activeIssueId && !this.issues.some((issue) => issue.id === this.activeIssueId)) this.activeIssueId = null
     }
-    if (wasAiPending || hadStaleAi) {
+    if (wasAiPending || hadStaleAi || dropped) {
       this.status = this.issues.length > 0 ? 'ready' : 'clean'
       this.emit()
     }
@@ -246,6 +306,8 @@ export class LiveSession {
     const hwnd = typeof payload.hwnd === 'string' ? payload.hwnd : ''
     const act = this.active
     if (!act || hwnd !== act.hwnd) return
+    const fieldId = typeof payload.fieldId === 'string' ? payload.fieldId : ''
+    if (act.fieldId && fieldId !== act.fieldId) return
     const controlRect = rectFrom(payload.controlRect)
     const clipRect = rectFrom(payload.clipRect)
     if (!controlRect) return
@@ -254,15 +316,44 @@ export class LiveSession {
       controlRect.y !== act.controlRect.y ||
       controlRect.width !== act.controlRect.width ||
       controlRect.height !== act.controlRect.height
+    const clipChanged =
+      Boolean(clipRect) &&
+      (clipRect!.x !== act.clipRect.x || clipRect!.y !== act.clipRect.y || clipRect!.width !== act.clipRect.width || clipRect!.height !== act.clipRect.height)
     act.controlRect = controlRect
     if (clipRect) act.clipRect = clipRect
-    if (changed) this.emit()
-    if (this.issues.length > 0) void this.updateRects(act.text)
+    if (changed || clipChanged) this.emit()
+    // Only a moved or resized control needs new underline rectangles. Asking for
+    // them on every rect poll cancelled the previous answer as stale and kept the
+    // sidecar busy while the text was static.
+    if (changed && this.issues.length > 0) {
+      const text = act.text
+      const now = Date.now()
+      const wait = 600 - (now - this.lastRectRectsAt)
+      if (wait <= 0) {
+        this.lastRectRectsAt = now
+        void this.updateRects(text)
+      } else if (!this.rectTrailingTimer) {
+        // Keep a trailing refresh so a move within the throttle window is not lost.
+        this.rectTrailingTimer = setTimeout(() => {
+          this.rectTrailingTimer = null
+          const liveAct = this.active
+          if (liveAct && liveAct.text === text && this.issues.length > 0) {
+            this.lastRectRectsAt = Date.now()
+            void this.updateRects(text)
+          }
+        }, wait)
+      }
+    }
   }
 
   /* ----------------------------- Checking ----------------------------- */
 
   private cancelTimers() {
+    if (this.rectRetryTimer) clearTimeout(this.rectRetryTimer)
+    this.rectRetryTimer = null
+    if (this.rectTrailingTimer) clearTimeout(this.rectTrailingTimer)
+    this.rectTrailingTimer = null
+    this.rectRetryCount = 0
     this.cancelOfflineTimer()
     if (this.aiTimer) clearTimeout(this.aiTimer)
     this.aiTimer = null
@@ -300,11 +391,38 @@ export class LiveSession {
     return seq === this.checkSeq && this.active !== null && this.active.text === text
   }
 
+  /** Lowercased app name that scopes adaptive learning for the tracked field. */
+  private learnContext(): string {
+    return normalizeLearnContext(this.active?.processName ?? '')
+  }
+
+  private recordFeedback(issue: Issue, outcome: 'accepted' | 'dismissed'): void {
+    const settings = this.deps.getSettings()
+    if (!settings.adaptive?.enabled) return
+    if (issue.source !== 'builtin') return
+    const context = this.learnContext()
+    if (!context || !issue.original.trim() || !this.deps.recordFeedback) return
+    try {
+      this.deps.recordFeedback({
+        context,
+        original: issue.original,
+        replacement: issue.replacement,
+        category: issue.category,
+        outcome,
+      })
+    } catch {
+      // Learning must never break accepting or dismissing a fix.
+    }
+  }
+
   private applyFilters(issues: Issue[], text: string): Issue[] {
-    const dictionary = new Set(this.deps.getSettings().personalDictionary.map((word) => word.toLowerCase()))
+    const settings = this.deps.getSettings()
+    const dictionary = new Set(settings.personalDictionary.map((word) => word.toLowerCase()))
+    const context = this.learnContext()
     return issues.filter((issue) => {
       if (issue.category === 'Spelling' && dictionary.has(issue.original.trim().toLowerCase())) return false
       if (this.dismissed.has(issueSignature(issue, text))) return false
+      if (isSuggestionSuppressed(settings.adaptive, context, issue)) return false
       return issue.start >= 0 && issue.end >= issue.start && issue.end <= text.length
     })
   }
@@ -385,6 +503,13 @@ export class LiveSession {
       (a, b) => a.start - b.start || b.end - a.end - (a.end - a.start),
     )
     this.issues = merged.map((issue) => ({ ...issue, rects: [] }))
+    const contract = this.issues.map((issue) =>
+      `${issue.id}|${issue.start}|${issue.end}|${issue.original}|${issue.replacement}|${issue.category}|${issue.source}`,
+    ).join('\n')
+    if (act.correctionContract !== contract) {
+      act.correctionContract = contract
+      act.correctionTarget = String(++this.targetEpoch)
+    }
     this.supportsUnderlines = false
     this.status = this.issues.length > 0 ? 'ready' : this.aiPending ? 'checking' : this.error ? 'error' : 'clean'
     if (this.activeIssueId && !this.issues.some((issue) => issue.id === this.activeIssueId)) {
@@ -394,7 +519,29 @@ export class LiveSession {
     if (this.issues.length > 0) void this.updateRects(text)
   }
 
+  private rectInFlight = false
+  private rectQueued: string | null = null
+
+  // Coalesce rectangle requests: the sidecar answers one request at a time.
+  // Without this, fast typing queues one get_span_rects request per check and
+  // later action requests (focus_field) or hover rects wait behind the queue.
   private async updateRects(text: string) {
+    if (this.rectInFlight) {
+      this.rectQueued = text
+      return
+    }
+    this.rectInFlight = true
+    try {
+      await this.updateRectsOnce(text)
+    } finally {
+      this.rectInFlight = false
+      const next = this.rectQueued
+      this.rectQueued = null
+      if (next !== null && this.active && this.active.text === next) void this.updateRects(next)
+    }
+  }
+
+  private async updateRectsOnce(text: string) {
     const act = this.active
     if (!act) return
     const seq = ++this.rectSeq
@@ -412,16 +559,34 @@ export class LiveSession {
       if (seq !== this.rectSeq || !this.active || this.active.text !== text) return
       const byId = new Map(result.rects.map((item) => [item.id, item.rects]))
       let any = false
+      let matched = 0
+      const issueCount = this.issues.length
       this.issues = this.issues.map((issue) => {
         const rects = byId.get(issue.id) ?? []
+        if (byId.has(issue.id)) matched += 1
         if (rects.length > 0) any = true
         return { ...issue, rects }
       })
       this.supportsUnderlines = any
+      if (any) this.rectRetryCount = 0
       this.emit()
+      // If none of the answers matched the current issues (the list was rebuilt
+      // while the request was in flight), try again shortly so underlines and
+      // repeated corrections do not stay hidden after an action.
+      if (!any && issueCount > 0) this.scheduleRectRetry(text)
     } catch {
-      // Underlines are optional; the pill and panel still work.
+      // Underlines are optional; the pill and panel still work. Retry briefly.
+      this.scheduleRectRetry(text)
     }
+  }
+
+  private scheduleRectRetry(text: string) {
+    if (this.rectRetryTimer || this.rectRetryCount >= 3) return
+    this.rectRetryCount += 1
+    this.rectRetryTimer = setTimeout(() => {
+      this.rectRetryTimer = null
+      if (this.active && this.active.text === text && this.issues.length > 0) void this.updateRects(text)
+    }, 700)
   }
 
   private scheduleAi(text: string) {
@@ -483,48 +648,228 @@ export class LiveSession {
 
   /* ----------------------------- User actions ----------------------------- */
 
-  async accept(issueId: string): Promise<{ ok: boolean; error?: string }> {
+  private expireStale(act: ActiveField, error: string): { ok: false; error: string } {
+    this.paragraphCache.clear()
+    const seq = ++this.checkSeq
+    void this.runOffline(act.text, seq)
+    return { ok: false, error }
+  }
+
+  async accept(issueId: string, target = ''): Promise<{ ok: boolean; error?: string; text?: string }> {
     const act = this.active
     const issue = this.issues.find((item) => item.id === issueId)
     if (!act || !issue) return { ok: false, error: 'That fix is no longer available.' }
+    if (!target || target !== act.correctionTarget) return { ok: false, error: 'That fix is no longer available. Open it again.' }
+    if (this.correcting) return { ok: false, error: 'A correction is already in progress.' }
+    if (issue.start < 0 || issue.end < issue.start || issue.end > act.text.length ||
+        act.text.slice(issue.start, issue.end) !== issue.original) {
+      return this.expireStale(act, 'The text changed. Pencraft will check it again.')
+    }
+    const originalText = act.text
+    const beforeCore = this.coreIssues
+    const beforeAi = this.aiIssues
+    this.correcting = true
     try {
       const result = await this.deps.uia.replaceSpan({
         start: issue.start,
         end: issue.end,
         expectedText: issue.original,
+        expectedFieldText: originalText,
         replacement: issue.replacement,
+        fieldId: act.fieldId,
+        hwnd: act.hwnd,
+        controlHwnd: act.controlHwnd,
       })
       if (!result.ok) {
-        if (result.code === 'text_changed' || result.code === 'range_mismatch') {
+        if (result.code === 'text_changed' || result.code === 'range_mismatch' || result.code === 'field_changed') {
           this.paragraphCache.clear()
           const seq = ++this.checkSeq
           void this.runOffline(act.text, seq)
         }
         return { ok: false, error: result.error || 'Could not replace the text.' }
       }
-      if (this.active !== act) return { ok: true }
-      const delta = issue.replacement.length - (issue.end - issue.start)
-      const newText = act.text.slice(0, issue.start) + issue.replacement + act.text.slice(issue.end)
-      act.text = newText
-      const shift = (item: Issue): Issue => {
-        if (item.end <= issue.start) return item
-        if (item.start >= issue.end) return { ...item, start: item.start + delta, end: item.end + delta }
-        return item
+      const expectedText = originalText.slice(0, issue.start) + issue.replacement + originalText.slice(issue.end)
+      if (!result.text || !sameExactText(result.text, expectedText)) {
+        // A success without exact read-back is not success. It may have failed,
+        // or a newer user edit may have landed; either way, do not mutate state.
+        this.paragraphCache.clear()
+        const current = act.text
+        const currentDiverged = !sameExactText(current, originalText) && !sameExactText(current, expectedText)
+        if (currentDiverged) {
+          this.coreIssues = []
+          this.aiIssues = []
+          this.activeIssueId = null
+          this.status = 'checking'
+          this.rebuildIssues()
+          this.scheduleOffline(current, 30)
+          return { ok: false, error: 'The text changed in the editor. Pencraft will check it again.' }
+        }
+        return { ok: false, error: 'The editor did not confirm the exact correction. Check the text before trying again.' }
       }
-      const replaceEnd = issue.start + issue.replacement.length
-      const survives = (item: Issue): boolean => !(item.start < replaceEnd && item.end > issue.start) || item.id === issue.id
-      this.coreIssues = this.coreIssues.filter((item) => item.id !== issue.id && survives(item)).map(shift)
-      this.aiIssues = this.aiIssues.filter((item) => item.id !== issue.id && survives(item)).map(shift)
-      this.paragraphCache.clear()
-      this.lastAiText = ''
-      this.aiText = ''
-      if (this.activeIssueId === issueId) this.activeIssueId = null
-      this.status = 'checking'
-      this.rebuildIssues()
-      this.scheduleOffline(newText, 420)
-      return { ok: true }
+      const committed = this.commitEdit(
+        act,
+        originalText,
+        beforeCore,
+        beforeAi,
+        { start: issue.start, end: issue.end },
+        issue.replacement,
+        new Set([issue.id]),
+      )
+      if (committed === null) return { ok: false, error: 'The text changed. Pencraft will check it again.' }
+      if (!sameExactText(committed, result.text)) return { ok: false, error: 'The editor did not confirm the exact correction. Try again.' }
+      this.recordFeedback(issue, 'accepted')
+      return { ok: true, text: committed }
     } catch (error) {
       return { ok: false, error: error instanceof Error ? error.message : 'Could not replace the text.' }
+    } finally {
+      this.correcting = false
+    }
+  }
+
+  /**
+   * Commit a replacement after the sidecar verified it. The sidecar emits the
+   * verified text_changed event before its replace response, so act.text may
+   * already hold the new text, still hold the old text, or hold a different
+   * external edit. Only the exact expected text counts as success. Remaining
+   * issues are re-anchored from the pre-edit snapshot and checked against the
+   * read-back text; stale ones are dropped. The fresh offline check then
+   * rebuilds the list for the new field revision, and updateRects refreshes
+   * the underlines so the next correction can open without retyping.
+   */
+  private commitEdit(
+    act: ActiveField,
+    originalText: string,
+    beforeCore: Issue[],
+    beforeAi: Issue[],
+    span: { start: number; end: number },
+    replacement: string,
+    fixedIds: Set<string>,
+  ): string | null {
+    const expected = originalText.slice(0, span.start) + replacement + originalText.slice(span.end)
+    if (this.active !== act) return null
+    const current = act.text
+    // The native verifier accepts a CRLF/LF representation change, so the
+    // session must use the same equality rule without accepting other edits.
+    if (!sameExactText(current, originalText) && !sameExactText(current, expected)) {
+      // Another edit landed during the replacement. Do not guess positions.
+      this.paragraphCache.clear()
+      this.coreIssues = []
+      this.aiIssues = []
+      this.activeIssueId = null
+      this.status = 'checking'
+      this.rebuildIssues()
+      this.scheduleOffline(current, 30)
+      return null
+    }
+    act.text = expected
+    const delta = replacement.length - (span.end - span.start)
+    const shift = (item: Issue): Issue => {
+      if (item.end <= span.start) return item
+      if (item.start >= span.end) return { ...item, start: item.start + delta, end: item.end + delta }
+      return item
+    }
+    const adjust = (list: Issue[]): Issue[] =>
+      list
+        .filter((item) => !fixedIds.has(item.id) && !(item.start < span.end && item.end > span.start))
+        .map(shift)
+        .filter((item) =>
+          item.start >= 0 && item.end >= item.start && item.end <= expected.length &&
+          expected.slice(item.start, item.end) === item.original)
+    this.coreIssues = adjust(beforeCore)
+    this.aiIssues = adjust(beforeAi)
+    this.paragraphCache.clear()
+    this.lastAiText = ''
+    this.aiText = ''
+    this.activeIssueId = null
+    this.status = 'checking'
+    this.rebuildIssues()
+    this.scheduleOffline(expected, 420)
+    return expected
+  }
+
+  private sentenceIssueIds(): string[] {
+    const act = this.active
+    const issue = this.activeIssueId ? this.issues.find((item) => item.id === this.activeIssueId) : null
+    if (!act || !issue) return []
+    return sentenceIssues(act.text, this.issues, issue).issues.map((item) => item.id)
+  }
+
+  /** Apply every fix in the active issue's sentence as ONE replacement,
+   *  so the host app sees a single edit (one undo step where supported). */
+  async acceptSentence(issueId: string, target = ''): Promise<{ ok: boolean; error?: string; count?: number; text?: string }> {
+    const act = this.active
+    const issue = this.issues.find((item) => item.id === issueId)
+    if (!act || !issue) return { ok: false, error: 'That fix is no longer available.' }
+    if (!target || target !== act.correctionTarget) return { ok: false, error: 'That fix is no longer available. Open it again.' }
+    const { span, issues } = sentenceIssues(act.text, this.issues, issue)
+    if (issues.length <= 1) {
+      const single = await this.accept(issueId, target)
+      return { ...single, count: single.ok ? 1 : 0 }
+    }
+    if (this.correcting) return { ok: false, error: 'A correction is already in progress.', count: 0 }
+    const fresh = span.start >= 0 && span.end <= act.text.length && span.end > span.start &&
+      issues.every((item) => item.start >= span.start && item.end <= span.end && item.end > item.start &&
+        act.text.slice(item.start, item.end) === item.original)
+    if (!fresh) return { ...this.expireStale(act, 'The text changed. Pencraft will check it again.'), count: 0 }
+    const replacement = fixedSentenceText(act.text, span, issues)
+    const originalText = act.text
+    const beforeCore = this.coreIssues
+    const beforeAi = this.aiIssues
+    this.correcting = true
+    try {
+      const result = await this.deps.uia.replaceSpan({
+        start: span.start,
+        end: span.end,
+        expectedText: originalText.slice(span.start, span.end),
+        expectedFieldText: originalText,
+        replacement,
+        fieldId: act.fieldId,
+        hwnd: act.hwnd,
+        controlHwnd: act.controlHwnd,
+      })
+      if (!result.ok) {
+        if (result.code === 'text_changed' || result.code === 'range_mismatch' || result.code === 'field_changed') {
+          this.paragraphCache.clear()
+          const seq = ++this.checkSeq
+          void this.runOffline(act.text, seq)
+        }
+        return { ok: false, error: result.error || 'Could not replace the text.' }
+      }
+      const expectedText = originalText.slice(0, span.start) + replacement + originalText.slice(span.end)
+      if (!result.text || !sameExactText(result.text, expectedText)) {
+        // A success without exact read-back is not success. It may have failed,
+        // or a newer user edit may have landed; either way, do not mutate state.
+        this.paragraphCache.clear()
+        const current = act.text
+        const currentDiverged = !sameExactText(current, originalText) && !sameExactText(current, expectedText)
+        if (currentDiverged) {
+          this.coreIssues = []
+          this.aiIssues = []
+          this.activeIssueId = null
+          this.status = 'checking'
+          this.rebuildIssues()
+          this.scheduleOffline(current, 30)
+          return { ok: false, count: 0, error: 'The text changed in the editor. Pencraft will check it again.' }
+        }
+        return { ok: false, count: 0, error: 'The editor did not confirm the exact correction. Check the text before trying again.' }
+      }
+      const committed = this.commitEdit(
+        act,
+        originalText,
+        beforeCore,
+        beforeAi,
+        span,
+        replacement,
+        new Set(issues.map((item) => item.id)),
+      )
+      if (committed === null) return { ok: false, error: 'The text changed. Pencraft will check it again.', count: 0 }
+      if (!sameExactText(committed, result.text)) return { ok: false, error: 'The editor did not confirm the exact sentence correction. Try again.', count: 0 }
+      for (const item of issues) this.recordFeedback(item, 'accepted')
+      return { ok: true, count: issues.length, text: committed }
+    } catch (error) {
+      return { ok: false, error: error instanceof Error ? error.message : 'Could not replace the text.' }
+    } finally {
+      this.correcting = false
     }
   }
 
@@ -533,6 +878,7 @@ export class LiveSession {
     const issue = this.issues.find((item) => item.id === issueId)
     if (!act || !issue) return { ok: false }
     this.dismissed.add(issueSignature(issue, act.text))
+    this.recordFeedback(issue, 'dismissed')
     this.coreIssues = this.coreIssues.filter((item) => item.id !== issueId)
     this.aiIssues = this.aiIssues.filter((item) => item.id !== issueId)
     if (this.activeIssueId === issueId) this.activeIssueId = null
@@ -556,7 +902,10 @@ export class LiveSession {
   }
 
   setActiveIssue(issueId: string | null) {
-    const next = issueId && this.issues.some((issue) => issue.id === issueId) ? issueId : null
+    const act = this.active
+    const next = issueId && act && this.issues.some((issue) =>
+      issue.id === issueId && issue.end <= act.text.length && act.text.slice(issue.start, issue.end) === issue.original,
+    ) ? issueId : null
     if (next === this.activeIssueId) return
     this.activeIssueId = next
     this.emit()

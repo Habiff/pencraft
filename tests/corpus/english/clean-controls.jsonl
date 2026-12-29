@@ -1,0 +1,35 @@
+{"id":"EN-CC-01","dialect":"en","register":"clean","text":"The client sent an email to the team on January 5, 2027.","expected":[],"tags":["date"]}
+{"id":"EN-CC-02","dialect":"en","register":"clean","text":"The mountain trail was steep, but we reached the lake before sunset.","expected":[]}
+{"id":"EN-CC-03","dialect":"en","register":"clean","text":"She earned $4,500 in the first quarter of 2027.","expected":[],"tags":["currency"]}
+{"id":"EN-CC-04","dialect":"en","register":"clean","text":"The study cites Smith (2024) and reports a correlation of 0.42.","expected":[],"tags":["citation","number"]}
+{"id":"EN-CC-05","dialect":"en","register":"clean","text":"Visit https://example.com/reports to download the summary.","expected":[],"tags":["url"]}
+{"id":"EN-CC-06","dialect":"en","register":"clean","text":"Email maya.patel@example.com if the form does not load.","expected":[],"tags":["email"]}
+{"id":"EN-CC-07","dialect":"en","register":"clean","text":"The defendant did not sign the contract, and the court noted this.","expected":[],"tags":["negation","legal"]}
+{"id":"EN-CC-08","dialect":"en","register":"clean","text":"The API returns a 404 status when the record is missing.","expected":[],"tags":["code","number"]}
+{"id":"EN-CC-09","dialect":"en","register":"clean","text":"The committee will review the proposal at its next meeting.","expected":[]}
+{"id":"EN-CC-10","dialect":"en","register":"clean","text":"This draft explains the problem and proposes a practical fix.","expected":[]}
+{"id":"EN-CC-11","dialect":"en","register":"clean","text":"Our office moved to 42 King Street last spring.","expected":[],"tags":["address"]}
+{"id":"EN-CC-12","dialect":"en","register":"clean","text":"The parcel weighs 3.2 kilograms and arrived in two days.","expected":[],"tags":["measurement"]}
+{"id":"EN-CC-13","dialect":"en","register":"clean","text":"The intern worked quickly; she finished the report before lunch.","expected":[]}
+{"id":"EN-CC-14","dialect":"en","register":"clean","text":"Everything worked as expected, so we shipped the update on Friday.","expected":[]}
+{"id":"EN-CC-15","dialect":"en","register":"clean","text":"The regulation has been in effect since March 3, 2026.","expected":[],"tags":["date","legal"]}
+{"id":"EN-CC-16","dialect":"en","register":"clean","text":"The audit found no errors in the sample of 120 invoices.","expected":[],"tags":["accounting","number"]}
+{"id":"EN-CC-17","dialect":"en","register":"clean","text":"The lease runs from July 1, 2026, to June 30, 2028, with an option to renew.","expected":[],"tags":["legal","date"]}
+{"id":"EN-CC-18","dialect":"en","register":"clean","text":"The court reviewed the evidence and dismissed the claim without prejudice.","expected":[],"tags":["legal"]}
+{"id":"EN-CC-19","dialect":"en","register":"clean","text":"The company paid $4,500 in fees and $1,250.00 for the filing on March 2, 2027.","expected":[],"tags":["accounting","currency","date"]}
+{"id":"EN-CC-20","dialect":"en","register":"clean","text":"The authors thank the reviewers for their detailed comments on the first draft.","expected":[],"tags":["academic"]}
+{"id":"EN-CC-21","dialect":"en","register":"clean","text":"The literature review covers 48 peer-reviewed articles published between 2015 and 2026.","expected":[],"tags":["academic"]}
+{"id":"EN-CC-22","dialect":"en","register":"clean","text":"The data were collected in March 2026 and stored on an encrypted drive at the university.","expected":[],"tags":["academic"]}
+{"id":"EN-CC-23","dialect":"en","register":"clean","text":"The weather was perfect for a walk, so we took the dog to the park.","expected":[],"tags":["casual"]}
+{"id":"EN-CC-24","dialect":"en","register":"clean","text":"Can you grab some milk and eggs on your way home? Thanks!","expected":[],"tags":["casual"]}
+{"id":"EN-CC-25","dialect":"en","register":"clean","text":"The parser handles empty input, trailing spaces, and Unicode quotes without errors.","expected":[],"tags":["code"]}
+{"id":"EN-CC-26","dialect":"en","register":"clean","text":"We deployed commit a1b2c3d and monitored the error rate for an hour.","expected":[],"notes":"Identifier control: a commit SHA should not be treated as a spelling error, but may be flagged.","tags":["identifier","code"]}
+{"id":"EN-CC-27","dialect":"en","register":"clean","text":"Invoice INV-2041 totals $1,250.00 and is due on 2027-01-15.","expected":[],"notes":"Identifier control: an invoice code should not be treated as a spelling error, but may be flagged.","tags":["identifier","accounting"]}
+{"id":"EN-CC-28","dialect":"en","register":"clean","text":"Order SKU-88421 shipped from warehouse WH-7 on 2027-02-11.","expected":[],"notes":"Identifier control: product and warehouse codes should not be treated as spelling errors.","tags":["identifier","business"]}
+{"id":"EN-CC-29","dialect":"en","register":"clean","text":"The committee did not approve the budget, nor did it reject the proposal.","expected":[],"tags":["negation"]}
+{"id":"EN-CC-30","dialect":"en","register":"clean","text":"The deadline is not optional, and late submissions will not be accepted.","expected":[],"tags":["negation"]}
+{"id":"EN-CC-31","dialect":"en","register":"clean","text":"The kitchen closes at 9 p.m., and the last seating is at 8:30 p.m.","expected":[]}
+{"id":"EN-CC-32","dialect":"en","register":"clean","text":"The interns presented their findings to the director on Thursday morning.","expected":[]}
+{"id":"EN-CC-33","dialect":"en","register":"clean","text":"The pilot project reduced printing costs by 18 percent in six months.","expected":[],"tags":["number"]}
+{"id":"EN-CC-34","dialect":"en","register":"clean","text":"No one on the team expected the test to pass on the first run.","expected":[],"tags":["negation","code"]}
+{"id":"EN-CC-35","dialect":"en","register":"clean","text":"The museum will reopen on Monday after two weeks of gallery repairs.","expected":[]}

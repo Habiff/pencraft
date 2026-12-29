@@ -126,13 +126,25 @@ function isSkippableWordForm(token: string): boolean {
   return hasUpper || !/\p{L}/u.test(token)
 }
 
-function skipToken(token: string, text: string, start: number, end: number): boolean {
+export function skipToken(token: string, text: string, start: number, end: number, language = ''): boolean {
   if (token.length < 2) return true
   if (isSkippableWordForm(token)) return true
   if (/[a-z][A-Z]/.test(token)) return true
   const before = text[start - 1] ?? ''
   const after = text[end] ?? ''
-  if (/[0-9@#_/\\]/.test(before) || /[0-9@#_/\\]/.test(after)) return true
+  // Code/path/identifier-like tokens: file names, versions, handles, keys.
+  if (/[0-9@#_/\\.:]/.test(before) || /[0-9@#_/\\]/.test(after)) return true
+  if (after === '.' && /[A-Za-z0-9]/.test(text[end + 1] ?? '')) return true
+  if (before === '.' && /[A-Za-z0-9]/.test(text[start - 2] ?? '')) return true
+  // Proper nouns: Capitalized mid-sentence unknowns are names, not typos.
+  // Sentence-initial capitalized words are still checked.
+  // German is the exception: all nouns are capitalized mid-sentence, so this
+  // heuristic hid most German typos. The de dictionary already contains its
+  // nouns and names in sentence case.
+  if (language !== 'de' && /^\p{Lu}\p{Ll}+$/u.test(token)) {
+    const prev = text.slice(0, start).trimEnd()
+    if (prev && !/[.!?…]["'”’)]?$/.test(prev) && !prev.endsWith('\n')) return true
+  }
   return false
 }
 
@@ -174,6 +186,10 @@ function isCorrect(checker: SpellChecker, word: string): boolean {
   return false
 }
 
+function collapseRepeats(value: string): string {
+  return value.replace(/(.)\1+/gu, '$1')
+}
+
 function suggestionFor(checker: SpellChecker, word: string): string | null {
   if (isCorrect(checker, word)) return null
   const candidates = checker.suggest(word)
@@ -182,12 +198,21 @@ function suggestionFor(checker: SpellChecker, word: string): string | null {
     .map((item) => (typeof item === 'string' ? item.trim() : ''))
     .filter((item) => item.length > 0 && item.length <= 80 && item.toLowerCase() !== word.toLowerCase())
   if (usable.length === 0) return null
-  // Prefer a suggestion that starts with the same letter and is close in length.
+  // Keep Hunspell's frequency-informed order. Only prefer a suggestion that
+  // starts with the same letter and is close in length. (An edit-distance
+  // re-ranking was tested against the corpus and reverted: it improved three
+  // languages by one suggestion each but made Dutch worse, so the simpler
+  // order stays. See docs/evidence/engine-fixes.md.)
   const first = word[0]?.toLowerCase() ?? ''
+  const collapsed = collapseRepeats(word.toLowerCase())
+  const repeatedLetter = collapsed.length < word.length
   usable.sort((a, b) => {
     const score = (value: string) =>
       (value[0]?.toLowerCase() === first ? 0 : 3) + (Math.abs(value.length - word.length) > 3 ? 1 : 0)
-    return score(a) - score(b)
+    // Only break exact score ties for a word with a repeated-letter typo: a
+    // candidate with the same collapsed form repairs it (errro → erro, not error).
+    const repair = (value: string) => (repeatedLetter && collapseRepeats(value.toLowerCase()) === collapsed ? 0 : 1)
+    return score(a) - score(b) || repair(a) - repair(b)
   })
   return usable[0]
 }
@@ -196,7 +221,7 @@ function suggestionFor(checker: SpellChecker, word: string): string | null {
  * Check `text` with a Hunspell dictionary. Returns raw issues with UTF-16
  * offsets that match JavaScript slices.
  */
-export function checkSpelling(text: string, checker: SpellChecker): RawIssue[] {
+export function checkSpelling(text: string, checker: SpellChecker, language = ''): RawIssue[] {
   if (!text.trim()) return []
   const out: RawIssue[] = []
   const masked: Array<[number, number]> = []
@@ -214,7 +239,7 @@ export function checkSpelling(text: string, checker: SpellChecker): RawIssue[] {
     const start = match.index
     const end = start + token.length
     if (inMasked(start, end)) continue
-    if (skipToken(token, text, start, end)) continue
+    if (skipToken(token, text, start, end, language)) continue
 
     const normalized = token.replace(/’/g, "'")
     checkedWords += 1

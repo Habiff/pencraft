@@ -1,0 +1,52 @@
+{"id":"NL-01","language":"nl","text":"Ik wil graag een kopje koffie en een stke brood.","expected":[{"original":"stke","replacement":"stuk","category":"Spelling","tag":"typo"}]}
+{"id":"NL-02","language":"nl","text":"Mijn zus werkt in een klein restarant.","expected":[{"original":"restarant","replacement":"restaurant","category":"Spelling","tag":"typo"}]}
+{"id":"NL-03","language":"nl","text":"Wij moeten de opdracht voor vrijdg afmaken.","expected":[{"original":"vrijdg","replacement":"vrijdag","category":"Spelling","tag":"typo"}]}
+{"id":"NL-04","language":"nl","text":"Hij is zijn sleutel in de auto vergetn.","expected":[{"original":"vergetn","replacement":"vergeten","category":"Spelling","tag":"typo"}]}
+{"id":"NL-05","language":"nl","text":"De biblioteek is op maandag gesloten.","expected":[{"original":"biblioteek","replacement":"bibliotheek","category":"Spelling","tag":"typo"}]}
+{"id":"NL-06","language":"nl","text":"Mijn broer koopt een nieuwe fites.","expected":[{"original":"fites","replacement":"fiets","category":"Spelling","tag":"typo"}]}
+{"id":"NL-07","language":"nl","text":"De bloemen op tafel zijn prachtg.","expected":[{"original":"prachtg","replacement":"prachtig","category":"Spelling","tag":"typo"}]}
+{"id":"NL-08","language":"nl","text":"Ik heb mijn sleutels op het bureau geleggd.","expected":[{"original":"geleggd","replacement":"gelegd","category":"Spelling","tag":"typo"}]}
+{"id":"NL-09","language":"nl","text":"De computer is kapot en moet worden gerepareert.","expected":[{"original":"gerepareert","replacement":"gerepareerd","category":"Spelling","tag":"typo"}]}
+{"id":"NL-10","language":"nl","text":"Wij wonen in een klein huiz in het centrum.","expected":[{"original":"huiz","replacement":"huis","category":"Spelling","tag":"typo"}]}
+{"id":"NL-11","language":"nl","text":"Het eten smakt heel goed.","expected":[{"original":"smakt","replacement":"smaakt","category":"Spelling","tag":"typo"}]}
+{"id":"NL-12","language":"nl","text":"De tram rijdt elke tien minunten.","expected":[{"original":"minunten","replacement":"minuten","category":"Spelling","tag":"typo"}]}
+{"id":"NL-13","language":"nl","text":"Ik zoek mijn kalnder voor volgend jaar.","expected":[{"original":"kalnder","replacement":"kalender","category":"Spelling","tag":"typo"}]}
+{"id":"NL-14","language":"nl","text":"Het antwoord was juist en heel vriendlijk.","expected":[{"original":"vriendlijk","replacement":"vriendelijk","category":"Spelling","tag":"typo"}]}
+{"id":"NL-15","language":"nl","text":"Hij is geslaagt voor het examen met een goed cijfer.","expected":[{"original":"geslaagt","replacement":"geslaagd","category":"Spelling","tag":"typo"}]}
+{"id":"NL-16","language":"nl","text":"De kinderen verheugen zich op de zomerfakantie.","expected":[{"original":"zomerfakantie","replacement":"zomervakantie","category":"Spelling","tag":"typo"}]}
+{"id":"NL-17","language":"nl","text":"De bakker verkoopt vers brood elke ogtend.","expected":[{"original":"ogtend","replacement":"ochtend","category":"Spelling","tag":"typo"}]}
+{"id":"NL-18","language":"nl","text":"Wij gaan zaterdg naar de markt in de stad.","expected":[{"original":"zaterdg","replacement":"zaterdag","category":"Spelling","tag":"typo"}]}
+{"id":"NL-19","language":"nl","text":"Het word een mooie dag en hij word morgen geholpen.","expected":[{"original":"Het word","replacement":"Het wordt","category":"Grammar","tag":"wordt"},{"original":"hij word","replacement":"hij wordt","category":"Grammar","tag":"wordt"}]}
+{"id":"NL-20","language":"nl","text":"Zij word morgen verwacht op het kantoor.","expected":[{"original":"Zij word","replacement":"Zij wordt","category":"Grammar","tag":"wordt"}]}
+{"id":"NL-21","language":"nl","text":"Hij word volgende week geopereerd.","expected":[{"original":"Hij word","replacement":"Hij wordt","category":"Grammar","tag":"wordt"}]}
+{"id":"NL-22","language":"nl","text":"Dat word een moeilijke beslissing.","expected":[{"original":"Dat word","replacement":"Dat wordt","category":"Grammar","tag":"wordt"}]}
+{"id":"NL-23","language":"nl","text":"Dit word mijn nieuwe fiets.","expected":[{"original":"Dit word","replacement":"Dit wordt","category":"Grammar","tag":"wordt"}]}
+{"id":"NL-24","language":"nl","text":"Jij word altijd als eerste gekozen.","expected":[{"original":"Jij word","replacement":"Jij wordt","category":"Grammar","tag":"wordt"}]}
+{"id":"NL-25","language":"nl","text":"Je word bedankt voor je hulp.","expected":[{"original":"Je word","replacement":"Je wordt","category":"Grammar","tag":"wordt"}]}
+{"id":"NL-26","language":"nl","text":"U word verzocht om op tijd te komen.","expected":[{"original":"U word","replacement":"U wordt","category":"Grammar","tag":"wordt"}]}
+{"id":"NL-27","language":"nl","text":"Ze word vaak genoemd in het rapport.","expected":[{"original":"Ze word","replacement":"Ze wordt","category":"Grammar","tag":"wordt"}]}
+{"id":"NL-28","language":"nl","text":"Er word hard gewerkt aan het project.","expected":[{"original":"Er word","replacement":"Er wordt","category":"Grammar","tag":"wordt"}]}
+{"id":"NL-29","language":"nl","text":"Het rapport is klaar en de klant heeft het contract getekend.","expected":[]}
+{"id":"NL-30","language":"nl","text":"De kinderen spelen buiten in de tuin.","expected":[]}
+{"id":"NL-31","language":"nl","text":"De trein vertrekt om acht uur van spoor drie.","expected":[]}
+{"id":"NL-32","language":"nl","text":"Het ontbijt is klaar en de koffie is heet.","expected":[]}
+{"id":"NL-33","language":"nl","text":"De straat is lang en de winkels zijn open.","expected":[]}
+{"id":"NL-34","language":"nl","text":"Ik wil een glas water en een plak taart.","expected":[]}
+{"id":"NL-35","language":"nl","text":"De leraar legt de opdracht heel goed uit.","expected":[]}
+{"id":"NL-36","language":"nl","text":"Wij hebben gisteren een film in de bioscoop gezien.","expected":[]}
+{"id":"NL-37","language":"nl","text":"Het kind slaapt al een uur.","expected":[]}
+{"id":"NL-38","language":"nl","text":"De bibliotheek is op maandag gesloten.","expected":[]}
+{"id":"NL-39","language":"nl","text":"Het raam is open en het tocht.","expected":[]}
+{"id":"NL-40","language":"nl","text":"Ik heb mijn sleutels op het bureau gelegd.","expected":[]}
+{"id":"NL-41","language":"nl","text":"De computer is kapot en moet worden gerepareerd.","expected":[]}
+{"id":"NL-42","language":"nl","text":"De tram rijdt elke tien minuten.","expected":[]}
+{"id":"NL-43","language":"nl","text":"Ik zoek mijn kalender voor volgend jaar.","expected":[]}
+{"id":"NL-44","language":"nl","text":"Het antwoord was juist en heel vriendelijk.","expected":[]}
+{"id":"NL-45","language":"nl","text":"Het weer wordt morgen beter en zonnig.","expected":[]}
+{"id":"NL-46","language":"nl","text":"Hij is geslaagd voor het examen met een goed cijfer.","expected":[]}
+{"id":"NL-47","language":"nl","text":"De kinderen verheugen zich op de zomervakantie.","expected":[]}
+{"id":"NL-48","language":"nl","text":"De bakker verkoopt vers brood elke ochtend.","expected":[]}
+{"id":"NL-49","language":"nl","text":"Wij gaan zaterdag naar de markt in de stad.","expected":[]}
+{"id":"NL-50","language":"nl","text":"Mijn broer koopt een nieuwe fiets.","expected":[]}
+{"id":"NL-51","language":"nl","text":"De bloemen op tafel zijn prachtig.","expected":[]}
+{"id":"NL-52","language":"nl","text":"Wij wonen in een klein huis in het centrum.","expected":[]}

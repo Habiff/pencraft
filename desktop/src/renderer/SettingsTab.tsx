@@ -14,12 +14,13 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { formatAccelerator, isOverlayReservedAccelerator, keyFromCode } from '../../shared/accelerator'
 import type { AppState, SettingsPatch, UpdateState } from '../../shared/types'
 import { Keys } from './ui'
 import { WritingSettings } from './WritingSettings'
+import { focusBrowserExtensionSetup } from './lib/extensionSetup'
 
 interface Props {
   state: AppState
@@ -42,6 +43,7 @@ export function SettingsTab({ state, notify, onState, onOpenTour }: Props) {
   const [newPaused, setNewPaused] = useState('')
   const [newWord, setNewWord] = useState('')
   const [tokenVisible, setTokenVisible] = useState(false)
+  const browserTokenCopyRef = useRef<HTMLButtonElement>(null)
   const [updateState, setUpdateState] = useState<UpdateState | null>(null)
   const [updateBusy, setUpdateBusy] = useState(false)
   const settings = state.settings
@@ -236,6 +238,25 @@ export function SettingsTab({ state, notify, onState, onOpenTour }: Props) {
 
   return (
     <div className="stack">
+      <section className="card card-pad" aria-label="Browser extension setup shortcut">
+        <div className="setting-row" style={{ padding: 0 }}>
+          <div>
+            <strong>Browser extension setup</strong>
+            <p>Connect the Chrome or Edge extension to this app using your local bridge token.</p>
+          </div>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => {
+              if (!focusBrowserExtensionSetup(browserTokenCopyRef.current)) {
+                notify('Scroll to Browser extension in Settings to copy your token.', 'error')
+              }
+            }}
+          >
+            <Puzzle aria-hidden /> Set up browser extension
+          </button>
+        </div>
+      </section>
       <section className="card card-pad">
         <div className="card-head">
           <div className="card-head-title">
@@ -402,14 +423,14 @@ export function SettingsTab({ state, notify, onState, onOpenTour }: Props) {
         )}
       </section>
 
-      <section className="card card-pad">
+      <section className="card card-pad" aria-labelledby="browser-extension-heading">
         <div className="card-head">
           <div className="card-head-title">
             <span className="ic">
               <Puzzle aria-hidden />
             </span>
             <div>
-              <h3>Browser extension</h3>
+              <h3 id="browser-extension-heading">Browser extension</h3>
               <p>Better checking inside Gmail, Google Docs, Notion and web forms. It uses this app's local engine.</p>
             </div>
           </div>
@@ -420,15 +441,21 @@ export function SettingsTab({ state, notify, onState, onOpenTour }: Props) {
         </div>
 
         <div className="field">
-          <label htmlFor="extension-token">Local bridge token</label>
-          <div className="token-box">
+          <span id="extension-token-label" className="field-label">Local bridge token</span>
+          <div className="token-box" role="group" aria-labelledby="extension-token-label">
             <span id="extension-token" title="Per-install secret token" style={{ userSelect: tokenVisible ? 'text' : 'none' }}>
               {shownToken}
             </span>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setTokenVisible((value) => !value)}>
+            <button type="button" className="btn btn-ghost btn-sm" aria-label={tokenVisible ? 'Hide local bridge token' : 'Show local bridge token'} onClick={() => setTokenVisible((value) => !value)}>
               {tokenVisible ? 'Hide' : 'Show'}
             </button>
-            <button type="button" className="btn btn-secondary btn-sm" onClick={() => void copyToken()}>
+            <button
+              ref={browserTokenCopyRef}
+              type="button"
+              className="btn btn-secondary btn-sm"
+              aria-label="Copy local bridge token"
+              onClick={() => void copyToken()}
+            >
               <Copy /> Copy
             </button>
           </div>

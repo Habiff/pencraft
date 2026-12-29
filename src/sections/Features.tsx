@@ -25,7 +25,6 @@ export function Features() {
         <article className="feature-block">
           <div className="feature-copy">
             <p className="kicker">
-              <span className="kicker-index">01</span>
               Fix as you type
             </p>
             <h3>
@@ -33,7 +32,7 @@ export function Features() {
             </h3>
             <p className="feature-body">
               Pencraft checks supported text fields in apps like Notepad, Word, Outlook, Teams, Pages and Mail. On
-              Windows, hover an underline to see the fix card, then choose <strong>Accept</strong> to apply the fix.
+              Windows, hover an underline to see the fix card: every fix in that sentence lights up, and <strong>Fix sentence</strong> applies them all in one click (or Accept just one).
             </p>
             <ul className="feature-list">
               <li>
@@ -85,16 +84,17 @@ export function Features() {
         <article className="feature-block is-reverse">
           <div className="feature-copy">
             <p className="kicker">
-              <span className="kicker-index">02</span>
               Write tab
             </p>
             <h3>
               A focused editor with <em>26 writing tools.</em>
             </h3>
             <p className="feature-body">
-              Open <strong>Write</strong> for a quiet editor with live checks, word count, reading time, readability,
-              tone, style advice, a local AI-style estimate and an originality check. Pick a tool, run it on your
-              draft, then replace, append or copy the result. Your voice profile and style guide go with every request.
+              Open <strong>Write</strong> for a quiet editor and local document library with live checks, word count,
+              reading time, readability, tone, style advice, a local AI-style estimate and an originality check. Keep
+              several documents with search and tags, save snapshots, and export or import plain text, Markdown or a
+              JSON backup. Pick a tool, run it on your draft, then replace, append or copy the result. Your voice profile
+              and style guide go with every request.
             </p>
             <ul className="feature-list">
               <li>
@@ -107,11 +107,15 @@ export function Features() {
               </li>
               <li>
                 <CheckIcon />
-                Optional local authorship tracking: typed, pasted or inserted with AI
+                Local document library with search, tags, snapshots and backup (plain text and Markdown)
               </li>
               <li>
                 <CheckIcon />
-                The draft stays on your PC; nothing is sent while no AI engine is selected
+                Opt-in local writing log per document: typed, pasted or inserted with AI
+              </li>
+              <li>
+                <CheckIcon />
+                The draft stays on your PC; no draft text is sent while no AI engine is selected
               </li>
             </ul>
             <div className="tool-groups">
@@ -137,7 +141,6 @@ export function Features() {
         <article className="feature-block">
           <div className="feature-copy">
             <p className="kicker">
-              <span className="kicker-index">03</span>
               AI on your terms
             </p>
             <h3>
@@ -145,8 +148,8 @@ export function Features() {
             </h3>
             <p className="feature-body">
               Pencraft never bundles a model or downloads one without asking. Built-in checks run offline. When you
-              want more, use Light AI on your CPU (Windows), sign in to an AI account you already pay for, or connect a
-              local model or API key. Only one engine is active at a time.
+              want more, use Light AI on your CPU (Windows), sign in to an AI account you already pay for, connect a
+              local model or API key, or buy optional Pencraft Cloud credits. Only one engine is active at a time.
             </p>
             <div className="ai-points">
               <div className="ai-point">

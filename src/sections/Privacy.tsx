@@ -8,14 +8,13 @@ export function Privacy() {
     <section id="privacy" className="section section-ink">
       <div className="container">
         <SectionHead
-          index="04"
           kicker="Privacy & how it works"
           title={
             <>
               What stays <em>on your device?</em>
             </>
           }
-          lead="Built-in checks run on your computer. If you choose a hosted AI model, the text it processes goes to that service."
+          lead="Built-in checks run on your computer and need no account. If you choose an AI engine, the text it processes goes to that service."
           className="section-head-light"
         />
 
@@ -94,7 +93,7 @@ export function Privacy() {
                 </div>
               </li>
               <li className="flow-branch">
-                <p className="flow-branch-label">Only if you choose an external AI engine</p>
+                <p className="flow-branch-label">Only if you choose an AI engine other than built-in checks</p>
                 <div className="flow-options">
                   <div className="flow-option">
                     <span className="flow-option-tag">Your AI account or API key</span>
@@ -105,7 +104,11 @@ export function Privacy() {
                   </div>
                   <div className="flow-option">
                     <span className="flow-option-tag">A model on your own machine</span>
-                    <p>Light AI, Ollama or LM Studio runs on 127.0.0.1. Nothing leaves the computer at all.</p>
+                    <p>Light AI, Ollama or LM Studio runs on 127.0.0.1. Your text does not leave the computer.</p>
+                  </div>
+                  <div className="flow-option">
+                    <span className="flow-option-tag">Pencraft Cloud (optional)</span>
+                    <p>GitHub sign-in and paid credits for hosted AI. Text you send to Cloud tools goes to Pencraft Cloud; built-in checks never use it.</p>
                   </div>
                 </div>
               </li>

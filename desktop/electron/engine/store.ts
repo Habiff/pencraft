@@ -6,6 +6,8 @@ import { join } from 'node:path'
 import type {
   AccountInfo,
   AccountProvider,
+  AdaptiveFeedback,
+  AdaptiveSettings,
   CustomConfigPublic,
   CustomConfigRequest,
   EngineMode,
@@ -31,11 +33,15 @@ import {
   MAX_STYLE_RULES,
   MAX_STYLE_TERM,
   MAX_VOICE_SAMPLE,
+  defaultAdaptiveSettings,
   defaultStyleRules,
   defaultSnippets,
   defaultVoiceProfile,
   defaultWritingPreferences,
+  sanitizeAdaptiveSettings,
 } from '../../shared/writing'
+import { recordAdaptiveFeedback as applyAdaptiveFeedback } from './adaptive'
+import { sanitizePausedUntil } from '../pause'
 
 export interface KeyCrypto {
   encrypt(value: string): string
@@ -248,6 +254,7 @@ export class Store {
       lightIdleMinutes: 15,
       liveCheckingEnabled: true,
       pausedApps: [],
+      pausedUntil: {},
       personalDictionary: [],
       showFloatingPill: true,
       showInlineUnderlines: true,
@@ -256,6 +263,7 @@ export class Store {
       styleRules: defaultStyleRules(),
       snippets: defaultSnippets(),
       voice: defaultVoiceProfile(),
+      adaptive: defaultAdaptiveSettings(),
     }
     this.data = { settings: { ...this.defaults }, custom: null, account: null, history: [], extensionToken: this.newToken(), insights: {} }
     this.load()
@@ -298,6 +306,7 @@ export class Store {
       if (Array.isArray(incoming.pausedApps)) {
         settings.pausedApps = [...new Set(incoming.pausedApps.filter((item): item is string => typeof item === 'string' && item.trim().length > 0).map((item) => item.trim().toLowerCase()))]
       }
+      settings.pausedUntil = sanitizePausedUntil(incoming.pausedUntil)
       if (Array.isArray(incoming.personalDictionary)) {
         settings.personalDictionary = [
           ...new Set(
@@ -312,6 +321,7 @@ export class Store {
       settings.styleRules = sanitizeStyleRules(incoming.styleRules)
       settings.snippets = sanitizeSnippets(incoming.snippets)
       settings.voice = sanitizeVoice(incoming.voice)
+      settings.adaptive = sanitizeAdaptiveSettings(incoming.adaptive)
       const extensionToken = typeof raw.extensionToken === 'string' && /^[a-f0-9]{32,96}$/i.test(raw.extensionToken) ? raw.extensionToken : this.newToken()
       const custom = raw.custom && typeof raw.custom === 'object' ? raw.custom : null
       const validCustom: StoredCustom | null =
@@ -347,9 +357,17 @@ export class Store {
       const insights = sanitizeInsights(raw.insights)
       this.data = { settings, custom: validCustom, account: validAccount, history, extensionToken, insights }
     } catch {
-      // Corrupt file: keep a backup and start fresh.
+      // Corrupt file: keep the newest copy at .broken and archive older
+      // backups as .broken.1, .broken.2, ... so a later corrupt file never
+      // overwrites the first one.
       try {
-        renameSync(this.file, `${this.file}.broken`)
+        const broken = `${this.file}.broken`
+        if (existsSync(broken)) {
+          let archive = `${broken}.1`
+          for (let n = 2; existsSync(archive) && n < 10_000; n++) archive = `${broken}.${n}`
+          renameSync(broken, archive)
+        }
+        renameSync(this.file, broken)
       } catch {
         // ignore
       }
@@ -371,11 +389,16 @@ export class Store {
       engineMode: this.teamsPolicy()?.lockedEngine ?? settings.engineMode,
       enabledLanguages: [...settings.enabledLanguages],
       pausedApps: [...settings.pausedApps],
+      pausedUntil: sanitizePausedUntil(settings.pausedUntil),
       personalDictionary: [...settings.personalDictionary],
       writingPreferences: { ...settings.writingPreferences, categories: [...settings.writingPreferences.categories] },
       styleRules: settings.styleRules.map((rule) => ({ ...rule })),
       snippets: settings.snippets.map((snippet) => ({ ...snippet })),
       voice: { ...settings.voice },
+      adaptive: {
+        enabled: settings.adaptive.enabled,
+        entries: settings.adaptive.entries.map((entry) => ({ ...entry })),
+      },
     }
   }
 
@@ -403,6 +426,12 @@ export class Store {
     if (Array.isArray(patch.pausedApps)) {
       next.pausedApps = [...new Set(patch.pausedApps.filter((item): item is string => typeof item === 'string' && item.trim().length > 0).map((item) => item.trim().toLowerCase()))]
     }
+    if (patch.pausedUntil !== undefined) {
+      next.pausedUntil = sanitizePausedUntil(patch.pausedUntil)
+    } else {
+      // Drop expired timed pauses whenever settings are saved.
+      next.pausedUntil = sanitizePausedUntil(next.pausedUntil)
+    }
     if (Array.isArray(patch.personalDictionary)) {
       next.personalDictionary = [
         ...new Set(
@@ -417,6 +446,7 @@ export class Store {
     if (patch.styleRules !== undefined) next.styleRules = sanitizeStyleRules(patch.styleRules)
     if (patch.snippets !== undefined) next.snippets = sanitizeSnippets(patch.snippets)
     if (patch.voice !== undefined) next.voice = sanitizeVoice(patch.voice)
+    if (patch.adaptive !== undefined) next.adaptive = sanitizeAdaptiveSettings(patch.adaptive)
     this.data.settings = next
     this.save()
     return this.getSettings()
@@ -581,6 +611,21 @@ export class Store {
   addHistory(item: HistoryItem) {
     this.data.history = [item, ...this.data.history].slice(0, 12)
     this.save()
+  }
+
+  /**
+   * Record one accepted or dismissed live-check fix when adaptive learning is on.
+   * Stored in the local settings file only. Returns the fresh settings copy.
+   */
+  recordAdaptiveFeedback(feedback: AdaptiveFeedback): AdaptiveSettings {
+    const before = this.data.settings.adaptive
+    if (!before.enabled) return this.getSettings().adaptive
+    const next = applyAdaptiveFeedback(before, feedback)
+    if (JSON.stringify(next) !== JSON.stringify(before)) {
+      this.data.settings.adaptive = next
+      this.save()
+    }
+    return this.getSettings().adaptive
   }
 
   /* ------------------------------- Insights ------------------------------- */

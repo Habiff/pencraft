@@ -36,7 +36,7 @@ export function Hero() {
           </div>
 
           <p className="hero-alt">
-            Also for macOS 13+:{' '}
+            Also for macOS 13+ (v{site.macVersion}):{' '}
             <a href={outboundUrl(site.macArmUrl)} target="_blank" rel="noreferrer">
               Apple Silicon
             </a>{' '}
@@ -51,8 +51,11 @@ export function Hero() {
           </p>
 
           <ul className="hero-trust">
-            <li>No sign-up for local checks</li>
+            <li>No account needed</li>
+            <li>No telemetry</li>
+            <li>Works offline</li>
             <li>Optional AI</li>
+            <li>Free core, no subscription</li>
           </ul>
 
 

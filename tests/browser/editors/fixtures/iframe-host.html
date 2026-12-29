@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Pencraft editor matrix: iframe host</title>
+    <style>
+      body { font: 16px/1.5 system-ui, sans-serif; margin: 24px; max-width: 760px; }
+      iframe { width: 100%; height: 230px; border: 1px solid #bbb; margin-top: 14px; }
+    </style>
+  </head>
+  <body>
+    <h1>IFrame editor host</h1>
+    <textarea id="host-ta" aria-label="Host notes"></textarea>
+    <iframe id="same" title="Same-origin editor frame" src="/iframe-child.html"></iframe>
+    <iframe id="cross" title="Cross-origin editor frame" src="{{CROSS_ORIGIN}}/iframe-child.html"></iframe>
+  </body>
+</html>

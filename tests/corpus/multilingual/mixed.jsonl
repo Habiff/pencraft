@@ -1,0 +1,4 @@
+{"id":"ML-MX-01","language":"es","text":"Hoy revisé el pull request en GitHub y actualicé el README con el nuevo API.","notes":"Spanish with English technical terms; auto-detect should not crash."}
+{"id":"ML-MX-02","language":"en","text":"I sent the draft to Frau Müller and asked her to check the Umlaute before Friday.","notes":"English with a German name and word."}
+{"id":"ML-MX-03","language":"fr","text":"Le client a demandé un devis pour le module Cloud et le support Teams.","notes":"French with product names."}
+{"id":"ML-MX-04","language":"ja","text":"Meeting at 3pm with 田中さん — bring the Q4 report 📄.","notes":"Mixed script, emoji and code switching."}

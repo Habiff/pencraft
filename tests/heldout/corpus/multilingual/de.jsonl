@@ -1,0 +1,6 @@
+{"id":"DE-01","language":"de","text":"Ich habe vieleicht den Schlüssel vergessen.","expected":[{"original":"vieleicht","replacement":"vielleicht","category":"Spelling","tag":"typo"}]}
+{"id":"DE-02","language":"de","text":"Das ist eine interesante Frage für die ganze Gruppe.","expected":[{"original":"interesante","replacement":"interessante","category":"Spelling","tag":"typo"}]}
+{"id":"DE-03","language":"de","text":"Der neue Standart für die Prüfung wird nächste Woche veröffentlicht.","expected":[{"original":"Standart","replacement":"Standard","category":"Spelling","tag":"typo"}]}
+{"id":"DE-04","language":"de","text":"Das Wetter ist heute schön und wir gehen im Park spazieren.","expected":[]}
+{"id":"DE-05","language":"de","text":"Die Rechnung ist bezahlt und der Betrag stimmt.","expected":[]}
+{"id":"DE-06","language":"de","text":"Bitte senden Sie die Unterlagen bis Freitag an unsere Zentrale.","expected":[]}

@@ -20,13 +20,13 @@ const QUICK = [
   { label: 'Friendlier', instruction: 'Rewrite it in a warm, friendly tone.' },
 ]
 
-function IssueRow({ issue, open, onOpen }: { issue: LiveIssue; open: boolean; onOpen: () => void }) {
+function IssueRow({ issue, correctionTarget, open, onOpen }: { issue: LiveIssue; correctionTarget: string; open: boolean; onOpen: () => void }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   async function accept() {
     setBusy(true)
     setError('')
-    const res = await window.pencraft.live.accept(issue.id)
+    const res = await window.pencraft.live.accept(issue.id, undefined, { start: issue.start, end: issue.end, original: issue.original, replacement: issue.replacement, correctionTarget })
     setBusy(false)
     if (!res.ok) setError(res.error || 'Could not change the text.')
   }
@@ -196,7 +196,7 @@ function Assist() {
             ) : (
               <div className="as-issues">
                 {visibleIssues.map((issue) => (
-                  <IssueRow key={issue.id} issue={issue} open={issue.id === firstOpen} onOpen={() => setOpenId(issue.id)} />
+                  <IssueRow key={issue.id} issue={issue} correctionTarget={state?.live?.correctionTarget ?? ''} open={issue.id === firstOpen} onOpen={() => setOpenId(issue.id)} />
                 ))}
                 {issues.length > 3 && (
                   <button type="button" className="as-more" onClick={() => setShowAll(!showAll)}>

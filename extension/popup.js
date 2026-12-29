@@ -1,10 +1,28 @@
 // Pencraft extension popup: status + bridge token settings.
 
 const $ = (id) => document.getElementById(id)
+let latestStatus = null
+let offSitesNow = []
+
+function diagnosticsText() {
+  const status = latestStatus || {}
+  const version = chrome.runtime.getManifest().version
+  return [
+    `Pencraft browser extension ${version}`,
+    `Status: ${status.connected ? 'connected' : status.enabled === false ? 'turned off' : 'not connected'}`,
+    `Bridge port: ${status.port || 47631}`,
+    `Auto-connect: ${status.enabled === false ? 'off' : 'on'}`,
+    `Tone indicator: ${status.showTone === false ? 'off' : 'on'}`,
+    `Last error: ${status.lastError || 'none'}`,
+    `Turned off on: ${offSitesNow.length ? offSitesNow.join(', ') : 'none'}`,
+    'The bridge token is not included in this report.',
+  ].join('\n')
+}
 
 async function refresh() {
   try {
     const status = await chrome.runtime.sendMessage({ type: 'status' })
+    latestStatus = status || null
     const dot = $('dot')
     dot.className = 'dot'
     if (status && status.connected) {
@@ -24,6 +42,11 @@ async function refresh() {
 
 async function init() {
   try {
+    $('version').textContent = chrome.runtime.getManifest().version
+  } catch {
+    // Keep the subtitle without a version.
+  }
+  try {
     const status = await chrome.runtime.sendMessage({ type: 'status' })
     if (status) {
       $('port').value = String(status.port || 47631)
@@ -37,6 +60,18 @@ async function init() {
   await refresh()
   setInterval(refresh, 2500)
 }
+
+$('diagnostics').addEventListener('click', async () => {
+  const message = $('message')
+  try {
+    await navigator.clipboard.writeText(diagnosticsText())
+    message.className = 'message'
+    message.textContent = 'Diagnostics copied. The bridge token is not included.'
+  } catch {
+    message.className = 'message err'
+    message.textContent = 'Could not copy diagnostics from this browser.'
+  }
+})
 
 $('save').addEventListener('click', async () => {
   const token = $('token').value.trim()
@@ -61,6 +96,7 @@ $('save').addEventListener('click', async () => {
 })
 
 function renderOffSites(list) {
+  offSitesNow = Array.isArray(list) ? list.slice() : []
   const box = $('offSites')
   const ul = $('offList')
   ul.textContent = ''
@@ -84,5 +120,11 @@ function renderOffSites(list) {
 }
 
 chrome.storage.local.get(['pcOffSites'], (data) => renderOffSites(Array.isArray(data.pcOffSites) ? data.pcOffSites : []))
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && changes.pcOffSites) {
+    renderOffSites(Array.isArray(changes.pcOffSites.newValue) ? changes.pcOffSites.newValue : [])
+  }
+})
 
 void init()

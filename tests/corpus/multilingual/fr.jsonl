@@ -1,0 +1,52 @@
+{"id":"FR-01","language":"fr","text":"Le café est trsè chaud ce matin.","expected":[{"original":"trsè","replacement":"très","category":"Spelling","tag":"typo"}]}
+{"id":"FR-02","language":"fr","text":"Les enfnats jouent dans le jardin.","expected":[{"original":"enfnats","replacement":"enfants","category":"Spelling","tag":"typo"}]}
+{"id":"FR-03","language":"fr","text":"Mon frére habite à Paris depuis trois ans.","expected":[{"original":"frére","replacement":"frère","category":"Spelling","tag":"accent"}]}
+{"id":"FR-04","language":"fr","text":"Je voudrais un cafè et un croissant.","expected":[{"original":"cafè","replacement":"café","category":"Spelling","tag":"accent"}]}
+{"id":"FR-05","language":"fr","text":"Le train part de la gare à huit eures.","expected":[{"original":"eures","replacement":"heures","category":"Spelling","tag":"typo"}]}
+{"id":"FR-06","language":"fr","text":"Il fait beau aujourd'hui et nous allnos nous promener.","expected":[{"original":"allnos","replacement":"allons","category":"Spelling","tag":"typo"}]}
+{"id":"FR-07","language":"fr","text":"Le professeur explqiue la leçon avec patience.","expected":[{"original":"explqiue","replacement":"explique","category":"Spelling","tag":"typo"}]}
+{"id":"FR-08","language":"fr","text":"J'ai oublié mon paraplui dans le bus.","expected":[{"original":"paraplui","replacement":"parapluie","category":"Spelling","tag":"typo"}]}
+{"id":"FR-09","language":"fr","text":"Nous préparnos le dîner pour toute la famille.","expected":[{"original":"préparnos","replacement":"préparons","category":"Spelling","tag":"typo"}]}
+{"id":"FR-10","language":"fr","text":"La réunion commmence dans dix minutes.","expected":[{"original":"commmence","replacement":"commence","category":"Spelling","tag":"typo"}]}
+{"id":"FR-11","language":"fr","text":"Elle travaille dans une petite entreprise familliale.","expected":[{"original":"familliale","replacement":"familiale","category":"Spelling","tag":"typo"}]}
+{"id":"FR-12","language":"fr","text":"La fenêtre est ouvrte pour aérer la pièce.","expected":[{"original":"ouvrte","replacement":"ouverte","category":"Spelling","tag":"typo"}]}
+{"id":"FR-13","language":"fr","text":"Les étudiants lisent un livre intéréssant.","expected":[{"original":"intéréssant","replacement":"intéressant","category":"Spelling","tag":"accent"}]}
+{"id":"FR-14","language":"fr","text":"Nous avons regardé un film trés amusant.","expected":[{"original":"trés","replacement":"très","category":"Spelling","tag":"accent"}]}
+{"id":"FR-15","language":"fr","text":"La voisre est garée devant la maison.","expected":[{"original":"voisre","replacement":"voiture","category":"Spelling","tag":"typo"}]}
+{"id":"FR-16","language":"fr","text":"Les fleurs du jardn sont belles.","expected":[{"original":"jardn","replacement":"jardin","category":"Spelling","tag":"typo"}]}
+{"id":"FR-17","language":"fr","text":"Mon ami travaille dans une entreprize de voyage.","expected":[{"original":"entreprize","replacement":"entreprise","category":"Spelling","tag":"typo"}]}
+{"id":"FR-18","language":"fr","text":"La musique est trop forte pour mes oreiles.","expected":[{"original":"oreiles","replacement":"oreilles","category":"Spelling","tag":"typo"}]}
+{"id":"FR-19","language":"fr","text":"Il pleut depuis le début de la semiane.","expected":[{"original":"semiane","replacement":"semaine","category":"Spelling","tag":"typo"}]}
+{"id":"FR-20","language":"fr","text":"Les clefs sont sur la table de la cuiisine.","expected":[{"original":"cuiisine","replacement":"cuisine","category":"Spelling","tag":"typo"}]}
+{"id":"FR-21","language":"fr","text":"Il à mangé une pomme a cause de toi.","expected":[{"original":"Il à","replacement":"Il a","category":"Grammar","tag":"avoir"},{"original":"a cause de","replacement":"à cause de","category":"Spelling","tag":"phrase"}]}
+{"id":"FR-22","language":"fr","text":"Elle à fini son travail avant le dîner.","expected":[{"original":"Elle à","replacement":"Elle a","category":"Grammar","tag":"avoir"}]}
+{"id":"FR-23","language":"fr","text":"On à oublié les clés dans la voiture.","expected":[{"original":"On à","replacement":"On a","category":"Grammar","tag":"avoir"}]}
+{"id":"FR-24","language":"fr","text":"Il à deux frères et une sœur.","expected":[{"original":"Il à","replacement":"Il a","category":"Grammar","tag":"avoir"}]}
+{"id":"FR-25","language":"fr","text":"Je ne sais pas, mais j'à compris la question.","expected":[{"original":"j'à","replacement":"j'a","category":"Grammar","tag":"avoir"}]}
+{"id":"FR-26","language":"fr","text":"Il n'à pas encore reçu mon message.","expected":[{"original":"n'à","replacement":"n'a","category":"Grammar","tag":"avoir"}]}
+{"id":"FR-27","language":"fr","text":"Je pense comme même que tu as raison.","expected":[{"original":"comme même","replacement":"quand même","category":"Spelling","tag":"phrase"}]}
+{"id":"FR-28","language":"fr","text":"a cause de la pluie, le match est annulé.","expected":[{"original":"a cause de","replacement":"à cause de","category":"Spelling","tag":"phrase"}]}
+{"id":"FR-29","language":"fr","text":"Elle à acheté une nouvelle robe hier.","expected":[{"original":"Elle à","replacement":"Elle a","category":"Grammar","tag":"avoir"}]}
+{"id":"FR-30","language":"fr","text":"Il à perdu ses clés ce matin.","expected":[{"original":"Il à","replacement":"Il a","category":"Grammar","tag":"avoir"}]}
+{"id":"FR-31","language":"fr","text":"Bonjour, je suis très content de vous voir aujourd'hui.","expected":[]}
+{"id":"FR-32","language":"fr","text":"Le rapport est prêt et le client a signé le contrat.","expected":[]}
+{"id":"FR-33","language":"fr","text":"Nous allons au marché et nous achetons des pommes fraîches.","expected":[]}
+{"id":"FR-34","language":"fr","text":"La bibliothèque est ouverte jusqu'à dix-huit heures.","expected":[]}
+{"id":"FR-35","language":"fr","text":"Je voudrais un café et un croissant, s'il vous plaît.","expected":[]}
+{"id":"FR-36","language":"fr","text":"Les enfants jouent dans le jardin après l'école.","expected":[]}
+{"id":"FR-37","language":"fr","text":"Ma sœur habite à Paris depuis trois ans.","expected":[]}
+{"id":"FR-38","language":"fr","text":"Le train part de la gare à huit heures.","expected":[]}
+{"id":"FR-39","language":"fr","text":"Il fait beau aujourd'hui et nous allons nous promener.","expected":[]}
+{"id":"FR-40","language":"fr","text":"Le professeur explique la leçon avec patience.","expected":[]}
+{"id":"FR-41","language":"fr","text":"J'ai oublié mon parapluie dans le bus.","expected":[]}
+{"id":"FR-42","language":"fr","text":"Nous préparons le dîner pour toute la famille.","expected":[]}
+{"id":"FR-43","language":"fr","text":"La réunion commence dans dix minutes.","expected":[]}
+{"id":"FR-44","language":"fr","text":"Elle travaille dans une petite entreprise familiale.","expected":[]}
+{"id":"FR-45","language":"fr","text":"Le boulanger vend du pain frais chaque matin.","expected":[]}
+{"id":"FR-46","language":"fr","text":"Le médecin arrive dans quelques minutes.","expected":[]}
+{"id":"FR-47","language":"fr","text":"Les fleurs du jardin sont belles.","expected":[]}
+{"id":"FR-48","language":"fr","text":"Le chien dort sur le tapis du salon.","expected":[]}
+{"id":"FR-49","language":"fr","text":"Nous visiterons le musée dimanche prochain.","expected":[]}
+{"id":"FR-50","language":"fr","text":"Ma grand-mère prépare une excellente tarte aux pommes.","expected":[]}
+{"id":"FR-51","language":"fr","text":"La fenêtre est ouverte pour aérer la pièce.","expected":[]}
+{"id":"FR-52","language":"fr","text":"La musique est trop forte pour mes oreilles.","expected":[]}

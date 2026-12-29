@@ -49,7 +49,19 @@ function LivePanel({ live }: { live: LiveState }) {
     setBusyId(id)
     setError('')
     try {
-      const res = await window.pencraft.live.accept(id)
+      const item = live.issues.find((entry) => entry.id === id)
+    if (!item) {
+      setBusyId('')
+      setError('That suggestion expired. Hover the marked word and try again.')
+      return
+    }
+    const res = await window.pencraft.live.accept(id, undefined, {
+      start: item.start,
+      end: item.end,
+      original: item.original,
+      replacement: item.replacement,
+      correctionTarget: live.correctionTarget,
+    })
       if (!res.ok) setError(res.error || 'Could not replace the text.')
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Could not replace the text.')
