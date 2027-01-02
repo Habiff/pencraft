@@ -621,7 +621,7 @@ async function initServices(): Promise<void> {
     liveEnabled: () => store.getSettings().liveCheckingEnabled,
     checkOffline: (text) => runBuiltinCheck(text),
     checkAi: async (text) => {
-      if (store.getSettings().engineMode !== 'light') return null
+      if (!['light', 'custom', 'account'].includes(store.getSettings().engineMode)) return null
       try {
         const endpoint = await resolveAiEndpoint()
         if (!endpoint) return null
@@ -655,7 +655,7 @@ async function initServices(): Promise<void> {
     uia,
     getSettings: () => store.getSettings(),
     checkOffline: (text) => runBuiltinCheck(text),
-    resolveAiEndpoint: async () => store.getSettings().engineMode === 'light' ? resolveAiEndpoint() : null,
+    resolveAiEndpoint: async () => ['light', 'custom', 'account'].includes(store.getSettings().engineMode) ? resolveAiEndpoint() : null,
     isExtensionCovered: (processName) => Boolean(bridge?.isExtensionCovered(processName)) || isTempPaused(processName),
     addDictionaryWord: (word) => {
       const list = store.addDictionaryWord(word)

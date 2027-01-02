@@ -5,6 +5,7 @@
 
 import type { AdaptiveFeedback, Issue, LiveIssue, LiveRect, LiveState, LiveStatus, Settings } from '../shared/types'
 import { mergeIssues, proofreadWithLlm, type LlmEndpoint } from './engine/llm'
+import { configuredEngineFallback, liveProofreadAllowed } from '../shared/configured-engine.mjs'
 import { isSuggestionSuppressed } from './engine/adaptive'
 import type { LiveFieldClient } from './uia'
 import { fixedSentenceText, sentenceIssues } from '../shared/sentence.js'
@@ -104,6 +105,7 @@ export class LiveSession {
   private status: LiveStatus = 'clean'
   private aiPending = false
   private aiLabel = ''
+  private aiFallback = ''
   private error = ''
   private panelOpen = false
   private activeIssueId: string | null = null
@@ -173,6 +175,7 @@ export class LiveSession {
       status: active ? this.status : 'clean',
       aiPending: this.aiPending,
       aiLabel: this.aiLabel,
+      aiFallback: this.aiFallback,
       error: this.error,
       panelOpen: this.panelOpen,
       activeIssueId: this.activeIssueId,
@@ -593,8 +596,9 @@ export class LiveSession {
     if (this.aiTimer) clearTimeout(this.aiTimer)
     this.aiTimer = null
     const settings = this.deps.getSettings()
-    if (settings.engineMode !== 'light' || !text.trim()) {
+    if (!liveProofreadAllowed(settings.engineMode) || !text.trim()) {
       this.aiPending = false
+      this.aiFallback = ''
       return
     }
     if (this.lastAiText === text) return
@@ -608,18 +612,22 @@ export class LiveSession {
   private async runAi(text: string, run: number) {
     if (!this.active || this.active.text !== text) return
     let endpoint: LlmEndpoint | null = null
+    let failure = ''
     try {
       endpoint = await this.deps.resolveAiEndpoint()
-    } catch {
+    } catch (error) {
       endpoint = null
+      failure = error instanceof Error ? error.message : 'The selected engine is not available.'
     }
     if (!this.active || this.active.text !== text || run !== this.aiRun) return
     if (!endpoint) {
       this.aiPending = false
       this.aiLabel = ''
+      this.aiFallback = configuredEngineFallback(this.deps.getSettings().engineMode, null, failure)
       this.emit()
       return
     }
+    this.aiFallback = ''
     this.aiAbort?.abort()
     const controller = new AbortController()
     this.aiAbort = controller

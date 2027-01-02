@@ -119,7 +119,10 @@ test('v2.1.0 settings file upgrades: secrets move to enc:, new defaults fill in,
     assert.equal(migrated.extensionToken, original.extensionToken)
     assert.deepEqual(migrated.history, original.history)
     assert.deepEqual(migrated.insights, original.insights)
-    assert.equal(statSync(file).mode & 0o777, 0o600)
+    // POSIX file permissions are meaningful only on POSIX. Windows stat reports
+    // synthetic read/write mode bits; it does not report the native ACL.
+    if (process.platform !== 'win32') assert.equal(statSync(file).mode & 0o777, 0o600)
+    else assert.notEqual(statSync(file).mode & 0o200, 0)
     // A second run is a no-op.
     assert.deepEqual(migrateLegacySecrets(file, cipher), { status: 'none', migrated: 0, skipped: 0 })
 

@@ -2308,33 +2308,12 @@ internal static class Program
                 }
             }
 
-            // ValuePattern fallback for controls that do not expose TextPattern.
-            try
-            {
-                if (el.Current.IsPassword || IsSensitiveField(el) || !FieldFocusOkForEdit(act))
-                    return ErrorResult("field_changed", "The active text field changed.");
-                if (el.TryGetCurrentPattern(ValuePattern.Pattern, out var vpObj) && vpObj is ValuePattern vp && !vp.Current.IsReadOnly)
-                {
-                    if (!WithinWriteBudget(writeDeadline, 250)) return WriteBudgetExhausted(cid, "before_value", started);
-                    var newValue = current.Substring(0, start) + replacement + current.Substring(end);
-                    vp.SetValue(newValue);
-                    Thread.Sleep(80);
-                    var after = ReadText(el, out _);
-                    if (after == newValue || VerifyReplaced(current, start, end, replacement, after))
-                    {
-                        act.Text = after;
-                        EmitTextChanged(act);
-                        return OkResult("value", after);
-                    }
-                    return ErrorResult("verify_failed", "The text did not change as expected.");
-                }
-            }
-            catch (Exception valEx)
-            {
-                Log("replace value: " + valEx.Message);
-                return ErrorResult("replace_failed", valEx.Message);
-            }
-            return ErrorResult("replace_failed", "This control does not let Pencraft change text in place.");
+            // ValuePattern.SetValue replaces the whole value and drops the
+            // control's undo stack. The supported native edit path above is
+            // the only permitted mutation; refuse rather than destroy undo.
+            if (el.Current.IsPassword || IsSensitiveField(el) || !FieldFocusOkForEdit(act))
+                return ErrorResult("field_changed", "The active text field changed.");
+            return ErrorResult("native_undo_unavailable", "This control cannot keep native undo for the correction. The text was not changed.");
         }
     }
 

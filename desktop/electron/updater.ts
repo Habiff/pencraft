@@ -5,7 +5,8 @@
 
 import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { closeSync, existsSync, mkdirSync, openSync, rmSync, statSync, writeSync } from 'node:fs'
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, statSync, writeSync } from 'node:fs'
+import { installerBytesMatch } from '../shared/installer-hash.mjs'
 import { join } from 'node:path'
 import type { UpdateState } from '../shared/types'
 
@@ -117,6 +118,7 @@ export class UpdateManager {
   private controller: AbortController | null = null
   private userCancelled = false
   private installerPath = ''
+  private expectedInstallerSha256 = ''
   private assetUrl = ''
   private checksumUrl = ''
   private readonly canInstallHere: boolean
@@ -410,6 +412,7 @@ export class UpdateManager {
       }
       if (statSync(file).size < 1024) throw new Error('The update file looks incomplete. Try again later.')
       this.installerPath = file
+      this.expectedInstallerSha256 = expected
       return this.set({
         status: 'ready',
         progress: 1,
@@ -469,7 +472,27 @@ export class UpdateManager {
     }
     if (!this.installerPath || !existsSync(this.installerPath)) {
       this.installerPath = ''
+      this.expectedInstallerSha256 = ''
       return this.set({ status: 'error', error: 'The downloaded update file is missing. Download it again.', message: '', canInstall: false })
+    }
+    let staged: Buffer
+    try {
+      staged = readFileSync(this.installerPath)
+    } catch {
+      this.installerPath = ''
+      this.expectedInstallerSha256 = ''
+      return this.set({ status: 'error', error: 'The downloaded update file is missing. Download it again.', message: '', canInstall: false })
+    }
+    const verified = installerBytesMatch(staged, this.expectedInstallerSha256)
+    if (!verified.ok) {
+      this.installerPath = ''
+      this.expectedInstallerSha256 = ''
+      return this.set({
+        status: 'error',
+        error: 'The downloaded update file changed or is missing. It was not installed. Download it again.',
+        message: '',
+        canInstall: false,
+      })
     }
     let failed = false
     try {

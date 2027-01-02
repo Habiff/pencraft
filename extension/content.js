@@ -11,7 +11,7 @@
   window.__pencraftContentLoaded = true
 
   const MAX_CHARS = 20000
-  const PEN_SIZE = 32
+  const PEN_SIZE = 24
   const PEN_EDGE = 6
   const OFFLINE_DEBOUNCE = 280
   const IMMEDIATE_DEBOUNCE = 30
@@ -34,6 +34,7 @@
   let aiIssues = []
   let aiText = ''
   let aiPending = false
+  let aiFallback = ''
   let offlinePending = false
   let currentText = ''
   let dismissed = new Set()
@@ -119,7 +120,7 @@
     .ul.Clarity { background: #2563eb; }
     .ul.Style, .ul.Tone { background: #7c3aed; }
     .bwrap { position: fixed; display: flex; pointer-events: auto; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    .btile { position: relative; width: 32px; height: 32px; border-radius: 10px; border: 0; background: #c8f169; color: #111413; display: grid; place-items: center; padding: 0; margin: 0; cursor: pointer; transition: transform .12s ease; touch-action: none; }
+    .btile { position: relative; width: 24px; height: 24px; border-radius: 10px; border: 1px solid rgba(134, 239, 172, 0.55); background: #c8f169; color: #111413; display: grid; place-items: center; padding: 0; margin: 0; cursor: pointer; transition: transform .12s ease; touch-action: none; }
     .btile:hover { transform: scale(1.06); }
     .btile.dragging { cursor: grabbing; transform: scale(1.08); }
     .btile svg { width: 18px; height: 18px; display: block; }
@@ -685,8 +686,10 @@
       if (result && !result.error && Array.isArray(result.issues)) {
         aiIssues = result.issues
         aiText = text
+        aiFallback = ''
       } else {
         aiText = text
+        aiFallback = result && result.error ? String(result.error) : 'The selected engine did not return a correction. No other provider was contacted.'
       }
       rebuildIssues()
     }, AI_DEBOUNCE)
@@ -1284,6 +1287,7 @@
     const head = h('div', 'panel-head')
     head.append(h('span', '', issues.length ? `${issues.length} fix${issues.length === 1 ? '' : 'es'}` : 'Pencraft'))
     if (aiPending) head.append(h('span', 'tag', 'AI checking\u2026'))
+    if (aiFallback) head.append(h('span', 'tag', aiFallback))
     if (showTone && tone && tone.confidence >= 0.35 && tone.key !== 'neutral') {
       head.append(h('span', 'chip tone-chip', `${TONE_EMOJI[tone.key] || ''} ${tone.label || tone.key}`))
     }

@@ -315,6 +315,7 @@ export interface LiveState {
   status: LiveStatus
   aiPending: boolean
   aiLabel: string
+  aiFallback?: string
   error: string
   panelOpen: boolean
   activeIssueId: string | null
